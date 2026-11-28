@@ -1,0 +1,9 @@
+{
+  "jobId": "moa-scheduled-proof-002",
+  "scene": "A child watches two ducks on a pond from a path. Three reeds grow near the water, and clouds are reflected on the pond surface. No place, date or species beyond ducks is established.",
+  "inputType": "synthetic_scene_text",
+  "schema": "R791 complete779",
+  "scope": "one-time nonpersonal independent background-only test; no production write",
+  "state": "queued",
+  "resultPath": "experiments/moa-chat-model-return/scheduled-result-002.json"
+}
