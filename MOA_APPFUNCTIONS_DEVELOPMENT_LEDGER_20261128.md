@@ -1,3 +1,5 @@
+> **최상위 재개 지침 (2026-11-28, 사용자 재확인):** [MOA_FINAL_READ_FIRST_EXECUTION_MAX_GATE_20261128.md](MOA_FINAL_READ_FIRST_EXECUTION_MAX_GATE_20261128.md)를 반드시 먼저 읽는다. 실제 일반 프로젝트 채팅의 최고 사고 수준·무인 실행·개발 사용량 미차감 조건을 동시에 충족하는 공식 실행 경로 검증(P0)이 최우선이다. 과거 Instant/Work/Plugin Creator 우선 지시 중 충돌하는 부분은 폐기한다. R795 실기기 조회 성공 및 기존 저장/전달 시험은 재사용하고, R791 Golden/R796 recovery 보존. 현재 P0 미확립; 증거 없는 추가 APK 및 반복 시험 금지.
+
 # MOA AppFunctions 영구 개발 원장 — 2026-11-28
 ## Golden protection
 R791 user-approved Golden remains immutable: source 7753076254149895caea3eeef18f21ac70e802ea, original APK commit 7ad417bd0ca40a6e32d0d3e16ff5a6a7cb9da2ba, APK SHA256 d0c13a6e5fe73e9a0e520858a99430981c71494f8e238beb907a53af38d1815a. R794 recovery SHA256 d6c3f57d6080e5d93b161e2a1a95f1b99334ad14303d56b31db30a13801259dd is exact R791 payload except version manifest; it only updates over codes <794. Correction to earlier chat: R794 CANNOT roll back R795+ via normal install. Build exact R791 higher-code recovery before any higher-code MOA candidate. Never change Golden branches or publish recovery automatically.
