@@ -1,0 +1,29 @@
+{
+  "batchId": "moa-scheduled-batch-003",
+  "inputType": "synthetic_scene_text",
+  "scope": "one-time bounded five-card test; no production import",
+  "schema": "R791 complete779",
+  "jobs": [
+    {
+      "jobId": "moa-batch003-1",
+      "scene": "A child places three yellow blocks and four blue blocks on a table, beside a toy bridge."
+    },
+    {
+      "jobId": "moa-batch003-2",
+      "scene": "A child observes two snails on a wet garden path, with five small stones nearby. Species and location are unknown."
+    },
+    {
+      "jobId": "moa-batch003-3",
+      "scene": "A child helps arrange six oranges into two bowls, with a reusable shopping bag nearby."
+    },
+    {
+      "jobId": "moa-batch003-4",
+      "scene": "A child looks at a paper map of an imaginary neighborhood showing a library, a park and two bridges over a river."
+    },
+    {
+      "jobId": "moa-batch003-5",
+      "scene": "A child observes a shadow beside a tree and compares it with the shadow of a small toy. Time, place and tree species are unknown."
+    }
+  ],
+  "resultPath": "experiments/moa-chat-model-return/batch-result-003.json"
+}
