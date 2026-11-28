@@ -1,0 +1,123 @@
+name: MOA R795 original-signed read-only beta release
+on:
+  push:
+    branches: [release/moa-r795-readonly-verified-20261128]
+    paths: ['.github/workflows/moa-r795-release.yml','experiments/moa-r795/**']
+permissions:
+  contents: write
+concurrency:
+  group: moa-update-channel
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - name: Reconstruct exact locally signed pair and verify immutable payloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/moa795
+          curl -fLsS https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/7ad417bd0ca40a6e32d0d3e16ff5a6a7cb9da2ba/android/releases/moa-r791.apk -o /tmp/moa795/r791.apk
+          echo 'd0c13a6e5fe73e9a0e520858a99430981c71494f8e238beb907a53af38d1815a  /tmp/moa795/r791.apk' | sha256sum -c -
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile('/tmp/moa795/r791.apk') as z:
+           Path('experiments/moa-r795/original.js').write_bytes(z.read('assets/web/moa-r755-inline-ai.js'))
+          PY
+          python experiments/moa-r795/patch.py
+          node --check experiments/moa-r795/moa-r755-inline-ai.js
+          cp experiments/moa-r795/moa-r755-inline-ai.js /tmp/moa795/
+          python experiments/moa-r795/reconstruct-signed.py /tmp/moa795
+          BT="$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)")"
+          for v in 795 796; do
+            f="/tmp/moa795/MOA_R${v}_ORIGINAL_SIGNED.apk"
+            "$BT/apksigner" verify --verbose --print-certs --min-sdk-version 29 "$f" | tee "/tmp/moa795/cert-$v.txt"
+            grep -F 'certificate SHA-256 digest: 5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15' "/tmp/moa795/cert-$v.txt"
+            test "$(grep -c 'certificate SHA-256 digest:' "/tmp/moa795/cert-$v.txt")" = 1
+            grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' "/tmp/moa795/cert-$v.txt"
+            "$BT/aapt2" dump badging "$f" | tee "/tmp/moa795/badging-$v.txt"
+            grep -F "package: name='com.juhyeon.familyjournea' versionCode='$v' versionName='MOA-R$v'" "/tmp/moa795/badging-$v.txt"
+            "$BT/zipalign" -c -p 4 "$f"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R795_R796_ORIGINAL_SIGNED_VERIFIED
+          path: |
+            /tmp/moa795/MOA_R*_ORIGINAL_SIGNED.apk
+            /tmp/moa795/cert-*.txt
+            /tmp/moa795/badging-*.txt
+            /tmp/moa795/payload-diff.json
+      - name: Archive exact R791 higher-version recovery then atomically publish R795
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin moa-update-channel
+          git switch --detach origin/moa-update-channel
+          python - <<'PY'
+          import json,pathlib
+          m=json.loads(pathlib.Path('android/latest.json').read_text())
+          assert m['published'] is True and m['versionCode']==791 and m['sha256']=='d0c13a6e5fe73e9a0e520858a99430981c71494f8e238beb907a53af38d1815a',m
+          PY
+          mkdir -p android/recovery/r796
+          cp /tmp/moa795/MOA_R796_ORIGINAL_SIGNED.apk android/recovery/r796/
+          git add android/recovery/r796/MOA_R796_ORIGINAL_SIGNED.apk
+          git commit -m 'Archive exact R791 functional recovery R796 only'
+          git push origin HEAD:refs/heads/archive/moa-r796-exact-r791-recovery-20261128
+          git switch --detach origin/moa-update-channel
+          test ! -e android/releases/moa-r795.apk
+          cp /tmp/moa795/MOA_R795_ORIGINAL_SIGNED.apk android/releases/moa-r795.apk
+          mkdir -p android/verification
+          cp /tmp/moa795/payload-diff.json android/verification/r795-payload-diff.json
+          python - <<'PY'
+          import json,pathlib
+          a=json.loads(pathlib.Path('/tmp/moa795/payload-diff.json').read_text())[0]
+          m=dict(packageName='com.juhyeon.familyjournea',signerSha256='5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15',versionCode=795,bytes=a['bytes'],sha256=a['sha256'],apkUrl='https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r795.apk',published=True,notes='R795 베타: 실제 등록 데이터 읽기 전용 연동 준비 확인. 기존 R791 기능 유지. AI 실행 미연동; 실기기 진단 필요.')
+          pathlib.Path('android/latest.json').write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
+          PY
+          git add android/latest.json android/releases/moa-r795.apk android/verification/r795-payload-diff.json
+          git commit -m 'Publish verified original-signed R795 read-only beta'
+          git push origin HEAD:moa-update-channel
+      - name: Verify exact public URL, nonce, immutable commit and complete APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,urllib.request,time,hashlib,subprocess,pathlib,datetime
+          root='https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/'
+          base=root+'moa-update-channel/android/latest.json'
+          expected=json.loads(pathlib.Path('android/latest.json').read_text())
+          head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+          for attempt in range(13):
+           out={}
+           for label,url in [('exact',base),('nonce',base+'?moa_check='+str(time.time_ns())),('immutable',root+head+'/android/latest.json')]:
+            try:
+             with urllib.request.urlopen(url,timeout=15) as r:
+              j=json.load(r);out[label]={'status':r.status,'versionCode':j.get('versionCode'),'matches':r.status==200 and j==expected,'headers':{k:v for k,v in r.headers.items() if k.lower() in ('age','cache-control','x-cache','date','etag','x-served-by')}}
+            except Exception as e:out[label]={'error':str(e)}
+           if all(x.get('matches') for x in out.values()):break
+           if attempt<12:time.sleep(25)
+          assert all(out[k].get('matches') for k in ('exact','nonce','immutable')),out
+          with urllib.request.urlopen(expected['apkUrl'],timeout=40) as r:
+           b=r.read();out['apk']={'status':r.status,'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest(),'headers':{k:v for k,v in r.headers.items() if k.lower() in ('age','cache-control','x-cache','date','etag','x-served-by')}}
+          assert out['apk']['status']==200 and out['apk']['bytes']==expected['bytes'] and out['apk']['sha256']==expected['sha256'],out
+          pathlib.Path('/tmp/moa795-public.apk').write_bytes(b)
+          out['commit']=head;out['verifiedAtUTC']=datetime.datetime.now(datetime.timezone.utc).isoformat()
+          pathlib.Path('android/verification/r795-public-endpoint.json').write_text(json.dumps(out,indent=2)+'\n')
+          print(json.dumps(out,indent=2))
+          PY
+          BT="$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)")"
+          "$BT/apksigner" verify --verbose --print-certs --min-sdk-version 29 /tmp/moa795-public.apk | tee /tmp/public-cert.txt
+          grep -F 'certificate SHA-256 digest: 5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15' /tmp/public-cert.txt
+          grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' /tmp/public-cert.txt
+          "$BT/aapt2" dump badging /tmp/moa795-public.apk | grep -F "package: name='com.juhyeon.familyjournea' versionCode='795'"
+          git add android/verification/r795-public-endpoint.json
+          git commit -m 'Record R795 exact external endpoint and APK verification'
+          git push origin HEAD:moa-update-channel
