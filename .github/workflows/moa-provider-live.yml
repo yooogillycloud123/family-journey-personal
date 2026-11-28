@@ -1,0 +1,36 @@
+name: MOA real ChatGPT connected receipt validation
+on:
+  push:
+    branches: [feature/moa-chat-provider-real-receipt-20261128]
+    paths: ['experiments/moa-provider-live/**','.github/workflows/moa-provider-live.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify original R791 and validator provenance
+        run: |
+          curl -fsSL 'https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/7ad417bd0ca40a6e32d0d3e16ff5a6a7cb9da2ba/android/releases/moa-r791.apk' -o /tmp/r791.apk
+          echo 'd0c13a6e5fe73e9a0e520858a99430981c71494f8e238beb907a53af38d1815a  /tmp/r791.apk' | sha256sum -c -
+          python3 - <<'PY'
+          import zipfile,pathlib
+          with zipfile.ZipFile('/tmp/r791.apk') as z:
+              original=z.read('assets/web/moa-r755-inline-ai.js').decode()
+          v=pathlib.Path('experiments/moa-provider-live/validator.js').read_text()
+          lines=[x.strip() for x in v.splitlines() if x.strip()]
+          assert len(lines)==8, len(lines)
+          for x in lines:
+              assert x in original, x[:80]
+          print('R791 exact validator definitions PASS', len(lines))
+          PY
+      - name: Validate actual ChatGPT tool receipt
+        run: node experiments/moa-provider-live/verify.mjs | tee receipt-verification.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moa-provider-live-receipt
+          path: |
+            experiments/moa-provider-live/
+            receipt-verification.json
