@@ -61,3 +61,24 @@ Original R791 signed APK recovered from artifact 15260628754; locally verified S
 ## v3 — isolated real IndexedDB build verified (2026-11-28)
 - Source fc3467deeeb3e1efe5558e8b7db50074b9e219ba; GitHub Actions 46149940464 SUCCESS, artifact 15265725266. APK 21211 bytes, SHA256 `272182e47d1a9193cc7cc04703ab6b29c9bbbc2bdf2e439dfd9e86852a2e7fc3`; ZIP SHA256 `b7ea1262c391c37afbe6b23c1ee4505def9f14b4646e2c5cdaa4373150ae6d68` exact CI digest. APK v3 signature verified, SDK37, package probe.moa.storage3, version 3.0, signer SHA256 `77294b24650f0ff18f5808f9b5d8279ced502eb11e724beb6e10f48f53d5d660`; local APK ZIP CRC, DEX checksum/signature and packaged asset exact equality PASS. Local R791 normalize783 source exact match; v2 validator exact bytes; CI schema fixture 6 assertions PASS. Device IndexedDB transaction execution and activity relaunch PENDING, not presumed PASS.
 - Library APK libfile_5773afd2884c81919383dbeea22510aa; evidence ZIP libfile_61c8b0190e608191860626f8814654f7. Install isolated MOA 저장소 검증 v3, tap 사진 1장 선택 후 저장소 검증, select any local image, then 결과 복사. Expected REAL_INDEXEDDB_LAB_PASS; reopen app for REOPEN_CARD_EXACT=true. Photo bytes read only, hash local, synthetic registration/card in isolated DB. No actual MOA production database access, no real ChatGPT execution, no actual AI generation or quota claim. R791/R794 and published manifest untouched.
+
+## v3 actual S26 physical PASS — 2026-11-28
+User supplied exact output:
+```
+MEDIA_BYTES_HASHED_LOCALLY=true
+PRODUCTION_DATA_ACCESSED=false
+CURATED_ONLY=PASS
+INCOMPLETE_REJECTED=PASS
+REMOVED_REJECTED=PASS
+REVISION_REJECTED=PASS
+MEDIA_HASH_CHANGE_REJECTED=PASS
+PARTIAL_PROTECTED=PASS
+PARTIAL_UNCHANGED=PASS
+ATOMIC_SINGLE_INSERT=PASS
+COMPLETE_PROTECTED=PASS
+EXACT_INDEXEDDB_CARD=PASS
+DB_REOPEN_PERSISTENCE=PASS
+REAL_INDEXEDDB_LAB_PASS
+CHATGPT_EXECUTION_NOT_TESTED
+```
+Freeze v3 fc3467deeeb3e1efe5558e8b7db50074b9e219ba / APK 272182e47d1a9193cc7cc04703ab6b29c9bbbc2bdf2e439dfd9e86852a2e7fc3. Physical isolated WebView IndexedDB transaction, exact card readback, DB close/reopen, concurrent dedup, selected real file byte hash and synthetic scope gates PASS. Activity/process restart not separately reported. Changed-hash comparison used a test value, not replacement of actual photo file. Production MOA registration/DB not accessed; actual ChatGPT execution not tested. Do not repeat v2/v3 or promote fixture to real AI success. Next real integration requires original signer, in-app read-only scope/storage audit first, rollback with version above candidate, and no synthetic writes to production.
