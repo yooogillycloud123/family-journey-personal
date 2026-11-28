@@ -1,0 +1,8 @@
+{
+  "jobId": "moa-scheduled-proof-001",
+  "scene": "A child sets four yellow leaves and two brown leaves on a table after a walk. A cup of water stands beside the leaves. No location, date or species is known.",
+  "inputType": "synthetic_scene_text",
+  "schema": "R791 complete779",
+  "scope": "one-time nonpersonal test only; no production write",
+  "state": "queued"
+}
