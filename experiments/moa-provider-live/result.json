@@ -1,0 +1,444 @@
+{
+  "protocol": "moa.learning.result.v1",
+  "jobId": "provider-live-001",
+  "requestBlobSha": "6b920b26d928ce22382864fc655b50d7218c07ea",
+  "scope": "nonpersonal_test_only",
+  "execution": {
+    "mode": "current_interactive_chat",
+    "generatedBy": "ChatGPT",
+    "automaticTriggerVerified": false,
+    "maximumReasoningVerified": false,
+    "usageVerified": false,
+    "productionWriteAllowed": false
+  },
+  "card": {
+    "summary": "나무 탁자 위에 빨간 사과 한 개와 파란 컵 두 개가 놓여 있고 창문으로 햇빛이 들어오는 장면입니다. 색깔과 수량, 빛, 생활 속 물건을 함께 배웁니다.",
+    "en": "A red apple is on a wooden table. Two blue cups are next to it. Sunlight comes in through the window.",
+    "ko": "빨간 사과 한 개가 나무 탁자 위에 있습니다. 그 옆에는 파란 컵 두 개가 있습니다. 창문을 통해 햇빛이 들어옵니다.",
+    "story": "Imagine we are setting the table for a snack. We see one red apple and two blue cups. We can count the cups, describe their color, and notice how sunlight enters the room. What would you put on the table next?",
+    "storyKo": "간식을 먹으려고 탁자를 준비한다고 상상해 봐요. 빨간 사과 한 개와 파란 컵 두 개가 보여요. 컵을 세고 색깔을 말해 보고 햇빛이 방으로 어떻게 들어오는지도 생각해 볼 수 있어요. 다음에는 무엇을 탁자 위에 놓고 싶나요?",
+    "words": [
+      {
+        "en": "apple",
+        "ko": "사과",
+        "example": "The apple is red."
+      },
+      {
+        "en": "cup",
+        "ko": "컵",
+        "example": "There are two blue cups."
+      },
+      {
+        "en": "table",
+        "ko": "탁자",
+        "example": "The apple is on the table."
+      },
+      {
+        "en": "next to",
+        "ko": "~옆에",
+        "example": "The cups are next to the apple."
+      },
+      {
+        "en": "sunlight",
+        "ko": "햇빛",
+        "example": "Sunlight comes through the window."
+      },
+      {
+        "en": "wooden",
+        "ko": "나무로 만든",
+        "example": "This is a wooden table."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "How many blue cups are there?",
+        "choices": [
+          "One",
+          "Two",
+          "Three"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "What color is the apple?",
+        "choices": [
+          "Blue",
+          "Green",
+          "Red"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "Where does the sunlight come in?",
+        "choices": [
+          "Through the window",
+          "Through the cup",
+          "Through the apple"
+        ],
+        "answer": 0
+      }
+    ],
+    "subjects": [
+      {
+        "id": "math",
+        "confidence": "observation",
+        "title": "하나와 둘을 합치면",
+        "explanation": "사과 한 개와 컵 두 개를 합치면 물건은 세 개입니다. 서로 다른 종류의 물건도 하나씩 세어 합계를 구할 수 있어요.",
+        "question": "사과 한 개와 컵 두 개는 모두 몇 개일까요?",
+        "answer": "세 개입니다. 1+2=3이에요.",
+        "activity": "종이에 빨간 원 하나와 파란 원 두 개를 그리고 모두 세어 봐요.",
+        "en": {
+          "title": "One plus two",
+          "explanation": "One apple and two cups make three objects. We can count different kinds of things together.",
+          "question": "How many objects are there altogether?",
+          "answer": "Three. One plus two equals three.",
+          "activity": "Draw one red circle and two blue circles, then count them all."
+        },
+        "discovery": [
+          {
+            "topic": "math",
+            "confidence": "observation",
+            "title": "수량 비교",
+            "question": "컵과 사과 중 어느 쪽이 더 많나요?",
+            "answer": "컵이 한 개 더 많아요.",
+            "link": "두 무리의 수를 비교해요.",
+            "en": {
+              "title": "Comparing quantities",
+              "question": "Are there more cups or apples?",
+              "answer": "There is one more cup than apple.",
+              "link": "Compare two groups of objects."
+            }
+          },
+          {
+            "topic": "math",
+            "confidence": "general_knowledge",
+            "title": "짝짓기",
+            "question": "컵마다 사과 하나를 놓으려면 사과가 몇 개 더 필요할까요?",
+            "answer": "한 개 더 필요해요.",
+            "link": "두 컵과 사과를 하나씩 짝지어요.",
+            "en": {
+              "title": "Making pairs",
+              "question": "How many more apples do we need to put one by each cup?",
+              "answer": "One more apple.",
+              "link": "Match one object to each cup."
+            }
+          },
+          {
+            "topic": "math",
+            "confidence": "general_knowledge",
+            "title": "덧셈과 뺄셈",
+            "question": "컵 하나를 치우면 물건은 몇 개 남을까요?",
+            "answer": "두 개가 남아요. 3-1=2예요.",
+            "link": "개수의 변화를 생각해요.",
+            "en": {
+              "title": "Taking away",
+              "question": "How many objects remain if we remove one cup?",
+              "answer": "Two remain. Three minus one equals two.",
+              "link": "Notice how the total changes."
+            }
+          }
+        ]
+      },
+      {
+        "id": "science",
+        "confidence": "general_knowledge",
+        "title": "빛과 색",
+        "explanation": "햇빛은 물체를 볼 수 있게 도와줍니다. 사과와 컵이 서로 다른 색으로 보이는 것은 물체가 빛을 다르게 반사하기 때문이에요.",
+        "question": "빛이 거의 없는 곳에서는 물체의 색을 쉽게 구별할 수 있을까요?",
+        "answer": "아니요. 물체에서 눈으로 오는 빛이 부족해 색을 구별하기 어려워요.",
+        "activity": "같은 색의 물건을 밝은 곳과 그늘에서 비교해 봐요.",
+        "en": {
+          "title": "Light and color",
+          "explanation": "Light helps us see objects. The apple and cups look different in color because they reflect light differently.",
+          "question": "Is it easy to tell colors apart when there is almost no light?",
+          "answer": "No. Too little light reaches our eyes from the objects.",
+          "activity": "Compare the same object in a bright place and in shade."
+        },
+        "discovery": [
+          {
+            "topic": "science",
+            "confidence": "general_knowledge",
+            "title": "창문과 빛",
+            "question": "맑은 유리는 빛을 통과시킬 수 있나요?",
+            "answer": "네. 맑은 유리를 통과한 빛이 방을 밝힐 수 있어요.",
+            "link": "창문을 통해 들어오는 빛을 생각해요.",
+            "en": {
+              "title": "Windows and light",
+              "question": "Can light pass through clear glass?",
+              "answer": "Yes. Light passing through clear glass can brighten a room.",
+              "link": "Think about sunlight through a window."
+            }
+          },
+          {
+            "topic": "science",
+            "confidence": "general_knowledge",
+            "title": "사과의 성장",
+            "question": "사과는 어디에서 자라나요?",
+            "answer": "사과나무에서 자라요. 나무는 물과 빛 등이 필요해요.",
+            "link": "탁자 위 사과와 살아 있는 식물을 연결해요.",
+            "en": {
+              "title": "How apples grow",
+              "question": "Where do apples grow?",
+              "answer": "They grow on apple trees, which need water and light.",
+              "link": "Connect the apple to a living plant."
+            }
+          },
+          {
+            "topic": "science",
+            "confidence": "general_knowledge",
+            "title": "재료 비교",
+            "question": "나무와 유리의 차이를 어떻게 관찰할까요?",
+            "answer": "어른의 도움을 받아 빛이 통과하는지, 표면이 어떤지 비교해요.",
+            "link": "탁자의 재료와 창문 재료를 비교해요.",
+            "en": {
+              "title": "Comparing materials",
+              "question": "How can we observe differences between wood and glass?",
+              "answer": "With an adult, compare whether light passes through and how their surfaces look.",
+              "link": "Compare a table material and a window material."
+            }
+          }
+        ]
+      },
+      {
+        "id": "social",
+        "confidence": "general_knowledge",
+        "title": "함께 쓰는 생활 물건",
+        "explanation": "컵과 탁자는 일상에서 함께 사용할 수 있는 물건입니다. 함께 쓰는 물건을 깨끗이 하고 다른 사람도 사용할 수 있도록 배려하면 좋아요.",
+        "question": "친구와 컵을 쓸 때 어떻게 배려할 수 있을까요?",
+        "answer": "각자 깨끗한 컵을 쓰고 사용한 뒤 정리할 수 있어요.",
+        "activity": "가족과 간식 자리를 준비할 때 할 일을 하나 정해 봐요.",
+        "en": {
+          "title": "Sharing everyday objects",
+          "explanation": "Tables and cups are everyday objects that people can share. Keeping shared spaces clean helps everyone.",
+          "question": "How can we be considerate when using cups with a friend?",
+          "answer": "Use clean cups and tidy up afterward.",
+          "activity": "Choose one way to help prepare a family snack."
+        },
+        "discovery": [
+          {
+            "topic": "social",
+            "confidence": "general_knowledge",
+            "title": "역할 나누기",
+            "question": "간식 자리를 함께 준비할 때 누가 무엇을 할까요?",
+            "answer": "한 사람은 컵을 놓고 다른 사람은 과일을 준비할 수 있어요.",
+            "link": "협력하면 준비가 쉬워져요.",
+            "en": {
+              "title": "Sharing roles",
+              "question": "How can people prepare a snack together?",
+              "answer": "One person can set out cups and another can prepare fruit.",
+              "link": "Cooperation makes tasks easier."
+            }
+          },
+          {
+            "topic": "social",
+            "confidence": "general_knowledge",
+            "title": "물건 아끼기",
+            "question": "컵을 다시 사용하면 어떤 좋은 점이 있나요?",
+            "answer": "씻어 다시 사용하면 새 물건을 덜 필요로 할 수 있어요.",
+            "link": "생활 속 자원을 아끼는 방법이에요.",
+            "en": {
+              "title": "Caring for things",
+              "question": "What is one benefit of reusing a cup?",
+              "answer": "Washing and reusing it can reduce the need for new items.",
+              "link": "We can conserve resources in everyday life."
+            }
+          },
+          {
+            "topic": "social",
+            "confidence": "general_knowledge",
+            "title": "식탁 예절",
+            "question": "다른 사람에게 물을 건넬 때 어떻게 할까요?",
+            "answer": "필요한지 먼저 묻고 조심해서 건네요.",
+            "link": "서로의 의사를 존중해요.",
+            "en": {
+              "title": "Table manners",
+              "question": "How can we offer someone water?",
+              "answer": "Ask if they would like some, then pass it carefully.",
+              "link": "Respect other people's choices."
+            }
+          }
+        ]
+      },
+      {
+        "id": "history",
+        "confidence": "general_knowledge",
+        "title": "옛날과 오늘의 생활 도구",
+        "explanation": "사람들은 오래전부터 음식과 음료를 담는 도구를 만들어 왔습니다. 시대와 장소에 따라 나무, 흙, 금속 등 여러 재료를 사용했어요. 이 장면의 컵이 언제 만들어졌는지는 알 수 없어요.",
+        "question": "옛날 사람들도 마실 것을 담는 도구가 필요했을까요?",
+        "answer": "네. 다만 모양과 재료는 시대와 지역에 따라 달랐어요.",
+        "activity": "박물관 자료에서 옛 그릇 그림을 찾아 오늘날 컵과 비교해 봐요.",
+        "en": {
+          "title": "Everyday objects then and now",
+          "explanation": "People have long made containers for food and drinks using materials such as wood, clay, and metal. The description does not tell us when these cups were made.",
+          "question": "Did people long ago need drinking containers?",
+          "answer": "Yes. Their shapes and materials varied across times and places.",
+          "activity": "Look at a museum picture of an old vessel and compare it with a modern cup."
+        },
+        "discovery": [
+          {
+            "topic": "history",
+            "confidence": "general_knowledge",
+            "title": "옛 그릇",
+            "question": "흙으로 만든 그릇은 어떻게 단단해질까요?",
+            "answer": "많은 토기는 가마에서 구워 단단하게 만들어요.",
+            "link": "생활 도구 제작 기술을 생각해요.",
+            "en": {
+              "title": "Clay vessels",
+              "question": "How do many clay vessels become hard?",
+              "answer": "They are fired in a kiln.",
+              "link": "Think about how everyday objects were made."
+            }
+          },
+          {
+            "topic": "history",
+            "confidence": "needs_verification",
+            "title": "연대 알아보기",
+            "question": "컵의 색만 보고 제작 연도를 알 수 있을까요?",
+            "answer": "알기 어려워요. 제작 표시나 문서 같은 증거가 필요해요.",
+            "link": "역사에서는 근거를 찾아요.",
+            "en": {
+              "title": "Finding a date",
+              "question": "Can we date a cup by its color alone?",
+              "answer": "Not reliably. We need evidence such as markings or records.",
+              "link": "History relies on evidence."
+            }
+          },
+          {
+            "topic": "history",
+            "confidence": "general_knowledge",
+            "title": "생활의 변화",
+            "question": "옛날과 오늘의 그릇을 비교할 때 무엇을 살펴볼까요?",
+            "answer": "재료, 모양, 만드는 방법을 살펴볼 수 있어요.",
+            "link": "시간에 따른 변화와 공통점을 찾아요.",
+            "en": {
+              "title": "Change over time",
+              "question": "What can we compare in old and modern containers?",
+              "answer": "Their materials, shapes, and ways of being made.",
+              "link": "Look for continuity and change."
+            }
+          }
+        ]
+      },
+      {
+        "id": "geography",
+        "confidence": "general_knowledge",
+        "title": "과일이 자라는 곳",
+        "explanation": "사과는 여러 지역에서 재배됩니다. 기온과 계절, 물 같은 환경이 과일 재배에 영향을 줘요. 이 사과가 어느 지역에서 왔는지는 설명만으로 알 수 없어요.",
+        "question": "사과의 원산지를 알고 싶으면 무엇을 확인할까요?",
+        "answer": "포장지나 판매점의 원산지 표시를 확인해요.",
+        "activity": "지도에서 원산지로 표시된 지역을 찾아 봐요.",
+        "en": {
+          "title": "Where fruit grows",
+          "explanation": "Apples are grown in many regions. Temperature, seasons, and water affect fruit farming. We cannot identify this apple's origin from the description alone.",
+          "question": "How could we find out where an apple came from?",
+          "answer": "Check its label or the shop's origin information.",
+          "activity": "Find a labeled place of origin on a map."
+        },
+        "discovery": [
+          {
+            "topic": "geography",
+            "confidence": "general_knowledge",
+            "title": "기후와 농사",
+            "question": "모든 지역에서 같은 과일이 잘 자랄까요?",
+            "answer": "아니요. 기후와 재배 조건에 따라 잘 자라는 작물이 달라요.",
+            "link": "농사와 자연환경을 연결해요.",
+            "en": {
+              "title": "Climate and crops",
+              "question": "Do the same fruits grow well everywhere?",
+              "answer": "No. Crops suit different climates and growing conditions.",
+              "link": "Connect farming to the natural environment."
+            }
+          },
+          {
+            "topic": "geography",
+            "confidence": "general_knowledge",
+            "title": "이동 경로",
+            "question": "과일은 농장에서 식탁까지 어떻게 올 수 있나요?",
+            "answer": "농장에서 수확한 뒤 운반하고 판매하는 과정을 거칠 수 있어요.",
+            "link": "물건이 장소 사이를 이동하는 모습을 생각해요.",
+            "en": {
+              "title": "From farm to table",
+              "question": "How might fruit travel from a farm to a table?",
+              "answer": "It can be harvested, transported, and sold.",
+              "link": "Think about how goods move between places."
+            }
+          },
+          {
+            "topic": "geography",
+            "confidence": "needs_verification",
+            "title": "장소 확인",
+            "question": "창문과 햇빛만 보고 나라를 알 수 있을까요?",
+            "answer": "아니요. 주소나 신뢰할 수 있는 위치 정보가 필요해요.",
+            "link": "보이는 장면과 실제 위치를 구분해요.",
+            "en": {
+              "title": "Identifying a place",
+              "question": "Can a window and sunlight tell us the country?",
+              "answer": "No. Reliable location information is needed.",
+              "link": "Separate observation from location evidence."
+            }
+          }
+        ]
+      },
+      {
+        "id": "korean",
+        "confidence": "observation",
+        "title": "꾸며 주는 말",
+        "explanation": "‘빨간 사과’에서 빨간은 사과의 색을 알려 줍니다. ‘파란 컵 두 개’에서는 파란이 색을, 두 개가 수량을 알려 줘요.",
+        "question": "‘나무 탁자’에서 나무는 무엇을 알려 주나요?",
+        "answer": "탁자가 나무로 만들어졌다는 재료를 알려 줘요.",
+        "activity": "주변 물건 하나를 골라 색깔과 수량을 넣어 문장을 만들어 봐요.",
+        "en": {
+          "title": "Describing words in Korean",
+          "explanation": "In 빨간 사과, 빨간 describes the apple's color. In 파란 컵 두 개, 파란 gives the color and 두 개 gives the number.",
+          "question": "What does 나무 tell us in 나무 탁자?",
+          "answer": "It tells us the table's material: wood.",
+          "activity": "Choose an object and make a sentence describing its color and number."
+        },
+        "discovery": [
+          {
+            "topic": "korean",
+            "confidence": "observation",
+            "title": "문장 만들기",
+            "question": "사과의 위치를 한 문장으로 말해 볼까요?",
+            "answer": "사과가 탁자 위에 있어요.",
+            "link": "누가 또는 무엇이 어디에 있는지 표현해요.",
+            "en": {
+              "title": "Making a sentence",
+              "question": "Can you say where the apple is in one sentence?",
+              "answer": "The apple is on the table.",
+              "link": "Describe what is where."
+            }
+          },
+          {
+            "topic": "korean",
+            "confidence": "general_knowledge",
+            "title": "반대되는 위치",
+            "question": "‘위’와 반대되는 위치 말은 무엇일까요?",
+            "answer": "‘아래’예요.",
+            "link": "위치 표현을 서로 비교해요.",
+            "en": {
+              "title": "Opposite position words",
+              "question": "What is the opposite of 위, meaning above?",
+              "answer": "아래, meaning below.",
+              "link": "Compare words for positions."
+            }
+          },
+          {
+            "topic": "korean",
+            "confidence": "general_knowledge",
+            "title": "사실과 상상",
+            "question": "사과를 누가 놓았는지 이 설명에서 알 수 있나요?",
+            "answer": "아니요. 누가 놓았는지는 설명에 없어요.",
+            "link": "사실과 상상 이야기를 구분해요.",
+            "en": {
+              "title": "Facts and imagination",
+              "question": "Does the description say who put the apple there?",
+              "answer": "No, it does not say who did it.",
+              "link": "Separate facts from imagined stories."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
