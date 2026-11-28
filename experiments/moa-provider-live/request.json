@@ -1,0 +1,31 @@
+{
+  "protocol": "moa.learning.request.v1",
+  "jobId": "provider-live-001",
+  "scope": "nonpersonal_test_only",
+  "input": {
+    "kind": "described_test_scene",
+    "description": "A red apple rests on a wooden table. Two blue cups sit beside it. A window lets sunlight into the room.",
+    "ageBand": "early_primary",
+    "location": "unknown",
+    "personalData": false
+  },
+  "requirements": {
+    "languages": [
+      "en",
+      "ko"
+    ],
+    "subjects": [
+      "english",
+      "math",
+      "science",
+      "social",
+      "history",
+      "geography",
+      "korean"
+    ],
+    "discoveryPerAuxiliarySubject": 3,
+    "avoidUnobservedClaims": true
+  },
+  "releaseAllowed": false,
+  "productionWriteAllowed": false
+}
