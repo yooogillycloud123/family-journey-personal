@@ -1,0 +1,2219 @@
+{
+  "batchId": "moa-scheduled-batch-003",
+  "inputBlob": "b958ca8b83d5459bdc67d860e92d319cf70ed764",
+  "state": "ready",
+  "executionStartedAt": "2026-11-29T00:53:57+09:00",
+  "provenance": "ChatGPT scheduled automation turn; five synthetic text scenes; no manual run-now",
+  "executionEnvironment": "ChatGPT scheduled automation context",
+  "model": "GPT-6.2 (self identification)",
+  "reasoningEffort": "UNKNOWN",
+  "agenticUsage": "UNKNOWN",
+  "productionImportAuthorized": false,
+  "validation": {
+    "completedCards": 5,
+    "subjects": 35,
+    "discoveries": 90
+  },
+  "results": [
+    {
+      "jobId": "moa-batch003-1",
+      "card": {
+        "summary": "노란 블록 세 개와 파란 블록 네 개가 장난감 다리 옆 탁자에 있어요.",
+        "en": "A child puts three yellow blocks and four blue blocks on a table beside a toy bridge.",
+        "ko": "아이가 장난감 다리 옆 탁자에 노란 블록 세 개와 파란 블록 네 개를 놓아요.",
+        "story": "Imagine building a little town. You count seven blocks and decide which ones might become houses. Can you make a path to the toy bridge? Try a new arrangement and describe it in English.",
+        "storyKo": "작은 마을을 만든다고 상상해요. 블록 일곱 개를 세고 어떤 블록을 집으로 쓸지 정해요. 장난감 다리까지 길을 만들어 볼까요? 새롭게 배치하고 영어로 설명해요.",
+        "words": [
+          {
+            "en": "block",
+            "ko": "블록",
+            "example": "Put a blue block here."
+          },
+          {
+            "en": "bridge",
+            "ko": "다리",
+            "example": "The toy bridge is on the table."
+          },
+          {
+            "en": "beside",
+            "ko": "~ 옆에",
+            "example": "The blocks are beside the bridge."
+          },
+          {
+            "en": "build",
+            "ko": "짓다",
+            "example": "Let's build a little town."
+          },
+          {
+            "en": "arrange",
+            "ko": "배치하다",
+            "example": "Arrange the blocks in a row."
+          },
+          {
+            "en": "altogether",
+            "ko": "모두 합해서",
+            "example": "There are seven blocks altogether."
+          }
+        ],
+        "quiz": [
+          {
+            "question": "How many blue blocks are there?",
+            "choices": [
+              "Three",
+              "Four",
+              "Seven"
+            ],
+            "answer": 1
+          },
+          {
+            "question": "How many blocks are there altogether?",
+            "choices": [
+              "Seven",
+              "Six",
+              "Eight"
+            ],
+            "answer": 0
+          },
+          {
+            "question": "What is beside the blocks?",
+            "choices": [
+              "A cup",
+              "A book",
+              "A toy bridge"
+            ],
+            "answer": 2
+          }
+        ],
+        "subjects": [
+          {
+            "id": "math",
+            "confidence": "observation",
+            "title": "일곱 개의 블록",
+            "explanation": "3과 4를 합하면 7이고 두 수의 차이는 1이에요.",
+            "question": "블록은 모두 몇 개일까요?",
+            "answer": "7개예요.",
+            "activity": "두 색을 한 줄씩 놓고 짝을 지어요.",
+            "en": {
+              "title": "Seven blocks",
+              "explanation": "Three plus four is seven; the groups differ by one.",
+              "question": "How many blocks are there altogether?",
+              "answer": "Seven.",
+              "activity": "Line up the two colors and match them."
+            },
+            "discovery": [
+              {
+                "topic": "math",
+                "confidence": "observation",
+                "title": "합계",
+                "question": "3+4는?",
+                "answer": "7",
+                "link": "색별 개수를 더해요.",
+                "en": {
+                  "title": "Total",
+                  "question": "What is 3 + 4?",
+                  "answer": "Seven.",
+                  "link": "Add the color groups."
+                }
+              },
+              {
+                "topic": "math",
+                "confidence": "observation",
+                "title": "비교",
+                "question": "어느 색이 더 많나요?",
+                "answer": "파란색이 하나 더 많아요.",
+                "link": "일대일 대응으로 비교해요.",
+                "en": {
+                  "title": "Compare",
+                  "question": "Which color has more blocks?",
+                  "answer": "Blue, by one.",
+                  "link": "Match the groups one to one."
+                }
+              },
+              {
+                "topic": "math",
+                "confidence": "general_knowledge",
+                "title": "재배열",
+                "question": "일곱 개를 옮기면 개수가 달라지나요?",
+                "answer": "추가하거나 빼지 않으면 그대로예요.",
+                "link": "수의 보존을 알아봐요.",
+                "en": {
+                  "title": "Rearrangement",
+                  "question": "Does moving seven blocks change their number?",
+                  "answer": "No, unless blocks are added or removed.",
+                  "link": "Explore conservation of number."
+                }
+              }
+            ]
+          },
+          {
+            "id": "science",
+            "confidence": "general_knowledge",
+            "title": "다리와 힘",
+            "explanation": "다리는 하중을 지지대로 전달해요. 장난감 다리의 재료와 강도는 알 수 없어요.",
+            "question": "다리를 받치는 부분은 왜 필요할까요?",
+            "answer": "무게를 지탱하고 구조를 안정시키기 위해서예요.",
+            "activity": "종이와 블록으로 작은 모형을 만들고 가벼운 물체만 올려요.",
+            "en": {
+              "title": "Bridges and forces",
+              "explanation": "Bridges transfer loads to supports. The toy bridge's material and strength are unknown.",
+              "question": "Why do bridges need supports?",
+              "answer": "To carry loads and keep the structure stable.",
+              "activity": "Build a paper model and test it with light objects."
+            },
+            "discovery": [
+              {
+                "topic": "science",
+                "confidence": "general_knowledge",
+                "title": "중력",
+                "question": "블록을 놓으면 왜 아래로 힘이 작용하나요?",
+                "answer": "지구의 중력 때문이에요.",
+                "link": "물체의 무게를 생각해요.",
+                "en": {
+                  "title": "Gravity",
+                  "question": "Why does a block exert a downward force?",
+                  "answer": "Because of Earth's gravity.",
+                  "link": "Think about weight."
+                }
+              },
+              {
+                "topic": "science",
+                "confidence": "general_knowledge",
+                "title": "안정성",
+                "question": "넓은 받침은 어떤 도움이 되나요?",
+                "answer": "조건이 같다면 넘어짐을 줄이는 데 도움이 돼요.",
+                "link": "받침 폭을 비교해요.",
+                "en": {
+                  "title": "Stability",
+                  "question": "How can a wider base help?",
+                  "answer": "It can reduce tipping under similar conditions.",
+                  "link": "Compare base widths."
+                }
+              },
+              {
+                "topic": "science",
+                "confidence": "needs_verification",
+                "title": "재료 확인",
+                "question": "장난감 다리가 나무인가요?",
+                "answer": "설명만으로 알 수 없어요.",
+                "link": "재료를 직접 확인해요.",
+                "en": {
+                  "title": "Material check",
+                  "question": "Is the toy bridge wooden?",
+                  "answer": "The description does not say.",
+                  "link": "Check the material directly."
+                }
+              }
+            ]
+          },
+          {
+            "id": "social",
+            "confidence": "general_knowledge",
+            "title": "함께 만드는 마을",
+            "explanation": "다리는 사람들이 이동하고 물건을 운반하는 데 도움을 줄 수 있어요.",
+            "question": "함께 블록 놀이를 할 때 어떻게 협력할까요?",
+            "answer": "역할을 나누고 서로의 의견을 들어요.",
+            "activity": "설계자와 건설자 역할을 번갈아 해요.",
+            "en": {
+              "title": "Building together",
+              "explanation": "Bridges can help people travel and transport goods.",
+              "question": "How can we cooperate when building with blocks?",
+              "answer": "Share roles and listen to each other.",
+              "activity": "Take turns as designer and builder."
+            },
+            "discovery": [
+              {
+                "topic": "social",
+                "confidence": "general_knowledge",
+                "title": "공동 시설",
+                "question": "다리를 함께 쓰려면 무엇이 필요할까요?",
+                "answer": "안전 규칙과 관리가 필요해요.",
+                "link": "공동 시설을 생각해요.",
+                "en": {
+                  "title": "Shared facilities",
+                  "question": "What helps people share a bridge safely?",
+                  "answer": "Safety rules and maintenance.",
+                  "link": "Think about shared infrastructure."
+                }
+              },
+              {
+                "topic": "social",
+                "confidence": "general_knowledge",
+                "title": "역할",
+                "question": "설계자는 무엇을 하나요?",
+                "answer": "구조와 배치를 계획해요.",
+                "link": "협업 역할을 알아봐요.",
+                "en": {
+                  "title": "Roles",
+                  "question": "What does a designer do?",
+                  "answer": "Plans the structure and layout.",
+                  "link": "Explore teamwork roles."
+                }
+              },
+              {
+                "topic": "social",
+                "confidence": "general_knowledge",
+                "title": "의견 조정",
+                "question": "친구와 다른 설계를 원하면?",
+                "answer": "서로 설명하고 함께 시험해요.",
+                "link": "갈등 해결을 연습해요.",
+                "en": {
+                  "title": "Compromise",
+                  "question": "What if a friend wants a different design?",
+                  "answer": "Explain both ideas and test them together.",
+                  "link": "Practice resolving disagreements."
+                }
+              }
+            ]
+          },
+          {
+            "id": "history",
+            "confidence": "general_knowledge",
+            "title": "다리의 변화",
+            "explanation": "사람들은 오래전부터 나무와 돌 등 여러 재료로 다리를 만들어 왔고 오늘날에는 강철과 콘크리트도 널리 사용해요.",
+            "question": "옛 다리와 현대 다리를 비교할 때 무엇을 볼까요?",
+            "answer": "재료와 구조, 사용 목적을 비교해요.",
+            "activity": "옛 다리와 현대 다리를 각각 그려요.",
+            "en": {
+              "title": "Bridges through time",
+              "explanation": "People have long built bridges with materials such as wood and stone; steel and concrete are also widely used today.",
+              "question": "What can we compare in old and modern bridges?",
+              "answer": "Materials, structure and purpose.",
+              "activity": "Draw an old bridge and a modern bridge."
+            },
+            "discovery": [
+              {
+                "topic": "history",
+                "confidence": "general_knowledge",
+                "title": "돌다리",
+                "question": "돌은 왜 다리에 쓰였나요?",
+                "answer": "압축력을 견디는 성질을 활용할 수 있어요.",
+                "link": "옛 건축 재료를 배워요.",
+                "en": {
+                  "title": "Stone bridges",
+                  "question": "Why was stone used in bridges?",
+                  "answer": "It can resist compressive forces.",
+                  "link": "Explore historical materials."
+                }
+              },
+              {
+                "topic": "history",
+                "confidence": "general_knowledge",
+                "title": "기록",
+                "question": "옛 다리의 모습을 어떻게 알까요?",
+                "answer": "남은 구조물, 그림, 기록을 살펴봐요.",
+                "link": "역사 자료를 구분해요.",
+                "en": {
+                  "title": "Evidence",
+                  "question": "How can we learn what old bridges looked like?",
+                  "answer": "Study surviving structures, drawings and records.",
+                  "link": "Explore historical evidence."
+                }
+              },
+              {
+                "topic": "history",
+                "confidence": "needs_verification",
+                "title": "제작 시기",
+                "question": "이 장난감은 언제 만들어졌나요?",
+                "answer": "제조 기록이 없어서 알 수 없어요.",
+                "link": "날짜를 추정하지 않아요.",
+                "en": {
+                  "title": "Manufacture date",
+                  "question": "When was this toy made?",
+                  "answer": "We need manufacturing records.",
+                  "link": "Avoid inventing dates."
+                }
+              }
+            ]
+          },
+          {
+            "id": "geography",
+            "confidence": "general_knowledge",
+            "title": "길을 연결하는 다리",
+            "explanation": "다리는 강이나 골짜기 같은 장애물을 가로질러 장소를 연결할 수 있어요.",
+            "question": "강 건너편으로 가는 길을 어떻게 표시할까요?",
+            "answer": "지도에 강과 다리, 이어지는 길을 표시해요.",
+            "activity": "블록 마을의 평면 지도를 그려요.",
+            "en": {
+              "title": "Connecting places",
+              "explanation": "Bridges can connect places across rivers or valleys.",
+              "question": "How can we show a route across a river?",
+              "answer": "Mark the river, bridge and connecting paths.",
+              "activity": "Draw a plan of a block town."
+            },
+            "discovery": [
+              {
+                "topic": "geography",
+                "confidence": "general_knowledge",
+                "title": "지도 기호",
+                "question": "다리를 지도에 어떻게 나타낼까요?",
+                "answer": "간단한 기호를 정하고 범례에 적어요.",
+                "link": "기호와 범례를 연결해요.",
+                "en": {
+                  "title": "Map symbols",
+                  "question": "How could we show a bridge on a map?",
+                  "answer": "Choose a symbol and explain it in a key.",
+                  "link": "Connect symbols and legends."
+                }
+              },
+              {
+                "topic": "geography",
+                "confidence": "general_knowledge",
+                "title": "경로",
+                "question": "다리가 없으면 길이 달라질까요?",
+                "answer": "다른 건널 곳으로 돌아가야 할 수도 있어요.",
+                "link": "두 경로를 비교해요.",
+                "en": {
+                  "title": "Routes",
+                  "question": "Could a missing bridge change a route?",
+                  "answer": "Yes, travelers might need another crossing.",
+                  "link": "Compare two routes."
+                }
+              },
+              {
+                "topic": "geography",
+                "confidence": "needs_verification",
+                "title": "실제 위치",
+                "question": "이 다리는 어느 도시의 다리인가요?",
+                "answer": "장난감이라는 정보만 있어요.",
+                "link": "모형과 실제 장소를 구분해요.",
+                "en": {
+                  "title": "Real location",
+                  "question": "Which city is this bridge in?",
+                  "answer": "Only a toy bridge is described.",
+                  "link": "Distinguish models from real places."
+                }
+              }
+            ]
+          },
+          {
+            "id": "korean",
+            "confidence": "general_knowledge",
+            "title": "색과 수량 표현",
+            "explanation": "노란 블록 세 개처럼 색깔과 수량을 함께 말할 수 있어요.",
+            "question": "파란 블록의 수량을 어떻게 말할까요?",
+            "answer": "파란 블록 네 개예요.",
+            "activity": "색과 위치를 넣어 문장을 만들어요.",
+            "en": {
+              "title": "Color and quantity in Korean",
+              "explanation": "노란 블록 세 개 combines color and quantity.",
+              "question": "How do we say four blue blocks in Korean?",
+              "answer": "파란 블록 네 개.",
+              "activity": "Make a sentence with color and position."
+            },
+            "discovery": [
+              {
+                "topic": "korean",
+                "confidence": "general_knowledge",
+                "title": "세는 단위",
+                "question": "블록은 어떤 단위로 세나요?",
+                "answer": "한 개, 두 개처럼 개를 써요.",
+                "link": "수 관형사를 연습해요.",
+                "en": {
+                  "title": "Counters",
+                  "question": "Which Korean counter works for blocks?",
+                  "answer": "개, as in 한 개 and 두 개.",
+                  "link": "Practice number forms."
+                }
+              },
+              {
+                "topic": "korean",
+                "confidence": "observation",
+                "title": "위치",
+                "question": "블록은 무엇 옆에 있나요?",
+                "answer": "장난감 다리 옆이에요.",
+                "link": "옆이라는 위치 표현을 익혀요.",
+                "en": {
+                  "title": "Position",
+                  "question": "What are the blocks beside?",
+                  "answer": "A toy bridge.",
+                  "link": "Practice the position word 옆."
+                }
+              },
+              {
+                "topic": "korean",
+                "confidence": "general_knowledge",
+                "title": "문장 확장",
+                "question": "블록이 있어요에 색을 넣으면?",
+                "answer": "노란 블록이 있어요라고 할 수 있어요.",
+                "link": "짧은 문장을 확장해요.",
+                "en": {
+                  "title": "Expand a sentence",
+                  "question": "How can we add color to 블록이 있어요?",
+                  "answer": "Say 노란 블록이 있어요.",
+                  "link": "Expand a short sentence."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "validation": {
+        "complete779": true,
+        "subjects": 7,
+        "discoveries": 18,
+        "words": 6,
+        "quiz": 3
+      }
+    },
+    {
+      "jobId": "moa-batch003-2",
+      "card": {
+        "summary": "젖은 정원 길에서 달팽이 두 마리와 작은 돌 다섯 개를 관찰해요.",
+        "en": "A child watches two snails on a wet garden path. Five small stones lie nearby.",
+        "ko": "아이가 젖은 정원 길에서 달팽이 두 마리를 바라봐요. 가까이에 작은 돌 다섯 개가 있어요.",
+        "story": "Imagine watching quietly as the snails move. You notice the wet path and count the stones without disturbing the animals. What could you learn by observing them again later?",
+        "storyKo": "달팽이가 움직이는 모습을 조용히 본다고 상상해요. 젖은 길을 살피고 동물을 방해하지 않으면서 돌을 세어요. 나중에 다시 관찰하면 무엇을 알 수 있을까요?",
+        "words": [
+          {
+            "en": "snail",
+            "ko": "달팽이",
+            "example": "I can see two snails."
+          },
+          {
+            "en": "wet",
+            "ko": "젖은",
+            "example": "The path is wet."
+          },
+          {
+            "en": "stone",
+            "ko": "돌",
+            "example": "Five stones lie nearby."
+          },
+          {
+            "en": "observe",
+            "ko": "관찰하다",
+            "example": "Observe the snails quietly."
+          },
+          {
+            "en": "slowly",
+            "ko": "천천히",
+            "example": "A snail can move slowly."
+          },
+          {
+            "en": "nearby",
+            "ko": "가까이에",
+            "example": "There are stones nearby."
+          }
+        ],
+        "quiz": [
+          {
+            "question": "How many snails are described?",
+            "choices": [
+              "Two",
+              "Five",
+              "Seven"
+            ],
+            "answer": 0
+          },
+          {
+            "question": "What is wet?",
+            "choices": [
+              "The sky",
+              "The path",
+              "A book"
+            ],
+            "answer": 1
+          },
+          {
+            "question": "Do we know the exact snail species?",
+            "choices": [
+              "Yes",
+              "They are all the same species",
+              "No"
+            ],
+            "answer": 2
+          }
+        ],
+        "subjects": [
+          {
+            "id": "math",
+            "confidence": "observation",
+            "title": "두 종류의 개수",
+            "explanation": "달팽이 2마리와 돌 5개가 있어요. 두 종류를 합하면 7개체 또는 물체예요.",
+            "question": "돌은 달팽이보다 몇 개 더 많나요?",
+            "answer": "3개 더 많아요.",
+            "activity": "그림으로 두 묶음을 비교해요.",
+            "en": {
+              "title": "Counting two groups",
+              "explanation": "There are two snails and five stones, seven animals and objects in total.",
+              "question": "How many more stones than snails are there?",
+              "answer": "Three.",
+              "activity": "Compare two groups using drawings."
+            },
+            "discovery": [
+              {
+                "topic": "math",
+                "confidence": "observation",
+                "title": "덧셈",
+                "question": "2+5는?",
+                "answer": "7",
+                "link": "두 묶음을 합해요.",
+                "en": {
+                  "title": "Addition",
+                  "question": "What is 2 + 5?",
+                  "answer": "Seven.",
+                  "link": "Combine the groups."
+                }
+              },
+              {
+                "topic": "math",
+                "confidence": "observation",
+                "title": "뺄셈",
+                "question": "5-2는?",
+                "answer": "3",
+                "link": "개수 차이를 구해요.",
+                "en": {
+                  "title": "Subtraction",
+                  "question": "What is 5 - 2?",
+                  "answer": "Three.",
+                  "link": "Find the difference."
+                }
+              },
+              {
+                "topic": "math",
+                "confidence": "general_knowledge",
+                "title": "순서",
+                "question": "돌 다섯 개를 한 줄로 놓으면 마지막은 몇 번째인가요?",
+                "answer": "다섯 번째예요.",
+                "link": "기수와 서수를 구분해요.",
+                "en": {
+                  "title": "Order",
+                  "question": "What is the position of the last of five stones in a row?",
+                  "answer": "Fifth.",
+                  "link": "Practice ordinal numbers."
+                }
+              }
+            ]
+          },
+          {
+            "id": "science",
+            "confidence": "general_knowledge",
+            "title": "달팽이의 생활",
+            "explanation": "많은 육상 달팽이는 습한 환경에서 활동하기 쉬워요. 근육질의 발과 점액으로 이동해요. 이 장면의 종은 알 수 없어요.",
+            "question": "달팽이가 이동하는 데 쓰는 몸 부분은?",
+            "answer": "근육질의 발이에요.",
+            "activity": "손대지 않고 움직임을 관찰하고 손을 씻어요.",
+            "en": {
+              "title": "Snail life",
+              "explanation": "Many land snails are more active in moist conditions. They move using a muscular foot and mucus. The species here is unknown.",
+              "question": "What body part helps a snail move?",
+              "answer": "Its muscular foot.",
+              "activity": "Observe without touching and wash your hands afterward."
+            },
+            "discovery": [
+              {
+                "topic": "science",
+                "confidence": "general_knowledge",
+                "title": "수분",
+                "question": "습한 곳은 많은 육상 달팽이에게 왜 유리할까요?",
+                "answer": "몸의 수분 손실을 줄이는 데 도움이 돼요.",
+                "link": "습도와 생물의 관계를 알아봐요.",
+                "en": {
+                  "title": "Moisture",
+                  "question": "Why can damp places help many land snails?",
+                  "answer": "They can reduce water loss.",
+                  "link": "Connect humidity and animal life."
+                }
+              },
+              {
+                "topic": "science",
+                "confidence": "general_knowledge",
+                "title": "껍데기",
+                "question": "껍데기는 어떤 역할을 하나요?",
+                "answer": "많은 달팽이에서 몸을 보호해요.",
+                "link": "몸의 구조를 배워요.",
+                "en": {
+                  "title": "Shell",
+                  "question": "What does a shell do?",
+                  "answer": "It protects the body in many snails.",
+                  "link": "Explore body structures."
+                }
+              },
+              {
+                "topic": "science",
+                "confidence": "needs_verification",
+                "title": "종 확인",
+                "question": "정확한 종 이름은 무엇인가요?",
+                "answer": "사진과 특징, 전문가 확인이 필요해요.",
+                "link": "종을 추정하지 않아요.",
+                "en": {
+                  "title": "Species check",
+                  "question": "What is the exact species?",
+                  "answer": "We need features, images and possibly expert identification.",
+                  "link": "Avoid guessing species."
+                }
+              }
+            ]
+          },
+          {
+            "id": "social",
+            "confidence": "general_knowledge",
+            "title": "작은 생명 존중",
+            "explanation": "정원 길을 함께 쓰는 사람은 생물과 주변 환경을 배려할 수 있어요.",
+            "question": "달팽이를 발견하면 어떻게 행동할까요?",
+            "answer": "밟거나 괴롭히지 않고 조용히 관찰해요.",
+            "activity": "안전한 관찰 규칙을 정해요.",
+            "en": {
+              "title": "Respecting small animals",
+              "explanation": "People using garden paths can care for living things and their surroundings.",
+              "question": "What should we do when we find a snail?",
+              "answer": "Watch quietly without stepping on or disturbing it.",
+              "activity": "Make safe observation rules."
+            },
+            "discovery": [
+              {
+                "topic": "social",
+                "confidence": "general_knowledge",
+                "title": "공동 이용",
+                "question": "길을 막지 않고 관찰하려면?",
+                "answer": "안전한 옆 공간에서 다른 사람의 통행을 배려해요.",
+                "link": "공공 예절을 익혀요.",
+                "en": {
+                  "title": "Shared paths",
+                  "question": "How can we observe without blocking a path?",
+                  "answer": "Stand safely aside and respect other users.",
+                  "link": "Practice shared-space manners."
+                }
+              },
+              {
+                "topic": "social",
+                "confidence": "general_knowledge",
+                "title": "책임",
+                "question": "생물을 집으로 가져와도 될까요?",
+                "answer": "장소 규칙과 생물의 필요를 확인하고 함부로 옮기지 않아요.",
+                "link": "생명에 대한 책임을 배워요.",
+                "en": {
+                  "title": "Responsibility",
+                  "question": "Should we take wildlife home?",
+                  "answer": "Check rules and animal needs; do not casually remove it.",
+                  "link": "Learn responsibility."
+                }
+              },
+              {
+                "topic": "social",
+                "confidence": "general_knowledge",
+                "title": "안전",
+                "question": "젖은 길에서는 어떻게 걸을까요?",
+                "answer": "미끄러지지 않도록 천천히 걸어요.",
+                "link": "안전 행동을 연습해요.",
+                "en": {
+                  "title": "Safety",
+                  "question": "How should we walk on a wet path?",
+                  "answer": "Walk carefully to avoid slipping.",
+                  "link": "Practice safe behavior."
+                }
+              }
+            ]
+          },
+          {
+            "id": "history",
+            "confidence": "general_knowledge",
+            "title": "자연 관찰의 기록",
+            "explanation": "사람들은 오랫동안 생물의 모양과 행동을 글과 그림으로 남겼어요.",
+            "question": "오늘과 다음 관찰을 비교하려면?",
+            "answer": "실제 날짜와 관찰 조건을 기록해요.",
+            "activity": "관찰 일지에 그림과 확인한 사실을 적어요.",
+            "en": {
+              "title": "Records of nature",
+              "explanation": "People have long recorded animals' appearance and behavior in words and drawings.",
+              "question": "How can we compare today's observation with a later one?",
+              "answer": "Record the actual date and conditions.",
+              "activity": "Keep a nature journal with drawings and verified facts."
+            },
+            "discovery": [
+              {
+                "topic": "history",
+                "confidence": "general_knowledge",
+                "title": "관찰 도구",
+                "question": "옛날에는 사진 없이 어떻게 기록했나요?",
+                "answer": "그림과 글로 특징을 남겼어요.",
+                "link": "기록 방식의 변화를 배워요.",
+                "en": {
+                  "title": "Observation tools",
+                  "question": "How did people record animals without cameras?",
+                  "answer": "They drew and described them.",
+                  "link": "Explore changing recording methods."
+                }
+              },
+              {
+                "topic": "history",
+                "confidence": "general_knowledge",
+                "title": "시간 비교",
+                "question": "반복 관찰의 장점은?",
+                "answer": "시간에 따른 차이를 비교할 수 있어요.",
+                "link": "기록의 연속성을 알아봐요.",
+                "en": {
+                  "title": "Compare over time",
+                  "question": "Why repeat an observation?",
+                  "answer": "To compare changes over time.",
+                  "link": "Explore continuity of records."
+                }
+              },
+              {
+                "topic": "history",
+                "confidence": "needs_verification",
+                "title": "날짜",
+                "question": "젖은 길만 보고 날짜를 알 수 있나요?",
+                "answer": "알 수 없어요.",
+                "link": "증거 없는 날짜를 쓰지 않아요.",
+                "en": {
+                  "title": "Date",
+                  "question": "Can a wet path reveal the date?",
+                  "answer": "No.",
+                  "link": "Do not invent dates."
+                }
+              }
+            ]
+          },
+          {
+            "id": "geography",
+            "confidence": "general_knowledge",
+            "title": "작은 서식 공간",
+            "explanation": "정원의 그늘, 흙, 수분 조건은 작은 생물의 생활에 영향을 줄 수 있어요.",
+            "question": "어떤 장소 조건을 지도에 표시할까요?",
+            "answer": "그늘, 젖은 곳, 길의 위치 등을 표시해요.",
+            "activity": "가상의 정원 지도를 만들어요.",
+            "en": {
+              "title": "Small habitats",
+              "explanation": "Shade, soil and moisture in a garden can influence small animals' lives.",
+              "question": "What local conditions could we mark on a map?",
+              "answer": "Shade, damp areas and paths.",
+              "activity": "Draw an imaginary garden map."
+            },
+            "discovery": [
+              {
+                "topic": "geography",
+                "confidence": "general_knowledge",
+                "title": "미세환경",
+                "question": "같은 정원에서도 환경이 다를까요?",
+                "answer": "그늘과 햇빛, 수분에 따라 달라질 수 있어요.",
+                "link": "작은 공간의 차이를 비교해요.",
+                "en": {
+                  "title": "Microhabitats",
+                  "question": "Can conditions differ within one garden?",
+                  "answer": "Yes, shade, sunlight and moisture can vary.",
+                  "link": "Compare small spaces."
+                }
+              },
+              {
+                "topic": "geography",
+                "confidence": "needs_verification",
+                "title": "지역",
+                "question": "어느 나라의 정원인가요?",
+                "answer": "위치 정보가 없어요.",
+                "link": "지명을 추정하지 않아요.",
+                "en": {
+                  "title": "Region",
+                  "question": "Which country is the garden in?",
+                  "answer": "No location is given.",
+                  "link": "Avoid guessing locations."
+                }
+              },
+              {
+                "topic": "geography",
+                "confidence": "needs_verification",
+                "title": "날씨",
+                "question": "길이 젖은 이유가 비인가요?",
+                "answer": "비나 물주기 등 여러 가능성이 있어요.",
+                "link": "관찰과 원인을 구분해요.",
+                "en": {
+                  "title": "Weather",
+                  "question": "Was the path wet because of rain?",
+                  "answer": "Rain or watering are possible; the cause is unknown.",
+                  "link": "Separate observation from cause."
+                }
+              }
+            ]
+          },
+          {
+            "id": "korean",
+            "confidence": "general_knowledge",
+            "title": "생물과 물건의 단위",
+            "explanation": "달팽이는 마리, 돌은 개로 세는 표현이 자연스러워요.",
+            "question": "달팽이 두 마리와 돌 다섯 개를 말해 볼까요?",
+            "answer": "달팽이 두 마리, 돌 다섯 개예요.",
+            "activity": "다른 동물과 물건의 단위를 찾아요.",
+            "en": {
+              "title": "Counters for animals and objects",
+              "explanation": "Korean naturally uses 마리 for snails and 개 for stones.",
+              "question": "How do we say two snails and five stones?",
+              "answer": "달팽이 두 마리, 돌 다섯 개.",
+              "activity": "Find counters for other animals and objects."
+            },
+            "discovery": [
+              {
+                "topic": "korean",
+                "confidence": "general_knowledge",
+                "title": "상태 표현",
+                "question": "젖은 길에서 젖은은 무엇을 설명하나요?",
+                "answer": "길의 상태를 설명해요.",
+                "link": "꾸며 주는 말을 찾아요.",
+                "en": {
+                  "title": "Description",
+                  "question": "What does 젖은 describe in 젖은 길?",
+                  "answer": "The condition of the path.",
+                  "link": "Find descriptive words."
+                }
+              },
+              {
+                "topic": "korean",
+                "confidence": "observation",
+                "title": "수량",
+                "question": "돌은 몇 개 있나요?",
+                "answer": "다섯 개예요.",
+                "link": "관찰한 수량을 말해요.",
+                "en": {
+                  "title": "Quantity",
+                  "question": "How many stones are there?",
+                  "answer": "Five.",
+                  "link": "State the observed quantity."
+                }
+              },
+              {
+                "topic": "korean",
+                "confidence": "general_knowledge",
+                "title": "사실과 추측",
+                "question": "비가 왔어요는 확인된 사실인가요?",
+                "answer": "아니요. 원래 장면에는 비가 왔다는 정보가 없어요.",
+                "link": "사실과 추측을 구분해요.",
+                "en": {
+                  "title": "Fact or guess",
+                  "question": "Is 비가 왔어요 a confirmed fact?",
+                  "answer": "No, the scene does not say it rained.",
+                  "link": "Separate fact and inference."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "validation": {
+        "complete779": true,
+        "subjects": 7,
+        "discoveries": 18,
+        "words": 6,
+        "quiz": 3
+      }
+    },
+    {
+      "jobId": "moa-batch003-3",
+      "card": {
+        "summary": "오렌지 여섯 개를 그릇 두 개에 나누어 담는 아이와 재사용 장바구니가 있어요.",
+        "en": "A child helps put six oranges into two bowls. A reusable shopping bag is nearby.",
+        "ko": "아이가 오렌지 여섯 개를 그릇 두 개에 담는 일을 도와요. 가까이에 재사용 장바구니가 있어요.",
+        "story": "Imagine preparing a snack together. You count six oranges and try putting three in each bowl. Then you try another arrangement. You can use the same shopping bag on another trip.",
+        "storyKo": "함께 간식을 준비한다고 상상해요. 오렌지 여섯 개를 세고 그릇마다 세 개씩 담아 봐요. 다른 배치도 시도해요. 다음 장보기에도 같은 장바구니를 쓸 수 있어요.",
+        "words": [
+          {
+            "en": "orange",
+            "ko": "오렌지",
+            "example": "There are six oranges."
+          },
+          {
+            "en": "bowl",
+            "ko": "그릇",
+            "example": "Put an orange in the bowl."
+          },
+          {
+            "en": "reusable",
+            "ko": "재사용할 수 있는",
+            "example": "This bag is reusable."
+          },
+          {
+            "en": "share",
+            "ko": "나누다",
+            "example": "Let's share the oranges."
+          },
+          {
+            "en": "each",
+            "ko": "각각",
+            "example": "Put three in each bowl."
+          },
+          {
+            "en": "help",
+            "ko": "돕다",
+            "example": "I can help prepare a snack."
+          }
+        ],
+        "quiz": [
+          {
+            "question": "How many oranges are there?",
+            "choices": [
+              "Two",
+              "Six",
+              "Three"
+            ],
+            "answer": 1
+          },
+          {
+            "question": "How many bowls are described?",
+            "choices": [
+              "Two",
+              "Four",
+              "Six"
+            ],
+            "answer": 0
+          },
+          {
+            "question": "If shared equally, how many oranges go in each bowl?",
+            "choices": [
+              "Two",
+              "Six",
+              "Three"
+            ],
+            "answer": 2
+          }
+        ],
+        "subjects": [
+          {
+            "id": "math",
+            "confidence": "general_knowledge",
+            "title": "여섯 개 나누기",
+            "explanation": "오렌지 6개를 그릇 2개에 똑같이 나누면 3개씩이에요. 실제 배분은 설명에 없어요.",
+            "question": "똑같이 나누면 몇 개씩일까요?",
+            "answer": "3개씩이에요.",
+            "activity": "종이 오렌지 여섯 개를 두 묶음으로 나눠요.",
+            "en": {
+              "title": "Sharing six",
+              "explanation": "Six oranges shared equally between two bowls make three per bowl. The actual distribution is unspecified.",
+              "question": "How many go in each bowl if shared equally?",
+              "answer": "Three.",
+              "activity": "Divide six paper oranges into two groups."
+            },
+            "discovery": [
+              {
+                "topic": "math",
+                "confidence": "general_knowledge",
+                "title": "다른 조합",
+                "question": "한 그릇에 2개를 담으면 다른 그릇에는?",
+                "answer": "4개예요.",
+                "link": "6을 만드는 두 수를 찾아요.",
+                "en": {
+                  "title": "Other combinations",
+                  "question": "If one bowl has two, how many are in the other?",
+                  "answer": "Four.",
+                  "link": "Find pairs that make six."
+                }
+              },
+              {
+                "topic": "math",
+                "confidence": "general_knowledge",
+                "title": "곱셈",
+                "question": "3개씩 두 묶음은 모두 몇 개?",
+                "answer": "6개예요.",
+                "link": "같은 수의 반복 덧셈을 해요.",
+                "en": {
+                  "title": "Multiplication",
+                  "question": "How many in two groups of three?",
+                  "answer": "Six.",
+                  "link": "Practice repeated addition."
+                }
+              },
+              {
+                "topic": "math",
+                "confidence": "needs_verification",
+                "title": "실제 배분",
+                "question": "실제로 3개씩 담았나요?",
+                "answer": "설명만으로는 알 수 없어요.",
+                "link": "계산 조건과 관찰을 구분해요.",
+                "en": {
+                  "title": "Actual distribution",
+                  "question": "Were there actually three in each bowl?",
+                  "answer": "The description does not say.",
+                  "link": "Distinguish assumptions from observations."
+                }
+              }
+            ]
+          },
+          {
+            "id": "science",
+            "confidence": "general_knowledge",
+            "title": "과일의 구조",
+            "explanation": "오렌지는 감귤류 과일로 껍질과 과육이 있어요. 품종과 상태에 따라 씨의 유무가 달라질 수 있어요.",
+            "question": "껍질은 어떤 역할을 할까요?",
+            "answer": "안쪽 조직을 보호하는 데 도움을 줘요.",
+            "activity": "어른과 함께 씻은 오렌지의 겉과 속을 관찰해요.",
+            "en": {
+              "title": "Fruit structure",
+              "explanation": "Oranges are citrus fruits with peel and flesh. Seeds may vary by variety and condition.",
+              "question": "What does the peel do?",
+              "answer": "It helps protect the inner tissues.",
+              "activity": "With an adult, examine the outside and inside of a washed orange."
+            },
+            "discovery": [
+              {
+                "topic": "science",
+                "confidence": "general_knowledge",
+                "title": "영양",
+                "question": "오렌지에 들어 있는 대표적인 비타민은?",
+                "answer": "비타민 C예요.",
+                "link": "과일과 영양을 연결해요.",
+                "en": {
+                  "title": "Nutrition",
+                  "question": "What vitamin are oranges known for?",
+                  "answer": "Vitamin C.",
+                  "link": "Connect fruit and nutrition."
+                }
+              },
+              {
+                "topic": "science",
+                "confidence": "general_knowledge",
+                "title": "향",
+                "question": "껍질에서 향이 나는 이유는?",
+                "answer": "향을 내는 휘발성 물질이 있기 때문이에요.",
+                "link": "식물의 향을 알아봐요.",
+                "en": {
+                  "title": "Scent",
+                  "question": "Why can orange peel smell fragrant?",
+                  "answer": "It contains volatile aromatic compounds.",
+                  "link": "Explore plant scents."
+                }
+              },
+              {
+                "topic": "science",
+                "confidence": "needs_verification",
+                "title": "씨",
+                "question": "이 오렌지에 씨가 있나요?",
+                "answer": "직접 확인해야 해요.",
+                "link": "품종과 개체 차이를 생각해요.",
+                "en": {
+                  "title": "Seeds",
+                  "question": "Do these oranges contain seeds?",
+                  "answer": "We need to inspect them.",
+                  "link": "Consider variation."
+                }
+              }
+            ]
+          },
+          {
+            "id": "social",
+            "confidence": "general_knowledge",
+            "title": "장보기와 재사용",
+            "explanation": "재사용 장바구니는 여러 번 사용할 수 있어요. 실제 환경 효과는 사용 횟수와 재료 등에 따라 달라져요.",
+            "question": "장보기에서 물건을 아끼는 방법은?",
+            "answer": "필요한 만큼 사고 사용할 수 있는 가방을 다시 써요.",
+            "activity": "가족과 필요한 물건 목록을 만들어요.",
+            "en": {
+              "title": "Shopping and reuse",
+              "explanation": "A reusable bag can be used repeatedly. Environmental benefits depend on factors such as material and frequency of reuse.",
+              "question": "How can we avoid waste when shopping?",
+              "answer": "Buy what we need and reuse a suitable bag.",
+              "activity": "Make a shopping list together."
+            },
+            "discovery": [
+              {
+                "topic": "social",
+                "confidence": "general_knowledge",
+                "title": "협력",
+                "question": "간식 준비를 어떻게 도울까요?",
+                "answer": "안전한 일을 나누어 맡아요.",
+                "link": "가족의 협력을 배워요.",
+                "en": {
+                  "title": "Cooperation",
+                  "question": "How can we help prepare a snack?",
+                  "answer": "Share safe tasks.",
+                  "link": "Learn household cooperation."
+                }
+              },
+              {
+                "topic": "social",
+                "confidence": "general_knowledge",
+                "title": "소비",
+                "question": "필요한 양을 먼저 생각하는 이유는?",
+                "answer": "음식 낭비를 줄일 수 있어요.",
+                "link": "계획적인 소비를 연습해요.",
+                "en": {
+                  "title": "Consumption",
+                  "question": "Why plan how much food we need?",
+                  "answer": "It can reduce food waste.",
+                  "link": "Practice thoughtful shopping."
+                }
+              },
+              {
+                "topic": "social",
+                "confidence": "general_knowledge",
+                "title": "위생",
+                "question": "장바구니는 어떻게 관리할까요?",
+                "answer": "재료에 맞게 청소하고 건조해요.",
+                "link": "재사용과 위생을 함께 생각해요.",
+                "en": {
+                  "title": "Hygiene",
+                  "question": "How can we care for a reusable bag?",
+                  "answer": "Clean and dry it appropriately for its material.",
+                  "link": "Connect reuse with hygiene."
+                }
+              }
+            ]
+          },
+          {
+            "id": "history",
+            "confidence": "general_knowledge",
+            "title": "과일과 교역",
+            "explanation": "사람들은 오랫동안 과일과 씨앗을 이동시키고 재배하며 교역해 왔어요. 이 오렌지의 유통 경로는 알려지지 않았어요.",
+            "question": "과일이 먼 곳에서 왔는지 확인하려면?",
+            "answer": "원산지 표시와 유통 기록을 살펴봐요.",
+            "activity": "옛 시장과 오늘날 시장의 모습을 비교해요.",
+            "en": {
+              "title": "Fruit and trade",
+              "explanation": "People have long transported, cultivated and traded fruits and seeds. These oranges' supply route is unknown.",
+              "question": "How could we check whether fruit traveled far?",
+              "answer": "Look at origin labels and supply records.",
+              "activity": "Compare historical and modern markets."
+            },
+            "discovery": [
+              {
+                "topic": "history",
+                "confidence": "general_knowledge",
+                "title": "보관",
+                "question": "냉장 기술은 과일 유통에 어떤 도움을 주나요?",
+                "answer": "적절한 조건에서 신선도를 더 오래 유지하도록 도와요.",
+                "link": "기술과 생활의 변화를 알아봐요.",
+                "en": {
+                  "title": "Storage",
+                  "question": "How can refrigeration help fruit distribution?",
+                  "answer": "Under suitable conditions it helps preserve freshness.",
+                  "link": "Explore changes in everyday technology."
+                }
+              },
+              {
+                "topic": "history",
+                "confidence": "general_knowledge",
+                "title": "시장 기록",
+                "question": "옛 시장을 어떻게 알아볼까요?",
+                "answer": "문헌, 그림, 유물 등을 조사해요.",
+                "link": "역사 자료를 살펴봐요.",
+                "en": {
+                  "title": "Market records",
+                  "question": "How can we learn about old markets?",
+                  "answer": "Study documents, pictures and artifacts.",
+                  "link": "Explore historical sources."
+                }
+              },
+              {
+                "topic": "history",
+                "confidence": "needs_verification",
+                "title": "구매 시점",
+                "question": "이 오렌지는 언제 샀나요?",
+                "answer": "구매 기록이 없어요.",
+                "link": "확인 가능한 기록을 찾아요.",
+                "en": {
+                  "title": "Purchase date",
+                  "question": "When were these oranges bought?",
+                  "answer": "No purchase record is given.",
+                  "link": "Look for verifiable records."
+                }
+              }
+            ]
+          },
+          {
+            "id": "geography",
+            "confidence": "general_knowledge",
+            "title": "과일이 자라는 곳",
+            "explanation": "오렌지 재배에는 품종에 맞는 온도와 물, 토양 조건이 중요해요. 실제 원산지는 알 수 없어요.",
+            "question": "원산지를 지도에 표시하려면 무엇이 필요할까요?",
+            "answer": "확인된 원산지 정보가 필요해요.",
+            "activity": "가상의 농장과 시장을 잇는 지도를 그려요.",
+            "en": {
+              "title": "Where fruit grows",
+              "explanation": "Orange cultivation depends on suitable temperature, water and soil for the variety. The actual origin is unknown.",
+              "question": "What do we need to mark the origin on a map?",
+              "answer": "Verified origin information.",
+              "activity": "Draw a pretend route from a farm to a market."
+            },
+            "discovery": [
+              {
+                "topic": "geography",
+                "confidence": "general_knowledge",
+                "title": "기후",
+                "question": "기온은 재배에 왜 중요할까요?",
+                "answer": "식물의 성장과 생존에 영향을 주기 때문이에요.",
+                "link": "기후와 농업을 연결해요.",
+                "en": {
+                  "title": "Climate",
+                  "question": "Why does temperature matter for crops?",
+                  "answer": "It affects growth and survival.",
+                  "link": "Connect climate and farming."
+                }
+              },
+              {
+                "topic": "geography",
+                "confidence": "general_knowledge",
+                "title": "이동 경로",
+                "question": "농장에서 시장까지 무엇이 필요할까요?",
+                "answer": "운송 수단과 연결된 길이 필요해요.",
+                "link": "생산지와 소비지를 연결해요.",
+                "en": {
+                  "title": "Transport routes",
+                  "question": "What helps fruit travel from farm to market?",
+                  "answer": "Transport and connecting routes.",
+                  "link": "Connect production and consumption."
+                }
+              },
+              {
+                "topic": "geography",
+                "confidence": "needs_verification",
+                "title": "원산지",
+                "question": "이 오렌지는 어느 나라에서 왔나요?",
+                "answer": "표시나 기록이 없어 알 수 없어요.",
+                "link": "지명을 단정하지 않아요.",
+                "en": {
+                  "title": "Origin",
+                  "question": "Which country grew these oranges?",
+                  "answer": "We need a label or record.",
+                  "link": "Avoid guessing origin."
+                }
+              }
+            ]
+          },
+          {
+            "id": "korean",
+            "confidence": "general_knowledge",
+            "title": "돕는 행동 표현",
+            "explanation": "담다, 나누다, 돕다는 행동을 나타내는 말이에요.",
+            "question": "그릇에 오렌지를 넣는 행동을 어떻게 말할까요?",
+            "answer": "그릇에 오렌지를 담아요.",
+            "activity": "장보기와 간식 준비를 순서대로 말해요.",
+            "en": {
+              "title": "Action words in Korean",
+              "explanation": "담다, 나누다 and 돕다 express actions.",
+              "question": "How can we describe putting oranges into a bowl?",
+              "answer": "그릇에 오렌지를 담아요.",
+              "activity": "Describe shopping and snack preparation in order."
+            },
+            "discovery": [
+              {
+                "topic": "korean",
+                "confidence": "general_knowledge",
+                "title": "수량 표현",
+                "question": "오렌지 6개를 우리말로 읽으면?",
+                "answer": "오렌지 여섯 개예요.",
+                "link": "고유어 수를 연습해요.",
+                "en": {
+                  "title": "Quantity words",
+                  "question": "How do we read 오렌지 6개?",
+                  "answer": "오렌지 여섯 개.",
+                  "link": "Practice native Korean numbers."
+                }
+              },
+              {
+                "topic": "korean",
+                "confidence": "general_knowledge",
+                "title": "재사용",
+                "question": "재사용은 무슨 뜻인가요?",
+                "answer": "다시 사용하는 것이에요.",
+                "link": "단어의 뜻을 풀어 말해요.",
+                "en": {
+                  "title": "Reuse",
+                  "question": "What does 재사용 mean?",
+                  "answer": "Using something again.",
+                  "link": "Explain word meanings."
+                }
+              },
+              {
+                "topic": "korean",
+                "confidence": "general_knowledge",
+                "title": "순서 표현",
+                "question": "먼저와 다음에는 언제 쓰나요?",
+                "answer": "행동의 순서를 설명할 때 써요.",
+                "link": "순서가 있는 문장을 만들어요.",
+                "en": {
+                  "title": "Sequence words",
+                  "question": "When do we use 먼저 and 다음에?",
+                  "answer": "To describe the order of actions.",
+                  "link": "Make a sequence of sentences."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "validation": {
+        "complete779": true,
+        "subjects": 7,
+        "discoveries": 18,
+        "words": 6,
+        "quiz": 3
+      }
+    },
+    {
+      "jobId": "moa-batch003-4",
+      "card": {
+        "summary": "가상의 동네 지도에 도서관, 공원, 강을 건너는 다리 두 개가 표시돼 있어요.",
+        "en": "A child looks at a paper map of an imaginary neighborhood with a library, a park and two bridges over a river.",
+        "ko": "아이가 도서관과 공원, 강을 건너는 다리 두 개가 표시된 가상의 동네 종이 지도를 봐요.",
+        "story": "Imagine planning a trip to the library using this map. You look for a crossing and compare possible routes. Since the map is imaginary, you can add a compass and make your own legend.",
+        "storyKo": "이 지도로 도서관에 갈 계획을 세운다고 상상해요. 강을 건널 곳을 찾아 가능한 길을 비교해요. 가상의 지도이므로 방향 표시와 범례도 직접 만들어 볼 수 있어요.",
+        "words": [
+          {
+            "en": "map",
+            "ko": "지도",
+            "example": "Look at the paper map."
+          },
+          {
+            "en": "library",
+            "ko": "도서관",
+            "example": "We can visit the library."
+          },
+          {
+            "en": "park",
+            "ko": "공원",
+            "example": "The map shows a park."
+          },
+          {
+            "en": "river",
+            "ko": "강",
+            "example": "Two bridges cross the river."
+          },
+          {
+            "en": "cross",
+            "ko": "건너다",
+            "example": "We can cross a bridge."
+          },
+          {
+            "en": "route",
+            "ko": "경로",
+            "example": "Choose a route on the map."
+          }
+        ],
+        "quiz": [
+          {
+            "question": "How many bridges are shown?",
+            "choices": [
+              "One",
+              "Two",
+              "Three"
+            ],
+            "answer": 1
+          },
+          {
+            "question": "Is the neighborhood real or imaginary?",
+            "choices": [
+              "Imaginary",
+              "A confirmed real city",
+              "A country"
+            ],
+            "answer": 0
+          },
+          {
+            "question": "Which place is shown on the map?",
+            "choices": [
+              "An airport",
+              "A zoo",
+              "A library"
+            ],
+            "answer": 2
+          }
+        ],
+        "subjects": [
+          {
+            "id": "math",
+            "confidence": "observation",
+            "title": "지도 속 시설 세기",
+            "explanation": "도서관 하나, 공원 하나, 다리 두 개가 언급돼요. 합하면 네 시설이에요.",
+            "question": "다리는 도서관보다 몇 개 더 많나요?",
+            "answer": "한 개 더 많아요.",
+            "activity": "시설별 기호를 그려 개수를 비교해요.",
+            "en": {
+              "title": "Counting map features",
+              "explanation": "One library, one park and two bridges are mentioned, making four facilities.",
+              "question": "How many more bridges than libraries are shown?",
+              "answer": "One.",
+              "activity": "Draw symbols and compare their counts."
+            },
+            "discovery": [
+              {
+                "topic": "math",
+                "confidence": "observation",
+                "title": "합계",
+                "question": "다리와 공원은 모두 몇 개?",
+                "answer": "3개예요.",
+                "link": "2와 1을 더해요.",
+                "en": {
+                  "title": "Total",
+                  "question": "How many bridges and parks together?",
+                  "answer": "Three.",
+                  "link": "Add two and one."
+                }
+              },
+              {
+                "topic": "math",
+                "confidence": "general_knowledge",
+                "title": "선택",
+                "question": "두 다리 중 하나를 고르는 방법은 몇 가지?",
+                "answer": "두 가지예요.",
+                "link": "선택의 수를 세어요.",
+                "en": {
+                  "title": "Choices",
+                  "question": "How many ways to choose one of two bridges?",
+                  "answer": "Two.",
+                  "link": "Count possible choices."
+                }
+              },
+              {
+                "topic": "math",
+                "confidence": "needs_verification",
+                "title": "거리",
+                "question": "어느 다리가 더 가까운가요?",
+                "answer": "지도 배치와 출발점 정보가 필요해요.",
+                "link": "거리 계산의 조건을 확인해요.",
+                "en": {
+                  "title": "Distance",
+                  "question": "Which bridge is closer?",
+                  "answer": "We need the layout and starting point.",
+                  "link": "Check conditions for measuring distance."
+                }
+              }
+            ]
+          },
+          {
+            "id": "science",
+            "confidence": "general_knowledge",
+            "title": "강과 물의 흐름",
+            "explanation": "강물은 일반적으로 중력의 영향을 받아 높은 곳에서 낮은 곳으로 흐르며 지형과 수량에 영향을 받아요.",
+            "question": "강물의 흐름에 영향을 주는 것은?",
+            "answer": "경사와 물의 양 등 여러 조건이에요.",
+            "activity": "어른과 함께 기울인 쟁반에 물을 조금 흘려 봐요.",
+            "en": {
+              "title": "Rivers and flowing water",
+              "explanation": "River water generally moves downhill under gravity, influenced by terrain and water volume.",
+              "question": "What can influence river flow?",
+              "answer": "Slope, water volume and other conditions.",
+              "activity": "With an adult, let a little water flow down a tilted tray."
+            },
+            "discovery": [
+              {
+                "topic": "science",
+                "confidence": "general_knowledge",
+                "title": "침식",
+                "question": "흐르는 물은 땅에 어떤 영향을 줄 수 있나요?",
+                "answer": "흙이나 암석을 깎거나 운반할 수 있어요.",
+                "link": "침식과 운반을 알아봐요.",
+                "en": {
+                  "title": "Erosion",
+                  "question": "What can flowing water do to land?",
+                  "answer": "It can erode and transport soil or rock.",
+                  "link": "Explore erosion and transport."
+                }
+              },
+              {
+                "topic": "science",
+                "confidence": "general_knowledge",
+                "title": "다리 구조",
+                "question": "강 위 다리는 왜 지지 구조가 필요할까요?",
+                "answer": "하중을 안전하게 전달하기 위해서예요.",
+                "link": "구조와 힘을 연결해요.",
+                "en": {
+                  "title": "Bridge structure",
+                  "question": "Why does a bridge need structural support?",
+                  "answer": "To transfer loads safely.",
+                  "link": "Connect structures and forces."
+                }
+              },
+              {
+                "topic": "science",
+                "confidence": "needs_verification",
+                "title": "흐름 방향",
+                "question": "지도 속 강은 어느 쪽으로 흐르나요?",
+                "answer": "방향과 높이 정보가 없어요.",
+                "link": "그림만으로 흐름을 단정하지 않아요.",
+                "en": {
+                  "title": "Flow direction",
+                  "question": "Which way does the mapped river flow?",
+                  "answer": "Elevation or flow information is missing.",
+                  "link": "Avoid guessing from a drawing."
+                }
+              }
+            ]
+          },
+          {
+            "id": "social",
+            "confidence": "general_knowledge",
+            "title": "동네의 공공시설",
+            "explanation": "도서관은 자료 이용과 학습을, 공원은 휴식과 여가를 지원할 수 있어요.",
+            "question": "도서관에서 지켜야 할 예절은?",
+            "answer": "이용 규칙을 지키고 다른 이용자를 배려해요.",
+            "activity": "도서관과 공원의 역할을 그림으로 비교해요.",
+            "en": {
+              "title": "Neighborhood facilities",
+              "explanation": "Libraries can support access to information and learning; parks can support recreation.",
+              "question": "How should we behave in a library?",
+              "answer": "Follow its rules and respect other visitors.",
+              "activity": "Compare the roles of libraries and parks with drawings."
+            },
+            "discovery": [
+              {
+                "topic": "social",
+                "confidence": "general_knowledge",
+                "title": "도서관",
+                "question": "책을 빌린 뒤에는 무엇을 해야 할까요?",
+                "answer": "정해진 기간에 돌려줘요.",
+                "link": "공동 자료 이용을 배워요.",
+                "en": {
+                  "title": "Library",
+                  "question": "What should we do after borrowing a book?",
+                  "answer": "Return it by the due date.",
+                  "link": "Learn shared-resource responsibility."
+                }
+              },
+              {
+                "topic": "social",
+                "confidence": "general_knowledge",
+                "title": "공원",
+                "question": "공원을 깨끗하게 쓰려면?",
+                "answer": "쓰레기를 정해진 곳에 버리고 시설을 아껴요.",
+                "link": "공공시설을 돌봐요.",
+                "en": {
+                  "title": "Park",
+                  "question": "How can we keep a park clean?",
+                  "answer": "Dispose of waste properly and care for facilities.",
+                  "link": "Care for public spaces."
+                }
+              },
+              {
+                "topic": "social",
+                "confidence": "general_knowledge",
+                "title": "이동 접근성",
+                "question": "다리가 여러 개 있으면 어떤 장점이 있을까요?",
+                "answer": "배치에 따라 이동 선택지가 늘어날 수 있어요.",
+                "link": "시설 접근성을 생각해요.",
+                "en": {
+                  "title": "Access",
+                  "question": "How might multiple bridges help?",
+                  "answer": "Depending on layout, they may offer more route options.",
+                  "link": "Think about access to services."
+                }
+              }
+            ]
+          },
+          {
+            "id": "history",
+            "confidence": "general_knowledge",
+            "title": "지도의 역사",
+            "explanation": "사람들은 오래전부터 길과 장소를 기록하기 위해 지도를 만들었어요. 제작 기술과 목적은 시대에 따라 달라졌어요.",
+            "question": "옛 지도와 현대 지도를 어떻게 비교할까요?",
+            "answer": "표현 방식, 정확도, 목적을 비교해요.",
+            "activity": "손으로 그린 지도와 디지털 지도 특징을 말해요.",
+            "en": {
+              "title": "Maps through history",
+              "explanation": "People have long made maps to record places and routes. Mapmaking methods and purposes have changed over time.",
+              "question": "How can we compare old and modern maps?",
+              "answer": "Compare representation, accuracy and purpose.",
+              "activity": "Describe hand-drawn and digital maps."
+            },
+            "discovery": [
+              {
+                "topic": "history",
+                "confidence": "general_knowledge",
+                "title": "지도 기록",
+                "question": "옛 지도는 무엇을 알려 줄 수 있나요?",
+                "answer": "당시 사람들이 기록한 장소와 공간 인식을 보여 줄 수 있어요.",
+                "link": "지도를 역사 자료로 읽어요.",
+                "en": {
+                  "title": "Map records",
+                  "question": "What can an old map tell us?",
+                  "answer": "It can show recorded places and how people understood space.",
+                  "link": "Read maps as historical evidence."
+                }
+              },
+              {
+                "topic": "history",
+                "confidence": "general_knowledge",
+                "title": "시설 변화",
+                "question": "서로 다른 시기의 동네 지도를 비교하면?",
+                "answer": "길과 시설의 변화를 확인할 수 있어요.",
+                "link": "시간에 따른 공간 변화를 살펴봐요.",
+                "en": {
+                  "title": "Changing facilities",
+                  "question": "What can maps from different periods reveal?",
+                  "answer": "Changes in roads and facilities.",
+                  "link": "Explore spatial change over time."
+                }
+              },
+              {
+                "topic": "history",
+                "confidence": "needs_verification",
+                "title": "제작 연도",
+                "question": "이 종이 지도는 언제 제작됐나요?",
+                "answer": "제작 정보가 없어요.",
+                "link": "가상 지도에 연도를 붙이지 않아요.",
+                "en": {
+                  "title": "Map date",
+                  "question": "When was this paper map made?",
+                  "answer": "No production date is given.",
+                  "link": "Do not assign an unsupported date."
+                }
+              }
+            ]
+          },
+          {
+            "id": "geography",
+            "confidence": "general_knowledge",
+            "title": "지도 읽기",
+            "explanation": "지도는 장소와 공간 관계를 나타내요. 범례와 방향, 축척이 있으면 해석에 도움이 돼요.",
+            "question": "지도 기호의 뜻을 어디서 확인할까요?",
+            "answer": "범례에서 확인해요.",
+            "activity": "가상 지도에 방향 표시와 범례를 만들어 넣어요.",
+            "en": {
+              "title": "Reading a map",
+              "explanation": "Maps represent places and spatial relationships. A legend, orientation and scale help interpretation.",
+              "question": "Where can we check the meaning of map symbols?",
+              "answer": "In the legend.",
+              "activity": "Add a compass and legend to a pretend map."
+            },
+            "discovery": [
+              {
+                "topic": "geography",
+                "confidence": "general_knowledge",
+                "title": "방향",
+                "question": "북쪽 표시가 있으면 무엇을 알 수 있나요?",
+                "answer": "다른 방향과 장소의 상대적 방향을 파악하는 데 도움이 돼요.",
+                "link": "방향을 연습해요.",
+                "en": {
+                  "title": "Direction",
+                  "question": "How does a north arrow help?",
+                  "answer": "It helps establish other directions and relative bearings.",
+                  "link": "Practice orientation."
+                }
+              },
+              {
+                "topic": "geography",
+                "confidence": "general_knowledge",
+                "title": "축척",
+                "question": "축척은 무엇을 나타내나요?",
+                "answer": "지도 거리와 실제 거리의 관계예요.",
+                "link": "지도와 실제 크기를 비교해요.",
+                "en": {
+                  "title": "Scale",
+                  "question": "What does map scale represent?",
+                  "answer": "The relationship between map and real-world distances.",
+                  "link": "Compare map and real size."
+                }
+              },
+              {
+                "topic": "geography",
+                "confidence": "needs_verification",
+                "title": "실제 도시",
+                "question": "이 지도는 어느 실제 도시인가요?",
+                "answer": "가상의 동네이며 실제 도시는 확인되지 않아요.",
+                "link": "가상 공간과 실제 공간을 구분해요.",
+                "en": {
+                  "title": "Real city",
+                  "question": "Which real city does this map show?",
+                  "answer": "It is imaginary; no real city is identified.",
+                  "link": "Distinguish fictional and real spaces."
+                }
+              }
+            ]
+          },
+          {
+            "id": "korean",
+            "confidence": "general_knowledge",
+            "title": "길 안내 표현",
+            "explanation": "건너다, 지나가다, 돌아가다는 이동을 나타내는 말이에요.",
+            "question": "다리를 이용해 강 반대편으로 가는 것을 어떻게 말할까요?",
+            "answer": "다리를 건너요라고 할 수 있어요.",
+            "activity": "가상 지도에 길을 그리고 말로 안내해요.",
+            "en": {
+              "title": "Giving directions in Korean",
+              "explanation": "건너다, 지나가다 and 돌아가다 describe movement.",
+              "question": "How can we say that we cross a bridge?",
+              "answer": "다리를 건너요.",
+              "activity": "Draw a route and explain it aloud."
+            },
+            "discovery": [
+              {
+                "topic": "korean",
+                "confidence": "general_knowledge",
+                "title": "장소 명사",
+                "question": "도서관과 공원은 어떤 종류의 말인가요?",
+                "answer": "장소를 가리키는 명사예요.",
+                "link": "장소 이름을 찾아요.",
+                "en": {
+                  "title": "Place nouns",
+                  "question": "What kind of words are 도서관 and 공원?",
+                  "answer": "Nouns naming places.",
+                  "link": "Find place nouns."
+                }
+              },
+              {
+                "topic": "korean",
+                "confidence": "general_knowledge",
+                "title": "조건 표현",
+                "question": "다리가 없다면이라는 말은?",
+                "answer": "어떤 조건을 가정하는 표현이에요.",
+                "link": "조건에 따른 문장을 만들어요.",
+                "en": {
+                  "title": "Conditional phrases",
+                  "question": "What does 다리가 없다면 express?",
+                  "answer": "A hypothetical condition: if there is no bridge.",
+                  "link": "Make conditional sentences."
+                }
+              },
+              {
+                "topic": "korean",
+                "confidence": "general_knowledge",
+                "title": "설명 순서",
+                "question": "길 안내에서 먼저, 다음에는 왜 쓰나요?",
+                "answer": "이동 순서를 분명하게 알려 주기 위해서예요.",
+                "link": "순서대로 길을 안내해요.",
+                "en": {
+                  "title": "Sequence",
+                  "question": "Why use 먼저 and 다음에 in directions?",
+                  "answer": "To make the order of steps clear.",
+                  "link": "Give directions in order."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "validation": {
+        "complete779": true,
+        "subjects": 7,
+        "discoveries": 18,
+        "words": 6,
+        "quiz": 3
+      }
+    },
+    {
+      "jobId": "moa-batch003-5",
+      "card": {
+        "summary": "아이가 나무 옆 그림자와 작은 장난감의 그림자를 비교해요. 시간과 장소는 알려지지 않았어요.",
+        "en": "A child observes a shadow beside a tree and compares it with the shadow of a small toy.",
+        "ko": "아이가 나무 옆 그림자를 관찰하고 작은 장난감의 그림자와 비교해요.",
+        "story": "Imagine placing a toy where a light can shine on it. You trace its shadow and move the light. What changes? You can describe the shape without guessing the time of day.",
+        "storyKo": "빛이 비치는 곳에 장난감을 놓는다고 상상해요. 그림자를 따라 그리고 빛의 위치를 바꿔요. 무엇이 달라질까요? 하루 중 시간을 추측하지 않고 모양을 설명할 수 있어요.",
+        "words": [
+          {
+            "en": "shadow",
+            "ko": "그림자",
+            "example": "The toy casts a shadow."
+          },
+          {
+            "en": "tree",
+            "ko": "나무",
+            "example": "A shadow lies beside a tree."
+          },
+          {
+            "en": "compare",
+            "ko": "비교하다",
+            "example": "Compare the two shadows."
+          },
+          {
+            "en": "light",
+            "ko": "빛",
+            "example": "Light can create shadows."
+          },
+          {
+            "en": "shape",
+            "ko": "모양",
+            "example": "Trace the shape of the shadow."
+          },
+          {
+            "en": "length",
+            "ko": "길이",
+            "example": "Measure the length of the shadow."
+          }
+        ],
+        "quiz": [
+          {
+            "question": "What does the child compare?",
+            "choices": [
+              "Two shadows",
+              "Two oranges",
+              "Two maps"
+            ],
+            "answer": 0
+          },
+          {
+            "question": "Do we know the time of day?",
+            "choices": [
+              "Morning",
+              "No",
+              "Evening"
+            ],
+            "answer": 1
+          },
+          {
+            "question": "What is needed to form a shadow?",
+            "choices": [
+              "Only water",
+              "Only sound",
+              "Light and something blocking it"
+            ],
+            "answer": 2
+          }
+        ],
+        "subjects": [
+          {
+            "id": "math",
+            "confidence": "general_knowledge",
+            "title": "그림자 길이 비교",
+            "explanation": "그림자의 길이는 같은 단위로 재어 비교할 수 있어요. 실제 길이는 제공되지 않았어요.",
+            "question": "두 그림자 중 더 긴 것을 어떻게 확인할까요?",
+            "answer": "같은 단위로 길이를 재어 비교해요.",
+            "activity": "종이 위 장난감 그림자를 자로 재어 기록해요.",
+            "en": {
+              "title": "Comparing shadow lengths",
+              "explanation": "Shadow lengths can be compared using the same unit. No actual measurements are given.",
+              "question": "How can we find which shadow is longer?",
+              "answer": "Measure both using the same unit.",
+              "activity": "Measure a toy shadow on paper and record it."
+            },
+            "discovery": [
+              {
+                "topic": "math",
+                "confidence": "general_knowledge",
+                "title": "가상 측정",
+                "question": "한 그림자가 8cm, 다른 그림자가 3cm라면 차이는?",
+                "answer": "5cm예요. 가상의 수치예요.",
+                "link": "같은 단위의 길이를 빼요.",
+                "en": {
+                  "title": "Example measurement",
+                  "question": "If one shadow is 8 cm and another is 3 cm, what is the difference?",
+                  "answer": "5 cm, using hypothetical measurements.",
+                  "link": "Subtract lengths in the same unit."
+                }
+              },
+              {
+                "topic": "math",
+                "confidence": "general_knowledge",
+                "title": "단위",
+                "question": "길이를 비교할 때 같은 단위를 쓰는 이유는?",
+                "answer": "직접 비교하기 쉽기 때문이에요.",
+                "link": "측정 단위를 맞춰요.",
+                "en": {
+                  "title": "Units",
+                  "question": "Why use the same unit when comparing lengths?",
+                  "answer": "It makes direct comparison easier.",
+                  "link": "Use consistent units."
+                }
+              },
+              {
+                "topic": "math",
+                "confidence": "needs_verification",
+                "title": "실제 길이",
+                "question": "나무 옆 그림자가 더 긴가요?",
+                "answer": "측정값이나 그림자 크기 정보가 없어요.",
+                "link": "관찰 정보의 한계를 확인해요.",
+                "en": {
+                  "title": "Actual length",
+                  "question": "Is the shadow beside the tree longer?",
+                  "answer": "No measurements or sizes are given.",
+                  "link": "Recognize limits of evidence."
+                }
+              }
+            ]
+          },
+          {
+            "id": "science",
+            "confidence": "general_knowledge",
+            "title": "빛과 그림자",
+            "explanation": "물체가 빛의 일부를 막으면 뒤쪽에 그림자가 생길 수 있어요. 빛의 방향과 물체의 위치에 따라 모양과 길이가 달라져요.",
+            "question": "그림자의 길이가 달라질 수 있는 이유는?",
+            "answer": "빛의 방향이나 물체와 빛의 상대적 위치가 달라지기 때문이에요.",
+            "activity": "손전등을 장난감에 비추고 각도를 바꿔 봐요. 눈에 직접 비추지 않아요.",
+            "en": {
+              "title": "Light and shadows",
+              "explanation": "A shadow can form where an object blocks some light. Its shape and length depend on the relative positions of the light and object.",
+              "question": "Why can shadow length change?",
+              "answer": "The light direction or relative positions can change.",
+              "activity": "Shine a flashlight on a toy at different angles, never into eyes."
+            },
+            "discovery": [
+              {
+                "topic": "science",
+                "confidence": "general_knowledge",
+                "title": "불투명 물체",
+                "question": "불투명한 물체는 빛을 어떻게 하나요?",
+                "answer": "빛이 통과하는 것을 크게 막아요.",
+                "link": "빛의 통과를 비교해요.",
+                "en": {
+                  "title": "Opaque objects",
+                  "question": "What does an opaque object do to light?",
+                  "answer": "It largely prevents light from passing through.",
+                  "link": "Compare light transmission."
+                }
+              },
+              {
+                "topic": "science",
+                "confidence": "general_knowledge",
+                "title": "광원 위치",
+                "question": "광원의 위치를 바꾸면?",
+                "answer": "그림자의 방향이나 크기가 달라질 수 있어요.",
+                "link": "한 조건씩 바꾸어 시험해요.",
+                "en": {
+                  "title": "Light position",
+                  "question": "What may happen if the light moves?",
+                  "answer": "Shadow direction or size may change.",
+                  "link": "Change one condition at a time."
+                }
+              },
+              {
+                "topic": "science",
+                "confidence": "needs_verification",
+                "title": "광원 확인",
+                "question": "이 그림자는 햇빛 때문에 생겼나요?",
+                "answer": "광원 정보가 없으므로 확인이 필요해요.",
+                "link": "가능성과 확인 사실을 구분해요.",
+                "en": {
+                  "title": "Light source",
+                  "question": "Were these shadows caused by sunlight?",
+                  "answer": "The light source is unspecified.",
+                  "link": "Separate possibility from evidence."
+                }
+              }
+            ]
+          },
+          {
+            "id": "social",
+            "confidence": "general_knowledge",
+            "title": "함께 관찰하는 공간",
+            "explanation": "그림자 관찰은 안전한 공간에서 다른 사람의 활동을 방해하지 않도록 할 수 있어요.",
+            "question": "함께 실험할 때 어떻게 역할을 나눌까요?",
+            "answer": "빛을 조절하는 사람과 기록하는 사람이 번갈아 해요.",
+            "activity": "실험 순서와 안전 규칙을 함께 정해요.",
+            "en": {
+              "title": "Observing together",
+              "explanation": "Shadow observations can be made in a safe space without interfering with other people's activities.",
+              "question": "How can we share experiment roles?",
+              "answer": "Take turns adjusting the light and recording results.",
+              "activity": "Agree on steps and safety rules."
+            },
+            "discovery": [
+              {
+                "topic": "social",
+                "confidence": "general_knowledge",
+                "title": "안전",
+                "question": "햇빛을 관찰할 때 태양을 직접 봐도 되나요?",
+                "answer": "아니요. 태양을 직접 바라보지 않아요.",
+                "link": "눈을 보호해요.",
+                "en": {
+                  "title": "Safety",
+                  "question": "Should we look directly at the Sun?",
+                  "answer": "No. Do not stare at the Sun.",
+                  "link": "Protect your eyes."
+                }
+              },
+              {
+                "topic": "social",
+                "confidence": "general_knowledge",
+                "title": "협업",
+                "question": "두 사람이 다른 결과를 얻으면?",
+                "answer": "조건을 비교하고 다시 관찰해요.",
+                "link": "서로의 기록을 존중해요.",
+                "en": {
+                  "title": "Cooperation",
+                  "question": "What if two people get different results?",
+                  "answer": "Compare conditions and observe again.",
+                  "link": "Respect each other's records."
+                }
+              },
+              {
+                "topic": "social",
+                "confidence": "general_knowledge",
+                "title": "공간 배려",
+                "question": "길에서 관찰할 때 무엇을 조심할까요?",
+                "answer": "통행을 막지 않고 안전한 위치를 선택해요.",
+                "link": "공간을 함께 쓰는 예절을 배워요.",
+                "en": {
+                  "title": "Shared space",
+                  "question": "What should we consider when observing near a path?",
+                  "answer": "Choose a safe spot without blocking others.",
+                  "link": "Practice shared-space etiquette."
+                }
+              }
+            ]
+          },
+          {
+            "id": "history",
+            "confidence": "general_knowledge",
+            "title": "그림자로 시간을 알아보기",
+            "explanation": "여러 역사적 사회에서는 태양 그림자의 변화를 이용한 해시계를 사용했어요. 해시계는 적절한 설치와 햇빛이 필요해요.",
+            "question": "해시계는 무엇의 변화를 이용하나요?",
+            "answer": "태양의 겉보기 위치에 따라 변하는 그림자예요.",
+            "activity": "해시계 그림을 보고 막대와 눈금의 역할을 이야기해요.",
+            "en": {
+              "title": "Telling time with shadows",
+              "explanation": "Various historical societies used sundials that rely on changing solar shadows. They need suitable setup and sunlight.",
+              "question": "What change does a sundial use?",
+              "answer": "The changing shadow as the Sun's apparent position changes.",
+              "activity": "Look at a sundial drawing and discuss its pointer and markings."
+            },
+            "discovery": [
+              {
+                "topic": "history",
+                "confidence": "general_knowledge",
+                "title": "시간 도구",
+                "question": "해시계와 현대 시계의 차이는?",
+                "answer": "해시계는 햇빛에 의존하고 현대 시계는 다른 시간 측정 원리를 사용할 수 있어요.",
+                "link": "시간 측정 기술의 변화를 알아봐요.",
+                "en": {
+                  "title": "Timekeeping tools",
+                  "question": "How do sundials differ from modern clocks?",
+                  "answer": "Sundials rely on sunlight; modern clocks may use other timing principles.",
+                  "link": "Explore changing timekeeping technology."
+                }
+              },
+              {
+                "topic": "history",
+                "confidence": "general_knowledge",
+                "title": "역사 자료",
+                "question": "옛 해시계의 사용을 어떻게 확인할까요?",
+                "answer": "남은 유물과 문헌 등을 조사해요.",
+                "link": "역사적 증거를 찾아요.",
+                "en": {
+                  "title": "Historical evidence",
+                  "question": "How can we verify historical sundial use?",
+                  "answer": "Study surviving artifacts and written records.",
+                  "link": "Look for historical evidence."
+                }
+              },
+              {
+                "topic": "history",
+                "confidence": "needs_verification",
+                "title": "관찰 시각",
+                "question": "이 장면은 몇 시인가요?",
+                "answer": "날짜, 위치, 광원, 방향 등 정보가 부족해요.",
+                "link": "그림자만으로 시간을 단정하지 않아요.",
+                "en": {
+                  "title": "Observation time",
+                  "question": "What time is this scene?",
+                  "answer": "Date, location, light source and orientation are missing.",
+                  "link": "Do not infer time from insufficient evidence."
+                }
+              }
+            ]
+          },
+          {
+            "id": "geography",
+            "confidence": "general_knowledge",
+            "title": "햇빛과 장소",
+            "explanation": "태양의 겉보기 높이와 방향은 위치, 날짜, 시각에 따라 달라져요. 이 장면의 장소는 알 수 없어요.",
+            "question": "서로 다른 장소의 태양 그림자를 비교하려면?",
+            "answer": "날짜와 시각, 위치, 측정 조건을 기록해요.",
+            "activity": "가상 지도에 관찰 지점을 표시하고 필요한 정보를 적어요.",
+            "en": {
+              "title": "Sunlight and place",
+              "explanation": "The Sun's apparent altitude and direction vary with location, date and time. The scene's location is unknown.",
+              "question": "What should we record when comparing solar shadows at different places?",
+              "answer": "Date, time, location and measurement conditions.",
+              "activity": "Mark imaginary observation sites and list needed information."
+            },
+            "discovery": [
+              {
+                "topic": "geography",
+                "confidence": "general_knowledge",
+                "title": "위도",
+                "question": "위도는 무엇을 나타내나요?",
+                "answer": "적도에서 북쪽 또는 남쪽으로 얼마나 떨어져 있는지를 각도로 나타내요.",
+                "link": "지구 위 위치를 배워요.",
+                "en": {
+                  "title": "Latitude",
+                  "question": "What does latitude describe?",
+                  "answer": "Angular distance north or south of the equator.",
+                  "link": "Learn global position."
+                }
+              },
+              {
+                "topic": "geography",
+                "confidence": "general_knowledge",
+                "title": "방향",
+                "question": "그림자의 방향을 기록하려면?",
+                "answer": "기준 방향과 관찰 조건을 함께 기록해요.",
+                "link": "방향과 위치를 연결해요.",
+                "en": {
+                  "title": "Direction",
+                  "question": "How can we record a shadow's direction?",
+                  "answer": "Record a reference direction and observation conditions.",
+                  "link": "Connect direction and position."
+                }
+              },
+              {
+                "topic": "geography",
+                "confidence": "needs_verification",
+                "title": "지역 확인",
+                "question": "이 나무는 어느 지역에 있나요?",
+                "answer": "위치 정보가 없어요.",
+                "link": "지명을 추정하지 않아요.",
+                "en": {
+                  "title": "Location check",
+                  "question": "Where is this tree located?",
+                  "answer": "No location is given.",
+                  "link": "Avoid inventing a place."
+                }
+              }
+            ]
+          },
+          {
+            "id": "korean",
+            "confidence": "general_knowledge",
+            "title": "비교하는 문장",
+            "explanation": "길다, 짧다, 비슷하다 같은 표현으로 그림자를 비교할 수 있어요. 실제 길이는 확인되지 않았어요.",
+            "question": "측정한 뒤 두 그림자를 어떻게 설명할까요?",
+            "answer": "한 그림자가 다른 그림자보다 길어요처럼 말할 수 있어요.",
+            "activity": "직접 측정한 결과를 비교 문장으로 표현해요.",
+            "en": {
+              "title": "Comparison sentences in Korean",
+              "explanation": "길다, 짧다 and 비슷하다 help describe comparisons. Actual lengths are unknown.",
+              "question": "How can we describe two shadows after measuring them?",
+              "answer": "Say 한 그림자가 다른 그림자보다 길어요 if that is what you measure.",
+              "activity": "Express actual measurements in comparison sentences."
+            },
+            "discovery": [
+              {
+                "topic": "korean",
+                "confidence": "general_knowledge",
+                "title": "비교 조사",
+                "question": "보다라는 말은 비교 문장에서 어떤 역할을 하나요?",
+                "answer": "비교의 기준을 나타내요.",
+                "link": "비교 문장을 만들어 봐요.",
+                "en": {
+                  "title": "Comparison marker",
+                  "question": "What does 보다 mark in a comparison?",
+                  "answer": "The reference for comparison.",
+                  "link": "Make comparison sentences."
+                }
+              },
+              {
+                "topic": "korean",
+                "confidence": "observation",
+                "title": "관찰 행동",
+                "question": "아이는 무엇을 비교하나요?",
+                "answer": "나무 옆 그림자와 장난감 그림자예요.",
+                "link": "장면의 사실을 말해요.",
+                "en": {
+                  "title": "Observed action",
+                  "question": "What does the child compare?",
+                  "answer": "A shadow beside a tree and a toy's shadow.",
+                  "link": "State the scene facts."
+                }
+              },
+              {
+                "topic": "korean",
+                "confidence": "general_knowledge",
+                "title": "추측 표현",
+                "question": "확실하지 않은 내용을 어떻게 말할까요?",
+                "answer": "~일 수도 있어요처럼 가능성을 표현해요.",
+                "link": "사실과 가능성을 구분해요.",
+                "en": {
+                  "title": "Uncertainty",
+                  "question": "How can we express something uncertain?",
+                  "answer": "Use a phrase such as ~일 수도 있어요.",
+                  "link": "Distinguish facts from possibilities."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "validation": {
+        "complete779": true,
+        "subjects": 7,
+        "discoveries": 18,
+        "words": 6,
+        "quiz": 3
+      }
+    }
+  ]
+}
