@@ -1,0 +1,46 @@
+# MOA 최상위 개발 지침 — EXECUTION_MAX_GATE
+사용자 재확인 2026-11-28 KST. 이 문서는 MOA 자동 학습 개발의 최상위 재개 기준이다. 기존 Golden 보존, UI 및 인앱 배포 규칙도 함께 적용한다. 과거 문서에서 Instant, Work, Dots, Sol, MCP 또는 합성 카드 실험을 최종 실행 경로로 기술한 내용은 이 문서의 조건과 충돌하는 범위에서 폐기한다.
+
+## 1. 변경 불가 최종 요구사항
+- 기존 MOA 프로젝트의 일반 ChatGPT 프로젝트 채팅과 실제 프로젝트 지침/자료를 활용한다. 일반 채팅을 Instant로 해석하거나 별도 Work 프로젝트로 바꾸지 않는다.
+- 사용자 계정에서 실제 선택 가능한 '더 깊게 생각하기' 최고 사고 수준(MAX)을 사용한다. 특정 모델 이름이나 Extra High 이용 자격은 실제 확인 없이 단정하지 않는다.
+- MOA에 등록한 사진·영상만 대상으로, 사용자 개입 없이 작업 수신 → 실제 AI 분석 → 영어 중심 한영 7과목 완성 카드 → 자동 검증 및 MOA 저장을 수행한다. 앱 종료/화면 잠금 및 재시작에도 정상 작동해야 한다.
+- 기존 Sol 동등 이상의 품질, 기존 학습카드/데이터/기능 보존.
+- 기존 구독료 외 API 추가 결제, 유료 크레딧, Work/Codex 개발 사용량 차감 없음. 일반 채팅 자체의 정상 한도는 준수. 별도 유료 실행이나 목표 변경은 사용자의 명시적 동의 없이 하지 않는다.
+- 모든 조건 동시 충족이 FINAL. 단순 파일 전송, AI 응답, 저장소 시험, 수동 붙여넣기, 낮은 사고 수준, 로컬 AI, Work/외부 API만의 성공은 최종 성공이 아니다.
+
+## 2. 재개 전 반드시 읽을 자료와 현재 실제 상태
+1. 본 문서 전체.
+2. MOA_APPFUNCTIONS_DEVELOPMENT_LEDGER_20261128.md 전체 (최신 항목 우선, 각 성공 범위 확인).
+3. MOA_WIP_CHECKPOINT_CURRENT.md 최신 머리말 및 해당 작업의 참조 원문.
+4. MOA_R791_USER_GOLDEN_LOCK_20261128.md, MOA_PERMANENT_SETTINGS_UI_GOLDEN_CONTRACT_20261128.md, MOA_PERMANENT_INAPP_UPDATE_RELEASE_GATE_20261126.md.
+5. 최신 실제 channel manifest, GitHub/Library/runtime/CI/APK/DEX/QA 산출물 확인. 이미 완료한 단계에서 이어서 개발하며 처음부터 다시 구현하지 않는다.
+
+### 동결된 증거 (2026-11-28)
+- User Golden R791 source 7753076254149895caea3eeef18f21ac70e802ea; original APK SHA256 d0c13a6e5fe73e9a0e520858a99430981c71494f8e238beb907a53af38d1815a. Golden branch/bytes 불변.
+- Active R795 beta, APK SHA256 a2825fe69f0a1e15c4ecd86106fcd91bc390d1e2dc89f28ea9ccdb031fe26486; CI 46151657859 SUCCESS, publication b188f88bcaf6f9bc5f78e9566f9be4dab302ce9c; actual exact external manifest and full APK verification PASS. Phone actual R795 read-only audit screenshot 25050.png: 174 registered (83 photo, 91 video), 46 complete, 3 partial, 125 missing, 2 legacy-only, 0 conflicts, PRODUCTION_READONLY_AUDIT_PASS. 기존 Sol 백그라운드 신호는 신규 경로 성공 증거 아님.
+- R796 exact R791 recovery SHA256 ac531c7c420880c3bad6a72a14e72b2076ad071619029561ffaf56010cc64db2; archive/moa-r796-exact-r791-recovery-20261128; not auto-published. Any future candidate >796 needs a higher-version exact recovery before installation/publishing.
+- AppFunctions v2: FULL_SCHEMA_ROUNDTRIP_PASS, writes=1, observed caller empty. Own-package system path only for full schema; external AndroidX synthetic shell claim/submit separately PASS. Not proof of official ChatGPT permission or trigger.
+- v3: REAL_INDEXEDDB_LAB_PASS, 11 assertions, real selected local photo hash and isolated synthetic registration/cards. Not production write or actual AI media analysis.
+- R795 production read-only data lookup physical PASS. No new-path production write.
+- Current-chat actual AI-generated text scene card, result commit 3853c72f3e88b35cd042d14142b5a2c602893716; 7 subjects, 18 discoveries, schema/readback PASS. User-initiated GitHub connector result only, not MOA-triggered, project MAX proof, actual media, or measured usage.
+- Reuse R793 queue/lease/revoke/idempotency, R791 validator and canonical scope, v3 storage and R795 read-only adapter. Do not repeat completed tests without concrete regression evidence.
+
+## 3. 실행 경로 우선 개발 순서 (강제)
+P0: Provider capability gate FIRST. Verify authoritative current interface explicitly permits unattended ordinary Project Chat initiation, exact project context, actual max effort selection, response callback, media handling and applicable allowance. MCP/AppFunctions alone do not grant any of these. Do not write speculative production adapters, require Plugin Creator install, or publish transport-only APK while P0 is unresolved. Record exact new evidence and blockers.
+P1: Only after P0 affirmative, one controlled nonpersonal job through the real authorized route. Establish actual model/effort/project identity and timestamped before/after usage with isolated unrelated usage, no purchased credits or API bills, and distinguish display granularity/reset from measured zero. No actual charge-risk test without explicit user approval. Never infer zero from a single unchanged rounded percentage.
+P2: Connect existing R795 actual registered scope to that execution path; begin with user-consented non-sensitive image, then video, validate 7 subjects and semantic quality vs Sol, result receipt with unique job ID and exact matching input revision. Preserve partial/complete and legacy cards. Recheck scope/consent/media bytes and coordinate existing writers before commit; no synthetic cards in production. Verify durable save/duplicate/restart.
+P3: Background screen-lock, app closure, restart, failures/retries, user OFF/revoke, usage limits and all existing features; test real phone. No unattended/usage success claimed until evidenced.
+P4: Original signer, higher-code exact recovery, CI, complete regression and in-app update gate (exact public URL and APK). Release beta only with exact scope. User approval required to promote Golden.
+
+## 4. 현재 공식 근거와 판단 (2026-11-28)
+- https://developers.openai.com/plugins/build/mcp-events — event-driven plugin callbacks documented for Work and dots, not unattended ordinary Project Chat.
+- https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits — December shared allowance announced; Instant expressly exempt, MAX not expressly exempt. Do not treat future policy as already active or assume max effort exempt.
+- https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites — eligible external app execution subject to applicable plan allowance/credits.
+- https://help.openai.com/en/articles/10169521-projects-in-chatgpt — project context is supported; project itself does not create a separate usage exemption.
+- https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt — scheduled tasks have limitations and account/plan/model usage conditions; no verified exact unattended private project MAX path.
+- https://developer.android.com/ai/appfunctions — system assistant authorization required for cross-app calls; previous actual ChatGPT permission probe negative in tested scope.
+P0 currently NOT ESTABLISHED. This is not a categorical claim that future official support is impossible. When new direct evidence exists, re-evaluate P0 before any build. No private endpoints, session-token extraction, UI scraping, privileged permission or quota circumvention, public family media hosting, or fabricated success.
+
+## 5. 모든 새 채팅의 첫 작업
+Read this file and latest evidence, state last proven gate and next unresolved gate, then perform the smallest meaningful actual next action. Do not ask user to rerun successful tests. Every development outcome must distinguish source/host/CI/physical/end-to-end/usage and include failure cause, change scope, artifacts, rollback, exact next action. No claim of running work after response. If the gate remains unsupported, explain exactly what was checked and preserve the working version. Do not present a substitute as fulfillment or quietly relax the user's goal.
