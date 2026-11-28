@@ -1,0 +1,449 @@
+{
+  "jobId": "moa-scheduled-proof-002",
+  "inputBlob": "422edf38096fd637aee3550e8e65d9de3092475a",
+  "state": "ready",
+  "executionStartedAt": "2026-11-29T00:46:53+09:00",
+  "provenance": "ChatGPT scheduled automation turn; noninteractive synthetic text scene; no manual run-now requested in this turn",
+  "executionEnvironment": "ChatGPT scheduled automation context; independent infrastructure identity UNKNOWN",
+  "model": "GPT-6.2 (self identification)",
+  "reasoningEffort": "UNKNOWN",
+  "agenticUsage": "UNKNOWN",
+  "productionImportAuthorized": false,
+  "validation": {
+    "complete779": true,
+    "subjects": 7,
+    "discoveries": 18,
+    "words": 6,
+    "quiz": 3
+  },
+  "card": {
+    "summary": "아이가 길에서 연못의 오리 두 마리를 바라봐요. 물가에는 갈대 세 포기가 있고 물에 구름이 비쳐요.",
+    "en": "A child watches two ducks on a pond from a path. Three reeds grow near the water, and clouds are reflected on the pond's surface.",
+    "ko": "아이가 길에서 연못 위의 오리 두 마리를 바라봐요. 물가에는 갈대 세 포기가 자라고 물 표면에는 구름이 비쳐요.",
+    "story": "Imagine standing on the path beside the pond. You spot two ducks and count three reeds near the water. Look at the reflection of the clouds! Are the clouds really under the water? No, the surface is reflecting light from the sky. What else might you notice if you look carefully?",
+    "storyKo": "연못 옆 길에 서 있다고 상상해요. 오리 두 마리를 발견하고 물가의 갈대 세 포기를 세어요. 물에 비친 구름을 보세요! 구름이 정말 물속에 있을까요? 아니에요. 물 표면이 하늘에서 온 빛을 반사하는 거예요. 자세히 보면 또 무엇을 발견할 수 있을까요?",
+    "words": [
+      {
+        "en": "pond",
+        "ko": "연못",
+        "example": "Two ducks are on the pond."
+      },
+      {
+        "en": "path",
+        "ko": "길",
+        "example": "We stand on the path."
+      },
+      {
+        "en": "reed",
+        "ko": "갈대",
+        "example": "Three reeds grow near the water."
+      },
+      {
+        "en": "reflection",
+        "ko": "반사된 모습",
+        "example": "I can see a reflection of the clouds."
+      },
+      {
+        "en": "surface",
+        "ko": "표면",
+        "example": "Light reflects from the water's surface."
+      },
+      {
+        "en": "watch",
+        "ko": "지켜보다",
+        "example": "Let's watch the ducks."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "How many ducks are on the pond?",
+        "choices": [
+          "One",
+          "Two",
+          "Three"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "What is reflected in the water?",
+        "choices": [
+          "Clouds",
+          "A house",
+          "A bicycle"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Where is the child watching from?",
+        "choices": [
+          "A boat",
+          "A bridge",
+          "A path"
+        ],
+        "answer": 2
+      }
+    ],
+    "subjects": [
+      {
+        "id": "math",
+        "confidence": "observation",
+        "title": "오리와 갈대 세기",
+        "explanation": "오리는 두 마리이고 갈대는 세 포기예요. 두 묶음의 개수를 더하면 다섯이에요.",
+        "question": "갈대는 오리보다 몇 개 더 많나요?",
+        "answer": "하나 더 많아요.",
+        "activity": "오리 그림 두 개와 갈대 그림 세 개를 짝지어 보세요.",
+        "en": {
+          "title": "Count ducks and reeds",
+          "explanation": "There are two ducks and three reeds. Adding the counts gives five.",
+          "question": "How many more reeds than ducks are there?",
+          "answer": "One more.",
+          "activity": "Pair two duck drawings with three reed drawings."
+        },
+        "discovery": [
+          {
+            "topic": "math",
+            "confidence": "observation",
+            "title": "덧셈",
+            "question": "2+3은 얼마인가요?",
+            "answer": "5예요.",
+            "link": "두 묶음의 개수를 합해요.",
+            "en": {
+              "title": "Addition",
+              "question": "What is two plus three?",
+              "answer": "Five.",
+              "link": "Combine the two counts."
+            }
+          },
+          {
+            "topic": "math",
+            "confidence": "general_knowledge",
+            "title": "한 마리 더",
+            "question": "오리 한 마리가 더 온다면 모두 몇 마리일까요?",
+            "answer": "세 마리예요.",
+            "link": "가상의 변화를 덧셈으로 표현해요.",
+            "en": {
+              "title": "One more duck",
+              "question": "If another duck arrived, how many would there be?",
+              "answer": "Three.",
+              "link": "Model an imagined change with addition."
+            }
+          },
+          {
+            "topic": "math",
+            "confidence": "general_knowledge",
+            "title": "짝짓기",
+            "question": "오리마다 갈대 하나를 짝지으면 갈대가 몇 개 남나요?",
+            "answer": "하나예요.",
+            "link": "일대일 대응을 연습해요.",
+            "en": {
+              "title": "Matching",
+              "question": "If each duck is paired with one reed, how many reeds remain?",
+              "answer": "One.",
+              "link": "Practice one-to-one matching."
+            }
+          }
+        ]
+      },
+      {
+        "id": "science",
+        "confidence": "general_knowledge",
+        "title": "물에 비친 하늘",
+        "explanation": "빛이 물 표면에서 반사되면 구름의 모습이 보일 수 있어요. 잔잔한 물에서는 반사된 모습이 비교적 선명할 수 있어요.",
+        "question": "구름이 물에 비친다는 것은 구름이 물속에 있다는 뜻인가요?",
+        "answer": "아니요. 하늘에서 온 빛이 물 표면에서 반사되는 거예요.",
+        "activity": "어른과 함께 얕은 물그릇에 물체가 비치는 모습을 안전하게 관찰해요.",
+        "en": {
+          "title": "The sky reflected in water",
+          "explanation": "Light reflected from water can form an image of the clouds. Calm water can produce a clearer reflection.",
+          "question": "Does a cloud reflection mean the cloud is underwater?",
+          "answer": "No. Light from the sky reflects off the surface.",
+          "activity": "With an adult, observe a reflection in a shallow bowl of water."
+        },
+        "discovery": [
+          {
+            "topic": "science",
+            "confidence": "general_knowledge",
+            "title": "물결과 반사",
+            "question": "물결이 생기면 반사된 모습은 어떻게 달라질 수 있나요?",
+            "answer": "표면의 방향이 달라져 모습이 흔들리거나 흐려질 수 있어요.",
+            "link": "잔잔한 물과 물결을 비교해요.",
+            "en": {
+              "title": "Ripples and reflections",
+              "question": "How might ripples change a reflection?",
+              "answer": "Changing surface angles can distort or blur the image.",
+              "link": "Compare still water with ripples."
+            }
+          },
+          {
+            "topic": "science",
+            "confidence": "general_knowledge",
+            "title": "오리의 발",
+            "question": "많은 오리의 물갈퀴는 어떤 일을 돕나요?",
+            "answer": "물을 밀어 헤엄치는 데 도움을 줘요.",
+            "link": "물에서 움직이는 동물의 특징을 알아봐요.",
+            "en": {
+              "title": "Duck feet",
+              "question": "How do webbed feet help many ducks?",
+              "answer": "They help push water while swimming.",
+              "link": "Explore adaptations for movement in water."
+            }
+          },
+          {
+            "topic": "science",
+            "confidence": "needs_verification",
+            "title": "갈대의 종류",
+            "question": "이 갈대의 정확한 종을 알 수 있나요?",
+            "answer": "설명만으로는 알 수 없어요. 꽃차례와 잎 등 추가 특징이 필요해요.",
+            "link": "관찰과 종 동정을 구분해요.",
+            "en": {
+              "title": "Reed identification",
+              "question": "Can we identify the exact reed species?",
+              "answer": "No. More details, such as leaves and flower heads, are needed.",
+              "link": "Distinguish observation from identification."
+            }
+          }
+        ]
+      },
+      {
+        "id": "social",
+        "confidence": "general_knowledge",
+        "title": "연못을 함께 이용하는 예절",
+        "explanation": "연못 주변에서는 다른 방문객과 야생동물을 존중하고 안내 규칙을 지키는 것이 중요해요.",
+        "question": "오리를 가까이 보고 싶을 때 어떻게 해야 할까요?",
+        "answer": "안전한 길에서 거리를 두고 관찰해요.",
+        "activity": "가족과 물가에서 지킬 약속 세 가지를 정해요.",
+        "en": {
+          "title": "Respectful pond visits",
+          "explanation": "Near a pond, respect other visitors and wildlife and follow local rules.",
+          "question": "What should you do if you want a closer look at a duck?",
+          "answer": "Watch from a safe path and keep your distance.",
+          "activity": "Make three pond-visit rules with your family."
+        },
+        "discovery": [
+          {
+            "topic": "social",
+            "confidence": "general_knowledge",
+            "title": "야생동물 먹이",
+            "question": "오리에게 아무 음식이나 주어도 될까요?",
+            "answer": "아니요. 먹이를 주지 않는 것이 좋고 현장 규칙을 지켜야 해요.",
+            "link": "동물 보호와 방문 예절을 연결해요.",
+            "en": {
+              "title": "Feeding wildlife",
+              "question": "Should we give ducks any food we have?",
+              "answer": "No. Avoid feeding wildlife and follow local rules.",
+              "link": "Connect wildlife care with visitor etiquette."
+            }
+          },
+          {
+            "topic": "social",
+            "confidence": "general_knowledge",
+            "title": "함께 쓰는 길",
+            "question": "다른 사람이 길을 지나가면 어떻게 할까요?",
+            "answer": "안전하게 공간을 내어 주어요.",
+            "link": "공공장소 배려를 연습해요.",
+            "en": {
+              "title": "Sharing paths",
+              "question": "What if someone else needs to pass?",
+              "answer": "Make room safely.",
+              "link": "Practice consideration in shared spaces."
+            }
+          },
+          {
+            "topic": "social",
+            "confidence": "needs_verification",
+            "title": "관리 주체",
+            "question": "이 연못을 누가 관리하는지 알 수 있나요?",
+            "answer": "장소 정보나 안내판이 없어 알 수 없어요.",
+            "link": "확인되지 않은 관리 주체를 추측하지 않아요.",
+            "en": {
+              "title": "Pond management",
+              "question": "Do we know who manages this pond?",
+              "answer": "No. We need location information or signs.",
+              "link": "Avoid guessing who manages a place."
+            }
+          }
+        ]
+      },
+      {
+        "id": "history",
+        "confidence": "general_knowledge",
+        "title": "연못의 변화 기록",
+        "explanation": "사람들은 그림과 글, 사진으로 물가 풍경을 기록해 왔어요. 날짜와 장소가 확인된 기록은 같은 장소의 변화를 비교하는 데 도움이 돼요.",
+        "question": "옛 연못 사진과 오늘 사진을 비교하려면 무엇을 확인해야 하나요?",
+        "answer": "같은 장소인지와 촬영 날짜를 확인해요.",
+        "activity": "가상의 옛 풍경을 그린 뒤 상상 그림이라고 표시해요.",
+        "en": {
+          "title": "Recording ponds over time",
+          "explanation": "People have recorded waterside landscapes in drawings, writing, and photographs. Records with verified dates and locations help compare changes.",
+          "question": "What should we check before comparing an old pond photo with a new one?",
+          "answer": "Check the location and the dates.",
+          "activity": "Draw an imagined older landscape and label it as imaginary."
+        },
+        "discovery": [
+          {
+            "topic": "history",
+            "confidence": "general_knowledge",
+            "title": "옛 기록 방법",
+            "question": "사진이 없던 때에는 오리를 어떻게 기록했을까요?",
+            "answer": "그림이나 글로 생김새와 행동을 남길 수 있었어요.",
+            "link": "기록 방법의 변화를 알아봐요.",
+            "en": {
+              "title": "Older recording methods",
+              "question": "How could people record ducks before photography?",
+              "answer": "They could draw or describe their appearance and behavior.",
+              "link": "Explore changes in recording methods."
+            }
+          },
+          {
+            "topic": "history",
+            "confidence": "general_knowledge",
+            "title": "시간 순서",
+            "question": "날짜가 적힌 두 기록은 어떻게 배열할까요?",
+            "answer": "먼저 기록된 것부터 나중 기록 순으로 놓을 수 있어요.",
+            "link": "시간 순서를 연습해요.",
+            "en": {
+              "title": "Chronology",
+              "question": "How can we arrange two dated records?",
+              "answer": "Place the earlier record before the later one.",
+              "link": "Practice chronological order."
+            }
+          },
+          {
+            "topic": "history",
+            "confidence": "needs_verification",
+            "title": "연못의 역사",
+            "question": "이 연못이 언제 만들어졌는지 알 수 있나요?",
+            "answer": "아니요. 자연 연못인지 인공 연못인지도 확인되지 않았어요.",
+            "link": "장소의 역사에는 근거가 필요해요.",
+            "en": {
+              "title": "Pond history",
+              "question": "Do we know when this pond formed or was built?",
+              "answer": "No. We do not even know whether it is natural or artificial.",
+              "link": "Use evidence when studying a place's history."
+            }
+          }
+        ]
+      },
+      {
+        "id": "geography",
+        "confidence": "general_knowledge",
+        "title": "물과 땅이 만나는 곳",
+        "explanation": "연못은 물이 모인 곳이고 물가는 물과 땅이 만나는 경계예요. 물가 식물과 길은 지도에서 서로 다른 특징으로 나타낼 수 있어요.",
+        "question": "아이의 위치를 지도에 표시하려면 무엇이 필요할까요?",
+        "answer": "실제 길과 연못의 위치 정보가 필요해요.",
+        "activity": "가상의 연못 지도를 그리고 길과 물가를 구분해요.",
+        "en": {
+          "title": "Where land meets water",
+          "explanation": "A pond is a body of water, and its shore is where land meets water. Paths and waterside plants can be represented as different map features.",
+          "question": "What would we need to mark the child's location on a map?",
+          "answer": "The actual locations of the path and pond.",
+          "activity": "Draw a pretend pond map and distinguish the path from the shore."
+        },
+        "discovery": [
+          {
+            "topic": "geography",
+            "confidence": "general_knowledge",
+            "title": "지도 기호",
+            "question": "연못과 길을 어떻게 다르게 표시할까요?",
+            "answer": "연못은 면으로, 길은 선으로 표시할 수 있어요.",
+            "link": "지도 표현을 배워요.",
+            "en": {
+              "title": "Map symbols",
+              "question": "How could we represent a pond and a path differently?",
+              "answer": "Use an area for the pond and a line for the path.",
+              "link": "Learn map representation."
+            }
+          },
+          {
+            "topic": "geography",
+            "confidence": "general_knowledge",
+            "title": "날씨와 기후",
+            "question": "구름이 보인다는 사실로 지역 기후를 알 수 있나요?",
+            "answer": "아니요. 기후는 장기간의 날씨 자료로 살펴봐요.",
+            "link": "한 장면과 장기 자료를 구분해요.",
+            "en": {
+              "title": "Weather and climate",
+              "question": "Can visible clouds establish a region's climate?",
+              "answer": "No. Climate is studied using long-term weather records.",
+              "link": "Distinguish a scene from long-term data."
+            }
+          },
+          {
+            "topic": "geography",
+            "confidence": "needs_verification",
+            "title": "실제 위치",
+            "question": "이 연못이 어느 나라에 있는지 알 수 있나요?",
+            "answer": "아니요. 위치 정보가 없어요.",
+            "link": "근거 없는 지명을 붙이지 않아요.",
+            "en": {
+              "title": "Actual location",
+              "question": "Do we know which country the pond is in?",
+              "answer": "No. No location was provided.",
+              "link": "Avoid inventing place names."
+            }
+          }
+        ]
+      },
+      {
+        "id": "korean",
+        "confidence": "general_knowledge",
+        "title": "마리와 포기",
+        "explanation": "동물은 '마리'로, 갈대처럼 자라는 식물은 문맥에 따라 '포기'로 셀 수 있어요. '비치다'는 물에 나타난 구름의 모습을 설명할 수 있어요.",
+        "question": "오리와 갈대의 개수를 우리말로 어떻게 말할까요?",
+        "answer": "오리 두 마리, 갈대 세 포기라고 해요.",
+        "activity": "연못, 오리, 구름을 넣어 관찰 문장을 만들어요.",
+        "en": {
+          "title": "Korean counters and descriptions",
+          "explanation": "Korean uses 마리 to count animals and can use 포기 to count individual growing plants or clumps. 비치다 can describe a reflected image.",
+          "question": "How do we say two ducks and three reeds in Korean?",
+          "answer": "오리 두 마리, 갈대 세 포기.",
+          "activity": "Make an observation sentence using the pond, ducks, and clouds."
+        },
+        "discovery": [
+          {
+            "topic": "korean",
+            "confidence": "general_knowledge",
+            "title": "동작 표현",
+            "question": "'바라보다'는 어떤 동작인가요?",
+            "answer": "어떤 대상을 향해 눈길을 두는 동작이에요.",
+            "link": "장면에 맞는 동사를 찾아요.",
+            "en": {
+              "title": "Action words",
+              "question": "What does 바라보다 mean?",
+              "answer": "To look at or watch something.",
+              "link": "Find a verb that fits the scene."
+            }
+          },
+          {
+            "topic": "korean",
+            "confidence": "observation",
+            "title": "위치 표현",
+            "question": "갈대는 어디에 자라나요?",
+            "answer": "물가에 자라요.",
+            "link": "'물가'라는 장소 표현을 연습해요.",
+            "en": {
+              "title": "Location words",
+              "question": "Where do the reeds grow?",
+              "answer": "Near the water.",
+              "link": "Practice expressions for location."
+            }
+          },
+          {
+            "topic": "korean",
+            "confidence": "general_knowledge",
+            "title": "사실과 상상",
+            "question": "'오리가 행복해 보였다'는 확인된 사실인가요?",
+            "answer": "원래 설명에는 그런 감정이 없어요. 느낌이나 해석을 나타내는 문장이에요.",
+            "link": "관찰과 해석을 구분해요.",
+            "en": {
+              "title": "Fact and imagination",
+              "question": "Is 'The ducks looked happy' an established fact?",
+              "answer": "No. It is an interpretation not given in the source.",
+              "link": "Separate observation from interpretation."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
