@@ -1,0 +1,22 @@
+{
+  "jobId": "moa-real-chat-proof-001",
+  "inputType": "synthetic_scene_text",
+  "scene": "On a rainy morning a child and an adult place three red apples and two green apples in a basket at a neighborhood market. A puddle reflects a blue umbrella. No specific location or historical date is known.",
+  "learner": "early elementary, English-first with Korean support",
+  "requirements": {
+    "subjects": [
+      "english",
+      "math",
+      "science",
+      "social",
+      "history",
+      "geography",
+      "korean"
+    ],
+    "discoveryPerNonEnglishSubject": 3,
+    "bilingual": true,
+    "distinguishObservationFromGeneralKnowledge": true
+  },
+  "scope": "synthetic-only; no personal data; no MOA production import",
+  "state": "queued"
+}
