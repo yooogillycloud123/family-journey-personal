@@ -1,0 +1,29 @@
+[
+  {
+    "version": 795,
+    "base": 791,
+    "bytes": 11070225,
+    "sha256": "a2825fe69f0a1e15c4ecd86106fcd91bc390d1e2dc89f28ea9ccdb031fe26486",
+    "blob": "bfd29460407d567ea7cba277c8cc5023f0955b69",
+    "entries": 185,
+    "dex": 27,
+    "changed": [
+      "AndroidManifest.xml",
+      "assets/web/moa-r755-inline-ai.js"
+    ],
+    "physical": "PENDING"
+  },
+  {
+    "version": 796,
+    "base": 791,
+    "bytes": 11066134,
+    "sha256": "ac531c7c420880c3bad6a72a14e72b2076ad071619029561ffaf56010cc64db2",
+    "blob": "f147af88375f2871a4db4c36de5923df5c60c7a4",
+    "entries": 185,
+    "dex": 27,
+    "changed": [
+      "AndroidManifest.xml"
+    ],
+    "physical": "PENDING"
+  }
+]

@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 791,
-  "bytes": 11065821,
-  "sha256": "d0c13a6e5fe73e9a0e520858a99430981c71494f8e238beb907a53af38d1815a",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r791.apk",
+  "versionCode": 795,
+  "bytes": 11070225,
+  "sha256": "a2825fe69f0a1e15c4ecd86106fcd91bc390d1e2dc89f28ea9ccdb031fe26486",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r795.apk",
   "published": true,
-  "notes": "R791: 설정 마지막 카드 및 펼친 내용의 하단 탭바 가림 수정. R789 기능 유지. 실기기 검증 대기."
+  "notes": "R795 베타: 실제 등록 데이터 읽기 전용 연동 준비 확인. 기존 R791 기능 유지. AI 실행 미연동; 실기기 진단 필요."
 }
