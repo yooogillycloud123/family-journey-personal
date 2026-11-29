@@ -1,0 +1,13 @@
+# MOA direct MCP gate — 2026-11-29 11:22 KST
+
+User requested actual getConnectionCapabilities raw server response and continuation of claimLearningJob / submitLearningCard / commitLearningCard using existing Site and personal plugin. No duplicate Site/plugin.
+
+## Actual inspection
+- Plugin Creator get_plugin_files succeeded for plugins_6b0b75baecc0819196375161d15901a0; version 1.0.0, USER, PRIVATE, current release pluginrel_6b0b75bc6fa08191b6c567c56df95821.
+- Actual files: .codex-plugin/plugin.json, .mcp.json, mcp.json, plugin.json. Both MCP configs use streamable-http at https://moa-direct-learning-max.yooogilly.chatgpt.site/mcp with OAuth. No .app.json file or apps field in current plugin source. This is observed configuration, not proof of the sole cause or of a specific missing app ID.
+- Searches for display name and slug returned no matching MOA entry; search is non-exhaustive. Current conversation's available actions contain none of the four requested MOA functions and no Site management or arbitrary authenticated MCP invocation action. Text @ mention did not expose a callable MOA action here. A direct HTTP probe attempt was rejected by execution environment (ClientError), so no HTTP response or authenticated MCP result obtained. Do not fabricate raw response, claim OAuth failure, or infer server down.
+- Official plugin overview https://help.openai.com/en/articles/20001256-plugins-in-chatgpt distinguishes plugin installation and underlying app connection/invocation. Actual Site app registration ID and user-authorized tool discovery remain unverified. Preserve OAuth and privacy; do not invent plugin_asdk_app ID or modify mappings without verified registration.
+- Actual GitHub moa-update-channel/android/latest.json versionCode 795 published true, SHA256 a2825fe69f0a1e15c4ecd86106fcd91bc390d1e2dc89f28ea9ccdb031fe26486. No new APK, release, media transfer, learning job, production write, or Golden modifications. Existing Sol retained; R791 Golden and R796 recovery untouched.
+
+## Next gate
+Existing Site's official ChatGPT app registration and authenticated tool exposure in normal Android project chat; invoke getConnectionCapabilities and preserve raw response. Separate manual invocation proof from unattended MAX/usage/background execution proof. Reuse existing R793 lease/dedup/revoke, R791 validator, R795 read-only adapter and local IndexedDB storage only after authorization and execution gate established. No synthetic repeat, new scheduled job, other AI engine, or new public media store. Canonical MOA_FINAL_READ_FIRST_EXECUTION_MAX_GATE_20261128.md remains in force.
