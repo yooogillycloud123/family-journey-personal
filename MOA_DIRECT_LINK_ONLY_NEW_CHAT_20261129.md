@@ -1,3 +1,7 @@
+> **2026-11-29 KST 최신 재개 지점 — Site v3 배포 완료, 일반 프로젝트 실행 권한 미확인.**
+> 동일 비공개 Site `9be7c9353754c18382f1c759c02ec7ef4d46dae1`을 v3로 게시했다. 배포 `succeeded` / `ready` / `has_mcp=true`. MCP 10/10 및 빌드 통과. 배포 `/mcp`는 미인증 요청에 OAuth 챌린지를 반환한다. Sites 연결 응답의 공식 `plugin_id`는 여전히 없고 소유 개인 플러그인은 기존 v1.0.0 한 개다. 일반 Android 프로젝트의 실제 MCP 응답은 미확인이다.
+> 별도 브랜치 `feature/moa-sol-max-result-conflict-20261129` 커밋 `7a7f1975bc3f2fb8454d9bc8e5e40987be094770`에 Sol이 먼저 저장했을 때 뒤늦은 대기 결과를 정리하는 수정과 11/11 테스트를 보관했다. R795 인앱 배포 및 R791/R796 기준은 유지한다. 공식 등록 권한 확인, 일반 프로젝트 MCP 요청 ID 확인, 앱의 즉시 MAX 실행과 사용량 확인 순서로 이어간다. [상세 개발 원장](MOA_APPFUNCTIONS_DEVELOPMENT_LEDGER_20261128.md#2026-11-29-kst--기존-site-v3-게시-및-sol-동시-저장-시-대기-결과-처리)
+
 > **2026-11-29 18:18 KST 최신 재개 지점 — 같은 Site v2 비공개 게시, 등록 ID 미반환.**
 > Sites 원격 소스와 게시본은 `44f9444364f0f8b9f708bd124cddb25961f29275`다. MCP 2026-07-28 성공 응답과 캐시 필드를 보완해 로컬 8/8 테스트 및 빌드를 통과했고, 기존 Site v2 게시가 `succeeded` / `ready` / `has_mcp=true`다. 브라우저에서 현재 OAuth 보호 리소스 메타데이터를 직접 확인했다. `mcp_connection`에 `plugin_id`가 없고 게시 후 조회한 Worker 로그에서 `POST /mcp`는 0건이다. 기존 플러그인 v1.0.0은 그대로이며 등록 앱 ID와 Android 일반 채팅의 MCP 원본 응답은 미확인이다.
 > 다음 작업은 이 배포의 Sites 등록 로그를 운영 측이 추적해 기존 Site의 등록 App/플러그인 ID를 확인하는 것이다. 조회된 근거와 배포 ID는 [개발 원장 최신 항목](MOA_APPFUNCTIONS_DEVELOPMENT_LEDGER_20261128.md#2026-11-29-1818-kst--기존-site-v2-비공개-게시와-mcp-등록-확인)에 있다. R795가 인앱 최신이며 R791/R796을 보존한다. 앱 ID 발급 또는 호출 경로의 새 증거가 생기면 Android 일반 프로젝트의 읽기 전용 호출부터 이어 간다.
