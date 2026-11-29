@@ -1,3 +1,6 @@
+> **2026-11-29 20시대 KST 최신 재개 지점 — 생성 전 중복 방지 소스 추가, 일반 Chat 직결 여전히 미검증.**
+> 기존 Site v3/개인 플러그인 v1.0.0 및 R795/R791/R796 유지. [새 preclaim guard](https://github.com/yooogillycloud123/family-journey-personal/commit/bfda39463395f8e1d8c62b9bb1f2f0997f35cfe0)는 기존 Sol/MAX 결과 충돌 브랜치에서 생성 전 등록 revision, 동의, 기존 카드 검사를 추가했다. 실제 Node SQLite 신규 5/5 PASS 및 GitHub 파일 해시 일치. 실기기 IndexedDB/모델 미연동. 현재 세션에서 공식 Sites 등록 복구 및 MOA 도구 호출 인터페이스가 노출되지 않아 실제 등록/호출 미확인. 동일 재설치/재게시/합성 생성 시험 금지. [최신 영구 원장](https://github.com/yooogillycloud123/family-journey-personal/commit/d04b65247b612a5aa38426f7121477aa40223fae)을 먼저 확인하고, 공식 실행 권한과 실제 일반 프로젝트 최고 사고 수준/무인/비용 증거 확보 후 기존 소스와 통합한다.
+
 > **2026-11-29 KST 최신 재개 지점 — Site v3 배포 완료, 일반 프로젝트 실행 권한 미확인.**
 > 동일 비공개 Site `9be7c9353754c18382f1c759c02ec7ef4d46dae1`을 v3로 게시했다. 배포 `succeeded` / `ready` / `has_mcp=true`. MCP 10/10 및 빌드 통과. 배포 `/mcp`는 미인증 요청에 OAuth 챌린지를 반환한다. Sites 연결 응답의 공식 `plugin_id`는 여전히 없고 소유 개인 플러그인은 기존 v1.0.0 한 개다. 일반 Android 프로젝트의 실제 MCP 응답은 미확인이다.
 > 별도 브랜치 `feature/moa-sol-max-result-conflict-20261129` 커밋 `7a7f1975bc3f2fb8454d9bc8e5e40987be094770`에 Sol이 먼저 저장했을 때 뒤늦은 대기 결과를 정리하는 수정과 11/11 테스트를 보관했다. R795 인앱 배포 및 R791/R796 기준은 유지한다. 공식 등록 권한 확인, 일반 프로젝트 MCP 요청 ID 확인, 앱의 즉시 MAX 실행과 사용량 확인 순서로 이어간다. [상세 개발 원장](MOA_APPFUNCTIONS_DEVELOPMENT_LEDGER_20261128.md#2026-11-29-kst--기존-site-v3-게시-및-sol-동시-저장-시-대기-결과-처리)
