@@ -17,7 +17,22 @@ export class Queue {
       const id=randomUUID();this.db.prepare("INSERT INTO jobs(id,media,scope,revision,payload,state) VALUES(?,?,1,?,?,'queued')").run(id,media,revision,body);return id});
   }
   revoke(id){this.atomic(()=>{this.db.prepare("UPDATE jobs SET scope=0,state='revoked',payload='{}',result=NULL,result_hash=NULL,lease=NULL,expires=NULL WHERE id=?").run(id)})}
-  claim(){return this.atomic(()=>{const now=this.clock();const r=this.db.prepare("SELECT * FROM jobs WHERE scope=1 AND (state='queued' OR (state='leased' AND expires<=?)) ORDER BY rowid LIMIT 1").get(now);if(!r)return null;const lease=randomUUID();this.db.prepare("UPDATE jobs SET state='leased',lease=?,expires=? WHERE id=?").run(lease,now+900000,r.id);return {id:r.id,revision:r.revision,lease,payload:JSON.parse(r.payload)}})}
+  // The eligibility callback is trusted local code only; never expose it as an MCP input.
+  claim(eligibility=()=> 'eligible') {return this.atomic(()=>{
+    const now=this.clock();
+    for (;;) {
+      const r=this.db.prepare("SELECT * FROM jobs WHERE scope=1 AND (state='queued' OR (state='leased' AND expires<=?)) ORDER BY rowid LIMIT 1").get(now);
+      if(!r)return null;
+      const verdict=eligibility({id:r.id,media:r.media,revision:r.revision});
+      if(verdict==='revoked'||verdict==='superseded') {
+        this.db.prepare("UPDATE jobs SET scope=?,state=?,payload='{}',result=NULL,result_hash=NULL,lease=NULL,expires=NULL WHERE id=?").run(verdict==='revoked'?0:1,verdict,r.id);
+        continue;
+      }
+      if(verdict!=='eligible')throw Error('invalid claim eligibility');
+      const lease=randomUUID();this.db.prepare("UPDATE jobs SET state='leased',lease=?,expires=? WHERE id=?").run(lease,now+900000,r.id);
+      return {id:r.id,revision:r.revision,lease,payload:JSON.parse(r.payload)};
+    }
+  })}
   submit({id,revision,lease,card}){
     const data=JSON.stringify(card);if(!data||Buffer.byteLength(data)>262144||!complete779(card))throw Error('R791 complete-card validation failed');const hash=digest(data);
     return this.atomic(()=>{const r=this.db.prepare('SELECT * FROM jobs WHERE id=?').get(id);if(!r||r.scope!==1||r.revision!==revision)throw Error('scope or revision changed');if(r.state==='ready'||r.state==='acked'){if(r.result_hash===hash&&r.lease===lease)return {id,status:r.state};throw Error('different completed result')}

@@ -17,6 +17,16 @@ export class ScopeAdapter {
  snapshot(){if(this.consent()!==true)throw Error('consent disabled');return normalize783(this.readScope());}
  // A real native adapter must verify the actual media bytes and registration revision too.
  register(key){const row=this.snapshot().get(key);if(!row)throw Error('not curated');if(this.cards.read(key))throw Error('existing card protected');return this.queue.register({media:this.opaque(key),revision:revisionOf(row),payload:{fixture:true,scene:'synthetic apple only'},curated:true,consent:true});}
+ // Model-facing claim must route through this local gate, not Queue.claim directly.
+ claim(){
+   this.snapshot();
+   return this.queue.claim(r=>{
+     const entry=[...this.snapshot()].find(([key])=>this.opaque(key)===r.media);
+     if(!entry||revisionOf(entry[1])!==r.revision)return 'revoked';
+     if(this.cards.read(entry[0]))return 'superseded';
+     return 'eligible';
+   });
+ }
  consume({afterWrite=()=>{}}={}){const result=[];for(const r of this.queue.pendingResults()){
    const rows=this.snapshot();const entry=[...rows].find(([key])=>this.opaque(key)===r.media);
    if(!entry||revisionOf(entry[1])!==r.revision){this.queue.revoke(r.id);result.push('REVOKED_SCOPE');continue;}
