@@ -1,0 +1,81 @@
+{
+  "scope": "actual relay core V8 unit assertions; fake device, no physical phone, no cloud runtime, no actual AI",
+  "tests": [
+    {
+      "name": "unpaired device fails closed",
+      "pass": true
+    },
+    {
+      "name": "consent required before RPC",
+      "pass": true
+    },
+    {
+      "name": "second device rejected",
+      "pass": true
+    },
+    {
+      "name": "invalid provider rejected",
+      "pass": true
+    },
+    {
+      "name": "arbitrary tool rejected",
+      "pass": true
+    },
+    {
+      "name": "invalid claim fields rejected",
+      "pass": true
+    },
+    {
+      "name": "one in-flight RPC",
+      "pass": true
+    },
+    {
+      "name": "wrong provider reply ignored",
+      "pass": true
+    },
+    {
+      "name": "wrong socket reply ignored",
+      "pass": true
+    },
+    {
+      "name": "wrong correlation ignored",
+      "pass": true
+    },
+    {
+      "name": "claim no-consent result rejected",
+      "pass": true
+    },
+    {
+      "name": "valid claim passed through unchanged",
+      "pass": true
+    },
+    {
+      "name": "staged submit does not claim write",
+      "pass": true
+    },
+    {
+      "name": "false commit cannot pass",
+      "pass": true
+    },
+    {
+      "name": "receipt correlation required",
+      "pass": true
+    },
+    {
+      "name": "valid correlated device commit receipt",
+      "pass": true
+    },
+    {
+      "name": "timeout clears pending and ignores late reply",
+      "pass": true
+    },
+    {
+      "name": "disconnect fails pending",
+      "pass": true
+    },
+    {
+      "name": "duplicate reply rejected",
+      "pass": true
+    }
+  ]
+}
