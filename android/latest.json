@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 795,
-  "bytes": 11070225,
-  "sha256": "a2825fe69f0a1e15c4ecd86106fcd91bc390d1e2dc89f28ea9ccdb031fe26486",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r795.apk",
+  "versionCode": 797,
+  "bytes": 11102685,
+  "sha256": "5af4e2a17b11644a732e9f21d7570640a6bb28e1c75bd8a4daec177509f96cfa",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r797.apk",
   "published": true,
-  "notes": "R795 베타: 실제 등록 데이터 읽기 전용 연동 준비 확인. 기존 R791 기능 유지. AI 실행 미연동; 실기기 진단 필요."
+  "notes": "R797 실기기 시험 베타: Sol 유지, 외부 AI 선택 및 승인 사진 1장 MCP 연결. 자동 학습 및 실제 저장 미검증."
 }

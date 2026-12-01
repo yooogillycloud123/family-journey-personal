@@ -1,0 +1,24 @@
+[
+  {
+    "versionCode": 797,
+    "sha256": "5af4e2a17b11644a732e9f21d7570640a6bb28e1c75bd8a4daec177509f96cfa",
+    "bytes": 11102685,
+    "changedEntries": [
+      "AndroidManifest.xml",
+      "assets/web/moa-r755-inline-ai.js",
+      "classes27.dex"
+    ],
+    "unchangedEntries": 182,
+    "physicalVerified": false
+  },
+  {
+    "versionCode": 798,
+    "sha256": "c55f0ef78205eed627dd025146ac1867fda4deec84ce1068d9222dd19bc2d0ee",
+    "bytes": 11065821,
+    "changedEntries": [
+      "AndroidManifest.xml"
+    ],
+    "unchangedEntries": 184,
+    "physicalVerified": false
+  }
+]
