@@ -1,0 +1,41 @@
+{
+  "scope": "pure media wire-encoder unit tests, placeholder bytes; no actual image decoding or model analysis",
+  "tests": [
+    {
+      "name": "photo image content not text-only",
+      "pass": true
+    },
+    {
+      "name": "invalid image rejected",
+      "pass": true
+    },
+    {
+      "name": "missing original hash rejected",
+      "pass": true
+    },
+    {
+      "name": "consent rejected",
+      "pass": true
+    },
+    {
+      "name": "video frame representation explicitly limited",
+      "pass": true
+    },
+    {
+      "name": "unordered timestamps rejected",
+      "pass": true
+    },
+    {
+      "name": "unexpected error data not emitted",
+      "pass": true
+    },
+    {
+      "name": "submit reply doesn't leak extra data",
+      "pass": true
+    },
+    {
+      "name": "oversized images rejected",
+      "pass": true
+    }
+  ]
+}
