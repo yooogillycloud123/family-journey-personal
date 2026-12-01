@@ -1,0 +1,26 @@
+version 1.0.1 (1)  commit 4ca8ef4242294ada2d253bcf5090bcc889388955
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=MOA Collector, O=Claude tool
+Signer #1 certificate SHA-256 digest: 9650c856c562eae8780f915e3cb93b6b868cb3f93b2ca15766053f1e5adabf98
+Signer #1 certificate SHA-1 digest: 8a2b830c7cf5df03a9873fc918ff64ad3a5193da
+Signer #1 certificate MD5 digest: 98c2c3715eeab96d8adf12020bc44d70
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: 2d9de7e94496d7447eb4fccc9d27444fceb642aec8393ee82ebd31be4bfe2413
+Signer #1 public key SHA-1 digest: cb66c6875a3a23cbdd07e65eae7394101683dd43
+Signer #1 public key MD5 digest: 1d2895b5f2ec124f684d8db59eac58ce
+package: name='com.juhyeon.moacollector' versionCode='1' versionName='1.0.1' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+targetSdkVersion:'34'
+uses-permission: name='android.permission.MANAGE_EXTERNAL_STORAGE'
+uses-permission: name='android.permission.READ_EXTERNAL_STORAGE' maxSdkVersion='32'
+uses-permission: name='android.permission.WRITE_EXTERNAL_STORAGE' maxSdkVersion='29'
+application-label:'모아 수집기'
+launchable-activity: name='com.juhyeon.moacollector.CollectorActivity'  label='' icon=''
+96cd5a2b20cebb3c88d0d4844063343a7f06c2d9c6d784e176f2e4d00063999a  moa-collector.apk
