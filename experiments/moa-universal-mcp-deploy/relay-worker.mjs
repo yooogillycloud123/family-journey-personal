@@ -2,6 +2,8 @@ function connectionPolicyStatus(provider){return {accountPlan:'unknown',accountP
 // Independent fixed-header auth transport for MOA. No device or inference is wired here.
 // Compatible with stateless MCP Streamable HTTP (2025 protocol revisions).
 import {RelayCore,argsOK} from "./relay-core.mjs";
+import {encodeModelReply} from "./relay-media.mjs";
+import {complete779} from "./r791-validator.mjs";
 const enc = new TextEncoder();
 const enabled = env => env.MOA_RELAY_ENABLED === "true" && !!env.MOA_RELAY;
 const stub = env => env.MOA_RELAY.get(env.MOA_RELAY.idFromName("owner-device-v1"));
@@ -69,9 +71,10 @@ export default {async fetch(req,env){
     case 'tools/call':{
       if(msg.params?.name!==tool.name){
         if(!relayTools.some(t=>t.name===msg.params?.name))return err(-32602,'Unknown or not enabled tool');
+        if(msg.params.name==="submitLearningCard"&&!complete779(msg.params.arguments?.card))return ok({isError:true,content:[{type:"text",text:"R791_SCHEMA_REJECTED"}],structuredContent:{status:"error",code:"R791_SCHEMA_REJECTED"}});
         const result=await relayCall(env,provider,msg.params.name,msg.params.arguments??{});
         // A result from the device is not proof of automatic model invocation.
-        return ok({isError:result.status==="error",content:[{type:"text",text:JSON.stringify(result)}],structuredContent:result});
+        return ok(encodeModelReply(msg.params.name,result));
       }
       const a=msg.params.arguments??{};
       if(!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).length)return err(-32602,'Invalid arguments');
