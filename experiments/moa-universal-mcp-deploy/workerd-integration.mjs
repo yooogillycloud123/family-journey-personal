@@ -45,15 +45,15 @@ try{
  await verify("existing Claude initialize/status preserved",async()=>{
   assert.equal((await rpc("initialize",{protocolVersion:"2025-06-18"})).body.result.protocolVersion,"2025-06-18");
   const s=await status();assert.equal(s.authenticated,true);assert.equal(s.providerCredential,"claude");assert.equal(s.deviceConnected,false);
-  assert.deepEqual(await names(),["getConnectionCapabilities"]);
+  assert.deepEqual(await names(),["getConnectionCapabilities","claimLearningJob","submitLearningCard","commitLearningCard"]);
  });
- await verify("offline device fails closed",async()=>checkErr(await tool("claimLearningJob"),"DEVICE_NOT_READY"));
+ await verify("stable learning tool discovery before device connects; offline RPC fails closed",async()=>{assert.deepEqual(await names(),["getConnectionCapabilities","claimLearningJob","submitLearningCard","commitLearningCard"]);checkErr(await tool("claimLearningJob"),"DEVICE_NOT_READY");});
  await verify("wrong device header cannot upgrade",async()=>await assert.rejects(connect(claude),/403/));
  let q;
  await verify("real WebSocket upgrade and consent handshake",async()=>{
   ({sock:ws,q}=await connect(device));await message(q,"helloRequired");
   assert.equal((await status()).deviceConnected,true);
-  assert.deepEqual(await names(),["getConnectionCapabilities"]);
+  assert.deepEqual(await names(),["getConnectionCapabilities","claimLearningJob","submitLearningCard","commitLearningCard"]);
   ws.send(JSON.stringify({type:"hello",protocol:1,localAdapterReady:true,consent:true}));
   await message(q,"helloAccepted");
   assert.equal((await status()).deviceAdapterReady,true);
@@ -97,7 +97,17 @@ try{
  });
  await verify("disconnect during RPC fails closed",async()=>{
   const p=tool("claimLearningJob");await message(q,"rpc");ws.close();checkErr(await p,"DEVICE_DISCONNECTED");
-  ws=null;assert.deepEqual(await names(),["getConnectionCapabilities"]);
+  ws=null;assert.deepEqual(await names(),["getConnectionCapabilities","claimLearningJob","submitLearningCard","commitLearningCard"]);checkErr(await tool("claimLearningJob"),"DEVICE_NOT_READY");
+ });
+ await verify("disabled relay exposes only status and blocks learning RPC",async()=>{
+  const m=new Miniflare({modules:true,scriptPath:"relay-worker.mjs",compatibilityDate:"2025-11-25",host:"127.0.0.1",port:0,bindings:{MOA_RELAY_ENABLED:"false",MOA_CLAUDE_KEY:claude,MOA_CHATGPT_KEY:chatgpt,MOA_DEVICE_KEY:device},durableObjects:{MOA_RELAY:{className:"MoaDeviceRelay",useSQLite:true}}});
+  try{
+    const u=await m.ready;
+    const f=async(method,params)=>{const q=await fetch(new URL("/mcp",u),{method:"POST",headers:{"content-type":"application/json","x-api-key":claude},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});return q.json()};
+    assert.deepEqual((await f("tools/list",{})).result.tools.map(t=>t.name),["getConnectionCapabilities"]);
+    assert.equal((await f("tools/call",{name:"claimLearningJob",arguments:{}})).result.structuredContent.code,"RELAY_DISABLED");
+    assert.equal((await fetch(new URL("/device",u),{headers:{"x-api-key":device}})).status,503);
+  }finally{await m.dispose()}
  });
  console.log(JSON.stringify({scope:"real local workerd HTTP and WebSocket; emulated device only, no Android, actual AI, storage write, or production deployment",pass:tests.length,total:tests.length,tests}));
 }catch(e){console.error(e);process.exitCode=1}finally{if(ws)ws.terminate();await mf.dispose()}
