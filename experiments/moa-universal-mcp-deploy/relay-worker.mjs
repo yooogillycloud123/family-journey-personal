@@ -18,6 +18,14 @@ const relayTools=[
 async function getRelayStatus(env){if(!enabled(env))return {connected:false,ready:false};try{const r=await stub(env).fetch("https://moa.internal/status");if(!r.ok)return {connected:false,ready:false};return await r.json()}catch{return {connected:false,ready:false}}}
 async function relayCall(env,provider,method,args){if(!enabled(env))return {status:"error",code:"RELAY_DISABLED"};if(!argsOK(method,args))return {status:"error",code:"INVALID_REQUEST"};try{const r=await stub(env).fetch("https://moa.internal/rpc",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({provider,method,args})});if(!r.ok)return {status:"error",code:"RELAY_UNAVAILABLE"};return await r.json()}catch{return {status:"error",code:"RELAY_UNAVAILABLE"}}}
 async function keyFingerprint(key){return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(key)))).map(x=>x.toString(16).padStart(2,"0")).join("")}
+// Device key verifier is a SHA-256 digest of a freshly generated 256-bit random key.
+// An explicitly configured device Secret takes precedence; malformed configured keys fail closed.
+async function deviceFingerprint(env){
+  if(env.MOA_DEVICE_KEY!==undefined){
+    return typeof env.MOA_DEVICE_KEY==="string"&&env.MOA_DEVICE_KEY.length>=43&&env.MOA_DEVICE_KEY.length<=256?await keyFingerprint(env.MOA_DEVICE_KEY):null;
+  }
+  return typeof env.MOA_DEVICE_KEY_SHA256==="string"&&/^[a-f0-9]{64}$/.test(env.MOA_DEVICE_KEY_SHA256)?env.MOA_DEVICE_KEY_SHA256:null;
+}
 const versions = new Set(['2025-11-25','2025-06-18','2025-03-26']);
 const tool = {name:'getConnectionCapabilities',description:'Read the authenticated transport status. No device data or inference is accessed.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false}};
 const headers = {'cache-control':'no-store','x-content-type-options':'nosniff'};
@@ -29,18 +37,20 @@ async function same(a,b){
 async function identity(req,env){
   const key=req.headers.get('x-api-key')||'';
   if(key.length<43||key.length>256)return null;
-  const entries=[['claude',env.MOA_CLAUDE_KEY],['chatgpt',env.MOA_CHATGPT_KEY],['device',env.MOA_DEVICE_KEY]].filter(([,v])=>typeof v==='string'&&v.length>=43&&v.length<=256);
+  const entries=[['claude',env.MOA_CLAUDE_KEY],['chatgpt',env.MOA_CHATGPT_KEY]].filter(([,v])=>typeof v==='string'&&v.length>=43&&v.length<=256);
   const matches=[];for(const [name,secret] of entries)if(await same(key,secret))matches.push(name);
-  return matches.length===1?matches[0]:null; // duplicated secrets fail closed
+  const fp=await deviceFingerprint(env);
+  if(fp&&await same(await keyFingerprint(key),fp))matches.push("device");
+  return matches.length===1?matches[0]:null; // duplicated credentials fail closed
 }
 export default {async fetch(req,env){
   const url=new URL(req.url);
-  if(url.pathname==='/health'&&req.method==='GET')return response({status:'running',deviceConnected:false,modelExecutionVerified:false});
+  if(url.pathname==='/health'&&req.method==='GET')return response({status:'running',serverVersion:'0.4.2',relayConfigured:enabled(env),modelExecutionVerified:false});
   if(url.pathname==="/device"){
     if(!enabled(env))return response({error:"RELAY_DISABLED"},503);
     if(req.headers.get("origin")||req.method!=="GET"||req.headers.get("upgrade")?.toLowerCase()!=="websocket")return response({error:"DEVICE_WEBSOCKET_REQUIRED"},400);
     if(await identity(req,env)!=="device")return response({error:"AUTH_REQUIRED"},403);
-    return stub(env).fetch(new Request("https://moa.internal/attach",{headers:{"Upgrade":"websocket","x-device-fingerprint":await keyFingerprint(env.MOA_DEVICE_KEY)}}));
+    return stub(env).fetch(new Request("https://moa.internal/attach",{headers:{"Upgrade":"websocket","x-device-fingerprint":await deviceFingerprint(env)}}));
   }
   if(url.pathname!=='/mcp')return response({error:'NOT_FOUND'},404);
   const origin=req.headers.get('origin');
@@ -65,7 +75,7 @@ export default {async fetch(req,env){
   if(!Object.hasOwn(msg,'id'))return response(null,202);
   if(!validId)return err(-32600,'Invalid Request');
   switch(msg.method){
-    case 'initialize':return ok({protocolVersion:versions.has(msg.params?.protocolVersion)?msg.params.protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'moa-universal-mcp-auth',version:'0.4.1'}});
+    case 'initialize':return ok({protocolVersion:versions.has(msg.params?.protocolVersion)?msg.params.protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'moa-universal-mcp-auth',version:'0.4.2'}});
     case 'ping':return ok({});
     case 'tools/list':return ok({tools:enabled(env)?[tool,...relayTools]:[tool]}); // stable discovery; actual RPC still requires the authorized ready device
     case 'tools/call':{
@@ -103,8 +113,7 @@ export class MoaDeviceRelay {
   async validSocket(){
     const ws=this.core.device;
     if(!ws)return false;
-    let current=null;
-    if(typeof this.env.MOA_DEVICE_KEY==="string"&&this.env.MOA_DEVICE_KEY.length>=43)current=await keyFingerprint(this.env.MOA_DEVICE_KEY);
+    const current=await deviceFingerprint(this.env);
     let attachment=null;try{attachment=ws.deserializeAttachment()}catch{}
     // Rotated/revoked key invalidates the previous socket. Never persist the raw secret.
     if(!current||attachment?.fingerprint!==current){this.core.detach(ws);try{ws.close(1008,"reauth required")}catch{}return false}
@@ -116,7 +125,7 @@ export class MoaDeviceRelay {
       if(req.headers.get("upgrade")?.toLowerCase()!=="websocket")return response({error:"UPGRADE_REQUIRED"},400);
       if(await this.validSocket())return response({error:"DEVICE_ALREADY_CONNECTED"},409);
       const fingerprint=req.headers.get("x-device-fingerprint");
-      if(!fingerprint||typeof this.env.MOA_DEVICE_KEY!=="string"||fingerprint!==await keyFingerprint(this.env.MOA_DEVICE_KEY))return response({error:"AUTH_REQUIRED"},403);
+      if(!fingerprint||fingerprint!==await deviceFingerprint(this.env))return response({error:"AUTH_REQUIRED"},403);
       const [client,server]=Object.values(new WebSocketPair());
       if(!this.core.attach(server))return response({error:"DEVICE_ALREADY_CONNECTED"},409);
       try{this.state.acceptWebSocket(server);server.serializeAttachment({fingerprint});server.send(JSON.stringify({type:"helloRequired",protocol:1}));}
