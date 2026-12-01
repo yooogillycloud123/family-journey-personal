@@ -65,9 +65,9 @@ export default {async fetch(req,env){
   if(!Object.hasOwn(msg,'id'))return response(null,202);
   if(!validId)return err(-32600,'Invalid Request');
   switch(msg.method){
-    case 'initialize':return ok({protocolVersion:versions.has(msg.params?.protocolVersion)?msg.params.protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'moa-universal-mcp-auth',version:'0.3.0'}});
+    case 'initialize':return ok({protocolVersion:versions.has(msg.params?.protocolVersion)?msg.params.protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'moa-universal-mcp-auth',version:'0.4.1'}});
     case 'ping':return ok({});
-    case 'tools/list':{const s=await getRelayStatus(env);return ok({tools:s.ready?[tool,...relayTools]:[tool]});}
+    case 'tools/list':return ok({tools:enabled(env)?[tool,...relayTools]:[tool]}); // stable discovery; actual RPC still requires the authorized ready device
     case 'tools/call':{
       if(msg.params?.name!==tool.name){
         if(!relayTools.some(t=>t.name===msg.params?.name))return err(-32602,'Unknown or not enabled tool');
