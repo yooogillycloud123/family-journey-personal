@@ -1,4 +1,18 @@
 name = "moa-universal-mcp-auth"
-main = "worker.mjs"
+main = "relay-worker.mjs"
 compatibility_date = "2026-12-01"
 workers_dev = true
+keep_vars = true
+
+[vars]
+MOA_RELAY_ENABLED = "true"
+# Public verifier of a 256-bit random device credential; never put raw keys in this file.
+MOA_DEVICE_KEY_SHA256 = "9cad8f6d58a79b83097779e35166340252c2369d1015cccd1d7e566a7768ac8a"
+
+[[durable_objects.bindings]]
+name = "MOA_RELAY"
+class_name = "MoaDeviceRelay"
+
+[[migrations]]
+tag = "device-relay-v1"
+new_sqlite_classes = ["MoaDeviceRelay"]
