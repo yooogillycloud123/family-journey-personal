@@ -1,0 +1,30 @@
+name: MOA R9 relay real workerd integration
+on:
+  pull_request:
+    branches: [feature/moa-device-relay-20261201]
+    paths: ['experiments/moa-universal-mcp-deploy/**','.github/workflows/moa-r9-relay-workerd.yml']
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test actual Workers runtime locally, no account or deployment
+        working-directory: experiments/moa-universal-mcp-deploy
+        shell: bash
+        run: |
+          set -euxo pipefail
+          npm install --no-save --no-package-lock miniflare@4 ws@8
+          mkdir -p /tmp/moa-relay-evidence
+          npm ls miniflare ws workerd --all | tee /tmp/moa-relay-evidence/runtime-versions.txt
+          node workerd-integration.mjs 2>&1 | tee /tmp/moa-relay-evidence/integration.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: moa-r9-workerd-integration
+          path: /tmp/moa-relay-evidence
