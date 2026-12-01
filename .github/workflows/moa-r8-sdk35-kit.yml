@@ -3,6 +3,9 @@ on:
   push:
     branches: [feature/moa-r8-sdk35-integration-20261202]
     paths: ['.github/workflows/moa-r8-sdk35-kit.yml']
+  pull_request:
+    branches: [feature/moa-r789-study-immediate-uniform-20261128]
+    paths: ['.github/workflows/moa-r8-sdk35-kit.yml']
   workflow_dispatch:
 permissions:
   contents: read
