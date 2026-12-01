@@ -8,7 +8,7 @@ const claude=key(),chatgpt=key(),device=key(),bad=key();
 const mf=new Miniflare({
  modules:true,scriptPath:"relay-worker.mjs",compatibilityDate:"2025-11-25",
  host:"127.0.0.1",port:0,
- bindings:{MOA_RELAY_ENABLED:"true",MOA_CLAUDE_KEY:claude,MOA_CHATGPT_KEY:chatgpt,MOA_DEVICE_KEY:device},
+ bindings:{MOA_RELAY_ENABLED:"true",MOA_CLAUDE_KEY:claude,MOA_CHATGPT_KEY:chatgpt,MOA_DEVICE_KEY_SHA256:createHash("sha256").update(device).digest("hex")},
  durableObjects:{MOA_RELAY:{className:"MoaDeviceRelay",useSQLite:true}},
 });
 const tests=[];let ws=null;let base;
@@ -35,7 +35,7 @@ const reply=(req,result)=>ws.send(JSON.stringify({type:"reply",id:req.id,provide
 const checkErr=(r,code)=>{assert.equal(r.body.result.isError,true);assert.equal(r.body.result.structuredContent.code,code)};
 try{
  base=await mf.ready;
- await verify("real workerd HTTP health",async()=>assert.equal((await (await req("/health")).json()).status,"running"));
+ await verify("real workerd HTTP health and exact server version",async()=>{const h=await (await req("/health")).json();assert.equal(h.status,"running");assert.equal(h.serverVersion,"0.4.2");assert.equal(h.relayConfigured,true)});
  await verify("MCP credential separation",async()=>{
   assert.equal((await rpc("tools/list",{},bad)).status,403);
   assert.equal((await rpc("tools/list",{},device)).status,403);
@@ -48,7 +48,7 @@ try{
   assert.deepEqual(await names(),["getConnectionCapabilities","claimLearningJob","submitLearningCard","commitLearningCard"]);
  });
  await verify("stable learning tool discovery before device connects; offline RPC fails closed",async()=>{assert.deepEqual(await names(),["getConnectionCapabilities","claimLearningJob","submitLearningCard","commitLearningCard"]);checkErr(await tool("claimLearningJob"),"DEVICE_NOT_READY");});
- await verify("wrong device header cannot upgrade",async()=>await assert.rejects(connect(claude),/403/));
+ await verify("wrong device header and public verifier cannot upgrade",async()=>{await assert.rejects(connect(claude),/403/);await assert.rejects(connect(createHash("sha256").update(device).digest("hex")),/403/);await assert.rejects(connect(bad),/403/)});
  let q;
  await verify("real WebSocket upgrade and consent handshake",async()=>{
   ({sock:ws,q}=await connect(device));await message(q,"helloRequired");
