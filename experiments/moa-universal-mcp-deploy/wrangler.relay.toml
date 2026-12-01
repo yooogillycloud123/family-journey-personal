@@ -1,0 +1,16 @@
+name = "moa-universal-mcp-auth"
+main = "relay-worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Development candidate only; never deploy automatically.
+[vars]
+MOA_RELAY_ENABLED = "false"
+
+[[durable_objects.bindings]]
+name = "MOA_RELAY"
+class_name = "MoaDeviceRelay"
+
+[[migrations]]
+tag = "device-relay-v1"
+new_sqlite_classes = ["MoaDeviceRelay"]
