@@ -1,0 +1,103 @@
+// Real workerd local integration: no model, phone, personal data or remote deployment.
+import { Miniflare } from "miniflare";
+import WebSocket from "ws";
+import assert from "node:assert/strict";
+import { randomUUID, randomBytes, createHash } from "node:crypto";
+const key=()=>randomBytes(32).toString("hex");
+const claude=key(),chatgpt=key(),device=key(),bad=key();
+const mf=new Miniflare({
+ modules:true,scriptPath:"relay-worker.mjs",compatibilityDate:"2025-11-25",
+ host:"127.0.0.1",port:0,
+ bindings:{MOA_RELAY_ENABLED:"true",MOA_CLAUDE_KEY:claude,MOA_CHATGPT_KEY:chatgpt,MOA_DEVICE_KEY:device},
+ durableObjects:{MOA_RELAY:{className:"MoaDeviceRelay",useSQLite:true}},
+});
+const tests=[];let ws=null;let base;
+const verify=async(name,fn)=>{try{await fn();tests.push({name,pass:true});console.log("PASS",name)}catch(e){tests.push({name,pass:false,error:String(e)});console.error("FAIL",name,String(e));throw e}};
+const wait=(ms)=>new Promise(r=>setTimeout(r,ms));
+const req=async(path,init={})=>fetch(new URL(path,base),{...init,signal:AbortSignal.timeout(25000)});
+const rpc=async(method,params={},secret=claude,extra={})=>{const r=await req("/mcp",{method:"POST",headers:{"content-type":"application/json","accept":"application/json, text/event-stream","x-api-key":secret,...extra},body:JSON.stringify({jsonrpc:"2.0",id:randomUUID(),method,params})});return {status:r.status,body:await r.json()}};
+const tool=(name,args={},secret=claude)=>rpc("tools/call",{name,arguments:args},secret);
+const status=async()=> (await tool("getConnectionCapabilities")).body.result.structuredContent;
+const names=async()=>(await rpc("tools/list")).body.result.tools.map(x=>x.name);
+const connect=(secret)=>new Promise((resolve,reject)=>{
+ const sock=new WebSocket(new URL("/device",base).href.replace(/^http/,"ws"),{headers:{"x-api-key":secret},handshakeTimeout:4000});
+ const q=[];sock.on("message",buf=>{q.push(JSON.parse(buf.toString()))});
+ sock.once("open",()=>resolve({sock,q}));sock.once("error",reject);
+});
+async function message(q,type){for(let i=0;i<100;i++){const j=q.findIndex(x=>x.type===type);if(j>=0)return q.splice(j,1)[0];await wait(25)}throw Error("missing "+type)}
+const id=randomUUID(),lease=randomUUID(),revision="b".repeat(64);
+const pixels="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jhB8AAAAASUVORK5CYII=";
+const imageHash=createHash("sha256").update(Buffer.from(pixels,"base64")).digest("hex");
+const fields={title:"Fixture",explanation:"Transport fixture",question:"Question?",answer:"Answer",activity:"Activity"};
+const discovery={topic:"science",title:"Fixture",question:"Question?",answer:"Answer",link:"Connection",confidence:"observation",en:{title:"Fixture",question:"Question?",answer:"Answer",link:"Connection"}};
+const card={summary:"Test only",en:"Fixture",ko:"시험",story:"Test only",words:[{en:"test",ko:"시험",example:"A test."}],quiz:[{question:"What?",choices:["A","B","C"],answer:0}],subjects:["math","science","social","history","geography","korean"].map(id=>({id,...fields,en:fields,confidence:"observation",discovery:[discovery,discovery,discovery]}))};
+const reply=(req,result)=>ws.send(JSON.stringify({type:"reply",id:req.id,provider:req.provider,result}));
+const checkErr=(r,code)=>{assert.equal(r.body.result.isError,true);assert.equal(r.body.result.structuredContent.code,code)};
+try{
+ base=await mf.ready;
+ await verify("real workerd HTTP health",async()=>assert.equal((await (await req("/health")).json()).status,"running"));
+ await verify("MCP credential separation",async()=>{
+  assert.equal((await rpc("tools/list",{},bad)).status,403);
+  assert.equal((await rpc("tools/list",{},device)).status,403);
+  assert.equal((await rpc("tools/list",{},claude,{origin:"https://invalid.example"})).status,403);
+  assert.equal((await tool("getConnectionCapabilities",{},chatgpt)).body.result.structuredContent.providerCredential,"chatgpt");
+ });
+ await verify("existing Claude initialize/status preserved",async()=>{
+  assert.equal((await rpc("initialize",{protocolVersion:"2025-06-18"})).body.result.protocolVersion,"2025-06-18");
+  const s=await status();assert.equal(s.authenticated,true);assert.equal(s.providerCredential,"claude");assert.equal(s.deviceConnected,false);
+  assert.deepEqual(await names(),["getConnectionCapabilities"]);
+ });
+ await verify("offline device fails closed",async()=>checkErr(await tool("claimLearningJob"),"DEVICE_NOT_READY"));
+ await verify("wrong device header cannot upgrade",async()=>await assert.rejects(connect(claude),/403/));
+ let q;
+ await verify("real WebSocket upgrade and consent handshake",async()=>{
+  ({sock:ws,q}=await connect(device));await message(q,"helloRequired");
+  assert.equal((await status()).deviceConnected,true);
+  assert.deepEqual(await names(),["getConnectionCapabilities"]);
+  ws.send(JSON.stringify({type:"hello",protocol:1,localAdapterReady:true,consent:true}));
+  await message(q,"helloAccepted");
+  assert.equal((await status()).deviceAdapterReady,true);
+  assert.deepEqual(await names(),["getConnectionCapabilities","claimLearningJob","submitLearningCard","commitLearningCard"]);
+ });
+ await verify("second device cannot replace authorized connection",async()=>await assert.rejects(connect(device),/409/));
+ await verify("claim RPC actual WebSocket and image block",async()=>{
+  const p=tool("claimLearningJob");const r=await message(q,"rpc");assert.equal(r.provider,"claude");assert.equal(r.method,"claimLearningJob");
+  reply(r,{status:"leased",id,revision,lease,media:{kind:"photo",consent:true,originalSha256:imageHash,images:[{mimeType:"image/png",data:pixels}]}});
+  const x=(await p).body.result;
+  assert.equal(x.structuredContent.id,id);assert.equal(x.content[1].data,pixels);assert.equal(x.content[1].type,"image");
+  assert.equal(JSON.stringify(x.structuredContent).includes(pixels),false);
+ });
+ await verify("invalid card rejected before device call",async()=>{
+  checkErr(await tool("submitLearningCard",{id,revision,lease,card:{}}),"R791_SCHEMA_REJECTED");assert.equal(q.some(x=>x.type==="rpc"),false);
+ });
+ await verify("submit staged only; exact payload delivered",async()=>{
+  const p=tool("submitLearningCard",{id,revision,lease,card});const r=await message(q,"rpc");assert.deepEqual(r.args.card,card);
+  reply(r,{status:"ready",id,revision,localWriteVerified:false});
+  assert.equal((await p).body.result.structuredContent.localWriteVerified,false);
+ });
+ await verify("unverified commit receipt rejected",async()=>{
+  const p=tool("commitLearningCard",{id,revision,lease});const r=await message(q,"rpc");
+  reply(r,{status:"committed",id,revision,localWriteVerified:false,resultHash:revision});
+  checkErr(await p,"INVALID_DEVICE_REPLY");
+ });
+ await verify("valid correlated commit receipt transported only",async()=>{
+  const p=tool("commitLearningCard",{id,revision,lease});const r=await message(q,"rpc");
+  reply(r,{status:"committed",id,revision,localWriteVerified:true,resultHash:revision});
+  assert.equal((await p).body.result.structuredContent.status,"committed");
+ });
+ await verify("concurrent model requests cannot collide",async()=>{
+  const p=tool("claimLearningJob");const r=await message(q,"rpc");
+  checkErr(await tool("claimLearningJob",{},chatgpt),"DEVICE_BUSY");
+  reply(r,{status:"empty"});assert.equal((await p).body.result.structuredContent.status,"empty");
+ });
+ await verify("wrong provider reply ignored",async()=>{
+  const p=tool("claimLearningJob");const r=await message(q,"rpc");
+  ws.send(JSON.stringify({type:"reply",id:r.id,provider:"chatgpt",result:{status:"empty"}}));await wait(50);
+  reply(r,{status:"empty"});assert.equal((await p).body.result.structuredContent.status,"empty");
+ });
+ await verify("disconnect during RPC fails closed",async()=>{
+  const p=tool("claimLearningJob");await message(q,"rpc");ws.close();checkErr(await p,"DEVICE_DISCONNECTED");
+  ws=null;assert.deepEqual(await names(),["getConnectionCapabilities"]);
+ });
+ console.log(JSON.stringify({scope:"real local workerd HTTP and WebSocket; emulated device only, no Android, actual AI, storage write, or production deployment",pass:tests.length,total:tests.length,tests}));
+}catch(e){console.error(e);process.exitCode=1}finally{if(ws)ws.terminate();await mf.dispose()}
