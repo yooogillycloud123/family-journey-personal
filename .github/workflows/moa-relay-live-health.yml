@@ -1,0 +1,36 @@
+name: MOA deployed relay live health
+on:
+  pull_request:
+    branches: [feature/moa-device-relay-20261201]
+    paths: ['.github/workflows/moa-relay-live-health.yml']
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read existing Worker public health and verify auth fails closed
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://moa-universal-mcp-auth.yooogilly.workers.dev
+          mkdir -p /tmp/moa-live
+          for attempt in 1 2 3; do
+            if curl -fsS --max-time 8 "$base/health" -o /tmp/moa-live/health.json; then
+              cat /tmp/moa-live/health.json
+              if python3 -c 'import json; x=json.load(open("/tmp/moa-live/health.json")); assert x.get("serverVersion")=="0.4.2" and x.get("relayConfigured") is True'; then break; fi
+            fi
+            if [ "$attempt" = "3" ]; then exit 1; fi
+            sleep 5
+          done
+          status=$(curl -sS --max-time 8 -o /tmp/moa-live/unauth.json -w '%{http_code}' -X POST -H 'Content-Type: application/json' --data '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' "$base/mcp")
+          echo "UNAUTH_HTTP=$status"
+          test "$status" = "403"
+          python3 -c 'import json; assert json.load(open("/tmp/moa-live/unauth.json"))["error"]=="AUTH_REQUIRED"'
+          echo LIVE_RELAY_042_HEALTH_AND_AUTH_GUARD_PASS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: moa-live-health-public
+          path: /tmp/moa-live/
