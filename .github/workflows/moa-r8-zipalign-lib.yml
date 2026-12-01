@@ -1,0 +1,28 @@
+name: MOA R8 zipalign runtime dependency
+on:
+  pull_request:
+    branches: [feature/moa-r789-study-immediate-uniform-20261128]
+    paths: ['.github/workflows/moa-r8-zipalign-lib.yml']
+permissions:
+  contents: read
+jobs:
+  dependency:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recover official installed build-tools libc++
+        shell: bash
+        run: |
+          set -euxo pipefail
+          sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          bt="$(dirname "$(find "$sdk/build-tools" -name d8 -type f | sort -V | tail -1)")"
+          mkdir -p /tmp/moa-zipalign-lib
+          l="$(find "$bt" -name 'libc++.so' -type f | head -1)"
+          test -n "$l"
+          cp "$l" /tmp/moa-zipalign-lib/
+          LD_LIBRARY_PATH=/tmp/moa-zipalign-lib "$bt/zipalign" -h > /tmp/moa-zipalign-lib/zipalign-help.txt 2>&1 || true
+          (cd /tmp/moa-zipalign-lib && sha256sum libc++.so > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moa-r8-zipalign-lib
+          path: /tmp/moa-zipalign-lib/
+          retention-days: 3
