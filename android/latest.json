@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 811,
+  "versionCode": 813,
   "bytes": 11123165,
-  "sha256": "a9377cf7ccd66499bf309c2021ed31c60f55616c64f22b48ae6c2842c767ef3b",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r811.apk",
+  "sha256": "4865a50c8421f45781df2dac5fc3ac6b8180cc3596ae630d03d9393fa158863d",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r813.apk",
   "published": true,
-  "notes": "R811 시험 베타: 기존 Sol 공통 저장, Claude PR15 검증 일치, 9초 응답 기한·오류 반환. 기존 데이터 및 인증 보존. 실제 Sol 복구·Claude 저장·자동 실행 미검증."
+  "notes": "R813 갤러리 안정화 시험본: 책 모양 학습 심볼 진입·종료 요청 충돌 방지, 저장된 카드 재조회. R811 DEX 및 저장 엔진 유지. 실기기 표시 재검증 필요."
 }
