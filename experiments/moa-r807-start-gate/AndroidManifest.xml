@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.moa.r807gate">
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
+ <application android:label="MOA isolated gate" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+  <activity android:name=".GateActivity" android:exported="true"/>
+  <service android:name=".MoaStudyJob785" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" android:foregroundServiceType="dataSync"/>
+ </application>
+</manifest>
