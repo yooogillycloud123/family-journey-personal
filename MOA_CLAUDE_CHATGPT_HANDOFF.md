@@ -87,3 +87,4 @@
 
 ## 기록
 - 2026-12-02 14:3x~ KST · Claude · 위 1~5 작성. 기준 main `4052df2`, 참고 R807 브랜치 `447779b`, R805 릴리스 `8697f57`.
+- 2026-12-02 · Claude · 커밋 `f570422`, Draft PR #15 (`claude/moa-relay-device-parity-20261202` → main). 서버 배포·APK 반영·실기기 E2E는 아직 하지 않음.
