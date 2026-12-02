@@ -36,6 +36,10 @@ final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
  private volatile CompletableFuture<JSONObject> pending;
  private volatile boolean initialized=false;
  private volatile String approvedHash="";
+ private volatile MoaAutorunScope815 autoScope815;
+ private volatile MoaAutorunScope815.Grant autoGrant815;
+ private volatile int autoPending815=0;
+ private volatile boolean autoCommitted815=false;
  private static final String ENDPOINT="wss://moa-universal-mcp-auth.yooogilly.workers.dev/device";
  // Digest only, not the raw device key. Current deployment's specific high-entropy credential.
  private static final String DEVICE_FP="9cad8f6d58a79b83097779e35166340252c2369d1015cccd1d7e566a7768ac8a";
@@ -49,10 +53,29 @@ final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
  private static String safeCode(String code,String fallback){return code!=null&&code.matches("[A-Z0-9_]{1,64}")?code:fallback;}
 
  MoaRelayHost8(WebView w,Activity a,Consumer<JSONObject> emit,AtomicBoolean lock){web=new WeakReference<>(w);activity=new WeakReference<>(a);ctx=a.getApplicationContext();this.emit=emit;originalAiLock=lock;credential=new MoaRelayCredential(ctx);}
+ // Candidate for a scheduler-owned worker, not called by the original manual UI.
+ MoaRelayHost8(Context c,Consumer<JSONObject> emit,AtomicBoolean lock){
+  web=new WeakReference<>(null);activity=new WeakReference<>(null);ctx=c.getApplicationContext();this.emit=emit;originalAiLock=lock;credential=new MoaRelayCredential(ctx);
+ }
+ boolean prepareAuto815(MoaAutorunScope815 scope,MoaAutorunScope815.Grant grant){
+  if(scope==null||!scope.permits(grant,"claude")||busy())return false;
+  try{if(!keyMatches(credential.read()))return false;}catch(Exception e){return false;}
+  if(!originalAiLock.compareAndSet(false,true))return false;
+  held.set(true);finishing805.set(false);autoScope815=scope;autoGrant815=grant;autoPending815=0;autoCommitted815=false;
+  nonce=UUID.randomUUID().toString();provider="claude";day="";media="";approvedHash="";terminalCode="";worker805=null;granted.set(true);
+  if(!scope.permits(grant,"claude")){finish();return false;}return true;
+ }
+ boolean scopePermitted815(String epoch){
+  MoaAutorunScope815 s=autoScope815;MoaAutorunScope815.Grant g=autoGrant815;
+  return granted.get()&&held.get()&&s!=null&&g!=null&&Long.toString(g.epoch).equals(epoch)&&s.permits(g,"claude");
+ }
+ @Override public boolean allowsAutorun(){return scopePermitted815(autorunEpoch());}
+ @Override public String autorunEpoch(){MoaAutorunScope815.Grant g=autoGrant815;return g==null?"":Long.toString(g.epoch);}
+ @Override public int authorizedPendingCount(){return allowsAutorun()&&!autoCommitted815?autoPending815:0;}
  private static JSONObject json(Object...kv){try{JSONObject q=new JSONObject();for(int i=0;i<kv.length;i+=2)q.put((String)kv[i],kv[i+1]);return q;}catch(Exception e){throw new IllegalArgumentException(e);}}
  private void status(String code){emit.accept(json("type","relayStatus8","code",code));}
  private boolean alive(){Activity a=activity.get();return a!=null&&!a.isDestroyed()&&!a.isFinishing()&&web.get()!=null;}
- boolean granted805(){return held.get()&&granted.get();}
+ boolean granted805(){return held.get()&&granted.get()&&(autoGrant815==null||allowsAutorun());}
  boolean workerStarted805(){return worker805!=null;}
  void workerReady805(WebView w){if(!granted805()||worker805!=null)return;worker805=w;new Thread(()->begin(ENDPOINT),"moa-relay805-init").start();}
  void serviceLost805(){terminalCode="LOCAL_WORKER_STOPPED";revoke();MoaRelaySession s=session;if(s!=null)s.close();else finish();}
@@ -90,7 +113,18 @@ final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
   }));dialog.show();
  }
  private void begin(String endpoint){try{
-  JSONObject r=invoke("init",json("nonce",nonce,"provider",provider,"key",day+"|"+media));
+  if(autoGrant815!=null){
+   if(!allowsAutorun()){terminalCode="CONSENT_REQUIRED";finish();return;}
+   JSONObject inv=invoke("inventory815",json("epoch",autorunEpoch()));
+   if(!"inventory".equals(inv.optString("status"))||!allowsAutorun()){terminalCode=safeCode(inv.optString("code"),"LOCAL_SCOPE_CHECK_FAILED");finish();return;}
+   String selected=inv.optString("selected","");
+   if(inv.optInt("pending")<=0){terminalCode="AUTORUN_NOTHING_PENDING";finish();return;}
+   if(!selected.matches("\\d{4}-\\d{2}-\\d{2}\\|[0-9]{1,18}")){terminalCode="LOCAL_SCOPE_CHECK_FAILED";finish();return;}
+   String[] parts=selected.split("\\|");day=parts[0];media=parts[1];
+   // Pilot is one selected photo per connection. Additional pending jobs require a new scan.
+   autoPending815=1;
+  }
+  JSONObject r=invoke("init",json("nonce",nonce,"provider",provider,"key",day+"|"+media,"autoEpoch",autorunEpoch()));
   if(!"ready".equals(r.optString("status"))||!granted.get()){terminalCode=safeCode(r.optString("code"),"LOCAL_ADAPTER_NOT_READY");finish();return;}
   // Read only the approved photo before advertising readiness; no payload leaves the phone.
   try{MoaRelayMedia pre=new MoaRelayMedia(ctx.getContentResolver(),(d,m)->granted.get()&&day.equals(d)&&media.equals(m));approvedHash=pre.read(day,media,false).getString("originalSha256");}catch(Exception e){terminalCode=MoaRelaySession.adapterFailure(e);finish();return;}
@@ -98,9 +132,9 @@ final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
   status("LOCAL_ADAPTER_READY");initialized=true;
   MoaRelaySession s=new MoaRelaySession(this,code->{if("SESSION_STOPPED".equals(code))finish();else if(code.startsWith("FAIL_")||code.startsWith("LOCAL_JS_DEADLINE_")||"LOCAL_SESSION_LOST".equals(code)||"LOCAL_WEBVIEW_RPC_TIMEOUT".equals(code)||"LOCAL_WEBVIEW_RPC_FAILED".equals(code)){terminalCode=code;}else status(code);});session=s;
   if(!granted.get())throw new IllegalStateException();s.start(endpoint,credential);
-  MAIN.postDelayed(this::monitor,2000);MAIN.postDelayed(()->{if(session==s)stop();},20*60*1000L);
+  MAIN.postDelayed(this::monitor,2000);MAIN.postDelayed(()->{if(session==s)stop();},(autoGrant815==null?20:25)*60*1000L);
  }catch(Exception e){terminalCode=e instanceof java.util.concurrent.TimeoutException?"LOCAL_ADAPTER_TIMEOUT":"LOCAL_ADAPTER_NOT_READY";finish();}}
- private void monitor(){if(!held.get())return;if(!MoaStudyJob785.ownsRelay805(this)||!workerTrusted805(worker805)){serviceLost805();return;}MAIN.postDelayed(this::monitor,2000);}
+ private void monitor(){if(!held.get())return;if(autoGrant815!=null&&!allowsAutorun()){terminalCode="CONSENT_REQUIRED";stopWithReason805();return;}if(!MoaStudyJob785.ownsRelay805(this)||!workerTrusted805(worker805)){serviceLost805();return;}MAIN.postDelayed(this::monitor,2000);}
  private JSONObject invoke(String operation,JSONObject payload)throws Exception{
   final CompletableFuture<JSONObject> f=new CompletableFuture<>();final String rid=UUID.randomUUID().toString();pendingId=rid;pending=f;
   MAIN.post(()->{WebView w=worker805;if(!granted.get()||!MoaStudyJob785.ownsRelay805(this)||!workerTrusted805(w)){f.completeExceptionally(new IllegalStateException("WEBVIEW_NOT_READY"));return;}
@@ -110,7 +144,7 @@ final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
  }
  void reply805(String rid,String raw){if(!granted.get()||!MoaStudyJob785.ownsRelay805(this))return;try{reply(json("rid",rid,"result",new JSONObject(raw)));}catch(Exception ignored){}}
  void reply(JSONObject q){CompletableFuture<JSONObject> f=pending;JSONObject r=q.optJSONObject("result");if(f!=null&&r!=null&&pendingId.equals(q.optString("rid"))&&r.toString().length()<=8192)f.complete(r);}
- @Override public boolean ready(){return initialized&&granted.get()&&worker805!=null&&MoaStudyJob785.ownsRelay805(this)&&held.get();}
+ @Override public boolean ready(){return initialized&&granted805()&&worker805!=null&&MoaStudyJob785.ownsRelay805(this);}
  @Override public boolean allows(String p){return ready()&&provider.equals(p);}
  @Override public JSONObject call(String p,String method,JSONObject args)throws Exception{
   if(!allows(p))return json("status","error","code","CONSENT_REQUIRED");
@@ -121,6 +155,7 @@ final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
   if(claim&&"leased".equals(result.optString("status"))){JSONObject metadata=result.optJSONObject("media");if(metadata==null||!hash.equals(metadata.optString("originalSha256")))return json("status","error","code","REVISION_CHANGED");
    if(!hash.equals(reader.read(day,media,true).getString("originalSha256")))return json("status","error","code","REVISION_CHANGED");
    result.put("media",input.put("consent",true));}
+  if(autoGrant815!=null&&"commitLearningCard".equals(method)&&"committed".equals(result.optString("status"))&&result.optBoolean("localWriteVerified"))autoCommitted815=true;
   return result;
  }
  @Override public void revoke(){granted.set(false);initialized=false;CompletableFuture<JSONObject> f=pending;if(f!=null)f.completeExceptionally(new IllegalStateException());}

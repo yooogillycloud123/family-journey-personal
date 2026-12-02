@@ -120,15 +120,16 @@ function createRelayHost8({storage,cards,readScope,readLegacy,legacyBusy,validat
  const keyPattern=/^\d{4}-\d{2}-\d{2}\|\d{1,18}$/;
  const noncePattern=/^[0-9a-f-]{36}$/i, hashPattern=/^[0-9a-f]{64}$/i;
  const selected=p=>{const x=readEngine7(storage);return x.valid&&x.engine===p&&['claude','chatgpt'].includes(p)};
- const enabled=s=>active===s&&s.epoch===epoch&&selected(s.provider)&&!legacyBusy();
+ const enabled=s=>active===s&&s.epoch===epoch&&selected(s.provider)&&!legacyBusy()&&(!s.autoEpoch||window.MoaRelayNative805?.scopePermitted815?.(s.autoEpoch)===true);
  const sequence=fn=>{const p=serial.then(fn);serial=p.catch(()=>{});return p};
  function revoke(nonce){const s=active;if(!s||s.nonce!==nonce)return Promise.resolve(fail('SESSION_MISMATCH'));active=null;++epoch;return sequence(async()=>{try{if(s.adapter)await s.adapter.revoke();s.journal?.close();return {status:'revoked'}}catch{return fail('REVOKE_FAILED')}})}
- async function init(nonce,provider,key){return sequence(async()=>{
+ async function init(nonce,provider,key,autoEpoch=""){return sequence(async()=>{
   if(active)return fail('LOCAL_SESSION_ACTIVE');
   if(!noncePattern.test(nonce)||!keyPattern.test(key))return fail('INVALID_REQUEST');
   if(!selected(provider))return fail('ENGINE_SELECTION_CHANGED');
+  if(autoEpoch&&(!RELAY805||provider!=='claude'||!/^[0-9]{1,19}$/.test(autoEpoch)||window.MoaRelayNative805?.scopePermitted815?.(autoEpoch)!==true))return fail('CONSENT_REQUIRED');
   if(legacyBusy())return fail('SOL_WRITER_BUSY');
-  const s={nonce,provider,key,epoch:++epoch,snapshot:null};active=s;let stage='LOCAL_CRYPTO_NOT_READY';
+  const s={nonce,provider,key,epoch:++epoch,snapshot:null,autoEpoch};active=s;let stage='LOCAL_CRYPTO_NOT_READY';
   try{if(await sha('moa-relay-selfcheck')!=='36a27df9b8313e812ec146eb2e2d6635710e2c4a43bc1beae50a849e1c4a8368'||!noncePattern.test(crypto.randomUUID()))throw Error('LOCAL_CRYPTO_NOT_READY');stage='LOCAL_SCOPE_CHECK_FAILED';const scope=await readScope();if(!enabled(s)||!(scope instanceof Map)||!scope.has(key))throw Error('SCOPE_CHANGED');
    stage='CARD_DB_NOT_READY';const db=cards();if(!db)throw Error('CARD_DB_NOT_READY');stage='LOCAL_JOURNAL_OPEN_FAILED';const journal=await openJournal();s.journal=journal;if(!enabled(s))throw Error('CONSENT_REQUIRED');
    stage='LOCAL_ADAPTER_CREATE_FAILED';const adapter=createSelectedDeviceAdapter({storage,cards:db,journal,readScope:async()=>{s.stage="SCOPE";const all=await readScope();s.stage="ADAPTER";if(!(all instanceof Map))throw Error('SCOPE_NOT_READY');return new Map(all.has(key)?[[key,all.get(key)]]:[])},readLegacy,
@@ -155,6 +156,31 @@ function createRelayHost8({storage,cards,readScope,readLegacy,legacyBusy,validat
  readScope:async()=>{if(!storageReady771||!studyDB771||typeof window.MoaStudyCurated783!=='function')throw Error('STORAGE_NOT_READY');return normalize783(await window.MoaStudyCurated783())},
  readLegacy:()=>{const raw=localStorage.getItem(K);return raw===null?null:JSON.parse(raw)},legacyBusy:relayLegacyBusy8,validate:completeGenerated811,saveCard:save});
 })();
+// R815: inventory for the native isolated relay worker; never an authorization.
+// Every claim/write continues to use the original canonical scope and readback.
+async function autorunInventory815({readScope,readKeys,readLegacy,stillAllowed,limit=100000}){
+ const permitted=()=>{if(stillAllowed()!==true)throw Object.assign(Error('CONSENT_REQUIRED'),{code:'CONSENT_REQUIRED'})};
+ const mirror=()=>{const x=readLegacy();if(x===null)return Object.create(null);if(!x||typeof x!=='object'||Array.isArray(x))throw Object.assign(Error('LEGACY_INVALID'),{code:'LEGACY_INVALID'});return x};
+ const snapshot=m=>JSON.stringify([...m.entries()].map(([k,v])=>[k,v.day,v.id,v.updated,v.note]).sort((a,b)=>a[0].localeCompare(b[0])));
+ permitted();const first=await readScope();if(!(first instanceof Map))throw Error('SCOPE_NOT_READY');
+ const legacyA=mirror(),legacySig=JSON.stringify(legacyA),keys=await readKeys();if(!(keys instanceof Set))throw Error('CARD_DB_NOT_READY');
+ const latest=await readScope(),legacyB=mirror();permitted();
+ if(!(latest instanceof Map)||snapshot(first)!==snapshot(latest)||legacySig!==JSON.stringify(legacyB))throw Object.assign(Error('SCOPE_CHANGED'),{code:'SCOPE_CHANGED'});
+ let pending=0,videoPending=0,selected=null;
+ for(const [key,row] of latest){
+  if(key!==row.day+'|'+row.id||!/^\d{4}-\d{2}-\d{2}\|v?\d{1,18}$/.test(key)||keys.has(key)||Object.hasOwn(legacyB,key))continue;
+  if(row.id.startsWith('v')){videoPending++;continue;} // Native video attachment support is not established.
+  pending++;if(!selected||key.localeCompare(selected)<0)selected=key;
+ }
+ permitted();
+ if(!Number.isInteger(limit)||limit<1||limit>100000)throw Error('INVALID_LIMIT');
+ return {status:'inventory',pending:Math.min(pending,limit),videoPending,selected};
+}
+async function relayInventory815(data){
+ const allowed=()=>RELAY805&&storageReady771&&!!studyDB771&&typeof window.MoaStudyCurated783==='function'&&readEngine7(localStorage).engine==='claude'&&readEngine7(localStorage).valid&&!relayLegacyBusy8()&&window.MoaRelayNative805?.scopePermitted815?.(String(data.epoch||''))===true;
+ return autorunInventory815({stillAllowed:allowed,readScope:async()=>normalize783(await window.MoaStudyCurated783()),readLegacy:()=>{const raw=localStorage.getItem(K);return raw===null?null:JSON.parse(raw)},readKeys:()=>new Promise((yes,no)=>{const t=studyDB771.transaction('cards','readonly'),q=t.objectStore('cards').getAllKeys();q.onsuccess=()=>yes(new Set(q.result));q.onerror=()=>no(q.error);t.onabort=()=>no(t.error||Error('CARD_READ_ABORTED'))})});
+}
+
 const relayResults803=new Map();
 function relayTake803(rid){const x=relayResults803.get(rid);if(!x||Date.now()-x.at>20000){relayResults803.delete(rid);return null}relayResults803.delete(rid);return JSON.stringify(x.result)}
 function relayClear803(rid){relayResults803.delete(rid)}
@@ -163,7 +189,8 @@ async function relayNative8(op,rid,data){
  if((BG785&&!RELAY805)||(!RELAY805&&!relay8Busy)){const lost={status:'error',code:'LOCAL_SESSION_LOST'};relayDiag8({op,code:lost.code,ms:0});if(RELAY805){try{window.MoaRelayNative805.reply(rid,JSON.stringify(lost))}catch{}}else if(relayResults803.size<8)relayResults803.set(rid,{at:Date.now(),result:lost});return;}
  let result={status:'error',code:'LOCAL_ADAPTER_ERROR'};
  try{
-  if(op==='init'){if(RELAY805){relay8Key=data.key;relay8Busy=true;}result=data.key===relay8Key?await relayHost8.init(data.nonce,data.provider,data.key):{status:'error',code:'PHOTO_SELECTION_CHANGED'}}
+  if(op==='inventory815')result=await relayInventory815(data);
+  else if(op==='init'){if(RELAY805){relay8Key=data.key;relay8Busy=true;}result=data.key===relay8Key?await relayHost8.init(data.nonce,data.provider,data.key,String(data.autoEpoch||"")):{status:'error',code:'PHOTO_SELECTION_CHANGED'}}
   else if(op==='call')result=await relayHost8.call(data.nonce,data.provider,data.method,data.args,data.snapshot);
   if(result.status==='committed'){
    // Share original Sol publication only after adapter readback. No second write.
