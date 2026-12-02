@@ -1,0 +1,28 @@
+name: R815 recovery baseline and physical-test preparation (no release)
+on:
+  push:
+    branches: [lab/moa-r815-scheduler-20261202]
+    paths: ['.github/workflows/moa-r815-recovery-baseline.yml']
+  pull_request:
+    branches: [lab/moa-r815-android-autorun-20261202]
+    paths: ['.github/workflows/moa-r815-recovery-baseline.yml']
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 4
+    steps:
+      - name: Retrieve immutable R791 and verify original signer
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/moa-recovery
+          curl -fLsS --max-time 45 https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/7ad417bd0ca40a6e32d0d3e16ff5a6a7cb9da2ba/android/releases/moa-r791.apk -o /tmp/moa-recovery/r791.apk
+          echo 'd0c13a6e5fe73e9a0e520858a99430981c71494f8e238beb907a53af38d1815a  /tmp/moa-recovery/r791.apk' | sha256sum -c -
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          "$BT/apksigner" verify --verbose --print-certs --min-sdk-version 29 /tmp/moa-recovery/r791.apk | tee /tmp/moa-recovery/original-cert.txt
+          grep -F 'certificate SHA-256 digest: 5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15' /tmp/moa-recovery/original-cert.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: R791_GOLDEN_RECOVERY_BASE_BYTES
+          path: /tmp/moa-recovery/
