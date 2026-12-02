@@ -1,7 +1,7 @@
 name: R815 Android native protocol JVM lab (no deployment)
 on:
   push:
-    branches: [lab/moa-r815-android-autorun-20261202]
+    branches: [lab/moa-r815-android-autorun-20261202, lab/moa-r815-scheduler-20261202]
     paths:
       - '.github/workflows/moa-r815-android-protocol-lab.yml'
       - 'experiments/moa-r811-common-engine/source/MoaRelaySession.java'
@@ -10,7 +10,7 @@ on:
       - 'experiments/moa-r811-common-engine/source/MoaStudyJob785.java'
       - 'experiments/moa-r811-common-engine/web/moa-r755-inline-ai.js'
   pull_request:
-    branches: [feature/moa-r811-common-engine-20261202]
+    branches: [feature/moa-r811-common-engine-20261202, lab/moa-r815-android-autorun-20261202]
     paths:
       - '.github/workflows/moa-r815-android-protocol-lab.yml'
       - 'experiments/moa-r811-common-engine/source/MoaRelaySession.java'
@@ -224,3 +224,19 @@ jobs:
           EOF
           javac -cp "$JAR" -d "$T/classes" $(find "$T/src" -name '*.java')
           echo ANDROID_SDK35_SOURCE_COMPILE_PASS
+
+      - name: Verify dedicated scheduler does not start a foreground service from a job
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path('experiments/moa-r811-common-engine/source/MoaStudyJob785.java').read_text()
+          a=s.split('private boolean startAutoJob815(JobParameters p){',1)[1].split('@Override public boolean onStartJob',1)[0]
+          assert 'openRelay815(owner,false)' in a and 'startForegroundService' not in a
+          assert 'if(p.getJobId()==AUTO_JOB815)return startAutoJob815(p);' in s
+          assert 'if(foregroundRelay){startForeground(' in s
+          assert 'scope.permits(grant,"claude")' in a
+          assert 'ownsWorker()||MoaInline755.aiBusy785()' in a
+          assert 'jobFinished(auto,false)' in s and 'relayAutoParams815==p' in s
+          print('SCHEDULER_SOURCE_GATE_PASS 6 (structural, not device execution)')
+          PY
