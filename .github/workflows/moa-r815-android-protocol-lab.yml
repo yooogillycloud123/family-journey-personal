@@ -224,7 +224,7 @@ jobs:
             static void closeBackground785(WebView w){}
           }
           EOF
-          javac -cp "$JAR" -d "$T/classes" $(find "$T/src" -name '*.java')
+          javac --release 17 -cp "$JAR" -d "$T/classes" $(find "$T/src" -name '*.java')
           echo ANDROID_SDK35_SOURCE_COMPILE_PASS
           echo "MOA_CLASSES=$T/classes" >> "$GITHUB_ENV"
 
