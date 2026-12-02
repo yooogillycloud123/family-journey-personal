@@ -120,15 +120,16 @@ function createRelayHost8({storage,cards,readScope,readLegacy,legacyBusy,validat
  const keyPattern=/^\d{4}-\d{2}-\d{2}\|\d{1,18}$/;
  const noncePattern=/^[0-9a-f-]{36}$/i, hashPattern=/^[0-9a-f]{64}$/i;
  const selected=p=>{const x=readEngine7(storage);return x.valid&&x.engine===p&&['claude','chatgpt'].includes(p)};
- const enabled=s=>active===s&&s.epoch===epoch&&selected(s.provider)&&!legacyBusy();
+ const enabled=s=>active===s&&s.epoch===epoch&&selected(s.provider)&&!legacyBusy()&&(!s.autoEpoch||window.MoaRelayNative805?.scopePermitted815?.(s.autoEpoch)===true);
  const sequence=fn=>{const p=serial.then(fn);serial=p.catch(()=>{});return p};
  function revoke(nonce){const s=active;if(!s||s.nonce!==nonce)return Promise.resolve(fail('SESSION_MISMATCH'));active=null;++epoch;return sequence(async()=>{try{if(s.adapter)await s.adapter.revoke();s.journal?.close();return {status:'revoked'}}catch{return fail('REVOKE_FAILED')}})}
- async function init(nonce,provider,key){return sequence(async()=>{
+ async function init(nonce,provider,key,autoEpoch=""){return sequence(async()=>{
   if(active)return fail('LOCAL_SESSION_ACTIVE');
   if(!noncePattern.test(nonce)||!keyPattern.test(key))return fail('INVALID_REQUEST');
   if(!selected(provider))return fail('ENGINE_SELECTION_CHANGED');
+  if(autoEpoch&&(!RELAY805||provider!=='claude'||!/^[0-9]{1,19}$/.test(autoEpoch)||window.MoaRelayNative805?.scopePermitted815?.(autoEpoch)!==true))return fail('CONSENT_REQUIRED');
   if(legacyBusy())return fail('SOL_WRITER_BUSY');
-  const s={nonce,provider,key,epoch:++epoch,snapshot:null};active=s;let stage='LOCAL_CRYPTO_NOT_READY';
+  const s={nonce,provider,key,epoch:++epoch,snapshot:null,autoEpoch};active=s;let stage='LOCAL_CRYPTO_NOT_READY';
   try{if(await sha('moa-relay-selfcheck')!=='36a27df9b8313e812ec146eb2e2d6635710e2c4a43bc1beae50a849e1c4a8368'||!noncePattern.test(crypto.randomUUID()))throw Error('LOCAL_CRYPTO_NOT_READY');stage='LOCAL_SCOPE_CHECK_FAILED';const scope=await readScope();if(!enabled(s)||!(scope instanceof Map)||!scope.has(key))throw Error('SCOPE_CHANGED');
    stage='CARD_DB_NOT_READY';const db=cards();if(!db)throw Error('CARD_DB_NOT_READY');stage='LOCAL_JOURNAL_OPEN_FAILED';const journal=await openJournal();s.journal=journal;if(!enabled(s))throw Error('CONSENT_REQUIRED');
    stage='LOCAL_ADAPTER_CREATE_FAILED';const adapter=createSelectedDeviceAdapter({storage,cards:db,journal,readScope:async()=>{s.stage="SCOPE";const all=await readScope();s.stage="ADAPTER";if(!(all instanceof Map))throw Error('SCOPE_NOT_READY');return new Map(all.has(key)?[[key,all.get(key)]]:[])},readLegacy,
@@ -189,7 +190,7 @@ async function relayNative8(op,rid,data){
  let result={status:'error',code:'LOCAL_ADAPTER_ERROR'};
  try{
   if(op==='inventory815')result=await relayInventory815(data);
-  else if(op==='init'){if(RELAY805){relay8Key=data.key;relay8Busy=true;}result=data.key===relay8Key?await relayHost8.init(data.nonce,data.provider,data.key):{status:'error',code:'PHOTO_SELECTION_CHANGED'}}
+  else if(op==='init'){if(RELAY805){relay8Key=data.key;relay8Busy=true;}result=data.key===relay8Key?await relayHost8.init(data.nonce,data.provider,data.key,String(data.autoEpoch||"")):{status:'error',code:'PHOTO_SELECTION_CHANGED'}}
   else if(op==='call')result=await relayHost8.call(data.nonce,data.provider,data.method,data.args,data.snapshot);
   if(result.status==='committed'){
    // Share original Sol publication only after adapter readback. No second write.
