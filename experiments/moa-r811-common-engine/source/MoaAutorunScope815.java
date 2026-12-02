@@ -9,6 +9,8 @@ import android.content.SharedPreferences;
  */
 final class MoaAutorunScope815 {
  private static final String PREF="moa_external_autorun815_private";
+ private static final Object LOCK=new Object();
+ private static boolean failClosed=false;
  private final SharedPreferences p;
  MoaAutorunScope815(Context c){p=c.getApplicationContext().getSharedPreferences(PREF,Context.MODE_PRIVATE);}
  static final class Grant {
@@ -16,18 +18,20 @@ final class MoaAutorunScope815 {
   Grant(long e,String v,boolean on){epoch=e;provider=v;enabled=on;}
  }
  private static boolean known(String v){return "claude".equals(v)||"chatgpt".equals(v);}
- synchronized Grant snapshot(){return new Grant(p.getLong("epoch",0L),p.getString("provider",""),p.getBoolean("enabled",false));}
- synchronized Grant approve(String provider,boolean explicitScopeConsent,boolean acceptedUsage,boolean verifiedExecution){
+ Grant snapshot(){synchronized(LOCK){return new Grant(p.getLong("epoch",0L),p.getString("provider",""),!failClosed&&p.getBoolean("enabled",false));}}
+ Grant approve(String provider,boolean explicitScopeConsent,boolean acceptedUsage,boolean verifiedExecution){synchronized(LOCK){
   if(!known(provider)||!explicitScopeConsent||!acceptedUsage||!verifiedExecution)throw new SecurityException("AUTORUN_APPROVAL_REQUIRED");
   Grant old=snapshot();long epoch=Math.addExact(old.epoch,1L);
+  failClosed=true;
   if(!p.edit().putLong("epoch",epoch).putString("provider",provider).putBoolean("enabled",true).commit())throw new IllegalStateException("AUTORUN_SCOPE_WRITE_FAILED");
-  return snapshot();
- }
- synchronized void revoke(){
+  failClosed=false;return snapshot();
+ }}
+ void revoke(){synchronized(LOCK){
+  failClosed=true;
   Grant old=snapshot();long epoch=Math.addExact(old.epoch,1L);
   if(!p.edit().putLong("epoch",epoch).putString("provider","").putBoolean("enabled",false).commit())throw new IllegalStateException("AUTORUN_SCOPE_WRITE_FAILED");
- }
- synchronized boolean permits(Grant g,String provider){
+ }}
+ boolean permits(Grant g,String provider){synchronized(LOCK){
   Grant now=snapshot();return g!=null&&g.enabled&&now.enabled&&known(provider)&&provider.equals(g.provider)&&provider.equals(now.provider)&&g.epoch==now.epoch;
- }
+ }}
 }
