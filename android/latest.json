@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 813,
-  "bytes": 11123165,
-  "sha256": "4865a50c8421f45781df2dac5fc3ac6b8180cc3596ae630d03d9393fa158863d",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r813.apk",
+  "versionCode": 815,
+  "bytes": 11151837,
+  "sha256": "74c5972c972c0e6cf4b964c3ff4d3ec5676f0bb63b14a6988d87db8edfda90ce",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r815.apk",
   "published": true,
-  "notes": "R813 갤러리 안정화 시험본: 책 모양 학습 심볼 진입·종료 요청 충돌 방지, 저장된 카드 재조회. R811 DEX 및 저장 엔진 유지. 실기기 표시 재검증 필요."
+  "notes": "R815 실기기 검증용 베타: Claude 사진·영상 자동학습 범위 승인 및 백그라운드 연결. 서버 probe 성공, 실제 학습 저장 및 실기기 미검증. 기존 Sol 유지."
 }
