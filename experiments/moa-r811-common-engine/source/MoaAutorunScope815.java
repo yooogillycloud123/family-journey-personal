@@ -8,7 +8,7 @@ import android.content.SharedPreferences;
  * the existing canonical registered-media store separately on every lease and write.
  */
 final class MoaAutorunScope815 {
- private static final String PREF="moa_external_autorun815_private";
+ private static final String PREF="moa_external_autorun815_media_v2_private";
  private static final Object LOCK=new Object();
  private static boolean failClosed=false;
  private final SharedPreferences p;
