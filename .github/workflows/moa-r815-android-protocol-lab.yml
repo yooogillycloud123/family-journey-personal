@@ -6,12 +6,18 @@ on:
       - '.github/workflows/moa-r815-android-protocol-lab.yml'
       - 'experiments/moa-r811-common-engine/source/MoaRelaySession.java'
       - 'experiments/moa-r811-common-engine/source/MoaAutorunScope815.java'
+      - 'experiments/moa-r811-common-engine/source/MoaRelayHost8.java'
+      - 'experiments/moa-r811-common-engine/source/MoaStudyJob785.java'
+      - 'experiments/moa-r811-common-engine/web/moa-r755-inline-ai.js'
   pull_request:
     branches: [feature/moa-r811-common-engine-20261202]
     paths:
       - '.github/workflows/moa-r815-android-protocol-lab.yml'
       - 'experiments/moa-r811-common-engine/source/MoaRelaySession.java'
       - 'experiments/moa-r811-common-engine/source/MoaAutorunScope815.java'
+      - 'experiments/moa-r811-common-engine/source/MoaRelayHost8.java'
+      - 'experiments/moa-r811-common-engine/source/MoaStudyJob785.java'
+      - 'experiments/moa-r811-common-engine/web/moa-r755-inline-ai.js'
 permissions:
   contents: read
 jobs:
@@ -149,3 +155,72 @@ jobs:
           EOF
           javac -cp "$T/json.jar" -d "$T/classes" $(find "$T/src" -name '*.java')
           java -cp "$T/classes:$T/json.jar" com.juhyeon.familyjournea.ai.NativeProtocolLab
+      - name: Verify canonical inventory selection and consent against actual JS source
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check experiments/moa-r811-common-engine/web/moa-r755-inline-ai.js
+          node --input-type=module <<'EOF'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const src=fs.readFileSync('experiments/moa-r811-common-engine/web/moa-r755-inline-ai.js','utf8');
+          const start=src.indexOf('async function autorunInventory815('),end=src.indexOf('async function relayInventory815(',start);
+          assert.ok(start>=0&&end>start);
+          const inventory=new Function(src.slice(start,end)+';return autorunInventory815')();
+          const day='2026-01-01';
+          const k=id=>day+'|'+id, row=id=>({day,id,updated:1,note:''});
+          const registered=new Map(['1','2','3','v4','5'].map(id=>[k(id),row(id)]));
+          const deps={readScope:async()=>new Map(registered),readKeys:async()=>new Set([k('1')]),readLegacy:()=>({[k('2')]:null}),stillAllowed:()=>true};
+          const result=await inventory(deps);
+          assert.deepEqual(result,{status:'inventory',pending:2,videoPending:1,selected:k('3')});
+          assert.equal((await inventory({...deps,limit:1})).pending,1);
+          await assert.rejects(inventory({...deps,stillAllowed:()=>false}),/CONSENT_REQUIRED/);
+          let reads=0;await assert.rejects(inventory({...deps,readScope:async()=>{const m=new Map(registered);if(++reads>1)m.delete(k('3'));return m}}),/SCOPE_CHANGED/);
+          await assert.rejects(inventory({...deps,readLegacy:()=>[]}),/LEGACY_INVALID/);
+          await assert.rejects(inventory({...deps,readKeys:async()=>null}),/CARD_DB_NOT_READY/);
+          let permitted=true;await assert.rejects(inventory({...deps,stillAllowed:()=>permitted,readKeys:async()=>{permitted=false;return new Set()}}),/CONSENT_REQUIRED/);
+          assert.deepEqual(await inventory({...deps,readKeys:async()=>new Set(registered.keys())}),{status:'inventory',pending:0,videoPending:0,selected:null});
+          console.log('CANONICAL_INVENTORY_LAB_PASS 8');
+          EOF
+      - name: Compile updated relay host and service against Android SDK 35
+        shell: bash
+        run: |
+          set -euo pipefail
+          JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          if [ ! -f "$JAR" ]; then sdkmanager 'platforms;android-35'; fi
+          T=$(mktemp -d)
+          P="$T/src/com/juhyeon/familyjournea/ai"
+          mkdir -p "$P" "$T/classes"
+          cp experiments/moa-r811-common-engine/source/{MoaRelaySession,MoaAutorunScope815,MoaRelayHost8,MoaStudyJob785}.java "$P/"
+          cat > "$P/MoaRelayCredential.java" <<'EOF'
+          package com.juhyeon.familyjournea.ai;
+          import android.content.Context;
+          class MoaRelayCredential {MoaRelayCredential(Context c){} String read(){return "";} void save(String s){}}
+          EOF
+          cat > "$P/MoaRelaySocket.java" <<'EOF'
+          package com.juhyeon.familyjournea.ai;
+          class MoaRelaySocket implements AutoCloseable {
+            static MoaRelaySocket connect(String s,String k){return null;}
+            String readText() throws Exception{return null;}
+            void sendText(String s) throws Exception{}
+            public void close(){}
+          }
+          EOF
+          cat > "$P/MoaRelayMedia.java" <<'EOF'
+          package com.juhyeon.familyjournea.ai;
+          import android.content.ContentResolver;
+          import org.json.JSONObject;
+          class MoaRelayMedia {interface Allowed{boolean allows(String d,String m);} MoaRelayMedia(ContentResolver c,Allowed a){} JSONObject read(String d,String m,boolean x)throws Exception{return null;}}
+          EOF
+          cat > "$P/MoaInline755.java" <<'EOF'
+          package com.juhyeon.familyjournea.ai;
+          import android.webkit.WebView;
+          class MoaInline755 {
+            static boolean aiBusy785(){return false;}
+            static String backgroundDay785(WebView w){return "";}
+            static void dispatchBackground785(WebView w,String s){}
+            static void closeBackground785(WebView w){}
+          }
+          EOF
+          javac -cp "$JAR" -d "$T/classes" $(find "$T/src" -name '*.java')
+          echo ANDROID_SDK35_SOURCE_COMPILE_PASS
