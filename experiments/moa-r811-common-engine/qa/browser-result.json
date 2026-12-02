@@ -1,0 +1,180 @@
+{
+  "scope": "R811 exact shared save closure + existing UI + isolated service worker JavaScript callback simulation, storage emulator, synthetic large card; not physical Android or actual model",
+  "pass": 43,
+  "total": 43,
+  "tests": [
+    {
+      "name": "actual R8 settings contains external pilot",
+      "pass": true
+    },
+    {
+      "name": "only two registered photos selectable; video excluded",
+      "pass": true
+    },
+    {
+      "name": "real R801 UI waits behind existing native request rather than generic failure",
+      "pass": true
+    },
+    {
+      "name": "exact existing native dispatcher command from settings",
+      "pass": true
+    },
+    {
+      "name": "engine selector locked during external session",
+      "pass": true
+    },
+    {
+      "name": "native init routed to same host",
+      "pass": true
+    },
+    {
+      "name": "connection status explicitly says manual AI request",
+      "pass": true
+    },
+    {
+      "name": "real bundled claim returns staged lease for selected photo",
+      "pass": true
+    },
+    {
+      "name": "direct response bypasses blocked native command polling",
+      "pass": true
+    },
+    {
+      "name": "staging not committed",
+      "pass": true
+    },
+    {
+      "name": "same original bundle returns verified receipt against emulated DB",
+      "pass": true
+    },
+    {
+      "name": "only approved selected key written",
+      "pass": true
+    },
+    {
+      "name": "stop routed to original dispatcher",
+      "pass": true
+    },
+    {
+      "name": "stop unlocks engine selector",
+      "pass": true
+    },
+    {
+      "name": "Sol restores original model panel and hides external controls",
+      "pass": true
+    },
+    {
+      "name": "service worker ready without foreground settings or command mailbox",
+      "pass": true
+    },
+    {
+      "name": "worker callback correlated and no foreground poll result init",
+      "pass": true
+    },
+    {
+      "name": "service worker init",
+      "pass": true
+    },
+    {
+      "name": "worker callback correlated and no foreground poll result call",
+      "pass": true
+    },
+    {
+      "name": "service worker selected photo claim",
+      "pass": true
+    },
+    {
+      "name": "large seven-subject payload > 30KiB and within transport limit",
+      "pass": true
+    },
+    {
+      "name": "worker callback correlated and no foreground poll result call",
+      "pass": true
+    },
+    {
+      "name": "large card staged without saving",
+      "pass": true
+    },
+    {
+      "name": "worker callback correlated and no foreground poll result call",
+      "pass": true
+    },
+    {
+      "name": "identical submit retry idempotent",
+      "pass": true
+    },
+    {
+      "name": "worker callback correlated and no foreground poll result call",
+      "pass": true
+    },
+    {
+      "name": "worker commit actual adapter readback and notification",
+      "pass": true
+    },
+    {
+      "name": "exact approved card saved once",
+      "pass": true
+    },
+    {
+      "name": "worker callback correlated and no foreground poll result call",
+      "pass": true
+    },
+    {
+      "name": "duplicate commit retains exact receipt",
+      "pass": true
+    },
+    {
+      "name": "worker callback correlated and no foreground poll result call",
+      "pass": true
+    },
+    {
+      "name": "engine change stops further worker requests",
+      "pass": true
+    },
+    {
+      "name": "relay-only worker never runs Sol background tick",
+      "pass": true
+    },
+    {
+      "name": "relay-only worker never rewrites Sol queue, preferences or session metadata",
+      "pass": true
+    },
+    {
+      "name": "original check777 rejects missing Korean story in shared full-card validator",
+      "pass": true
+    },
+    {
+      "name": "original validator accepts full card",
+      "pass": true
+    },
+    {
+      "name": "original Sol background save calls shared persistence for another registered photo",
+      "pass": true
+    },
+    {
+      "name": "late Sol automatic save cannot overwrite verified external card",
+      "pass": true
+    },
+    {
+      "name": "external committed card remains exact after Sol collision",
+      "pass": true
+    },
+    {
+      "name": "shared external persistence never replaces existing Sol card",
+      "pass": true
+    },
+    {
+      "name": "external strict mode rejects unregistered photo",
+      "pass": true
+    },
+    {
+      "name": "foreground manual Sol regeneration remains supported",
+      "pass": true
+    },
+    {
+      "name": "manual regeneration removes old external writer marker",
+      "pass": true
+    }
+  ],
+  "errors": []
+}
