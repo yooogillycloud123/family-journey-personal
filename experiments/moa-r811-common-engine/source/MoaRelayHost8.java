@@ -119,9 +119,9 @@ final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
    if(!"inventory".equals(inv.optString("status"))||!allowsAutorun()){terminalCode=safeCode(inv.optString("code"),"LOCAL_SCOPE_CHECK_FAILED");finish();return;}
    String selected=inv.optString("selected","");
    if(inv.optInt("pending")<=0){terminalCode="AUTORUN_NOTHING_PENDING";finish();return;}
-   if(!selected.matches("\\d{4}-\\d{2}-\\d{2}\\|[0-9]{1,18}")){terminalCode="LOCAL_SCOPE_CHECK_FAILED";finish();return;}
+   if(!selected.matches("\\d{4}-\\d{2}-\\d{2}\\|v?[0-9]{1,18}")){terminalCode="LOCAL_SCOPE_CHECK_FAILED";finish();return;}
    String[] parts=selected.split("\\|");day=parts[0];media=parts[1];
-   // Pilot is one selected photo per connection. Additional pending jobs require a new scan.
+   // Pilot is one selected registered photo or video per connection; no full video upload.
    autoPending815=1;
   }
   JSONObject r=invoke("init",json("nonce",nonce,"provider",provider,"key",day+"|"+media,"autoEpoch",autorunEpoch()));
@@ -150,9 +150,9 @@ final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
   if(!allows(p))return json("status","error","code","CONSENT_REQUIRED");
   boolean claim="claimLearningJob".equals(method);MoaRelayMedia reader=new MoaRelayMedia(ctx.getContentResolver(),(d,m)->allows(p)&&day.equals(d)&&media.equals(m));
   JSONObject input=reader.read(day,media,!claim);String hash=input.getString("originalSha256");if(!hash.equals(approvedHash))return json("status","error","code","REVISION_CHANGED");
-  JSONObject result=invoke("call",json("nonce",nonce,"provider",p,"method",method,"args",args,"snapshot",json("kind","photo","originalSha256",hash)));
+  JSONObject result=invoke("call",json("nonce",nonce,"provider",p,"method",method,"args",args,"snapshot",json("kind",media.startsWith("v")?"video":"photo","originalSha256",hash)));
   if(!allows(p))return json("status","error","code","CONSENT_REQUIRED");
-  if(claim&&"leased".equals(result.optString("status"))){JSONObject metadata=result.optJSONObject("media");if(metadata==null||!hash.equals(metadata.optString("originalSha256")))return json("status","error","code","REVISION_CHANGED");
+  if(claim&&"leased".equals(result.optString("status"))){JSONObject metadata=result.optJSONObject("media");if(metadata==null||!input.optString("kind").equals(metadata.optString("kind"))||!hash.equals(metadata.optString("originalSha256")))return json("status","error","code","REVISION_CHANGED");
    if(!hash.equals(reader.read(day,media,true).getString("originalSha256")))return json("status","error","code","REVISION_CHANGED");
    result.put("media",input.put("consent",true));}
   if(autoGrant815!=null&&"commitLearningCard".equals(method)&&"committed".equals(result.optString("status"))&&result.optBoolean("localWriteVerified"))autoCommitted815=true;
