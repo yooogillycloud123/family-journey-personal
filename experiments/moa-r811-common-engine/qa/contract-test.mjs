@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {cardIssues,contract} from '../web/r791-contract.mjs';
+import {complete779,check777} from '../web/r791-original-validator.mjs';
+const d={title:'fixture',question:'q',answer:'a',link:'next'};const f={title:'fixture',explanation:'e',question:'q',answer:'a',activity:'a'};
+const card={summary:'fixture',en:'English',ko:'한글',story:'story',storyKo:'번역',words:Array.from({length:3},()=>({en:'word',ko:'단어',example:'Example.',exampleKo:'예문.'})),quiz:Array.from({length:2},()=>({question:'q',questionKo:'질문',choices:['a','b','c'],choicesKo:['가','나','다'],answer:0})),dialogue:Array.from({length:4},()=>({question:'q',questionKo:'질문',answer:'a',answerKo:'답',pattern:'p',alternatives:[{en:'a',ko:'답'}]})),subjects:['math','science','social','history','geography','korean'].map(id=>({id,...f,en:f,confidence:'observation',discovery:Array.from({length:3},()=>({topic:'english',...d,en:d,confidence:'observation'}))}))};
+let n=0;const t=(label,fn)=>{fn();n++;console.log('PASS',label)};
+t('full Sol-format card passes original and new contract',()=>{assert(complete779(card));check777(card);assert.deepEqual(cardIssues(card),[])});
+t('original core and exploration instructions retained',()=>{assert(contract.coreInstruction.includes('4 dialogue turns'));assert(contract.discoveryInstruction.includes('exactly 3 logically connected discovery steps'))});
+for(const [name,mutate,path] of [['story translation',c=>delete c.storyKo,'card.storyKo'],['word example translation',c=>delete c.words[0].exampleKo,'card.words[0].exampleKo'],['quiz translation',c=>delete c.quiz[0].choicesKo,'card.quiz[0].choicesKo'],['dialogue',c=>delete c.dialogue,'card.dialogue'],['six subject ids',c=>c.subjects[0].id='art','card.subjects[0].id'],['discovery',c=>c.subjects[0].discovery.pop(),'card.subjects[0].discovery']])t(name+' omissions diagnosed',()=>{let c=structuredClone(card);mutate(c);assert(cardIssues(c).some(e=>e.path===path))});
+t('legacy read validation unchanged even when dialogue absent',()=>{let c=structuredClone(card);delete c.dialogue;assert(complete779(c));check777(c);assert(cardIssues(c).some(e=>e.path==='card.dialogue'))});
+console.log(JSON.stringify({pass:n,total:n,scope:'exact original validator and proposed full generation contract; no live model'}));
