@@ -1,0 +1,130 @@
+package com.juhyeon.familyjournea.ai;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.InputType;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.webkit.WebView;
+import org.json.JSONObject;
+import java.lang.ref.WeakReference;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
+
+/** R8 interactive one-photo pilot. Only original app-owned WebView and native consent.
+ * No auto invocation, public component, broad media grant, or provider token handling. */
+final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
+ private static final Handler MAIN=new Handler(Looper.getMainLooper());
+ private final WeakReference<WebView> web;
+ private volatile WebView worker805;
+ private final AtomicBoolean finishing805=new AtomicBoolean(false);
+ private final WeakReference<Activity> activity;
+ private final Context ctx;
+ private final Consumer<JSONObject> emit;
+ private final AtomicBoolean originalAiLock;
+ private final AtomicBoolean granted=new AtomicBoolean(false), held=new AtomicBoolean(false), dialogOpen=new AtomicBoolean(false);
+ private final MoaRelayCredential credential;
+ private volatile MoaRelaySession session;
+ private volatile String nonce="", provider="", day="", media="", pendingId="";
+ private volatile CompletableFuture<JSONObject> pending;
+ private volatile boolean initialized=false;
+ private volatile String approvedHash="";
+ private static final String ENDPOINT="wss://moa-universal-mcp-auth.yooogilly.workers.dev/device";
+ // Digest only, not the raw device key. Current deployment's specific high-entropy credential.
+ private static final String DEVICE_FP="9cad8f6d58a79b83097779e35166340252c2369d1015cccd1d7e566a7768ac8a";
+ private volatile String terminalCode="";
+ private static boolean keyMatches(String key)throws Exception{
+  if(key==null||!key.matches("[A-Za-z0-9_-]{43,256}"))return false;
+  byte[] hash=java.security.MessageDigest.getInstance("SHA-256").digest(key.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+  StringBuilder b=new StringBuilder();for(byte v:hash)b.append(String.format(java.util.Locale.ROOT,"%02x",v&255));
+  return java.security.MessageDigest.isEqual(b.toString().getBytes(java.nio.charset.StandardCharsets.US_ASCII),DEVICE_FP.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+ }
+ private static String safeCode(String code,String fallback){return code!=null&&code.matches("[A-Z0-9_]{1,64}")?code:fallback;}
+
+ MoaRelayHost8(WebView w,Activity a,Consumer<JSONObject> emit,AtomicBoolean lock){web=new WeakReference<>(w);activity=new WeakReference<>(a);ctx=a.getApplicationContext();this.emit=emit;originalAiLock=lock;credential=new MoaRelayCredential(ctx);}
+ private static JSONObject json(Object...kv){try{JSONObject q=new JSONObject();for(int i=0;i<kv.length;i+=2)q.put((String)kv[i],kv[i+1]);return q;}catch(Exception e){throw new IllegalArgumentException(e);}}
+ private void status(String code){emit.accept(json("type","relayStatus8","code",code));}
+ private boolean alive(){Activity a=activity.get();return a!=null&&!a.isDestroyed()&&!a.isFinishing()&&web.get()!=null;}
+ boolean granted805(){return held.get()&&granted.get();}
+ boolean workerStarted805(){return worker805!=null;}
+ void workerReady805(WebView w){if(!granted805()||worker805!=null)return;worker805=w;new Thread(()->begin(ENDPOINT),"moa-relay805-init").start();}
+ void serviceLost805(){terminalCode="LOCAL_WORKER_STOPPED";revoke();MoaRelaySession s=session;if(s!=null)s.close();else finish();}
+ void serviceFailed807(String code){if(!held.get()||finishing805.get())return;terminalCode=code;stopWithReason805();}
+ private static boolean workerTrusted805(WebView w){return w!=null&&"https://familyjourney.local/__moa_relay805/index.html".equals(w.getUrl());}
+ private static boolean trusted(WebView w){try{java.net.URI u=new java.net.URI(w.getUrl());return "https".equals(u.getScheme())&&"familyjourney.local".equals(u.getHost())&&u.getPort()==-1&&u.getUserInfo()==null;}catch(Exception e){return false;}}
+ boolean busy(){return held.get();}
+ void configure(JSONObject q){
+  Activity a=activity.get(); if(!alive()||a==null||!a.hasWindowFocus()){status("RELAY_ACTIVITY_NOT_READY");return;} if(busy()){status("LOCAL_SESSION_ACTIVE");return;}
+  final String p=q.optString("provider"),d=q.optString("day"),m=q.optString("media");
+  if(!("claude".equals(p)||"chatgpt".equals(p))||!d.matches("\\d{4}-\\d{2}-\\d{2}")||!m.matches("[0-9]{1,18}")){status("INVALID_REQUEST");return;}
+  if(!dialogOpen.compareAndSet(false,true)){status("RELAY_ALREADY_OPEN");return;}
+  status("RELAY_CONSENT_PENDING");
+  boolean validSaved=false;try{validSaved=keyMatches(credential.read());}catch(Exception ignored){}
+  final boolean reuseSaved=validSaved;
+  LinearLayout form=new LinearLayout(a);form.setOrientation(LinearLayout.VERTICAL);int pad=(int)(20*a.getResources().getDisplayMetrics().density);form.setPadding(pad,pad,pad,0);
+  TextView explanation=new TextView(a);explanation.setText("선택 AI: "+p+"\n등록 사진 1장: "+d+" / "+m+"\n이 사진만 연결된 AI로 전송할 수 있습니다. 원본 영상·전체 갤러리·일기 글은 전송하지 않습니다. 자동 실행 시험이 아닙니다.");form.addView(explanation);
+  EditText url=new EditText(a);url.setSingleLine(true);url.setHint("wss://…workers.dev/device");url.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);url.setText(ENDPOINT);url.setFocusable(false);url.setCursorVisible(false);form.addView(url);
+  EditText key=new EditText(a);key.setSingleLine(true);key.setHint("최초 등록 또는 복구 시 기기 전용 키");key.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
+  if(reuseSaved){TextView saved=new TextView(a);saved.setText("기기 인증 등록됨 · 자동 재사용 (입력 불필요)");form.addView(saved);key.setVisibility(android.view.View.GONE);}else{TextView missing=new TextView(a);missing.setText("저장된 유효 인증키가 없습니다. 최초 1회 등록 시에만 입력하며 이후 자동 재사용합니다.");form.addView(missing);form.addView(key);}
+  AlertDialog dialog=new AlertDialog.Builder(a).setTitle("외부 AI 사진 1장 연결 승인").setView(form).setNegativeButton("취소",(x,y)->status("CANCELLED")).setPositiveButton("이 사진 전송 허용",null).create();
+  dialog.setOnDismissListener(x->dialogOpen.set(false));dialog.setOnCancelListener(x->status("CANCELLED"));dialog.setOnShowListener(x->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+   try{
+    String endpoint=ENDPOINT,secret=reuseSaved?credential.read():key.getText().toString().trim();java.net.URI u=new java.net.URI(endpoint);
+    if(!"wss".equals(u.getScheme())||u.getHost()==null||!u.getHost().endsWith(".workers.dev")||!"/device".equals(u.getRawPath())||u.getPort()!=-1||u.getUserInfo()!=null||u.getRawQuery()!=null||u.getRawFragment()!=null)throw new IllegalArgumentException();
+    if(!ENDPOINT.equals(endpoint)){url.setError("기존 모아 서버 주소만 사용");return;}
+    if(secret.isEmpty()){try{secret=credential.read();}catch(Exception missing){key.setError("기기 전용 인증키를 처음 한 번 입력해 주세요.");return;}}
+    if(!keyMatches(secret)){key.setError("기기 전용 키 불일치 · Claude 커넥터 키가 아닌 모아 기기 키를 입력");return;}
+    if(!reuseSaved)credential.save(secret);
+    if(!ctx.getSharedPreferences("moa_relay8_private",0).edit().putString("endpoint",endpoint).commit())throw new IllegalStateException();
+    key.setText("");if(MoaStudyJob785.ownsWorker()||!originalAiLock.compareAndSet(false,true)){status("SOL_WRITER_BUSY");dialog.dismiss();return;}
+    held.set(true);finishing805.set(false);worker805=null;terminalCode="";nonce=UUID.randomUUID().toString();provider=p;day=d;media=m;granted.set(true);dialog.dismiss();status(reuseSaved?"RELAY_CREDENTIAL_SAVED":"LOCAL_ADAPTER_PREPARING");
+    if(!MoaStudyJob785.startRelay805(a,this)){terminalCode="LOCAL_WORKER_START_FAILED";finish();}else MAIN.postDelayed(()->{if(granted805()&&worker805==null){terminalCode="LOCAL_WORKER_READY_TIMEOUT";stopWithReason805();}},30000);
+   }catch(Exception e){if(reuseSaved){status("RELAY_CREDENTIAL_UNAVAILABLE");dialog.dismiss();}else key.setError("기기 전용 키 확인 필요");}
+  }));dialog.show();
+ }
+ private void begin(String endpoint){try{
+  JSONObject r=invoke("init",json("nonce",nonce,"provider",provider,"key",day+"|"+media));
+  if(!"ready".equals(r.optString("status"))||!granted.get()){terminalCode=safeCode(r.optString("code"),"LOCAL_ADAPTER_NOT_READY");finish();return;}
+  // Read only the approved photo before advertising readiness; no payload leaves the phone.
+  try{MoaRelayMedia pre=new MoaRelayMedia(ctx.getContentResolver(),(d,m)->granted.get()&&day.equals(d)&&media.equals(m));approvedHash=pre.read(day,media,false).getString("originalSha256");}catch(Exception e){terminalCode=MoaRelaySession.adapterFailure(e);finish();return;}
+  if(!granted.get()){finish();return;}
+  status("LOCAL_ADAPTER_READY");initialized=true;
+  MoaRelaySession s=new MoaRelaySession(this,code->{if("SESSION_STOPPED".equals(code))finish();else if(code.startsWith("FAIL_")||code.startsWith("LOCAL_JS_DEADLINE_")||"LOCAL_SESSION_LOST".equals(code)||"LOCAL_WEBVIEW_RPC_TIMEOUT".equals(code)||"LOCAL_WEBVIEW_RPC_FAILED".equals(code)){terminalCode=code;}else status(code);});session=s;
+  if(!granted.get())throw new IllegalStateException();s.start(endpoint,credential);
+  MAIN.postDelayed(this::monitor,2000);MAIN.postDelayed(()->{if(session==s)stop();},20*60*1000L);
+ }catch(Exception e){terminalCode=e instanceof java.util.concurrent.TimeoutException?"LOCAL_ADAPTER_TIMEOUT":"LOCAL_ADAPTER_NOT_READY";finish();}}
+ private void monitor(){if(!held.get())return;if(!MoaStudyJob785.ownsRelay805(this)||!workerTrusted805(worker805)){serviceLost805();return;}MAIN.postDelayed(this::monitor,2000);}
+ private JSONObject invoke(String operation,JSONObject payload)throws Exception{
+  final CompletableFuture<JSONObject> f=new CompletableFuture<>();final String rid=UUID.randomUUID().toString();pendingId=rid;pending=f;
+  MAIN.post(()->{WebView w=worker805;if(!granted.get()||!MoaStudyJob785.ownsRelay805(this)||!workerTrusted805(w)){f.completeExceptionally(new IllegalStateException("WEBVIEW_NOT_READY"));return;}
+   w.evaluateJavascript("window.MoaInline755&&window.MoaInline755.relayNative8("+JSONObject.quote(operation)+","+JSONObject.quote(rid)+",JSON.parse("+JSONObject.quote(payload.toString())+"))",null);
+   // No UI timer/mailbox polling: service worker sends one correlated native callback.
+  });try{return f.get(12,TimeUnit.SECONDS);}finally{if(pending==f){pending=null;pendingId="";}MAIN.post(()->{WebView w=worker805;if(workerTrusted805(w))w.evaluateJavascript("window.MoaInline755&&window.MoaInline755.relayClear803("+JSONObject.quote(rid)+")",null);});}
+ }
+ void reply805(String rid,String raw){if(!granted.get()||!MoaStudyJob785.ownsRelay805(this))return;try{reply(json("rid",rid,"result",new JSONObject(raw)));}catch(Exception ignored){}}
+ void reply(JSONObject q){CompletableFuture<JSONObject> f=pending;JSONObject r=q.optJSONObject("result");if(f!=null&&r!=null&&pendingId.equals(q.optString("rid"))&&r.toString().length()<=8192)f.complete(r);}
+ @Override public boolean ready(){return initialized&&granted.get()&&worker805!=null&&MoaStudyJob785.ownsRelay805(this)&&held.get();}
+ @Override public boolean allows(String p){return ready()&&provider.equals(p);}
+ @Override public JSONObject call(String p,String method,JSONObject args)throws Exception{
+  if(!allows(p))return json("status","error","code","CONSENT_REQUIRED");
+  boolean claim="claimLearningJob".equals(method);MoaRelayMedia reader=new MoaRelayMedia(ctx.getContentResolver(),(d,m)->allows(p)&&day.equals(d)&&media.equals(m));
+  JSONObject input=reader.read(day,media,!claim);String hash=input.getString("originalSha256");if(!hash.equals(approvedHash))return json("status","error","code","REVISION_CHANGED");
+  JSONObject result=invoke("call",json("nonce",nonce,"provider",p,"method",method,"args",args,"snapshot",json("kind","photo","originalSha256",hash)));
+  if(!allows(p))return json("status","error","code","CONSENT_REQUIRED");
+  if(claim&&"leased".equals(result.optString("status"))){JSONObject metadata=result.optJSONObject("media");if(metadata==null||!hash.equals(metadata.optString("originalSha256")))return json("status","error","code","REVISION_CHANGED");
+   if(!hash.equals(reader.read(day,media,true).getString("originalSha256")))return json("status","error","code","REVISION_CHANGED");
+   result.put("media",input.put("consent",true));}
+  return result;
+ }
+ @Override public void revoke(){granted.set(false);initialized=false;CompletableFuture<JSONObject> f=pending;if(f!=null)f.completeExceptionally(new IllegalStateException());}
+ void stop(){terminalCode="";stopWithReason805();}
+ private void stopWithReason805(){revoke();MoaRelaySession s=session;if(s!=null)s.close();else if(held.get())finish();else status("SESSION_STOPPED");}
+ private void finish(){if(!finishing805.compareAndSet(false,true))return;revoke();final String n=nonce;final String last=terminalCode.isEmpty()?"SESSION_STOPPED":terminalCode;session=null;MAIN.post(()->{worker805=null;try{MoaStudyJob785.releaseRelay805(this);}finally{if(held.compareAndSet(true,false))originalAiLock.set(false);}status(last);});}
+}
