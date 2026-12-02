@@ -1,0 +1,110 @@
+name: Publish exact original-signed R815 and archive R816
+on:
+  push:
+    branches: [moa-r815-signed-staging]
+    paths:
+      - 'MOA_R815_CLAUDE_PHOTO_VIDEO_SIGNED_PILOT.apk'
+      - 'MOA_R816_EXACT_R791_ORIGINAL_SIGNED_RECOVERY.apk'
+permissions:
+  contents: write
+concurrency:
+  group: moa-update-channel
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify both exact signed APKs, version and original signer
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/moa815
+          cp MOA_R815_CLAUDE_PHOTO_VIDEO_SIGNED_PILOT.apk /tmp/moa815/r815.apk
+          cp MOA_R816_EXACT_R791_ORIGINAL_SIGNED_RECOVERY.apk /tmp/moa815/r816.apk
+          cd /tmp/moa815
+          printf '%s\n' '74c5972c972c0e6cf4b964c3ff4d3ec5676f0bb63b14a6988d87db8edfda90ce  r815.apk' '5066b3594160290872f89c3fa9ff84a748e0fafd10065481bf12290a6a4e42c3  r816.apk' | sha256sum -c -
+          test "$(stat -c%s r815.apk)" = 11151837
+          test "$(stat -c%s r816.apk)" = 11065821
+          BT="$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)")"
+          for v in 815 816; do
+            "$BT/apksigner" verify --verbose --print-certs --min-sdk-version 29 "r$v.apk" | tee "cert-$v.txt"
+            grep -F 'certificate SHA-256 digest: 5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15' "cert-$v.txt"
+            test "$(grep -c 'certificate SHA-256 digest:' "cert-$v.txt")" = 1
+            grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' "cert-$v.txt"
+            "$BT/aapt2" dump badging "r$v.apk" | tee "badging-$v.txt"
+            grep -F "package: name='com.juhyeon.familyjournea' versionCode='$v'" "badging-$v.txt"
+            "$BT/zipalign" -c -P 16 4 "r$v.apk"
+            unzip -tq "r$v.apk"
+          done
+          curl -fLsS --max-time 25 https://moa-universal-mcp-auth.yooogilly.workers.dev/health -o health.json
+          python3 -c 'import json; h=json.load(open("health.json")); assert h["serverVersion"]=="0.4.7" and h["relayConfigured"] is True'
+      - name: Archive recovery separately and publish only R815 atomically
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin moa-update-channel
+          git switch --detach origin/moa-update-channel
+          python3 - <<'PY'
+          import json
+          m=json.load(open('android/latest.json'))
+          assert m['published'] is True and m['versionCode']==813 and m['sha256']=='4865a50c8421f45781df2dac5fc3ac6b8180cc3596ae630d03d9393fa158863d',m
+          PY
+          mkdir -p android/recovery/r816
+          cp /tmp/moa815/r816.apk android/recovery/r816/MOA_R816_EXACT_R791_ORIGINAL_SIGNED_RECOVERY.apk
+          git add android/recovery/r816/
+          git commit -m 'Archive exact R791 forward recovery R816, not active'
+          git push origin HEAD:refs/heads/archive/moa-r816-exact-r791-recovery-20261203
+          git switch --detach origin/moa-update-channel
+          test ! -e android/releases/moa-r815.apk
+          cp /tmp/moa815/r815.apk android/releases/moa-r815.apk
+          mkdir -p android/verification
+          cp /tmp/moa815/health.json android/verification/r815-relay-health.json
+          cp /tmp/moa815/cert-815.txt android/verification/r815-cert.txt
+          python3 - <<'PY'
+          import json,pathlib
+          m=dict(packageName='com.juhyeon.familyjournea',signerSha256='5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15',versionCode=815,bytes=11151837,sha256='74c5972c972c0e6cf4b964c3ff4d3ec5676f0bb63b14a6988d87db8edfda90ce',apkUrl='https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r815.apk',published=True,notes='R815 실기기 검증용 베타: Claude 사진·영상 자동학습 범위 승인 및 백그라운드 연결. 서버 probe 성공, 실제 학습 저장 및 실기기 미검증. 기존 Sol 유지.')
+          pathlib.Path('android/latest.json').write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
+          PY
+          git add android/latest.json android/releases/moa-r815.apk android/verification/r815-*
+          git commit -m 'Publish verified original-signed R815 device probe beta via existing updater'
+          git push origin HEAD:moa-update-channel
+      - name: Verify exact public manifest and downloaded APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,urllib.request,time,hashlib,subprocess,pathlib,datetime
+          root='https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/'
+          url=root+'moa-update-channel/android/latest.json'
+          expected=json.load(open('android/latest.json'))
+          head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+          for attempt in range(24):
+           out={}
+           for key,u in [('exact',url),('nonce',url+'?moa_check='+str(time.time_ns())),('immutable',root+head+'/android/latest.json')]:
+            try:
+             with urllib.request.urlopen(u,timeout=12) as r:
+              j=json.load(r);out[key]={'status':r.status,'versionCode':j.get('versionCode'),'matches':r.status==200 and j==expected,'headers':{k:v for k,v in r.headers.items() if k.lower() in ('age','cache-control','x-cache','date','etag')}}
+            except Exception as e:out[key]={'error':str(e)}
+           if all(x.get('matches') for x in out.values()):break
+           time.sleep(15)
+          assert all(out[k].get('matches') for k in ('exact','nonce','immutable')),out
+          with urllib.request.urlopen(expected['apkUrl'],timeout=45) as r:
+           b=r.read();out['apk']={'status':r.status,'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest()}
+          assert out['apk']=={'status':200,'bytes':expected['bytes'],'sha256':expected['sha256']},out
+          pathlib.Path('/tmp/moa815/public.apk').write_bytes(b)
+          out['commit']=head;out['verifiedAtUTC']=datetime.datetime.now(datetime.timezone.utc).isoformat()
+          pathlib.Path('android/verification/r815-public-endpoint.json').write_text(json.dumps(out,indent=2)+'\n')
+          print(json.dumps(out,indent=2))
+          PY
+          BT="$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)")"
+          "$BT/apksigner" verify --verbose --print-certs --min-sdk-version 29 /tmp/moa815/public.apk | tee /tmp/moa815/public-cert.txt
+          grep -F 'certificate SHA-256 digest: 5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15' /tmp/moa815/public-cert.txt
+          grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' /tmp/moa815/public-cert.txt
+          "$BT/aapt2" dump badging /tmp/moa815/public.apk | grep -F "package: name='com.juhyeon.familyjournea' versionCode='815'"
+          git add android/verification/r815-public-endpoint.json
+          git commit -m 'Record actual R815 public updater endpoint verification'
+          git push origin HEAD:moa-update-channel
