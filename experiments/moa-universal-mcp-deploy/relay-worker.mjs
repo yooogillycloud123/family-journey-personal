@@ -4,15 +4,17 @@ function connectionPolicyStatus(provider){return {accountPlan:'unknown',accountP
 import {RelayCore,argsOK} from "./relay-core.mjs";
 import {encodeModelReply} from "./relay-media.mjs";
 import {complete779} from "./r791-validator.mjs";
+import {contract,cardSchema,cardIssues} from "./r791-contract.mjs";
 const enc = new TextEncoder();
 const enabled = env => env.MOA_RELAY_ENABLED === "true" && !!env.MOA_RELAY;
 const stub = env => env.MOA_RELAY.get(env.MOA_RELAY.idFromName("owner-device-v1"));
 const uuidSchema={type:"string",pattern:"^[0-9a-fA-F-]{36}$"};
 const revisionSchema={type:"string",pattern:"^[0-9a-fA-F]{64}$"};
 const jobProps={id:uuidSchema,revision:revisionSchema,lease:uuidSchema};
+const schemaTool={name:"getLearningCardSchema",description:"Read the exact R791 generation contract before composing a card. No device data or writes.",inputSchema:{type:"object",properties:{},additionalProperties:false},annotations:{readOnlyHint:true,destructiveHint:false}};
 const relayTools=[
- {name:"claimLearningJob",description:"Ask the connected MOA device to claim a currently registered, consented, uncompleted learning job. Do not fabricate a job.",inputSchema:{type:"object",properties:{},additionalProperties:false},annotations:{readOnlyHint:false,destructiveHint:false}},
- {name:"submitLearningCard",description:"Stage a full seven-subject card for the exact device-issued job and lease. The device validates the original R791 schema. Staging is NOT a saved card.",inputSchema:{type:"object",properties:{...jobProps,card:{type:"object"}},required:["id","revision","lease","card"],additionalProperties:false},annotations:{readOnlyHint:false,destructiveHint:false}},
+ {name:"claimLearningJob",description:"Ask the connected MOA device to claim a currently registered, consented, uncompleted learning job. Do not fabricate a job. The result includes the required R791 card schema and generation guidance.",inputSchema:{type:"object",properties:{},additionalProperties:false},annotations:{readOnlyHint:false,destructiveHint:false}},
+ {name:"submitLearningCard",description:"Stage a full seven-subject card for the exact device-issued job and lease. Use the supplied R791 card schema; English is top-level, plus exactly math, science, social, history, geography, korean. Staging is NOT a saved card.",inputSchema:{type:"object",properties:{...jobProps,card:cardSchema},required:["id","revision","lease","card"],additionalProperties:false},annotations:{readOnlyHint:false,destructiveHint:false}},
  {name:"commitLearningCard",description:"Ask the device to recheck scope and consent and commit the staged card locally without overwriting an existing card. Return success only on its verified durable receipt.",inputSchema:{type:"object",properties:jobProps,required:["id","revision","lease"],additionalProperties:false},annotations:{readOnlyHint:false,destructiveHint:false}}
 ];
 async function getRelayStatus(env){if(!enabled(env))return {connected:false,ready:false};try{const r=await stub(env).fetch("https://moa.internal/status");if(!r.ok)return {connected:false,ready:false};return await r.json()}catch{return {connected:false,ready:false}}}
@@ -45,7 +47,7 @@ async function identity(req,env){
 }
 export default {async fetch(req,env){
   const url=new URL(req.url);
-  if(url.pathname==='/health'&&req.method==='GET')return response({status:'running',serverVersion:'0.4.3',relayConfigured:enabled(env),modelExecutionVerified:false});
+  if(url.pathname==='/health'&&req.method==='GET')return response({status:'running',serverVersion:'0.4.4',relayConfigured:enabled(env),modelExecutionVerified:false});
   if(url.pathname==="/device"){
     if(!enabled(env))return response({error:"RELAY_DISABLED"},503);
     if(req.headers.get("origin")||req.method!=="GET"||req.headers.get("upgrade")?.toLowerCase()!=="websocket")return response({error:"DEVICE_WEBSOCKET_REQUIRED"},400);
@@ -75,16 +77,33 @@ export default {async fetch(req,env){
   if(!Object.hasOwn(msg,'id'))return response(null,202);
   if(!validId)return err(-32600,'Invalid Request');
   switch(msg.method){
-    case 'initialize':return ok({protocolVersion:versions.has(msg.params?.protocolVersion)?msg.params.protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'moa-universal-mcp-auth',version:'0.4.3'}});
+    case 'initialize':return ok({protocolVersion:versions.has(msg.params?.protocolVersion)?msg.params.protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'moa-universal-mcp-auth',version:'0.4.4'}});
     case 'ping':return ok({});
-    case 'tools/list':return ok({tools:enabled(env)?[tool,...relayTools]:[tool]}); // stable discovery; actual RPC still requires the authorized ready device
+    case 'tools/list':return ok({tools:enabled(env)?[tool,...relayTools,schemaTool]:[tool]}); // stable discovery; actual RPC still requires the authorized ready device
     case 'tools/call':{
+      if(msg.params?.name===schemaTool.name){
+        const a=msg.params.arguments??{};
+        if(!a||typeof a!=="object"||Array.isArray(a)||Object.keys(a).length)return err(-32602,"Invalid arguments");
+        return ok({content:[{type:"text",text:JSON.stringify(contract)}],structuredContent:contract});
+      }
       if(msg.params?.name!==tool.name){
         if(!relayTools.some(t=>t.name===msg.params?.name))return err(-32602,'Unknown or not enabled tool');
-        if(msg.params.name==="submitLearningCard"&&!complete779(msg.params.arguments?.card))return ok({isError:true,content:[{type:"text",text:"R791_SCHEMA_REJECTED"}],structuredContent:{status:"error",code:"R791_SCHEMA_REJECTED"}});
+        if(msg.params.name==="submitLearningCard"&&!complete779(msg.params.arguments?.card)){
+          const detail={status:"error",code:"R791_SCHEMA_REJECTED",issues:cardIssues(msg.params.arguments?.card),...contract};
+          return ok({isError:true,content:[{type:"text",text:JSON.stringify(detail)}],structuredContent:detail});
+        }
         const result=await relayCall(env,provider,msg.params.name,msg.params.arguments??{});
         // A result from the device is not proof of automatic model invocation.
-        return ok(encodeModelReply(msg.params.name,result));
+        const reply=encodeModelReply(msg.params.name,result);
+        if(msg.params.name==="claimLearningJob"&&reply.structuredContent?.status==="leased"){
+          reply.structuredContent.learningCardContract=contract;
+          reply.content[0].text=JSON.stringify(reply.structuredContent);
+        }
+        if(reply.structuredContent?.code==="R791_SCHEMA_REJECTED"){
+          Object.assign(reply.structuredContent,contract);
+          reply.content[0].text=JSON.stringify(reply.structuredContent);
+        }
+        return ok(reply);
       }
       const a=msg.params.arguments??{};
       if(!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).length)return err(-32602,'Invalid arguments');
