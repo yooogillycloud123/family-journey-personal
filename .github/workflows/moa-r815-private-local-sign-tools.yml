@@ -19,7 +19,7 @@ jobs:
           BT="$ANDROID_HOME/build-tools/35.0.0"
           if [ ! -x "$BT/zipalign" ]; then sdkmanager "build-tools;35.0.0"; fi
           mkdir -p /tmp/moa-public-tools
-          cp "$BT/lib/apksigner.jar" "$BT/zipalign" /tmp/moa-public-tools/
+          cp "$BT/lib/apksigner.jar" "$BT/zipalign" "$BT/lib64/libc++.so" /tmp/moa-public-tools/
           ldd "$BT/zipalign" > /tmp/moa-public-tools/zipalign-ldd.txt
           sha256sum /tmp/moa-public-tools/{apksigner.jar,zipalign}
       - uses: actions/upload-artifact@v4
