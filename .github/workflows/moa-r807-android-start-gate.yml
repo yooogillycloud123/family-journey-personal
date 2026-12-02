@@ -3,6 +3,9 @@ on:
   push:
     branches: [feature/moa-r807-service-start-gate-20261202]
     paths: ['.github/workflows/moa-r807-android-start-gate.yml','experiments/moa-r807-start-gate/**']
+  pull_request:
+    branches: [release/moa-r805-background-return-20261202]
+    paths: ['.github/workflows/moa-r807-android-start-gate.yml','experiments/moa-r807-start-gate/**']
 permissions:
   contents: read
 jobs:
