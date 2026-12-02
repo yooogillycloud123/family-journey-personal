@@ -174,7 +174,7 @@ jobs:
           const registered=new Map(['1','2','3','v4','5'].map(id=>[k(id),row(id)]));
           const deps={readScope:async()=>new Map(registered),readKeys:async()=>new Set([k('1')]),readLegacy:()=>({[k('2')]:null}),stillAllowed:()=>true};
           const result=await inventory(deps);
-          assert.deepEqual(result,{status:'inventory',pending:2,videoPending:1,selected:k('3')});
+          assert.deepEqual(result,{status:'inventory',pending:3,videoPending:1,selected:k('3')});
           assert.equal((await inventory({...deps,limit:1})).pending,1);
           await assert.rejects(inventory({...deps,stillAllowed:()=>false}),/CONSENT_REQUIRED/);
           let reads=0;await assert.rejects(inventory({...deps,readScope:async()=>{const m=new Map(registered);if(++reads>1)m.delete(k('3'));return m}}),/SCOPE_CHANGED/);
@@ -182,7 +182,8 @@ jobs:
           await assert.rejects(inventory({...deps,readKeys:async()=>null}),/CARD_DB_NOT_READY/);
           let permitted=true;await assert.rejects(inventory({...deps,stillAllowed:()=>permitted,readKeys:async()=>{permitted=false;return new Set()}}),/CONSENT_REQUIRED/);
           assert.deepEqual(await inventory({...deps,readKeys:async()=>new Set(registered.keys())}),{status:'inventory',pending:0,videoPending:0,selected:null});
-          console.log('CANONICAL_INVENTORY_LAB_PASS 8');
+          const videoOnly=new Map([[k('v4'),row('v4')]]); assert.deepEqual(await inventory({...deps,readScope:async()=>videoOnly}),{status:'inventory',pending:1,videoPending:1,selected:k('v4')});
+          console.log('CANONICAL_INVENTORY_LAB_PASS 9');
           EOF
       - name: Compile updated relay host and service against Android SDK 35
         shell: bash
