@@ -133,6 +133,35 @@ public final class MoaStudyJob785 extends JobService {
         });
     }
     private static long startPending;
+    private static boolean autoDialog815=false;
+    private static final String AUTO_STATUS815="autoRelayStatus815";
+    private static void configureExternal815(Context ctx,JSONObject j,Activity activity){
+        String action=j.optString("externalAction815","");
+        if(action.isEmpty())return;
+        MoaAutorunScope815 scope=new MoaAutorunScope815(ctx);
+        if("off".equals(action)){
+            try{scope.revoke();}finally{cancelAuto815(ctx);}
+            pref(ctx).edit().putString(AUTO_STATUS815,"AUTORUN_CONSENT_OFF").apply();return;
+        }
+        if(!"approve".equals(action)||!"claude".equals(j.optString("engine815")))return;
+        if(activity==null||activity.isFinishing()||activity.isDestroyed()||!activity.hasWindowFocus()||autoDialog815)return;
+        if(scope.snapshot().enabled){scheduleAuto815(ctx,1000L);return;}
+        autoDialog815=true;
+        // Only a trusted, visible native dialog records a user's scope consent.
+        // Server remains independently probe/off/pilot gated; consent is not evidence of a successful provider run.
+        AlertDialog d=new AlertDialog.Builder(activity).setTitle("Claude 자동 학습 · 최초 범위 승인")
+            .setMessage("모아에 직접 등록한 미생성 사진만 Claude에 자동 전송합니다. 영상과 미등록 사진은 제외합니다. 기존 Claude 구독 사용량을 사용합니다. 추가 사용량 크레딧은 꺼 두고, 공식 연결 검증 및 pilot 설정이 끝난 경우에만 사용하세요. 시범 한도는 하루 1회·1장입니다. OFF로 언제든 철회할 수 있습니다.")
+            .setNegativeButton("취소",null)
+            .setPositiveButton("범위 승인 및 시범 ON",(dialog,which)->{
+                try{
+                    scope.recordPilotConsent("claude",true,true);
+                    pref(ctx).edit().putString(AUTO_STATUS815,"AUTORUN_CONSENT_SAVED").apply();
+                    scheduleAuto815(ctx,1000L);
+                }catch(Exception e){pref(ctx).edit().putString(AUTO_STATUS815,"AUTORUN_SCOPE_WRITE_FAILED").apply();}
+            }).create();
+        d.setOnDismissListener(x->autoDialog815=false);
+        d.show();
+    }
     private WebView web;
     private JobParameters params;
     private long started, lastNotice;
@@ -189,6 +218,7 @@ public final class MoaStudyJob785 extends JobService {
             if(scope.snapshot().enabled)scope.revoke();
             cancelAuto815(ctx);
         }
+        configureExternal815(ctx,j,activity);
         if(!on){
             js.cancel(JOB);js.cancel(WATCH);if(live!=null)live.finish(-1,"자동 생성 OFF");
             if("claude".equals(j.optString("engine815"))&&autoApproved815(ctx))scheduleAuto815(ctx,1000L);
