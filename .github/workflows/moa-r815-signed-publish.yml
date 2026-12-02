@@ -3,10 +3,12 @@ on:
   push:
     branches: [moa-r815-signed-staging]
     paths:
+      - 'release-recovery/r815/**'
       - 'MOA_R815_CLAUDE_PHOTO_VIDEO_SIGNED_PILOT.apk'
       - 'MOA_R816_EXACT_R791_ORIGINAL_SIGNED_RECOVERY.apk'
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: moa-update-channel
   cancel-in-progress: false
@@ -16,6 +18,29 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: R815_UNSIGNED_BUILD_ONLY_NOT_INSTALLABLE
+          run-id: 46864219791
+          github-token: ${{ github.token }}
+          path: /tmp/moa815-input
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R791_R792_ORIGINAL_SIGNED_VERIFIED
+          run-id: 46139204510
+          github-token: ${{ github.token }}
+          path: /tmp/moa791-input
+      - name: Reconstruct byte-exact existing signed APKs from verified CI artifacts (no signing key)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/moa815-restore
+          cp release-recovery/r815/* /tmp/moa815-restore/
+          cp /tmp/moa815-input/MOA_R815_UNSIGNED_NOT_INSTALLABLE.apk /tmp/moa815-restore/base815.apk
+          cp /tmp/moa791-input/MOA_R791_ORIGINAL_SIGNED.apk /tmp/moa815-restore/base791.apk
+          python3 /tmp/moa815-restore/reconstruct.py /tmp/moa815-restore
+          cp /tmp/moa815-restore/MOA_R815_CLAUDE_PHOTO_VIDEO_SIGNED_PILOT.apk .
+          cp /tmp/moa815-restore/MOA_R816_EXACT_R791_ORIGINAL_SIGNED_RECOVERY.apk .
       - name: Verify both exact signed APKs, version and original signer
         shell: bash
         run: |
@@ -40,13 +65,23 @@ jobs:
           done
           curl -fLsS --max-time 25 https://moa-universal-mcp-auth.yooogilly.workers.dev/health -o health.json
           python3 -c 'import json; h=json.load(open("health.json")); assert h["serverVersion"]=="0.4.7" and h["relayConfigured"] is True'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R815_R816_EXACT_ORIGINAL_SIGNED_VERIFIED
+          path: |
+            /tmp/moa815/r815.apk
+            /tmp/moa815/r816.apk
+            /tmp/moa815/cert-*.txt
+            /tmp/moa815/badging-*.txt
+          if-no-files-found: error
+          retention-days: 90
       - name: Archive recovery separately and publish only R815 atomically
         shell: bash
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git fetch origin moa-update-channel
+          git fetch origin refs/heads/moa-update-channel:refs/remotes/origin/moa-update-channel
           git switch --detach origin/moa-update-channel
           python3 - <<'PY'
           import json
