@@ -13,11 +13,16 @@ public final class MoaRelaySession implements AutoCloseable {
   // Disabled by default: original manual adapters never emit an automatic trigger.
   default int authorizedPendingCount(){return 0;}
   default boolean allowsAutorun(){return false;}
+  // Immutable grant generation captured by the trusted scope adapter for this connection.
+  default String autorunEpoch(){return "";}
+  // Only a native user-confirmed reset may return true, once per explicit request.
+  default boolean consumeAutorunReset(){return false;}
   void revoke(); // invalidate consent and grants before any further data can leave the device
  }
  public interface Status {void changed(String code);}
  private final LocalAdapter adapter; private final Status status;
  private final AtomicBoolean stopped=new AtomicBoolean(true);private volatile MoaRelaySocket socket;private volatile Thread worker;
+ private volatile String wireEpoch="";
  public MoaRelaySession(LocalAdapter a,Status s){adapter=a;status=s;}
  public synchronized void start(String endpoint,MoaRelayCredential credential){
   if(!stopped.get()||worker!=null&&worker.isAlive())throw new IllegalStateException("SESSION_BUSY");
@@ -26,41 +31,64 @@ public final class MoaRelaySession implements AutoCloseable {
  }
  private void run(String endpoint,MoaRelayCredential credential){
   try(MoaRelaySocket s=MoaRelaySocket.connect(endpoint,credential.read())){
-   socket=s;if(stopped.get())return;status.changed("TRANSPORT_CONNECTED");boolean greeted=false;
+   socket=s;if(stopped.get())return;status.changed("TRANSPORT_CONNECTED");boolean greeted=false,autoAdvertised=false,consentAck=false;
    while(!stopped.get()){
     String raw=s.readText();if(raw==null){if(!stopped.get())status.changed("FAIL_REMOTE_CLOSED");break;}JSONObject q=new JSONObject(raw);String type=q.optString("type","");
     if("helloRequired".equals(type)){
      if(q.optInt("protocol")!=1||!adapter.ready()||!(adapter.allows("claude")||adapter.allows("chatgpt")))throw new IOException("LOCAL_ADAPTER_NOT_READY");
-     s.sendText(new JSONObject().put("type","hello").put("protocol",1).put("localAdapterReady",true).put("consent",true).toString());greeted=false;continue;
+     String epoch=adapter.autorunEpoch();
+     autoAdvertised=adapter.allowsAutorun()&&adapter.allows("claude")&&validEpoch(epoch);
+     wireEpoch=autoAdvertised?epoch:"";
+     JSONObject hello=new JSONObject().put("type","hello").put("protocol",1).put("localAdapterReady",true).put("consent",true);
+     if(autoAdvertised)hello.put("features",new org.json.JSONArray().put("autorun1"));
+     s.sendText(hello.toString());greeted=false;consentAck=false;continue;
     }
-    if("helloAccepted".equals(type)){if(q.optInt("protocol")!=1)throw new IOException("PROTOCOL_MISMATCH");greeted=true;status.changed("LOCAL_ADAPTER_CONNECTED");
-     // Opt-in auto adapters only. A fresh canonical count and consent check are required.
-     if(adapter.allowsAutorun()&&adapter.allows("claude")){
-      int pending=adapter.authorizedPendingCount();
-      if(pending>0&&pending<=100000&&!stopped.get()&&adapter.ready()&&adapter.allowsAutorun()&&adapter.allows("claude")){
-       s.sendText(new JSONObject().put("type","learningPending").put("protocol",1).put("provider","claude").put("pending",pending).toString());
-      }
-     }
-     continue;}
-    if(greeted&&"autorunStatus".equals(type)&&adapter.allowsAutorun()){
+    if("helloAccepted".equals(type)){
+     if(q.optInt("protocol")!=1)throw new IOException("PROTOCOL_MISMATCH");
+     greeted=true;status.changed("LOCAL_ADAPTER_CONNECTED");
+     if(autoAdvertised&&autoLive(wireEpoch))sendConsent(s,wireEpoch,true);
+     continue;
+    }
+    if(greeted&&"autorunStatus".equals(type)&&autoAdvertised){
      if(q.optInt("protocol")!=1)throw new IOException("PROTOCOL_MISMATCH");
      String code=q.optString("code","");
      if(!code.matches("AUTORUN_[A-Z0-9_]{1,64}"))throw new IOException("INVALID_REQUEST");
-     status.changed(code);continue;
+     status.changed(code);
+     if(!autoLive(wireEpoch)){sendConsent(s,wireEpoch,false);break;}
+     if("AUTORUN_CONSENT_SAVED".equals(code)){
+      if(!consentAck){consentAck=true;if(adapter.consumeAutorunReset()&&autoLive(wireEpoch)){
+       s.sendText(new JSONObject().put("type","autorunReset").put("protocol",1).put("epoch",wireEpoch).toString());
+      }else sendPending(s,wireEpoch);}
+     }else if(consentAck&&"AUTORUN_RESET".equals(code)){sendPending(s,wireEpoch);}
+     else if(consentAck&&"AUTORUN_RUN_ENDED".equals(code)&&("batch_done".equals(q.optString("outcome"))||"queue_empty".equals(q.optString("outcome")))){sendPending(s,wireEpoch);}
+     // Unknown status is informational. A fired status never means a saved learning card.
+     continue;
     }
     if(!greeted||!"rpc".equals(type))throw new IOException("UNEXPECTED_MESSAGE");
     String id=q.optString("id",""),provider=q.optString("provider",""),method=q.optString("method","");
     if(!id.matches("[0-9a-fA-F-]{36}")||!("claude".equals(provider)||"chatgpt".equals(provider)))throw new IOException("INVALID_REQUEST");
     JSONObject args=q.optJSONObject("args"),result;
-    if(stopped.get()||!adapter.ready()||!adapter.allows(provider))result=error("CONSENT_REQUIRED");
+    if(stopped.get()||!adapter.ready()||!adapter.allows(provider)||(autoAdvertised&&(!consentAck||!autoLive(wireEpoch)||!"claude".equals(provider))))result=error("CONSENT_REQUIRED");
     else if(args==null||!("claimLearningJob".equals(method)||"submitLearningCard".equals(method)||"commitLearningCard".equals(method)))result=error("INVALID_REQUEST");
     else{try{result=adapter.call(provider,method,args);if(result==null)result=error("LOCAL_ADAPTER_ERROR");}catch(Exception e){result=error(adapterFailure(e));}}
-    if(stopped.get()||!adapter.allows(provider))break; // no post-revocation media/result transmission
+    if(stopped.get()||!adapter.allows(provider)||(autoAdvertised&&!autoLive(wireEpoch)))break; // no post-revocation media/result transmission
     s.sendText(new JSONObject().put("type","reply").put("id",id).put("provider",provider).put("result",result).toString());
     String terminal=result.optString("code", "");
     if("LOCAL_SESSION_LOST".equals(terminal)||terminal.startsWith("LOCAL_JS_DEADLINE_")||"LOCAL_WEBVIEW_RPC_TIMEOUT".equals(terminal)||"LOCAL_WEBVIEW_RPC_FAILED".equals(terminal)){status.changed(terminal);break;}
    }
-  }catch(Exception e){if(!stopped.get())status.changed(failure(e));}finally{socket=null;stopped.set(true);status.changed("SESSION_STOPPED");}
+  }catch(Exception e){if(!stopped.get())status.changed(failure(e));}finally{socket=null;wireEpoch="";stopped.set(true);status.changed("SESSION_STOPPED");}
+ }
+ private static boolean validEpoch(String e){return e!=null&&e.matches("[A-Za-z0-9._:-]{1,64}");}
+ private boolean autoLive(String epoch){return !stopped.get()&&validEpoch(epoch)&&epoch.equals(adapter.autorunEpoch())&&adapter.ready()&&adapter.allowsAutorun()&&adapter.allows("claude");}
+ private static void sendConsent(MoaRelaySocket s,String epoch,boolean enabled)throws Exception{
+  s.sendText(new JSONObject().put("type","autorunConsent").put("protocol",1).put("provider","claude").put("epoch",epoch).put("enabled",enabled).toString());
+ }
+ private void sendPending(MoaRelaySocket s,String epoch)throws Exception{
+  if(!autoLive(epoch))return;
+  int n=adapter.authorizedPendingCount();
+  if(n>0&&n<=100000&&autoLive(epoch)){
+   s.sendText(new JSONObject().put("type","learningPending").put("protocol",1).put("provider","claude").put("epoch",epoch).put("pending",n).toString());
+  }
  }
  static String adapterFailure(Exception e){
   if(e instanceof java.util.concurrent.TimeoutException)return "LOCAL_WEBVIEW_RPC_TIMEOUT";
