@@ -1,0 +1,25 @@
+[
+  {
+    "versionCode": 801,
+    "sha256": "a17702eb20fb8b76fa1964359f4d39d37b8bda60799148bac17079dd4ac18a30",
+    "bytes": 11106781,
+    "changedEntries": [
+      "AndroidManifest.xml",
+      "assets/web/moa-r711-mailbox.js",
+      "assets/web/moa-r755-inline-ai.js",
+      "classes27.dex"
+    ],
+    "unchangedEntries": 181,
+    "physicalVerified": false
+  },
+  {
+    "versionCode": 802,
+    "sha256": "36af77eb4a217d4ba06d7c65a7d87c7ed1b2bfd4116264fbf9486d6d77d4a123",
+    "bytes": 11065821,
+    "changedEntries": [
+      "AndroidManifest.xml"
+    ],
+    "unchangedEntries": 184,
+    "physicalVerified": false
+  }
+]

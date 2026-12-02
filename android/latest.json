@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 799,
-  "bytes": 11102685,
-  "sha256": "1895125f8ada4697c2428ec108d4c2c9b66e8e381ecb43c369de1dbd27b2eac3",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r799.apk",
+  "versionCode": 801,
+  "bytes": 11106781,
+  "sha256": "a17702eb20fb8b76fa1964359f4d39d37b8bda60799148bac17079dd4ac18a30",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r801.apk",
   "published": true,
-  "notes": "R799 연결 개선 베타: 서버 주소 자동 입력, 기기 키 사전 검증, 실패 원인 유지. 기존 카드 및 Sol 보존. 실기기 재시험 필요."
+  "notes": "R801 연결 개선 베타: 외부 AI 요청 대기열, 기존 기기 인증키 자동 재사용, 만료 및 오류 분리. 기존 카드 보존. 실기기 재시험 필요."
 }
