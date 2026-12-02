@@ -265,7 +265,9 @@ jobs:
           done
           jar cf "$OUT/changed.jar" -C "$OUT/changed" .
           jar cf "$OUT/refs.jar" -C "$OUT/refs" .
-          BT="$(dirname "$(find "$ANDROID_HOME/build-tools" -name d8 | sort -V | tail -1)")"
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          if [ ! -x "$BT/d8" ]; then sdkmanager "build-tools;35.0.0"; fi
+          test -x "$BT/d8"
           "$BT/d8" --min-api 29 --lib "$ANDROID_HOME/platforms/android-35/android.jar" --classpath "$OUT/refs.jar" --output "$OUT/newdex" "$OUT/changed.jar"
           cat > "$OUT/pom.xml" <<'EOF'
           <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>lab</groupId><artifactId>moa-dex-build</artifactId><version>1</version><dependencies><dependency><groupId>org.smali</groupId><artifactId>baksmali</artifactId><version>2.5.2</version></dependency><dependency><groupId>org.smali</groupId><artifactId>smali</artifactId><version>2.5.2</version></dependency></dependencies></project>
