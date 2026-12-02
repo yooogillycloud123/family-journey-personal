@@ -1,0 +1,28 @@
+name: R811 common learning contract and actual relay runtime
+on:
+  pull_request:
+    branches: [main]
+    paths: ['experiments/moa-r811-common-engine/**','experiments/moa-universal-mcp-deploy/**','.github/workflows/moa-r811-common-gate.yml']
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact validators, original prompt, and JS timeout behavior
+        run: |
+          set -eux
+          test "$(sha256sum experiments/moa-universal-mcp-deploy/r791-validator.mjs | cut -d ' ' -f 1)" = 8d325b35a20809b4e453b6465d72ea1a3d47932b56af53913150b8af105ee770
+          node experiments/moa-r811-common-engine/qa/contract-test.mjs
+          node experiments/moa-r811-common-engine/qa/deadline-test.mjs
+      - name: Real local workerd HTTP/WebSocket contract tests
+        working-directory: experiments/moa-universal-mcp-deploy
+        run: |
+          set -euxo pipefail
+          npm install --no-save --no-package-lock miniflare@4 ws@8
+          node workerd-integration.mjs
