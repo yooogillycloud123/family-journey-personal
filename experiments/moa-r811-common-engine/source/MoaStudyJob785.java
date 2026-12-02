@@ -95,7 +95,9 @@ public final class MoaStudyJob785 extends JobService {
                 @Override public void onReceivedError(WebView v,WebResourceRequest r,WebResourceError e){if(r.isForMainFrame())MAIN.post(()->{if(v==relayWeb)failWorker807("LOCAL_WORKER_PAGE_ERROR");});}
                 @Override public boolean onRenderProcessGone(WebView v,RenderProcessGoneDetail d){MAIN.post(()->{if(v==relayWeb)failWorker807("LOCAL_WORKER_RENDER_GONE");});return true;}
             });
-            w.addJavascriptInterface(new Object(){@JavascriptInterface public void reply(String rid,String raw){
+            w.addJavascriptInterface(new Object(){
+                @JavascriptInterface public boolean scopePermitted815(String epoch){return owner.scopePermitted815(epoch);}
+                @JavascriptInterface public void reply(String rid,String raw){
                 if(rid==null||raw==null||raw.length()>8192)return;
                 MAIN.post(()->{if(relayWeb==w&&relayOwner==owner&&RELAY_PAGE.equals(w.getUrl()))owner.reply805(rid,raw);});
             }},"MoaRelayNative805");
