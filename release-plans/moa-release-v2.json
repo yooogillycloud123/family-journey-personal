@@ -1,0 +1,30 @@
+{
+  "publish": false,
+  "artifact": {
+    "run_id": 46981765861,
+    "id": 15659429168,
+    "name": "MOA_R815_R816_EXACT_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "c57f959d9a89b08b2b9490979637918290437363"
+  },
+  "candidate": {
+    "version": 815,
+    "file": "r815.apk",
+    "bytes": 11151837,
+    "sha256": "74c5972c972c0e6cf4b964c3ff4d3ec5676f0bb63b14a6988d87db8edfda90ce"
+  },
+  "recovery": {
+    "version": 816,
+    "file": "r816.apk",
+    "bytes": 11065821,
+    "sha256": "5066b3594160290872f89c3fa9ff84a748e0fafd10065481bf12290a6a4e42c3"
+  },
+  "previous": {
+    "version": 813,
+    "sha256": "4865a50c8421f45781df2dac5fc3ac6b8180cc3596ae630d03d9393fa158863d"
+  },
+  "recovery_base": {
+    "version": 791,
+    "sha256": "d0c13a6e5fe73e9a0e520858a99430981c71494f8e238beb907a53af38d1815a"
+  },
+  "notes": "R815 실기기 검증용 베타: Claude 사진·영상 자동학습 범위 승인 및 백그라운드 연결. 서버 probe 성공, 실제 학습 저장 및 실기기 미검증. 기존 Sol 유지."
+}

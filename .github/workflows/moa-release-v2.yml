@@ -1,0 +1,64 @@
+name: MOA reusable verified in-app release v2
+on:
+  push:
+    branches: [main, lab/moa-release-pipeline-v2-20261203]
+    paths:
+      - 'release-plans/moa-release-v2.json'
+      - 'tools/moa_release_v2.py'
+      - 'tools/test_moa_release_v2.py'
+      - '.github/workflows/moa-release-v2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: moa-update-channel
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    outputs:
+      publish: ${{ steps.gate.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test publication and retry against isolated local Git origin
+        run: python3 -m unittest discover -s tools -p test_moa_release_v2.py -v
+      - name: Verify immutable successful CI artifact and APK pair
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRUSTED_RELEASE_REF: ${{ github.ref }}
+        run: python3 tools/moa_release_v2.py validate release-plans/moa-release-v2.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moa-v2-verified-release-pair
+          path: /tmp/moa-release-v2/verified/
+          if-no-files-found: error
+          retention-days: 90
+  publish:
+    if: github.ref == 'refs/heads/main' && needs.validate.outputs.publish == 'true'
+    needs: validate
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: moa-v2-verified-release-pair
+          path: /tmp/moa-release-v2/verified
+      - name: Stage, verify and atomically activate; resume safely after interruption
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRUSTED_RELEASE_REF: ${{ github.ref }}
+        run: python3 tools/moa_release_v2.py publish release-plans/moa-release-v2.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: moa-v2-public-verification
+          path: /tmp/moa-release-v2/public-verification.json
+          if-no-files-found: warn
+          retention-days: 90
