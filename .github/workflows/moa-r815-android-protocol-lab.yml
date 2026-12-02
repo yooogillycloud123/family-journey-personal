@@ -6,6 +6,12 @@ on:
       - '.github/workflows/moa-r815-android-protocol-lab.yml'
       - 'experiments/moa-r811-common-engine/source/MoaRelaySession.java'
       - 'experiments/moa-r811-common-engine/source/MoaAutorunScope815.java'
+  pull_request:
+    branches: [feature/moa-r811-common-engine-20261202]
+    paths:
+      - '.github/workflows/moa-r815-android-protocol-lab.yml'
+      - 'experiments/moa-r811-common-engine/source/MoaRelaySession.java'
+      - 'experiments/moa-r811-common-engine/source/MoaAutorunScope815.java'
 permissions:
   contents: read
 jobs:
