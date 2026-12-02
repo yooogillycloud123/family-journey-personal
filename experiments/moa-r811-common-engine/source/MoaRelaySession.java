@@ -10,6 +10,9 @@ public final class MoaRelaySession implements AutoCloseable {
   boolean ready(); // true only after canonical scope, actual media grants, database and Sol coordination verified
   boolean allows(String provider);
   JSONObject call(String provider,String method,JSONObject args)throws Exception;
+  // Disabled by default: original manual adapters never emit an automatic trigger.
+  default int authorizedPendingCount(){return 0;}
+  default boolean allowsAutorun(){return false;}
   void revoke(); // invalidate consent and grants before any further data can leave the device
  }
  public interface Status {void changed(String code);}
@@ -30,7 +33,21 @@ public final class MoaRelaySession implements AutoCloseable {
      if(q.optInt("protocol")!=1||!adapter.ready()||!(adapter.allows("claude")||adapter.allows("chatgpt")))throw new IOException("LOCAL_ADAPTER_NOT_READY");
      s.sendText(new JSONObject().put("type","hello").put("protocol",1).put("localAdapterReady",true).put("consent",true).toString());greeted=false;continue;
     }
-    if("helloAccepted".equals(type)){if(q.optInt("protocol")!=1)throw new IOException("PROTOCOL_MISMATCH");greeted=true;status.changed("LOCAL_ADAPTER_CONNECTED");continue;}
+    if("helloAccepted".equals(type)){if(q.optInt("protocol")!=1)throw new IOException("PROTOCOL_MISMATCH");greeted=true;status.changed("LOCAL_ADAPTER_CONNECTED");
+     // Opt-in auto adapters only. A fresh canonical count and consent check are required.
+     if(adapter.allowsAutorun()&&adapter.allows("claude")){
+      int pending=adapter.authorizedPendingCount();
+      if(pending>0&&pending<=100000&&!stopped.get()&&adapter.ready()&&adapter.allowsAutorun()&&adapter.allows("claude")){
+       s.sendText(new JSONObject().put("type","learningPending").put("protocol",1).put("provider","claude").put("pending",pending).toString());
+      }
+     }
+     continue;}
+    if(greeted&&"autorunStatus".equals(type)&&adapter.allowsAutorun()){
+     if(q.optInt("protocol")!=1)throw new IOException("PROTOCOL_MISMATCH");
+     String code=q.optString("code","");
+     if(!code.matches("AUTORUN_[A-Z0-9_]{1,64}"))throw new IOException("INVALID_REQUEST");
+     status.changed(code);continue;
+    }
     if(!greeted||!"rpc".equals(type))throw new IOException("UNEXPECTED_MESSAGE");
     String id=q.optString("id",""),provider=q.optString("provider",""),method=q.optString("method","");
     if(!id.matches("[0-9a-fA-F-]{36}")||!("claude".equals(provider)||"chatgpt".equals(provider)))throw new IOException("INVALID_REQUEST");
