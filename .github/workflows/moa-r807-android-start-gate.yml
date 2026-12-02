@@ -21,7 +21,7 @@ jobs:
           s=pathlib.Path('MoaStudyJob785.java').read_text()
           a=s.index('    static boolean startRelay805(')
           b=s.index('    @Override public boolean onStartJob(')
-          t=s[a:b]
+          t=s[a:b].rstrip()+'\n'
           assert hashlib.sha256(t.encode()).hexdigest()=='fb5306a82c9e6e3a2656a1cd6c8961e74f425a8c42003eeeda08cd275d3e9527'
           PY
           sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
