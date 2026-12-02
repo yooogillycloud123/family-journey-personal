@@ -11,7 +11,7 @@ permissions:
 jobs:
   android-start:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Build isolated API35 lifecycle test from exact production launch method
@@ -45,9 +45,14 @@ jobs:
           sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           export PATH="$sdk/platform-tools:$sdk/emulator:$sdk/cmdline-tools/latest/bin:$PATH"
           if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
-          emulator -accel-check
           image='system-images;android-35;google_apis;x86_64'
-          if [ ! -f "$sdk/system-images/android-35/google_apis/x86_64/system.img" ]; then sdkmanager --install "$image"; fi
+          manager="$(find "$sdk/cmdline-tools" -name sdkmanager -type f | sort -V | tail -1)"
+          test -x "$manager"
+          export PATH="$(dirname "$manager"):$PATH"
+          "$manager" --install 'emulator' 'platform-tools' "$image" 2>&1 | tee /tmp/moagate/evidence/sdk-install.log
+          test -x "$sdk/emulator/emulator"
+          "$sdk/emulator/emulator" -accel-check | tee /tmp/moagate/evidence/accel.txt
+          ls -l /dev/kvm | tee /tmp/moagate/evidence/kvm.txt
           echo no | avdmanager create avd --force -n moaGate -k "$image"
           emulator -avd moaGate -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 >/tmp/moagate/evidence/emulator.log 2>&1 &
           trap 'adb emu kill || true' EXIT
