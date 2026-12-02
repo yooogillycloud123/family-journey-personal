@@ -5,6 +5,7 @@ on:
     paths:
       - 'release-plans/moa-release-v2.json'
       - 'tools/moa_release_v2.py'
+      - 'tools/test_moa_release_v2.py'
       - '.github/workflows/moa-release-v2.yml'
   workflow_dispatch:
 permissions:
@@ -21,6 +22,8 @@ jobs:
       publish: ${{ steps.gate.outputs.publish }}
     steps:
       - uses: actions/checkout@v4
+      - name: Test publication and retry against isolated local Git origin
+        run: python3 -m unittest discover -s tools -p test_moa_release_v2.py -v
       - name: Verify immutable successful CI artifact and APK pair
         id: gate
         env:

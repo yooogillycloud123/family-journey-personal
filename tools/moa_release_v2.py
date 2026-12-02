@@ -131,7 +131,9 @@ def validate(p):
     with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('publish='+str(p['publish'] and os.environ['TRUSTED_RELEASE_REF']=='refs/heads/main').lower()+'\n')
     print('VALIDATION_PASS',state,'publish',p['publish'],flush=True)
 def commit(w,msg):
-    git('add','--all',cwd=w);git('-c','user.name=github-actions[bot]','-c','user.email=41898282+github-actions[bot]@users.noreply.github.com','commit','-m',msg,cwd=w)
+    git('add','--all',cwd=w)
+    if not git('status','--porcelain',cwd=w).strip(): return git('rev-parse','HEAD',cwd=w).strip()
+    git('-c','user.name=github-actions[bot]','-c','user.email=41898282+github-actions[bot]@users.noreply.github.com','commit','-m',msg,cwd=w)
     return git('rev-parse','HEAD',cwd=w).strip()
 def worktree(name,head):
     w=TMP/name;git('worktree','add','--detach',w,head);return w
