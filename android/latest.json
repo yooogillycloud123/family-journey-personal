@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 803,
-  "bytes": 11110877,
-  "sha256": "316d28b69633f58a8ecce8c00be74b2865dd612be4f27f089e074d6aef3a71ba",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r803.apk",
+  "versionCode": 805,
+  "bytes": 11119069,
+  "sha256": "5c481c3dbdac4c86ded99106092412fe04236ed952ac4728edcb8db1cf747d12",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r805.apk",
   "published": true,
-  "notes": "R803 연결 개선 베타: 기존 명령 통로와 학습 응답 분리, 사진 접근 사전 검사, 서버 준비 재확인. 기존 카드 및 인증키 유지. 실기기 재시험 필요."
+  "notes": "R805 백그라운드 반환 베타: 승인 사진 1장 전용 서비스 작업자, 네이티브 응답 콜백, 기존 인증 및 데이터 유지. 실기기 저장 미검증."
 }
