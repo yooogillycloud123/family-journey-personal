@@ -274,7 +274,17 @@ async function openRelay8(control){
   relay8Status='기기 연결 요청 대기 · 기존 동기화 명령 이후 자동 연결';syncSettings785();const [day,media]=key.split('|');await command('relayOpen8',{provider:p,day,media});
  }catch(e){if(attempt!==relayAttempt801)return;relay8Busy=false;relay8Key='';const code=safeRelayCode801(e);relay8Status=(relayStatusLabels8[code]||'기기 연결 요청 실패')+' ['+code+']';syncSettings785()}
 }
-function makeRelayPanel8(){const panel=el('div');panel.id='moa-r8-relay';panel.style.cssText='display:grid;gap:8px;min-width:0';const info=el('small'),pick=el('select');pick.setAttribute('aria-label','연결 시험 대상 사진');const opt=el('option','사진 목록 조회 후 선택');opt.value='';pick.append(opt);const list=button('미생성 사진 조회',()=>void listRelay8(pick)),start=button('선택 사진 1장 · 외부 AI 연결',()=>void openRelay8(pick)),stop=button('외부 AI 연결 종료',()=>{void command('relayStop8').catch(()=>{relay8Status='종료 요청 실패';syncSettings785()})});panel.append(el('strong','외부 AI 연결 시험'),info,list,pick,start,stop,el('small','저장된 기기 인증키는 자동 재사용합니다. 승인한 사진 한 장만 전송하며 AI에서 직접 학습 요청이 필요합니다. 자동 실행·영상·무료 계정은 미검증 상태입니다.'));return {panel,info,pick,list,start,stop};}
+let externalActionBusy815=false;
+async function requestExternal815(action){
+ if(externalActionBusy815||!['approve','off'].includes(action))return;
+ if(action==='approve'&&readEngine7(localStorage).engine!=='claude')return;
+ externalActionBusy815=true;syncSettings785();
+ try{
+  await command('bgConfig785',{engine815:readEngine7(localStorage).engine||'',enabled:!!(prefs.auto&&prefs.background785&&legacyAllowed7(localStorage)),wifi:!!prefs.wifi785,charge:!!prefs.charge785,interactive:!document.hidden&&!state.job,wantWork:true,externalAction815:action});
+ }catch(e){relay8Status='자동 학습 설정 요청 실패 · '+safeRelayCode801(e);}
+ finally{externalActionBusy815=false;bgCfgKey785='';configure785();syncSettings785();}
+}
+function makeRelayPanel8(){const panel=el('div');panel.id='moa-r8-relay';panel.style.cssText='display:grid;gap:8px;min-width:0';const info=el('small'),pick=el('select');pick.setAttribute('aria-label','연결 시험 대상 사진');const opt=el('option','사진 목록 조회 후 선택');opt.value='';pick.append(opt);const list=button('미생성 사진 조회',()=>void listRelay8(pick)),start=button('선택 사진 1장 · 외부 AI 연결',()=>void openRelay8(pick)),stop=button('외부 AI 연결 종료',()=>{void command('relayStop8').catch(()=>{relay8Status='종료 요청 실패';syncSettings785()})});panel.append(el('strong','외부 AI 연결 시험'),info,list,pick,start,stop,el('small','저장된 기기 인증키는 자동 재사용합니다. 승인한 사진 한 장만 전송하며 AI에서 직접 학습 요청이 필요합니다. 자동 실행·영상·무료 계정은 미검증 상태입니다.'));const pilot=el('div'),pilotStatus=el('small'),pilotOn=button('Claude 최초 범위 승인 · 자동 학습 ON',()=>void requestExternal815('approve')),pilotOff=button('자동 학습 OFF · 승인 철회',()=>void requestExternal815('off'));pilot.style.cssText='display:grid;gap:8px;min-width:0';pilot.append(el('strong','Claude 자동 학습 · 시범'),pilotStatus,pilotOn,pilotOff,el('small','등록 미생성 사진만 · 하루 1회, 1장. 기존 구독 사용량 사용. 서버 실증 및 pilot 설정 필요. 영상은 아직 미지원.'));panel.prepend(pilot);return {panel,info,pick,list,start,stop,pilot,pilotStatus,pilotOn,pilotOff};}
 
 const INBOX779='moa.study.commit-inbox.v779';const MAX_AUTO779=5;let sessionRetries779=0,sessionBlocked781=false;
 function autoModel781(){const mode=prefs.autoModelMode781||'sol';if(mode==='selected')return state.models.find(m=>m.slug===prefs.model)?.slug||'';const exact=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'')==='gpt62sol';return state.models.find(m=>exact(m.slug)||exact(m.label))?.slug||''}
@@ -484,7 +494,7 @@ function paint787(){if(BG785)return;const t=observed787,w=localRead787(LIVE787),
 }
 async function refresh787(force=false){if(BG785||reading787)return;const s=document.querySelector('section.page[data-page="settings"]'),v=state.view;
  if(!force&&(document.hidden||(!s||s.hidden||s.getAttribute('aria-hidden')==='true')&&!(v?.panel.isConnected&&v.details.open)))return;
- if(prefs.background785&&prefs.auto)configure785();
+ if((prefs.background785&&prefs.auto)||readEngine7(localStorage).engine==='claude')configure785();
  reading787=true;try{
   if(typeof window.MoaStudyCurated783!=='function'||!storageReady771||!studyDB771)throw Error('학습 저장소 준비 대기');
   const bound=p=>new Promise((yes,no)=>{const t=setTimeout(()=>no(Error('조회 시간 초과')),8000);Promise.resolve(p).then(x=>{clearTimeout(t);yes(x)},e=>{clearTimeout(t);no(e)})});
@@ -615,7 +625,7 @@ function syncSettings785(){
  z.model.value=state.model;z.model.disabled=!!state.job||!state.models.length;z.mode.value=prefs.autoModelMode781||'sol';z.place.checked=!!prefs.autoPlace;
  for(const k of Object.keys(voiceOptions785))z[k].value=prefs[k];
  for(const k of ['background785','wifi785','charge785'])z[k].checked=!!prefs[k];
- const p7=readEngine7(localStorage),legacy7=legacyAllowed7(localStorage);const at8=document.getElementById('moa-r783-auto-toggle');if(at8){at8.disabled=!legacy7;at8.checked=legacy7&&!!prefs.auto;}for(const k of ['background785','wifi785','charge785'])z[k].disabled=!legacy7;if(z.relay8){const q=z.relay8;q.panel.style.display=legacy7?'none':'grid';q.info.textContent=relay8Status;q.list.disabled=relay8Busy;q.pick.disabled=relay8Busy;q.start.disabled=relay8Busy;q.stop.disabled=!relay8Busy;}z.engine.value=p7.engine||'';z.engine.disabled=engineBusy7();z.engineStatus.textContent=engineStatus7(localStorage);z.legacyPanel.hidden=!legacy7;z.legacyPanel.style.display=legacy7?'grid':'none';
+ const p7=readEngine7(localStorage),legacy7=legacyAllowed7(localStorage);const at8=document.getElementById('moa-r783-auto-toggle');if(at8){at8.disabled=!legacy7;at8.checked=legacy7&&!!prefs.auto;}for(const k of ['background785','wifi785','charge785'])z[k].disabled=!legacy7;if(z.relay8){const q=z.relay8;q.panel.style.display=legacy7?'none':'grid';q.info.textContent=relay8Status;q.list.disabled=relay8Busy;q.pick.disabled=relay8Busy;q.start.disabled=relay8Busy;q.stop.disabled=!relay8Busy;q.pilot.style.display=p7.engine==='claude'?'grid':'none';const on=bgNative785?.externalAuto815===true;q.pilotOn.disabled=externalActionBusy815||on||relay8Busy;q.pilotOff.disabled=externalActionBusy815;q.pilotStatus.textContent=bgNative785?.externalCode815?String(bgNative785.externalCode815)+(on?' · 승인 등록됨':' · 승인 OFF'):on?'승인 등록됨 · 실행 확인 대기':'최초 승인 필요 · 실행 미확인';}z.engine.value=p7.engine||'';z.engine.disabled=engineBusy7();z.engineStatus.textContent=engineStatus7(localStorage);z.legacyPanel.hidden=!legacy7;z.legacyPanel.style.display=legacy7?'grid':'none';
  const resolved=autoModel781();z.effective.textContent='실제 자동 생성 모델: '+(state.models.find(m=>m.slug===resolved)?.label||'계정·모델 확인 필요 (자동 전환하지 않음)');
 }
 function mountAutoSettings783(){
