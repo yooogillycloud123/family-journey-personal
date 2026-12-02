@@ -11,3 +11,7 @@ Existing Worker name and /mcp endpoint retained. `wrangler.toml` now selects the
 
 ## 2026-12-02 — R791 contract relay 0.4.4
 R803 physical Claude image claim succeeded; card rejected at schema validation. The relay now publishes a compatible generation schema in tools/list, getLearningCardSchema and each leased claim, and field-path diagnostics on rejection. Existing validator, app R803 and credentials unchanged. CI 46808023705 18/18; public health must report 0.4.4 before claiming live deployment. No actual device save yet.
+
+
+## 2026-12-02 — Claude unattended autorun candidate 0.4.7 (source only, NOT deployed)
+Branch `claude/moa-claude-autorun-20261202`. New `relay-autorun.mjs`: on device `learningPending` (provider claude, after a fresh hello) the Durable Object fires the user's Claude Code scheduled task through the official `/fire` API, with reservation-based dedup, 2-min gap, KST daily cap, Retry-After/backoff, and an in-flight window cleared by an empty claim. Opt-in via `MOA_CLAUDE_AUTORUN_ENABLED=true`, `MOA_CLAUDE_ROUTINE_ID`, Secret `MOA_CLAUDE_ROUTINE_TOKEN`; without them nothing calls the network. Learning contract 0.4.6 files unchanged. Tests 7/7. See `experiments/moa-claude-autorun/README.md`.

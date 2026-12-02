@@ -4,6 +4,7 @@ function connectionPolicyStatus(provider){return {accountPlan:'unknown',accountP
 import {RelayCore,argsOK} from "./relay-core.mjs";
 import {encodeModelReply} from "./relay-media.mjs";
 import {contract,cardSchema,cardIssues,deviceAccepts} from "./r791-contract.mjs";
+import {autorunConfig,decide,reserve,fireRoutine,settle,observeClaim,firePayload,normalizeState} from "./relay-autorun.mjs";
 const enc = new TextEncoder();
 const enabled = env => env.MOA_RELAY_ENABLED === "true" && !!env.MOA_RELAY;
 const stub = env => env.MOA_RELAY.get(env.MOA_RELAY.idFromName("owner-device-v1"));
@@ -46,7 +47,7 @@ async function identity(req,env){
 }
 export default {async fetch(req,env){
   const url=new URL(req.url);
-  if(url.pathname==='/health'&&req.method==='GET')return response({status:'running',serverVersion:'0.4.6',relayConfigured:enabled(env),modelExecutionVerified:false});
+  if(url.pathname==='/health'&&req.method==='GET')return response({status:'running',serverVersion:'0.4.7',relayConfigured:enabled(env),modelExecutionVerified:false});
   if(url.pathname==="/device"){
     if(!enabled(env))return response({error:"RELAY_DISABLED"},503);
     if(req.headers.get("origin")||req.method!=="GET"||req.headers.get("upgrade")?.toLowerCase()!=="websocket")return response({error:"DEVICE_WEBSOCKET_REQUIRED"},400);
@@ -76,7 +77,7 @@ export default {async fetch(req,env){
   if(!Object.hasOwn(msg,'id'))return response(null,202);
   if(!validId)return err(-32600,'Invalid Request');
   switch(msg.method){
-    case 'initialize':return ok({protocolVersion:versions.has(msg.params?.protocolVersion)?msg.params.protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'moa-universal-mcp-auth',version:'0.4.6'}});
+    case 'initialize':return ok({protocolVersion:versions.has(msg.params?.protocolVersion)?msg.params.protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'moa-universal-mcp-auth',version:'0.4.7'}});
     case 'ping':return ok({});
     case 'tools/list':return ok({tools:enabled(env)?[tool,...relayTools,schemaTool]:[tool]}); // stable discovery; actual RPC still requires the authorized ready device
     case 'tools/call':{
@@ -107,7 +108,7 @@ export default {async fetch(req,env){
       const a=msg.params.arguments??{};
       if(!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).length)return err(-32602,'Invalid arguments');
       const s=await getRelayStatus(env);
-      const status={requestId:crypto.randomUUID(),checkedVia:'mcp',providerCredential:provider,authentication:'fixed-header',authenticated:true,deviceConnected:s.connected===true,deviceAdapterReady:s.ready===true,claimLearningJob:s.ready===true,submitLearningCard:s.ready===true,commitLearningCard:s.ready===true,modelExecutionVerified:false,...connectionPolicyStatus(provider)};
+      const status={requestId:crypto.randomUUID(),checkedVia:'mcp',providerCredential:provider,authentication:'fixed-header',authenticated:true,deviceConnected:s.connected===true,deviceAdapterReady:s.ready===true,claimLearningJob:s.ready===true,submitLearningCard:s.ready===true,commitLearningCard:s.ready===true,claudeAutorunConfigured:autorunConfig(env).ok,modelExecutionVerified:false,...connectionPolicyStatus(provider)};
       return ok({content:[{type:'text',text:JSON.stringify(status)}],structuredContent:status});
     }
     default:return err(-32601,'Method not found');
@@ -119,7 +120,7 @@ export default {async fetch(req,env){
  * provider-bound leases, exact R791 schema, and the durable IndexedDB receipt. */
 export class MoaDeviceRelay {
   constructor(state,env){
-    this.state=state;this.env=env;this.core=new RelayCore();
+    this.state=state;this.env=env;this.core=new RelayCore();this.now=()=>Date.now();this.autorunChain=Promise.resolve();
     const sockets=state.getWebSockets();
     if(sockets.length===1){
       const ws=sockets[0];this.core.attach(ws);
@@ -172,6 +173,7 @@ export class MoaDeviceRelay {
       const status=this.core.begin({id,provider:body?.provider,method:body?.method,args:body?.args,settle});
       if(status!=="SENT")settle({status:"error",code:status});
     });
+    if(body?.provider==="claude"&&body?.method==="claimLearningJob")await this.autorunUpdate(st=>observeClaim(st,"claude","claimLearningJob",result,this.now()));
     return response(result);
   }
   async webSocketMessage(ws,data){
@@ -184,7 +186,26 @@ export class MoaDeviceRelay {
       return;
     }
     if(msg?.type==="revoke"){this.core.detach(ws);try{ws.close(1000,"revoked")}catch{}return}
+    if(msg?.type==="learningPending"){
+      // Device says registered, scope-approved media still lack cards. Only after a fresh accepted hello.
+      const code=this.core.ready&&msg.protocol===1?await this.autorunSignal({provider:msg.provider,pending:msg.pending}):"AUTORUN_DEVICE_NOT_READY";
+      try{ws.send(JSON.stringify({type:"autorunStatus",protocol:1,code}))}catch{}
+      return;
+    }
     this.core.receive(ws,msg);
+  }
+  // Serialized read-modify-write of the persisted autorun state (survives hibernation).
+  autorunUpdate(fn){
+    const job=this.autorunChain.then(async()=>{const cur=await this.state.storage.get("autorun");const next=fn(cur);if(next&&next!==cur)await this.state.storage.put("autorun",next);return next});
+    this.autorunChain=job.catch(()=>{});return job;
+  }
+  async autorunSignal(signal){
+    const cfg=autorunConfig(this.env);let fireNow=null,code="";
+    await this.autorunUpdate(cur=>{const now=this.now(),d=decide(cur,cfg,now,signal);code=d.code||"";if(!d.fire)return cur;fireNow=now;return reserve(d.state,now)});
+    if(fireNow===null)return code;
+    const res=await fireRoutine((u,i)=>fetch(u,i),cfg,firePayload(signal.pending,fireNow));
+    await this.autorunUpdate(cur=>settle(normalizeState(cur,fireNow),res,this.now()));
+    return res.code;
   }
   webSocketClose(ws){this.core.detach(ws);}
   webSocketError(ws){this.core.detach(ws);try{ws.close(1011,"device error")}catch{}}
