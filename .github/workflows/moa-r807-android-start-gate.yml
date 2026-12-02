@@ -1,0 +1,76 @@
+name: MOA R807 real Android service start gate
+on:
+  push:
+    branches: [feature/moa-r807-service-start-gate-20261202]
+    paths: ['.github/workflows/moa-r807-android-start-gate.yml','experiments/moa-r807-start-gate/**']
+permissions:
+  contents: read
+jobs:
+  android-start:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build isolated API35 lifecycle test from exact production launch method
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd experiments/moa-r807-start-gate
+          python3 - <<'PY'
+          import pathlib,hashlib
+          s=pathlib.Path('MoaStudyJob785.java').read_text()
+          a=s.index('    static boolean startRelay805(')
+          b=s.index('    @Override public boolean onStartJob(')
+          t=s[a:b]
+          assert hashlib.sha256(t.encode()).hexdigest()=='fb5306a82c9e6e3a2656a1cd6c8961e74f425a8c42003eeeda08cd275d3e9527'
+          PY
+          sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          bt="$(dirname "$(find "$sdk/build-tools" -name aapt2 -type f | sort -V | tail -1)")"
+          mkdir -p /tmp/moagate/classes /tmp/moagate/dex /tmp/moagate/evidence
+          javac -source 8 -target 8 -classpath "$sdk/platforms/android-35/android.jar" -d /tmp/moagate/classes *.java
+          "$bt/d8" --min-api 29 --lib "$sdk/platforms/android-35/android.jar" --output /tmp/moagate/dex $(find /tmp/moagate/classes -name '*.class')
+          "$bt/aapt2" link -I "$sdk/platforms/android-35/android.jar" --manifest AndroidManifest.xml --min-sdk-version 29 --target-sdk-version 35 -o /tmp/moagate/unsigned.apk
+          (cd /tmp/moagate/dex && zip -q /tmp/moagate/unsigned.apk classes.dex)
+          "$bt/zipalign" -p 4 /tmp/moagate/unsigned.apk /tmp/moagate/aligned.apk
+          keytool -genkeypair -keystore /tmp/moagate/test.jks -storepass testonly123 -keypass testonly123 -alias test -dname CN=IsolatedTest -keyalg RSA -validity 1
+          "$bt/apksigner" sign --ks /tmp/moagate/test.jks --ks-pass pass:testonly123 --out /tmp/moagate/gate.apk /tmp/moagate/aligned.apk
+          "$bt/apksigner" verify /tmp/moagate/gate.apk
+      - name: Actual Android API35 emulator startup and foreground-service acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          export PATH="$sdk/platform-tools:$sdk/emulator:$sdk/cmdline-tools/latest/bin:$PATH"
+          if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
+          emulator -accel-check
+          image='system-images;android-35;google_apis;x86_64'
+          if [ ! -f "$sdk/system-images/android-35/google_apis/x86_64/system.img" ]; then sdkmanager --install "$image"; fi
+          echo no | avdmanager create avd --force -n moaGate -k "$image"
+          emulator -avd moaGate -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 >/tmp/moagate/evidence/emulator.log 2>&1 &
+          trap 'adb emu kill || true' EXIT
+          timeout 240 adb wait-for-device
+          for i in $(seq 1 80); do
+            if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; then break; fi
+            sleep 3
+          done
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+          adb shell getprop ro.build.version.sdk | tee /tmp/moagate/evidence/api.txt
+          adb shell input keyevent 82
+          adb install /tmp/moagate/gate.apk
+          adb logcat -c
+          adb shell am start -W -n com.moa.r807gate/.GateActivity
+          for i in $(seq 1 20); do
+            adb logcat -d -s MOA_GATE:I AndroidRuntime:E > /tmp/moagate/evidence/logcat.txt
+            if grep -q SERVICE_FOREGROUND_PASS /tmp/moagate/evidence/logcat.txt; then break; fi
+            sleep 1
+          done
+          cat /tmp/moagate/evidence/logcat.txt
+          grep -q 'DIALOG_APPROVAL_ACTIVITY_FOCUS=false' /tmp/moagate/evidence/logcat.txt
+          grep -q SERVICE_FOREGROUND_PASS /tmp/moagate/evidence/logcat.txt
+          ! grep -q 'FAIL_' /tmp/moagate/evidence/logcat.txt
+          echo 'ANDROID_API35_ISOLATED_DIALOG_TO_FOREGROUND_SERVICE_PASS' | tee /tmp/moagate/evidence/result.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: moa-r807-android-start-gate-evidence
+          path: /tmp/moagate/evidence/
