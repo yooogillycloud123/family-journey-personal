@@ -45,7 +45,7 @@ async function identity(req,env){
 }
 export default {async fetch(req,env){
   const url=new URL(req.url);
-  if(url.pathname==='/health'&&req.method==='GET')return response({status:'running',serverVersion:'0.4.2',relayConfigured:enabled(env),modelExecutionVerified:false});
+  if(url.pathname==='/health'&&req.method==='GET')return response({status:'running',serverVersion:'0.4.3',relayConfigured:enabled(env),modelExecutionVerified:false});
   if(url.pathname==="/device"){
     if(!enabled(env))return response({error:"RELAY_DISABLED"},503);
     if(req.headers.get("origin")||req.method!=="GET"||req.headers.get("upgrade")?.toLowerCase()!=="websocket")return response({error:"DEVICE_WEBSOCKET_REQUIRED"},400);
@@ -75,7 +75,7 @@ export default {async fetch(req,env){
   if(!Object.hasOwn(msg,'id'))return response(null,202);
   if(!validId)return err(-32600,'Invalid Request');
   switch(msg.method){
-    case 'initialize':return ok({protocolVersion:versions.has(msg.params?.protocolVersion)?msg.params.protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'moa-universal-mcp-auth',version:'0.4.2'}});
+    case 'initialize':return ok({protocolVersion:versions.has(msg.params?.protocolVersion)?msg.params.protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'moa-universal-mcp-auth',version:'0.4.3'}});
     case 'ping':return ok({});
     case 'tools/list':return ok({tools:enabled(env)?[tool,...relayTools]:[tool]}); // stable discovery; actual RPC still requires the authorized ready device
     case 'tools/call':{
@@ -119,6 +119,17 @@ export class MoaDeviceRelay {
     if(!current||attachment?.fingerprint!==current){this.core.detach(ws);try{ws.close(1008,"reauth required")}catch{}return false}
     return true;
   }
+  async waitReady(){
+    const socket=this.core.device;
+    if(!socket||!await this.validSocket())return false;
+    // The constructor requests a fresh hello after waking. Wait for its actual ACK;
+    // never infer ready merely from a restored socket attachment.
+    for(let i=0;i<24&&!this.core.ready;i++){
+      if(this.core.device!==socket)return false;
+      await new Promise(resolve=>setTimeout(resolve,100));
+    }
+    return this.core.device===socket&&this.core.ready===true&&await this.validSocket();
+  }
   async fetch(req){
     const path=new URL(req.url).pathname;
     if(path==="/attach"){
@@ -132,9 +143,9 @@ export class MoaDeviceRelay {
       catch{this.core.detach(server);try{server.close(1011,"attach failed")}catch{}return response({error:"DEVICE_ATTACH_FAILED"},503)}
       return new Response(null,{status:101,webSocket:client});
     }
-    if(path==="/status"){const connected=await this.validSocket();return response({connected,ready:connected&&this.core.ready});}
+    if(path==="/status"){const ready=await this.waitReady();const connected=await this.validSocket();return response({connected,ready:connected&&ready});}
     if(path!=="/rpc"||req.method!=="POST")return response({error:"NOT_FOUND"},404);
-    if(!await this.validSocket())return response({status:"error",code:"DEVICE_NOT_READY"});
+    if(!await this.waitReady())return response({status:"error",code:"DEVICE_NOT_READY"});
     let body;try{body=await req.json()}catch{return response({status:"error",code:"INVALID_REQUEST"})}
     const id=crypto.randomUUID();
     const result=await new Promise(resolve=>{
