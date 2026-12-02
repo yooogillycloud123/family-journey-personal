@@ -1,0 +1,118 @@
+name: MOA R811 original-signed common learning engine test
+on:
+  push:
+    branches: [release/moa-r811-common-engine-20261202]
+    paths: ['.github/workflows/moa-r811-release.yml','experiments/moa-r811-release/**']
+permissions:
+  contents: write
+concurrency:
+  group: moa-update-channel
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and independently verify exact original-signed candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/moa811
+          curl -fLsS --max-time 40 https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/383b203f1a6eb2740237bd0a2b8860b8dcfe23e3/android/releases/moa-r805.apk -o /tmp/moa811/r805.apk
+          curl -fLsS --max-time 40 https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/e45e5000f1472d8c502028a4a8312ece703d607d/android/recovery/r806/MOA_R806_ORIGINAL_SIGNED_RECOVERY.apk -o /tmp/moa811/r806.apk
+          python3 experiments/moa-r811-release/reconstruct.py /tmp/moa811
+          BT="$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)")"
+          for v in 811 812; do
+            f="/tmp/moa811/r$v.apk"
+            "$BT/apksigner" verify --verbose --print-certs --min-sdk-version 29 "$f" | tee "/tmp/moa811/cert-$v.txt"
+            grep -F 'certificate SHA-256 digest: 5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15' "/tmp/moa811/cert-$v.txt"
+            test "$(grep -c 'certificate SHA-256 digest:' "/tmp/moa811/cert-$v.txt")" = 1
+            grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' "/tmp/moa811/cert-$v.txt"
+            "$BT/aapt2" dump badging "$f" | tee "/tmp/moa811/badging-$v.txt"
+            grep -F "package: name='com.juhyeon.familyjournea' versionCode='$v' versionName='MOA-R$v'" "/tmp/moa811/badging-$v.txt"
+            "$BT/zipalign" -c -p 4 "$f"
+          done
+          for attempt in $(seq 1 10); do
+            if curl -fLsS --max-time 15 https://moa-universal-mcp-auth.yooogilly.workers.dev/health -o /tmp/moa811/relay-health.json && python3 -c 'import json; h=json.load(open("/tmp/moa811/relay-health.json")); assert h["serverVersion"]=="0.4.6" and h["relayConfigured"] is True'; then break; fi
+            if [ "$attempt" = 10 ]; then exit 1; fi
+            sleep 10
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R811_R812_ORIGINAL_SIGNED_VERIFIED
+          path: |
+            /tmp/moa811/r811.apk
+            /tmp/moa811/r812.apk
+            /tmp/moa811/cert-*.txt
+            /tmp/moa811/badging-*.txt
+            /tmp/moa811/payload-diff.json
+            /tmp/moa811/relay-health.json
+      - name: Archive exact R791 recovery R812, publish user-authorized R811 device beta atomically
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin moa-update-channel
+          git switch --detach origin/moa-update-channel
+          python3 - <<'PY'
+          import json,pathlib
+          m=json.loads(pathlib.Path('android/latest.json').read_text())
+          assert m['published'] is True and m['versionCode']==805 and m['sha256']=='5c481c3dbdac4c86ded99106092412fe04236ed952ac4728edcb8db1cf747d12',m
+          PY
+          mkdir -p android/recovery/r812
+          cp /tmp/moa811/r812.apk android/recovery/r812/MOA_R812_ORIGINAL_SIGNED_RECOVERY.apk
+          git add android/recovery/r812/MOA_R812_ORIGINAL_SIGNED_RECOVERY.apk
+          git commit -m 'Archive signed exact R791 functional recovery R812 only'
+          git push origin HEAD:refs/heads/archive/moa-r812-exact-r791-recovery-20261202
+          git switch --detach origin/moa-update-channel
+          test ! -e android/releases/moa-r811.apk
+          cp /tmp/moa811/r811.apk android/releases/moa-r811.apk
+          mkdir -p android/verification
+          cp /tmp/moa811/payload-diff.json android/verification/r811-payload-diff.json
+          cp /tmp/moa811/relay-health.json android/verification/r811-relay-health.json
+          python3 - <<'PY'
+          import json,pathlib
+          m=dict(packageName='com.juhyeon.familyjournea',signerSha256='5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15',versionCode=811,bytes=11123165,sha256='a9377cf7ccd66499bf309c2021ed31c60f55616c64f22b48ae6c2842c767ef3b',apkUrl='https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r811.apk',published=True,notes='R811 시험 베타: 기존 Sol 공통 저장, Claude PR15 검증 일치, 9초 응답 기한·오류 반환. 기존 데이터 및 인증 보존. 실제 Sol 복구·Claude 저장·자동 실행 미검증.')
+          pathlib.Path('android/latest.json').write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
+          PY
+          git add android/latest.json android/releases/moa-r811.apk android/verification/r811-payload-diff.json android/verification/r811-relay-health.json
+          git commit -m 'Publish verified original-signed R811 device-test beta via existing in-app updater'
+          git push origin HEAD:moa-update-channel
+      - name: Verify actual public updater URLs and full APK bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,urllib.request,time,hashlib,subprocess,pathlib,datetime
+          root='https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/'
+          base=root+'moa-update-channel/android/latest.json'
+          expected=json.loads(pathlib.Path('android/latest.json').read_text())
+          head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+          for attempt in range(13):
+           out={}
+           for label,url in [('exact',base),('nonce',base+'?moa_check='+str(time.time_ns())),('immutable',root+head+'/android/latest.json')]:
+            try:
+             with urllib.request.urlopen(url,timeout=15) as r:
+              j=json.load(r);out[label]={'status':r.status,'versionCode':j.get('versionCode'),'matches':r.status==200 and j==expected,'headers':{k:v for k,v in r.headers.items() if k.lower() in ('age','cache-control','x-cache','date','etag','x-served-by')}}
+            except Exception as e:out[label]={'error':str(e)}
+           if all(x.get('matches') for x in out.values()):break
+           if attempt<12:time.sleep(15)
+          assert all(out[k].get('matches') for k in ('exact','nonce','immutable')),out
+          with urllib.request.urlopen(expected['apkUrl'],timeout=40) as r:
+           b=r.read();out['apk']={'status':r.status,'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest()}
+          assert out['apk']['status']==200 and out['apk']['bytes']==expected['bytes'] and out['apk']['sha256']==expected['sha256'],out
+          pathlib.Path('/tmp/moa811-public.apk').write_bytes(b)
+          out['commit']=head;out['verifiedAtUTC']=datetime.datetime.now(datetime.timezone.utc).isoformat()
+          pathlib.Path('android/verification/r811-public-endpoint.json').write_text(json.dumps(out,indent=2)+'\n')
+          print(json.dumps(out,indent=2))
+          PY
+          BT="$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)")"
+          "$BT/apksigner" verify --verbose --print-certs --min-sdk-version 29 /tmp/moa811-public.apk | tee /tmp/public-cert.txt
+          grep -F 'certificate SHA-256 digest: 5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15' /tmp/public-cert.txt
+          grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' /tmp/public-cert.txt
+          "$BT/aapt2" dump badging /tmp/moa811-public.apk | grep -F "package: name='com.juhyeon.familyjournea' versionCode='811'"
+          git add android/verification/r811-public-endpoint.json
+          git commit -m 'Record R811 actual public updater and signed APK verification'
+          git push origin HEAD:moa-update-channel
