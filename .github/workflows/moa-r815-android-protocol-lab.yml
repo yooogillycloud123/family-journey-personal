@@ -1,0 +1,145 @@
+name: R815 Android native protocol JVM lab (no deployment)
+on:
+  push:
+    branches: [lab/moa-r815-android-autorun-20261202]
+    paths:
+      - '.github/workflows/moa-r815-android-protocol-lab.yml'
+      - 'experiments/moa-r811-common-engine/source/MoaRelaySession.java'
+      - 'experiments/moa-r811-common-engine/source/MoaAutorunScope815.java'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile exact native Java sources and exercise protocol with fake socket
+        shell: bash
+        run: |
+          set -euo pipefail
+          T=$(mktemp -d)
+          mkdir -p "$T/src/com/juhyeon/familyjournea/ai" "$T/src/android/graphics" "$T/src/android/content" "$T/classes"
+          P="$T/src/com/juhyeon/familyjournea/ai"
+          cp experiments/moa-r811-common-engine/source/{MoaRelaySession,MoaAutorunScope815}.java "$P/"
+          curl -fLsS --retry 2 --max-time 30 https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar -o "$T/json.jar"
+          cat > "$T/src/android/graphics/ImageDecoder.java" <<'EOF'
+          package android.graphics;
+          public class ImageDecoder { public static class DecodeException extends java.io.IOException {} }
+          EOF
+          cat > "$T/src/android/content/Context.java" <<'EOF'
+          package android.content;
+          public abstract class Context {
+            public static final int MODE_PRIVATE=0;
+            public Context getApplicationContext(){return this;}
+            public abstract SharedPreferences getSharedPreferences(String n,int m);
+          }
+          EOF
+          cat > "$T/src/android/content/SharedPreferences.java" <<'EOF'
+          package android.content;
+          public interface SharedPreferences {
+            long getLong(String k,long d);String getString(String k,String d);boolean getBoolean(String k,boolean d);
+            Editor edit();
+            interface Editor {Editor putLong(String k,long v);Editor putString(String k,String v);Editor putBoolean(String k,boolean v);boolean commit();}
+          }
+          EOF
+          cat > "$P/MoaRelayCredential.java" <<'EOF'
+          package com.juhyeon.familyjournea.ai;
+          final class MoaRelayCredential {String read(){return "fake-not-a-secret";}}
+          EOF
+          cat > "$P/MoaRelaySocket.java" <<'EOF'
+          package com.juhyeon.familyjournea.ai;
+          import java.util.concurrent.*;
+          import org.json.JSONObject;
+          final class MoaRelaySocket implements AutoCloseable {
+            static volatile MoaRelaySocket next;
+            final BlockingQueue<String> in=new LinkedBlockingQueue<>();
+            final BlockingQueue<JSONObject> out=new LinkedBlockingQueue<>();
+            static MoaRelaySocket connect(String endpoint,String secret){return next;}
+            String readText() throws Exception{String s=in.poll(3,TimeUnit.SECONDS);return "".equals(s)?null:s;}
+            void sendText(String s){out.add(new JSONObject(s));}
+            public void close(){in.offer("");}
+          }
+          EOF
+          cat > "$P/NativeProtocolLab.java" <<'EOF'
+          package com.juhyeon.familyjournea.ai;
+          import org.json.*;
+          import java.util.*;
+          import java.util.concurrent.*;
+          import android.content.*;
+          public class NativeProtocolLab {
+            static int n;
+            static void check(boolean ok,String name){if(!ok)throw new AssertionError(name);System.out.println("PASS "+(++n)+" "+name);}
+            static JSONObject m(String t){return new JSONObject().put("type",t).put("protocol",1);}
+            static class Adapter implements MoaRelaySession.LocalAdapter {
+              volatile boolean enabled=true,auto;volatile String epoch="epoch-1";volatile boolean reset=false;volatile int pending=2,calls=0;
+              Adapter(boolean a){auto=a;}
+              public boolean ready(){return enabled;}
+              public boolean allows(String p){return enabled&&p.equals("claude");}
+              public boolean allowsAutorun(){return auto&&enabled;}
+              public String autorunEpoch(){return epoch;}
+              public int authorizedPendingCount(){return pending;}
+              public boolean consumeAutorunReset(){boolean r=reset;reset=false;return r;}
+              public JSONObject call(String p,String m,JSONObject a){calls++;return new JSONObject().put("status","empty");}
+              public void revoke(){enabled=false;}
+            }
+            static class Harness {
+              final MoaRelaySocket wire=new MoaRelaySocket();final Adapter a;
+              final BlockingQueue<String> status=new LinkedBlockingQueue<>();
+              final MoaRelaySession session;
+              Harness(boolean auto){a=new Adapter(auto);MoaRelaySocket.next=wire;session=new MoaRelaySession(a,status::add);}
+              void start(){session.start("fake",new MoaRelayCredential());}
+              void send(JSONObject q){wire.in.offer(q.toString());}
+              JSONObject take() throws Exception{JSONObject q=wire.out.poll(2,TimeUnit.SECONDS);if(q==null)throw new AssertionError("no message");return q;}
+              void noSend(String label) throws Exception{check(wire.out.poll(150,TimeUnit.MILLISECONDS)==null,label);}
+              void ack(){send(m("helloAccepted"));}
+              void stat(String code){send(m("autorunStatus").put("code",code));}
+              JSONObject rpc(){return m("rpc").put("id","00000000-0000-0000-0000-000000000001").put("provider","claude").put("method","claimLearningJob").put("args",new JSONObject());}
+              void end()throws Exception{session.close();long until=System.nanoTime()+TimeUnit.SECONDS.toNanos(2);while(System.nanoTime()<until){if("SESSION_STOPPED".equals(status.poll(100,TimeUnit.MILLISECONDS)))return;}throw new AssertionError("session not stopped");}
+            }
+            static class Pref implements SharedPreferences {
+              final Map<String,Object> data=new HashMap<>();boolean fail;
+              public long getLong(String k,long d){return (Long)data.getOrDefault(k,d);}
+              public String getString(String k,String d){return (String)data.getOrDefault(k,d);}
+              public boolean getBoolean(String k,boolean d){return (Boolean)data.getOrDefault(k,d);}
+              public Editor edit(){return new Editor(){final Map<String,Object> edits=new HashMap<>();
+                public Editor putLong(String k,long v){edits.put(k,v);return this;}
+                public Editor putString(String k,String v){edits.put(k,v);return this;}
+                public Editor putBoolean(String k,boolean v){edits.put(k,v);return this;}
+                public boolean commit(){if(fail)return false;data.putAll(edits);return true;}
+              };}
+            }
+            public static void main(String[] argv)throws Exception{
+              Harness h=new Harness(false);h.start();h.send(m("helloRequired"));
+              check(!h.take().has("features"),"legacy hello unchanged");h.ack();h.noSend("legacy no autorun signal");
+              h.send(h.rpc());check(h.take().optJSONObject("result").optString("status").equals("empty")&&h.a.calls==1,"legacy RPC works");h.end();
+              h=new Harness(true);h.start();h.send(m("helloRequired"));
+              check(h.take().getJSONArray("features").getString(0).equals("autorun1"),"advertises feature");h.ack();
+              JSONObject q=h.take();check(q.optString("type").equals("autorunConsent")&&q.optString("epoch").equals("epoch-1")&&q.optBoolean("enabled"),"epoch consent sent");
+              h.noSend("no pending until consent ACK");h.stat("AUTORUN_CONSENT_SAVED");q=h.take();
+              check(q.optString("type").equals("learningPending")&&q.optInt("pending")==2&&q.optString("epoch").equals("epoch-1"),"pending signal matches contract");
+              h.stat("AUTORUN_FIRED");h.noSend("fire is not a new dispatch");h.send(h.rpc());
+              check(h.take().optJSONObject("result").optString("status").equals("empty"),"RPC works after consent");
+              h.send(m("autorunStatus").put("code","AUTORUN_RUN_ENDED").put("outcome","batch_done"));
+              check(h.take().optString("type").equals("learningPending"),"batch end recount");
+              h.a.pending=0;h.send(m("autorunStatus").put("code","AUTORUN_RUN_ENDED").put("outcome","queue_empty"));h.noSend("empty queue no dispatch");
+              h.a.epoch="epoch-2";h.stat("AUTORUN_INFLIGHT");q=h.take();
+              check(q.optString("type").equals("autorunConsent")&&!q.optBoolean("enabled"),"changed epoch revokes old connection");h.end();
+              h=new Harness(true);h.a.reset=true;h.start();h.send(m("helloRequired"));h.take();h.ack();h.take();h.stat("AUTORUN_CONSENT_SAVED");
+              check(h.take().optString("type").equals("autorunReset"),"explicit reset only");h.stat("AUTORUN_RESET");
+              check(h.take().optString("type").equals("learningPending"),"reset then pending");h.end();
+              final Pref pref=new Pref();Context ctx=new Context(){public SharedPreferences getSharedPreferences(String n,int m){return pref;}};
+              MoaAutorunScope815 scope=new MoaAutorunScope815(ctx);check(!scope.snapshot().enabled,"scope default OFF");
+              try{scope.approve("claude",false,true,true);throw new AssertionError("no consent accepted");}catch(SecurityException ok){check(true,"explicit consent required");}
+              MoaAutorunScope815.Grant g=scope.approve("claude",true,true,true);
+              check(new MoaAutorunScope815(ctx).permits(g,"claude"),"persisted scope reread");
+              check(!scope.permits(g,"chatgpt"),"no other provider access");
+              scope.revoke();check(!scope.permits(g,"claude"),"revoke invalidates prior epoch");
+              g=scope.approve("claude",true,true,true);pref.fail=true;
+              try{scope.revoke();throw new AssertionError("expected failure");}catch(IllegalStateException ok){check(!scope.permits(g,"claude"),"failed persistence denies access within process");}
+              System.out.println("NATIVE_PROTOCOL_LAB_PASS "+n);
+            }
+          }
+          EOF
+          javac -cp "$T/json.jar" -d "$T/classes" $(find "$T/src" -name '*.java')
+          java -cp "$T/classes:$T/json.jar" com.juhyeon.familyjournea.ai.NativeProtocolLab
