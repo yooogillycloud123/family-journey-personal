@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 797,
+  "versionCode": 799,
   "bytes": 11102685,
-  "sha256": "5af4e2a17b11644a732e9f21d7570640a6bb28e1c75bd8a4daec177509f96cfa",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r797.apk",
+  "sha256": "1895125f8ada4697c2428ec108d4c2c9b66e8e381ecb43c369de1dbd27b2eac3",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r799.apk",
   "published": true,
-  "notes": "R797 실기기 시험 베타: Sol 유지, 외부 AI 선택 및 승인 사진 1장 MCP 연결. 자동 학습 및 실제 저장 미검증."
+  "notes": "R799 연결 개선 베타: 서버 주소 자동 입력, 기기 키 사전 검증, 실패 원인 유지. 기존 카드 및 Sol 보존. 실기기 재시험 필요."
 }
