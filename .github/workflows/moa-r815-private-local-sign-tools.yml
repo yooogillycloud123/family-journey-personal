@@ -1,0 +1,36 @@
+name: R815 local signing tools and public relay health (no signing or deployment)
+on:
+  push:
+    branches: [lab/moa-r815-scheduler-20261202]
+    paths: ['.github/workflows/moa-r815-private-local-sign-tools.yml']
+  pull_request:
+    branches: [lab/moa-r815-android-autorun-20261202]
+    paths: ['.github/workflows/moa-r815-private-local-sign-tools.yml']
+permissions:
+  contents: read
+jobs:
+  tools:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - name: Export public Android build tools only (no private signer)
+        run: |
+          set -euo pipefail
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          if [ ! -x "$BT/zipalign" ]; then sdkmanager "build-tools;35.0.0"; fi
+          mkdir -p /tmp/moa-public-tools
+          cp "$BT/lib/apksigner.jar" "$BT/zipalign" /tmp/moa-public-tools/
+          ldd "$BT/zipalign" > /tmp/moa-public-tools/zipalign-ldd.txt
+          sha256sum /tmp/moa-public-tools/{apksigner.jar,zipalign}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android35-public-signing-tools-only
+          path: /tmp/moa-public-tools/
+      - name: Verify live relay 0.4.7 health (read only)
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 10); do
+            if curl -fLsS --max-time 10 https://moa-universal-mcp-auth.yooogilly.workers.dev/health -o /tmp/health.json && python3 -c 'import json;h=json.load(open("/tmp/health.json"));print(h);assert h["serverVersion"]=="0.4.7" and h["relayConfigured"] is True'; then exit 0; fi
+            sleep 5
+          done
+          exit 1
