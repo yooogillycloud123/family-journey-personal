@@ -53,10 +53,76 @@ jobs:
           test -x "$sdk/emulator/emulator"
           "$sdk/emulator/emulator" -accel-check | tee /tmp/moagate/evidence/accel.txt
           ls -l /dev/kvm | tee /tmp/moagate/evidence/kvm.txt
-          echo no | avdmanager create avd --force -n moaGate -k "$image"
-          emulator -avd moaGate -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 >/tmp/moagate/evidence/emulator.log 2>&1 &
-          trap 'adb emu kill || true' EXIT
-          timeout 240 adb wait-for-device
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$(dirname "$manager")/avdmanager" create avd --force -n moaGate -k "$image" -p "$ANDROID_AVD_HOME/moaGate.avd" 2>&1 | tee /tmp/moagate/evidence/avd-create.log
+          test -f "$ANDROID_AVD_HOME/moaGate.avd/config.ini"
+          if [ ! -f "$ANDROID_AVD_HOME/moaGate.ini" ]; then printf 'avd.ini.encoding=UTF-8\npath=%s/moaGate.avd\ntarget=android-35\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/moaGate.ini"; fi
+          "$sdk/emulator/emulator" -list-avds | tee /tmp/moagate/evidence/avds.txt
+          grep -Fx moaGate /tmp/moagate/evidence/avds.txt
+          "$sdk/emulator/emulator" -avd moaGate -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 >/tmp/moagate/evidence/emulator.log 2>&1 &
+          emupid=$!
+          trap 'adb emu kill || true; kill "$emupid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            if ! kill -0 "$emupid" 2>/dev/null; then cat /tmp/moagate/evidence/emulator.log; exit 1; fi
+            if adb devices | grep -q 
+          for i in $(seq 1 80); do
+            if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; then break; fi
+            sleep 3
+          done
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+          adb shell getprop ro.build.version.sdk | tee /tmp/moagate/evidence/api.txt
+          adb shell input keyevent 82
+          adb install /tmp/moagate/gate.apk
+          adb logcat -c
+          adb shell am start -W -n com.moa.r807gate/.GateActivity
+          for i in $(seq 1 20); do
+            adb logcat -d -s MOA_GATE:I AndroidRuntime:E > /tmp/moagate/evidence/logcat.txt
+            if grep -q SERVICE_FOREGROUND_PASS /tmp/moagate/evidence/logcat.txt; then break; fi
+            sleep 1
+          done
+          cat /tmp/moagate/evidence/logcat.txt
+          grep -q 'DIALOG_APPROVAL_ACTIVITY_FOCUS=false' /tmp/moagate/evidence/logcat.txt
+          grep -q SERVICE_FOREGROUND_PASS /tmp/moagate/evidence/logcat.txt
+          ! grep -q 'FAIL_' /tmp/moagate/evidence/logcat.txt
+          echo 'ANDROID_API35_ISOLATED_DIALOG_TO_FOREGROUND_SERVICE_PASS' | tee /tmp/moagate/evidence/result.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: moa-r807-android-start-gate-evidence
+          path: /tmp/moagate/evidence/
+emulator-5554\tdevice'; then break; fi
+            sleep 2
+          done
+          adb devices | tee /tmp/moagate/evidence/devices.txt
+          adb devices | grep -q 
+          for i in $(seq 1 80); do
+            if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; then break; fi
+            sleep 3
+          done
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+          adb shell getprop ro.build.version.sdk | tee /tmp/moagate/evidence/api.txt
+          adb shell input keyevent 82
+          adb install /tmp/moagate/gate.apk
+          adb logcat -c
+          adb shell am start -W -n com.moa.r807gate/.GateActivity
+          for i in $(seq 1 20); do
+            adb logcat -d -s MOA_GATE:I AndroidRuntime:E > /tmp/moagate/evidence/logcat.txt
+            if grep -q SERVICE_FOREGROUND_PASS /tmp/moagate/evidence/logcat.txt; then break; fi
+            sleep 1
+          done
+          cat /tmp/moagate/evidence/logcat.txt
+          grep -q 'DIALOG_APPROVAL_ACTIVITY_FOCUS=false' /tmp/moagate/evidence/logcat.txt
+          grep -q SERVICE_FOREGROUND_PASS /tmp/moagate/evidence/logcat.txt
+          ! grep -q 'FAIL_' /tmp/moagate/evidence/logcat.txt
+          echo 'ANDROID_API35_ISOLATED_DIALOG_TO_FOREGROUND_SERVICE_PASS' | tee /tmp/moagate/evidence/result.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: moa-r807-android-start-gate-evidence
+          path: /tmp/moagate/evidence/
+emulator-5554\tdevice'
           for i in $(seq 1 80); do
             if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; then break; fi
             sleep 3
