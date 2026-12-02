@@ -21,6 +21,11 @@ final class MoaAutorunScope815 {
  Grant snapshot(){synchronized(LOCK){return new Grant(p.getLong("epoch",0L),p.getString("provider",""),!failClosed&&p.getBoolean("enabled",false));}}
  Grant approve(String provider,boolean explicitScopeConsent,boolean acceptedUsage,boolean verifiedExecution){synchronized(LOCK){
   if(!known(provider)||!explicitScopeConsent||!acceptedUsage||!verifiedExecution)throw new SecurityException("AUTORUN_APPROVAL_REQUIRED");
+  return recordPilotConsent(provider,explicitScopeConsent,acceptedUsage);
+ }}
+ // Records explicit user opt-in only, not provider readiness. Server must independently enforce pilot mode.
+ Grant recordPilotConsent(String provider,boolean explicitScopeConsent,boolean acceptedUsage){synchronized(LOCK){
+  if(!"claude".equals(provider)||!explicitScopeConsent||!acceptedUsage)throw new SecurityException("AUTORUN_APPROVAL_REQUIRED");
   Grant old=snapshot();long epoch=Math.addExact(old.epoch,1L);
   failClosed=true;
   if(!p.edit().putLong("epoch",epoch).putString("provider",provider).putBoolean("enabled",true).commit())throw new IllegalStateException("AUTORUN_SCOPE_WRITE_FAILED");
