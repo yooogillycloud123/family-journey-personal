@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 805,
-  "bytes": 11119069,
-  "sha256": "5c481c3dbdac4c86ded99106092412fe04236ed952ac4728edcb8db1cf747d12",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r805.apk",
+  "versionCode": 811,
+  "bytes": 11123165,
+  "sha256": "a9377cf7ccd66499bf309c2021ed31c60f55616c64f22b48ae6c2842c767ef3b",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r811.apk",
   "published": true,
-  "notes": "R805 백그라운드 반환 베타: 승인 사진 1장 전용 서비스 작업자, 네이티브 응답 콜백, 기존 인증 및 데이터 유지. 실기기 저장 미검증."
+  "notes": "R811 시험 베타: 기존 Sol 공통 저장, Claude PR15 검증 일치, 9초 응답 기한·오류 반환. 기존 데이터 및 인증 보존. 실제 Sol 복구·Claude 저장·자동 실행 미검증."
 }
