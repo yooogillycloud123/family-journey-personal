@@ -151,7 +151,7 @@ public final class MoaStudyJob785 extends JobService {
         // Only a trusted, visible native dialog records a user's scope consent.
         // Server remains independently probe/off/pilot gated; consent is not evidence of a successful provider run.
         AlertDialog d=new AlertDialog.Builder(activity).setTitle("Claude 자동 학습 · 최초 범위 승인")
-            .setMessage("모아에 직접 등록한 미생성 사진만 Claude에 자동 전송합니다. 영상과 미등록 사진은 제외합니다. 기존 Claude 구독 사용량을 사용합니다. 추가 사용량 크레딧은 꺼 두고, 공식 연결 검증 및 pilot 설정이 끝난 경우에만 사용하세요. 시범 한도는 하루 1회·1장입니다. OFF로 언제든 철회할 수 있습니다.")
+            .setMessage("모아에 직접 등록한 미생성 사진과 영상의 순서 있는 축소 프레임만 Claude에 자동 전송합니다. 미등록 자료, 영상 원본·음성은 제외합니다. 기존 Claude 구독 사용량을 사용합니다. 추가 사용량 크레딧은 꺼 두고, 공식 연결 검증 및 pilot 설정이 끝난 경우에만 사용하세요. 시범 한도는 하루 1회·1건입니다. OFF로 언제든 철회할 수 있습니다.")
             .setNegativeButton("취소",null)
             .setPositiveButton("범위 승인 및 시범 ON",(dialog,which)->{
                 try{
