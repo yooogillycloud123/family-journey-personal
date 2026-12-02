@@ -86,8 +86,12 @@ def verify_recovery(p,head,bt):
         require(all(a.read(n)==b.read(n) for n in a.namelist() if n!='AndroidManifest.xml'),'recovery payload changed outside manifest')
     def xml(x):
         s=run(bt/'aapt2','dump','xmltree',x,'--file','AndroidManifest.xml')
-        return [l for l in s.splitlines() if not re.search(r'A:\s+android:version(?:Code|Name)\b',l)]
-    require(xml(base)==xml(rec),'recovery manifest changed beyond version')
+        return [l for l in s.splitlines() if not re.search(r'^\s*A:\s+(?:android:|http://schemas\.android\.com/apk/res/android:)version(?:Code|Name)\b',l)]
+    x,y=xml(base),xml(rec)
+    if x!=y:
+        import difflib
+        print('\n'.join(list(difflib.unified_diff(x,y,n=0))[:20]),flush=True)
+    require(x==y,'recovery manifest changed beyond version')
     print('EXACT_RECOVERY_PAYLOAD_VERIFIED',flush=True)
 def download(url,limit):
     req=urllib.request.Request(url,headers={'Accept':'*/*','User-Agent':'MOA-release-gate-v2'})
@@ -155,7 +159,7 @@ def publish(p):
             sid=fetch(sb)
             require(sha(git('show',sid+':'+apk_path(x['version']),binary=True))==x['sha256'] and json.loads(git('show',sid+':android/latest.json'))==m,'staging conflict')
             # Reuse only when it has the current channel head as its parent.
-            require(git('rev-parse',sid+'^').strip()==head,'staging parent changed')
+            require(('parent '+head) in git('cat-file','-p',sid).splitlines(),'staging parent changed')
             cid=sid
         else: git('push','origin',cid+':refs/heads/'+sb,cwd=w)
         # Preflight the immutable signed APK before activating the old stable updater URL.
