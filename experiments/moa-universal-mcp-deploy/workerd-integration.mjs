@@ -35,7 +35,7 @@ const reply=(req,result)=>ws.send(JSON.stringify({type:"reply",id:req.id,provide
 const checkErr=(r,code)=>{assert.equal(r.body.result.isError,true);assert.equal(r.body.result.structuredContent.code,code)};
 try{
  base=await mf.ready;
- await verify("real workerd HTTP health and exact server version",async()=>{const h=await (await req("/health")).json();assert.equal(h.status,"running");assert.equal(h.serverVersion,"0.4.2");assert.equal(h.relayConfigured,true)});
+ await verify("real workerd HTTP health and exact server version",async()=>{const h=await (await req("/health")).json();assert.equal(h.status,"running");assert.equal(h.serverVersion,"0.4.3");assert.equal(h.relayConfigured,true)});
  await verify("MCP credential separation",async()=>{
   assert.equal((await rpc("tools/list",{},bad)).status,403);
   assert.equal((await rpc("tools/list",{},device)).status,403);
@@ -54,8 +54,10 @@ try{
   ({sock:ws,q}=await connect(device));await message(q,"helloRequired");
   assert.equal((await status()).deviceConnected,true);
   assert.deepEqual(await names(),["getConnectionCapabilities","claimLearningJob","submitLearningCard","commitLearningCard"]);
+  const wakingStatus=status();await wait(300);
   ws.send(JSON.stringify({type:"hello",protocol:1,localAdapterReady:true,consent:true}));
   await message(q,"helloAccepted");
+  assert.equal((await wakingStatus).deviceAdapterReady,true);
   assert.equal((await status()).deviceAdapterReady,true);
   assert.deepEqual(await names(),["getConnectionCapabilities","claimLearningJob","submitLearningCard","commitLearningCard"]);
  });
