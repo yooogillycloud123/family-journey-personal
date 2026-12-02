@@ -147,6 +147,7 @@ public final class MoaStudyJob785 extends JobService {
         if(activity==null||activity.isFinishing()||activity.isDestroyed()||!activity.hasWindowFocus()||autoDialog815)return;
         if(scope.snapshot().enabled){scheduleAuto815(ctx,1000L);return;}
         autoDialog815=true;
+        final long requestedEpoch=scope.snapshot().epoch;
         // Only a trusted, visible native dialog records a user's scope consent.
         // Server remains independently probe/off/pilot gated; consent is not evidence of a successful provider run.
         AlertDialog d=new AlertDialog.Builder(activity).setTitle("Claude 자동 학습 · 최초 범위 승인")
@@ -154,6 +155,7 @@ public final class MoaStudyJob785 extends JobService {
             .setNegativeButton("취소",null)
             .setPositiveButton("범위 승인 및 시범 ON",(dialog,which)->{
                 try{
+                    if(!"claude".equals(pref(ctx).getString("externalEngine815",""))||scope.snapshot().epoch!=requestedEpoch||activity.isFinishing()||activity.isDestroyed())return;
                     scope.recordPilotConsent("claude",true,true);
                     pref(ctx).edit().putString(AUTO_STATUS815,"AUTORUN_CONSENT_SAVED").apply();
                     scheduleAuto815(ctx,1000L);
@@ -213,6 +215,7 @@ public final class MoaStudyJob785 extends JobService {
         JobScheduler js=ctx.getSystemService(JobScheduler.class);
         if(js==null)throw new IOException("Android 작업 예약 서비스 없음");
         // Explicit external engine information only; legacy callers without it stay unchanged.
+        if(j.has("engine815")&&!p.edit().putString("externalEngine815",j.optString("engine815")).commit())throw new IOException("외부 AI 설정 저장 실패");
         if(j.has("engine815")&&!"claude".equals(j.optString("engine815"))){
             MoaAutorunScope815 scope=new MoaAutorunScope815(ctx);
             if(scope.snapshot().enabled)scope.revoke();
@@ -306,7 +309,7 @@ public final class MoaStudyJob785 extends JobService {
     // It never starts a foreground service from a background JobScheduler callback.
     static boolean autoApproved815(Context c){
         MoaAutorunScope815.Grant g=new MoaAutorunScope815(c).snapshot();
-        return g.enabled&&"claude".equals(g.provider);
+        return g.enabled&&"claude".equals(g.provider)&&"claude".equals(pref(c).getString("externalEngine815",""));
     }
     static void scheduleAuto815(Context c,long delay){
         if(!autoApproved815(c))return;
@@ -330,7 +333,7 @@ public final class MoaStudyJob785 extends JobService {
     private boolean startAutoJob815(JobParameters p){
         MoaAutorunScope815 scope=new MoaAutorunScope815(this);
         MoaAutorunScope815.Grant grant=scope.snapshot();
-        if(!scope.permits(grant,"claude"))return false;
+        if(!autoApproved815(this)||!scope.permits(grant,"claude"))return false;
         if(ownsWorker()||MoaInline755.aiBusy785()||!constraint(this).isEmpty()){
             MAIN.postDelayed(()->scheduleAuto815(getApplicationContext(),60000L),1000L);return false;
         }
