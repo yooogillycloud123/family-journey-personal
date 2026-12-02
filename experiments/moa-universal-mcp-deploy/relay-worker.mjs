@@ -4,7 +4,7 @@ function connectionPolicyStatus(provider){return {accountPlan:'unknown',accountP
 import {RelayCore,argsOK} from "./relay-core.mjs";
 import {encodeModelReply} from "./relay-media.mjs";
 import {contract,cardSchema,cardIssues,deviceAccepts} from "./r791-contract.mjs";
-import {autorunConfig,decide,reserve,fireRoutine,settle,observeClaim,firePayload,normalizeState} from "./relay-autorun.mjs";
+import {autorunConfig,decideLearning,decideProbe,reserve,fireRoutine,settle,begin,claimGate,recordClaim,recordCommit,end,applyConsent,userReset,publicStatus,firePayload,consentOK,validRunId,validEpoch,END_OUTCOMES} from "./relay-autorun.mjs";
 const enc = new TextEncoder();
 const enabled = env => env.MOA_RELAY_ENABLED === "true" && !!env.MOA_RELAY;
 const stub = env => env.MOA_RELAY.get(env.MOA_RELAY.idFromName("owner-device-v1"));
@@ -17,8 +17,22 @@ const relayTools=[
  {name:"submitLearningCard",description:"Stage a full seven-subject card for the exact device-issued job and lease. Use the supplied R791 card schema; English is top-level, plus exactly math, science, social, history, geography, korean. Staging is NOT a saved card.",inputSchema:{type:"object",properties:{...jobProps,card:cardSchema},required:["id","revision","lease","card"],additionalProperties:false},annotations:{readOnlyHint:false,destructiveHint:false}},
  {name:"commitLearningCard",description:"Ask the device to recheck scope and consent and commit the staged card locally without overwriting an existing card. Return success only on its verified durable receipt.",inputSchema:{type:"object",properties:jobProps,required:["id","revision","lease"],additionalProperties:false},annotations:{readOnlyHint:false,destructiveHint:false}}
 ];
+const runIdSchema={type:"string",pattern:"^[0-9a-fA-F-]{36}$"};
+const autorunTools=[
+ {name:"beginAutorunRun",description:"Unattended MOA run only: report that this scheduled-task session started, using the runId from the routine-fire-payload. Returns the card budget. Call before any claim.",inputSchema:{type:"object",properties:{runId:runIdSchema},required:["runId"],additionalProperties:false},annotations:{readOnlyHint:false,destructiveHint:false}},
+ {name:"endAutorunRun",description:"Unattended MOA run only: report the terminal outcome of this run so the device can start the next batch.",inputSchema:{type:"object",properties:{runId:runIdSchema,outcome:{type:"string",enum:END_OUTCOMES}},required:["runId","outcome"],additionalProperties:false},annotations:{readOnlyHint:false,destructiveHint:false}},
+ {name:"getAutorunStatus",description:"Read the unattended run state (no device data, no secrets).",inputSchema:{type:"object",properties:{},additionalProperties:false},annotations:{readOnlyHint:true,destructiveHint:false}},
+ {name:"requestAutorunProbe",description:"Probe mode only: fire the configured scheduled task once with a read-only probe payload to verify the official trigger path end to end.",inputSchema:{type:"object",properties:{},additionalProperties:false},annotations:{readOnlyHint:false,destructiveHint:false}}
+];
+function listedTools(env){
+ if(!enabled(env))return [tool];
+ if(autorunConfig(env).mode==="off")return [tool,...relayTools,schemaTool];
+ const claim={...relayTools[0],inputSchema:{type:"object",properties:{runId:{...runIdSchema,description:"Only inside an unattended run: the runId given to beginAutorunRun. Omit in a normal chat."}},additionalProperties:false}};
+ return [tool,claim,relayTools[1],relayTools[2],schemaTool,...autorunTools];
+}
+async function autorunCall(env,op,body){try{const r=await stub(env).fetch("https://moa.internal/autorun/"+op,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});if(!r.ok)return {status:"error",code:"RELAY_UNAVAILABLE"};return await r.json()}catch{return {status:"error",code:"RELAY_UNAVAILABLE"}}}
 async function getRelayStatus(env){if(!enabled(env))return {connected:false,ready:false};try{const r=await stub(env).fetch("https://moa.internal/status");if(!r.ok)return {connected:false,ready:false};return await r.json()}catch{return {connected:false,ready:false}}}
-async function relayCall(env,provider,method,args){if(!enabled(env))return {status:"error",code:"RELAY_DISABLED"};if(!argsOK(method,args))return {status:"error",code:"INVALID_REQUEST"};try{const r=await stub(env).fetch("https://moa.internal/rpc",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({provider,method,args})});if(!r.ok)return {status:"error",code:"RELAY_UNAVAILABLE"};return await r.json()}catch{return {status:"error",code:"RELAY_UNAVAILABLE"}}}
+async function relayCall(env,provider,method,args,runId){if(!enabled(env))return {status:"error",code:"RELAY_DISABLED"};if(!argsOK(method,args))return {status:"error",code:"INVALID_REQUEST"};try{const r=await stub(env).fetch("https://moa.internal/rpc",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({provider,method,args,...(runId?{runId}:{})})});if(!r.ok)return {status:"error",code:"RELAY_UNAVAILABLE"};return await r.json()}catch{return {status:"error",code:"RELAY_UNAVAILABLE"}}}
 async function keyFingerprint(key){return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(key)))).map(x=>x.toString(16).padStart(2,"0")).join("")}
 // Device key verifier is a SHA-256 digest of a freshly generated 256-bit random key.
 // An explicitly configured device Secret takes precedence; malformed configured keys fail closed.
@@ -79,12 +93,22 @@ export default {async fetch(req,env){
   switch(msg.method){
     case 'initialize':return ok({protocolVersion:versions.has(msg.params?.protocolVersion)?msg.params.protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'moa-universal-mcp-auth',version:'0.4.7'}});
     case 'ping':return ok({});
-    case 'tools/list':return ok({tools:enabled(env)?[tool,...relayTools,schemaTool]:[tool]}); // stable discovery; actual RPC still requires the authorized ready device
+    case 'tools/list':return ok({tools:listedTools(env)}); // stable discovery; actual RPC still requires the authorized ready device
     case 'tools/call':{
       if(msg.params?.name===schemaTool.name){
         const a=msg.params.arguments??{};
         if(!a||typeof a!=="object"||Array.isArray(a)||Object.keys(a).length)return err(-32602,"Invalid arguments");
         return ok({content:[{type:"text",text:JSON.stringify(contract)}],structuredContent:contract});
+      }
+      if(enabled(env)&&autorunConfig(env).mode!=="off"&&autorunTools.some(t=>t.name===msg.params?.name)){
+        const a=msg.params.arguments??{},name=msg.params.name;
+        if(!a||typeof a!=="object"||Array.isArray(a))return err(-32602,"Invalid arguments");
+        const keys=Object.keys(a).sort().join(","),want={beginAutorunRun:"runId",endAutorunRun:"outcome,runId",getAutorunStatus:"",requestAutorunProbe:""}[name];
+        if(keys!==want||(a.runId!==undefined&&!validRunId(a.runId))||(name==="endAutorunRun"&&!END_OUTCOMES.includes(a.outcome)))return err(-32602,"Invalid arguments");
+        if(name!=="getAutorunStatus"&&provider!=="claude")return err(-32602,"Unknown or not enabled tool");
+        const op={beginAutorunRun:"begin",endAutorunRun:"end",getAutorunStatus:"status",requestAutorunProbe:"probe"}[name];
+        const out=await autorunCall(env,op,{provider,runId:a.runId,outcome:a.outcome});
+        return ok({...(out?.status==="error"?{isError:true}:{}),content:[{type:"text",text:JSON.stringify(out)}],structuredContent:out});
       }
       if(msg.params?.name!==tool.name){
         if(!relayTools.some(t=>t.name===msg.params?.name))return err(-32602,'Unknown or not enabled tool');
@@ -92,7 +116,12 @@ export default {async fetch(req,env){
           const detail={status:"error",code:"R791_SCHEMA_REJECTED",issues:cardIssues(msg.params.arguments?.card),...contract};
           return ok({isError:true,content:[{type:"text",text:JSON.stringify(detail)}],structuredContent:detail});
         }
-        const result=await relayCall(env,provider,msg.params.name,msg.params.arguments??{});
+        let callArgs=msg.params.arguments??{},runId;
+        if(msg.params.name==="claimLearningJob"&&callArgs&&typeof callArgs==="object"&&!Array.isArray(callArgs)&&Object.hasOwn(callArgs,"runId")&&autorunConfig(env).mode!=="off"){
+          if(Object.keys(callArgs).length!==1||!validRunId(callArgs.runId))return err(-32602,"Invalid arguments");
+          runId=callArgs.runId;callArgs={}; // the device adapter still receives exactly {}
+        }
+        const result=await relayCall(env,provider,msg.params.name,callArgs,runId);
         // A result from the device is not proof of automatic model invocation.
         const reply=encodeModelReply(msg.params.name,result);
         if(msg.params.name==="claimLearningJob"&&reply.structuredContent?.status==="leased"){
@@ -108,7 +137,7 @@ export default {async fetch(req,env){
       const a=msg.params.arguments??{};
       if(!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).length)return err(-32602,'Invalid arguments');
       const s=await getRelayStatus(env);
-      const status={requestId:crypto.randomUUID(),checkedVia:'mcp',providerCredential:provider,authentication:'fixed-header',authenticated:true,deviceConnected:s.connected===true,deviceAdapterReady:s.ready===true,claimLearningJob:s.ready===true,submitLearningCard:s.ready===true,commitLearningCard:s.ready===true,claudeAutorunConfigured:autorunConfig(env).ok,modelExecutionVerified:false,...connectionPolicyStatus(provider)};
+      const status={requestId:crypto.randomUUID(),checkedVia:'mcp',providerCredential:provider,authentication:'fixed-header',authenticated:true,deviceConnected:s.connected===true,deviceAdapterReady:s.ready===true,claimLearningJob:s.ready===true,submitLearningCard:s.ready===true,commitLearningCard:s.ready===true,claudeAutorunMode:autorunConfig(env).mode,modelExecutionVerified:false,...connectionPolicyStatus(provider)};
       return ok({content:[{type:'text',text:JSON.stringify(status)}],structuredContent:status});
     }
     default:return err(-32601,'Method not found');
@@ -120,7 +149,8 @@ export default {async fetch(req,env){
  * provider-bound leases, exact R791 schema, and the durable IndexedDB receipt. */
 export class MoaDeviceRelay {
   constructor(state,env){
-    this.state=state;this.env=env;this.core=new RelayCore();this.now=()=>Date.now();this.autorunChain=Promise.resolve();
+    this.state=state;this.env=env;this.core=new RelayCore();
+    this.now=()=>Date.now();this.fetchImpl=(u,i)=>fetch(u,i);this.autorunChain=Promise.resolve();this.features=new Set();
     const sockets=state.getWebSockets();
     if(sockets.length===1){
       const ws=sockets[0];this.core.attach(ws);
@@ -162,10 +192,17 @@ export class MoaDeviceRelay {
       catch{this.core.detach(server);try{server.close(1011,"attach failed")}catch{}return response({error:"DEVICE_ATTACH_FAILED"},503)}
       return new Response(null,{status:101,webSocket:client});
     }
+    if(path.startsWith("/autorun/")&&req.method==="POST")return response(await this.autorunOp(path.slice(9),await req.json().catch(()=>({}))));
     if(path==="/status"){const ready=await this.waitReady();const connected=await this.validSocket();return response({connected,ready:connected&&ready});}
     if(path!=="/rpc"||req.method!=="POST")return response({error:"NOT_FOUND"},404);
     if(!await this.waitReady())return response({status:"error",code:"DEVICE_NOT_READY"});
     let body;try{body=await req.json()}catch{return response({status:"error",code:"INVALID_REQUEST"})}
+    if(body?.runId!==undefined){
+      if(body.provider!=="claude"||body.method!=="claimLearningJob")return response({status:"error",code:"INVALID_REQUEST"});
+      const consent=await this.state.storage.get("autorunConsent");let gateErr="";
+      await this.autorunUpdate(cur=>{const g=claimGate(cur,body.runId,this.now(),consent,autorunConfig(this.env));gateErr=g.error||"";return g.state});
+      if(gateErr){this.notifyRunEnd();return response({status:"error",code:gateErr})}
+    }
     const id=crypto.randomUUID();
     const result=await new Promise(resolve=>{
       const timer=setTimeout(()=>this.core.expire(id),18000);
@@ -173,7 +210,8 @@ export class MoaDeviceRelay {
       const status=this.core.begin({id,provider:body?.provider,method:body?.method,args:body?.args,settle});
       if(status!=="SENT")settle({status:"error",code:status});
     });
-    if(body?.provider==="claude"&&body?.method==="claimLearningJob")await this.autorunUpdate(st=>observeClaim(st,"claude","claimLearningJob",result,this.now()));
+    if(body?.runId!==undefined){await this.autorunUpdate(cur=>recordClaim(cur,body.runId,result,this.now()));this.notifyRunEnd()}
+    else if(body?.provider==="claude"&&body?.method==="commitLearningCard")await this.autorunUpdate(cur=>recordCommit(cur,result,this.now()));
     return response(result);
   }
   async webSocketMessage(ws,data){
@@ -182,31 +220,75 @@ export class MoaDeviceRelay {
     let msg;try{msg=JSON.parse(data)}catch{return}
     if(msg?.type==="hello"){
       if(!this.core.hello(ws,msg)){this.core.detach(ws);try{ws.close(1008,"readiness rejected")}catch{}return}
+      // Optional capability list; devices that do not advertise autorun1 (R813 and earlier) never receive new message types.
+      this.features=new Set(Array.isArray(msg.features)?msg.features.filter(x=>typeof x==="string"&&x.length<=32).slice(0,8):[]);
       try{ws.send(JSON.stringify({type:"helloAccepted",protocol:1}))}catch{this.core.detach(ws)}
       return;
     }
-    if(msg?.type==="revoke"){this.core.detach(ws);try{ws.close(1000,"revoked")}catch{}return}
-    if(msg?.type==="learningPending"){
-      // Device says registered, scope-approved media still lack cards. Only after a fresh accepted hello.
-      const code=this.core.ready&&msg.protocol===1?await this.autorunSignal({provider:msg.provider,pending:msg.pending}):"AUTORUN_DEVICE_NOT_READY";
-      try{ws.send(JSON.stringify({type:"autorunStatus",protocol:1,code}))}catch{}
+    if(msg?.type==="revoke"){this.features.clear();this.core.detach(ws);try{ws.close(1000,"revoked")}catch{}return}
+    if(["autorunConsent","learningPending","autorunReset"].includes(msg?.type)){
+      if(!this.core.ready||!this.features.has("autorun1")||msg.protocol!==1)return; // unknown to old devices; never reply
+      const out=await this.deviceAutorun(ws,msg);
+      try{ws.send(JSON.stringify({type:"autorunStatus",protocol:1,...out}))}catch{}
       return;
     }
     this.core.receive(ws,msg);
   }
-  // Serialized read-modify-write of the persisted autorun state (survives hibernation).
   autorunUpdate(fn){
     const job=this.autorunChain.then(async()=>{const cur=await this.state.storage.get("autorun");const next=fn(cur);if(next&&next!==cur)await this.state.storage.put("autorun",next);return next});
     this.autorunChain=job.catch(()=>{});return job;
   }
-  async autorunSignal(signal){
-    const cfg=autorunConfig(this.env);let fireNow=null,code="";
-    await this.autorunUpdate(cur=>{const now=this.now(),d=decide(cur,cfg,now,signal);code=d.code||"";if(!d.fire)return cur;fireNow=now;return reserve(d.state,now)});
-    if(fireNow===null)return code;
-    const res=await fireRoutine((u,i)=>fetch(u,i),cfg,firePayload(signal.pending,fireNow));
-    await this.autorunUpdate(cur=>settle(normalizeState(cur,fireNow),res,this.now()));
-    return res.code;
+  notifyRunEnd(){
+    // Tell an autorun-capable device that the run reached a terminal state so it can re-evaluate pending media.
+    this.autorunChain=this.autorunChain.then(async()=>{const s=await this.state.storage.get("autorun");const r=s?.run;const ws=this.core.device;
+      if(!r||!["ended","revoked"].includes(r.phase)||r.notified||!ws||!this.features.has("autorun1"))return;
+      try{ws.send(JSON.stringify({type:"autorunStatus",protocol:1,code:"AUTORUN_RUN_ENDED",runId:r.id,outcome:r.outcome}));await this.state.storage.put("autorun",{...s,run:{...r,notified:true}})}catch{}
+    }).catch(()=>{});
   }
-  webSocketClose(ws){this.core.detach(ws);}
-  webSocketError(ws){this.core.detach(ws);try{ws.close(1011,"device error")}catch{}}
+  async fireReserved(cfg,kind,runId,text,stillValid){
+    if(!await stillValid()){await this.autorunUpdate(cur=>settle(cur,runId,{outcome:"not_started",code:"AUTORUN_ABORTED_BEFORE_FIRE",backoffMs:0},this.now()));return {code:"AUTORUN_ABORTED_BEFORE_FIRE"}}
+    const res=await fireRoutine(this.fetchImpl,cfg,text,this.now());
+    await this.autorunUpdate(cur=>settle(cur,runId,res,this.now()));
+    return {code:res.code,runId};
+  }
+  async deviceAutorun(ws,msg){
+    const cfg=autorunConfig(this.env);
+    if(msg.type==="autorunConsent"){
+      if(!validEpoch(msg.epoch)||!["claude","chatgpt","sol"].includes(msg.provider)||typeof msg.enabled!=="boolean")return {code:"AUTORUN_INVALID_CONSENT"};
+      const consent={epoch:msg.epoch,provider:msg.provider,enabled:msg.enabled,at:this.now()};
+      await this.state.storage.put("autorunConsent",consent);
+      await this.autorunUpdate(cur=>applyConsent(cur,consent,this.now()));this.notifyRunEnd();
+      return {code:consentOK(consent)?"AUTORUN_CONSENT_SAVED":"AUTORUN_CONSENT_OFF"};
+    }
+    const consent=await this.state.storage.get("autorunConsent");
+    if(msg.type==="autorunReset"){let e="";await this.autorunUpdate(cur=>{const r=userReset(cur,this.now(),consent,msg.epoch);e=r.error||"";return r.state});return {code:e||"AUTORUN_RESET"}}
+    let runId=null,code="";
+    await this.autorunUpdate(cur=>{const now=this.now(),d=decideLearning(cur,cfg,now,{provider:msg.provider,epoch:msg.epoch,pending:msg.pending},consent);code=d.code||"";if(!d.fire)return d.state??cur;runId=crypto.randomUUID();return reserve(d.state,now,"learning",runId,msg.epoch)});
+    if(!runId)return {code};
+    // Re-check the exact socket, readiness, capability and consent epoch immediately before the paid-subscription launch.
+    return this.fireReserved(cfg,"learning",runId,firePayload("learning",runId,cfg.cardsPerRun,msg.pending),async()=>this.core.device===ws&&this.core.ready&&this.features.has("autorun1")&&consentOK(await this.state.storage.get("autorunConsent"),msg.epoch));
+  }
+  async autorunOp(op,b){
+    const cfg=autorunConfig(this.env),now=this.now();
+    if(cfg.mode==="off")return {status:"error",code:"AUTORUN_NOT_CONFIGURED"};
+    if(op==="status")return {status:"ok",autorun:publicStatus(await this.state.storage.get("autorun"),cfg,now)};
+    if(b?.provider!=="claude")return {status:"error",code:"INVALID_REQUEST"};
+    if(op==="probe"){
+      let runId=null,code="";
+      await this.autorunUpdate(cur=>{const d=decideProbe(cur,cfg,now);code=d.code||"";if(!d.fire)return d.state??cur;runId=crypto.randomUUID();return reserve(d.state,now,"probe",runId)});
+      if(!runId)return {status:"error",code};
+      const out=await this.fireReserved(cfg,"probe",runId,firePayload("probe",runId,0),async()=>autorunConfig(this.env).mode==="probe");
+      return {status:out.code==="AUTORUN_FIRED"?"ok":"error",...out,autorun:publicStatus(await this.state.storage.get("autorun"),cfg,this.now())};
+    }
+    const consent=await this.state.storage.get("autorunConsent");let r={};
+    if(op==="begin")await this.autorunUpdate(cur=>{r=begin(cur,b.runId,this.now(),consent);return r.state});
+    else if(op==="end")await this.autorunUpdate(cur=>{r=end(cur,b.runId,b.outcome,this.now());return r.state});
+    else return {status:"error",code:"INVALID_REQUEST"};
+    this.notifyRunEnd();
+    if(r.error)return {status:"error",code:r.error};
+    const s=publicStatus(await this.state.storage.get("autorun"),cfg,this.now());
+    return {status:"ok",runId:b.runId,kind:s.run?.kind,phase:s.run?.phase,cardsPerRun:s.run?.kind==="learning"?cfg.cardsPerRun:0};
+  }
+  webSocketClose(ws){if(ws===this.core.device)this.features.clear();this.core.detach(ws);}
+  webSocketError(ws){if(ws===this.core.device)this.features.clear();this.core.detach(ws);try{ws.close(1011,"device error")}catch{}}
 }
