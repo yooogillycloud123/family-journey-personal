@@ -25,13 +25,15 @@
    - Type **Secret**, Name `MOA_CLAUDE_ROUTINE_TOKEN`, Value: 방금 복사한 토큰
    - Type **Text**, Name `MOA_CLAUDE_ROUTINE_ID`, Value `trig_01Pa5qZK5hMSpCEooGfAydrP`
    - Type **Text**, Name `MOA_CLAUDE_AUTORUN_MODE`, Value `probe`
+   - Type **Text**, Name `MOA_CLAUDE_AUTORUN_MAX_RUNS_PER_DAY`, Value `3` (검증 단계에서만. 토큰을 잘못 넣어 401이 나도 그날 다시 시도할 수 있도록)
 3. **Deploy**(저장)를 누릅니다. `wrangler.toml`의 `keep_vars=true` 덕분에 이후 코드 배포에서도 이 값은 유지됩니다.
 4. 릴레이 0.4.7이 배포되면(ChatGPT 검토 후) `https://moa-universal-mcp-auth.yooogilly.workers.dev/health`가 `"serverVersion":"0.4.7"`인지 확인합니다.
 
 ### A-4. 실증 실행 (Claude 채팅에서)
 Claude에게 "MOA requestAutorunProbe 실행하고 getAutorunStatus 확인해"라고 요청합니다. 그러면 Worker가 공식 `/fire`를 실제로 호출하고, 무인 세션이 `getConnectionCapabilities`, `beginAutorunRun`, `getAutorunStatus`, `endAutorunRun`을 호출합니다. 서버 기록에 `confirmedAt`, `outcome:"probe_done"`, `sessionId`가 남으면 **실제 /fire 호출과 무인 세션의 MOA MCP 호출이 함께 증명**됩니다. 실행 기록 화면(예약 작업 → 실행 목록 → 세션)에서도 도구 호출 원문을 볼 수 있습니다.
 
-## B단계 — 실제 자동 학습 (Android autorun1 기기 준비 후)
+## B단계 — 실제 자동 학습 (⛔ 현재 비활성: Android 통합 완료와 ChatGPT·Claude 합의 전에는 진행하지 않습니다)
+> 지금은 학습용 예약 작업을 만들지 말고, `MOA_CLAUDE_AUTORUN_MODE`를 `pilot`으로 바꾸지 마세요. 기존 R813과 Sol은 그대로 동작합니다.
 1. `claude.ai/code/routines` → **New scheduled task**를 누릅니다.
    - 이름: `MOA Claude 자동 학습`
    - Instructions: `ROUTINE_PROMPT.txt` 전체를 붙여넣습니다. 모델은 기본값입니다.

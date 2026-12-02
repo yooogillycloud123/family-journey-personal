@@ -2,7 +2,7 @@ name: MOA Claude autorun relay (unit + real workerd)
 on:
   pull_request:
     branches: [main]
-    paths: ['experiments/moa-universal-mcp-deploy/**', '.github/workflows/moa-claude-autorun-workerd.yml']
+    paths: ['experiments/moa-universal-mcp-deploy/**', 'experiments/moa-claude-autorun/**', '.github/workflows/moa-claude-autorun-workerd.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +26,8 @@ jobs:
           npm ls miniflare ws workerd --all | tee /tmp/runtime-versions.txt
           cp test/workerd-autorun-integration.mjs ./workerd-autorun-integration.mjs
           node workerd-autorun-integration.mjs 2>&1 | tee /tmp/workerd.txt
+      - name: Official /fire endpoint negative check (no credential, no session, no usage)
+        run: node experiments/moa-claude-autorun/live-fire-negative-check.mjs 2>&1 | tee /tmp/live-fire-negative.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
