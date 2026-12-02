@@ -15,7 +15,8 @@ import org.json.*;
  * starts a notification-backed dataSync service; persisted constrained jobs recover it
  * when the OS permits. No new account, media store, or external service. */
 public final class MoaStudyJob785 extends JobService {
-    private static final int JOB=785071, WATCH=785072, NOTICE=789071;
+    private static final int JOB=785071, WATCH=785072, AUTO_JOB815=785073, NOTICE=789071;
+    private static final java.util.concurrent.atomic.AtomicBoolean AUTO_LOCK815=new java.util.concurrent.atomic.AtomicBoolean(false);
     private static final String PREF="moa.study.scheduler.v785", CHANNEL="moa.study.v789";
     private static final String PAGE="https://familyjourney.local/__moa_study785/index.html";
     private static final String SCRIPT="https://familyjourney.local/__moa_study785/inline.js";
@@ -28,6 +29,8 @@ public final class MoaStudyJob785 extends JobService {
     private volatile MoaRelayHost8 relayOwner;
     private volatile WebView relayWeb;
     private long relayStarted;
+    private JobParameters relayAutoParams815;
+    private String relayAutoCode815="";
     private static final String RELAY_ACTION="com.juhyeon.familyjournea.RELAY805", RELAY_STOP="com.juhyeon.familyjournea.RELAY805_STOP";
     private static final String RELAY_PAGE="https://familyjourney.local/__moa_relay805/index.html";
     private static final String RELAY_SCRIPT="https://familyjourney.local/__moa_relay805/inline.js";
@@ -69,9 +72,14 @@ public final class MoaStudyJob785 extends JobService {
         if(relayService==this)relayService=null;
         WebView w=relayWeb;relayWeb=null;
         if(w!=null){try{w.removeJavascriptInterface("MoaRelayNative805");w.stopLoading();w.destroy();}catch(Exception ignored){}}
-        releaseWake();stopForeground(STOP_FOREGROUND_REMOVE);
+        releaseWake();
+        JobParameters auto=relayAutoParams815;relayAutoParams815=null;
         if(o!=null&&!initiatedByOwner)o.serviceLost805();
-        stopSelf();
+        if(auto!=null){
+            final Context ctx=getApplicationContext();final long delay=nextAutoDelay815(relayAutoCode815);
+            MAIN.post(()->{jobFinished(auto,false);MAIN.postDelayed(()->scheduleAuto815(ctx,delay),1000L);});
+        }
+        else {stopForeground(STOP_FOREGROUND_REMOVE);stopSelf();}
     }
     private Notification relayNotice805(){
         Notification n=notice("외부 AI 사진 1장 학습 연결 · 종료 가능");
@@ -82,9 +90,12 @@ public final class MoaStudyJob785 extends JobService {
     private int beginRelay805(){
         MoaRelayHost8 owner=relayPending;relayPending=null;
         if(owner==null||!owner.granted805()||live!=null||relayService!=null){if(owner!=null)owner.serviceLost805();if(!active&&relayOwner==null)stopSelf();return START_NOT_STICKY;}
+        openRelay815(owner,true);return START_NOT_STICKY;
+    }
+    private void openRelay815(MoaRelayHost8 owner,boolean foregroundRelay){
         relayOwner=owner;relayService=this;relayStarted=SystemClock.elapsedRealtime();
         try{
-            startForeground(NOTICE,relayNotice805(),ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);acquireWake();
+            if(foregroundRelay){startForeground(NOTICE,relayNotice805(),ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);acquireWake();}
             WebView w=new WebView(getApplicationContext());relayWeb=w;WebSettings s=w.getSettings();
             s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setJavaScriptCanOpenWindowsAutomatically(false);s.setSupportMultipleWindows(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setCacheMode(WebSettings.LOAD_NO_CACHE);
             w.setWebViewClient(new WebViewClient(){
@@ -105,7 +116,6 @@ public final class MoaStudyJob785 extends JobService {
             MAIN.postDelayed(()->{if(relayOwner==owner&&relayWeb==w&&!owner.workerStarted805())failWorker807("LOCAL_WORKER_READY_TIMEOUT");},22000);
         }catch(SecurityException e){failWorker807("LOCAL_WORKER_FOREGROUND_SECURITY");}
         catch(Exception e){failWorker807("LOCAL_WORKER_INIT_FAILED");}
-        return START_NOT_STICKY;
     }
     private void failWorker807(String code){
         MoaRelayHost8 owner=relayOwner;
@@ -123,6 +133,37 @@ public final class MoaStudyJob785 extends JobService {
         });
     }
     private static long startPending;
+    private static boolean autoDialog815=false;
+    private static final String AUTO_STATUS815="autoRelayStatus815";
+    private static void configureExternal815(Context ctx,JSONObject j,Activity activity){
+        String action=j.optString("externalAction815","");
+        if(action.isEmpty())return;
+        MoaAutorunScope815 scope=new MoaAutorunScope815(ctx);
+        if("off".equals(action)){
+            try{scope.revoke();}finally{cancelAuto815(ctx);}
+            pref(ctx).edit().putString(AUTO_STATUS815,"AUTORUN_CONSENT_OFF").apply();return;
+        }
+        if(!"approve".equals(action)||!"claude".equals(j.optString("engine815")))return;
+        if(activity==null||activity.isFinishing()||activity.isDestroyed()||!activity.hasWindowFocus()||autoDialog815)return;
+        if(scope.snapshot().enabled){scheduleAuto815(ctx,1000L);return;}
+        autoDialog815=true;
+        final long requestedEpoch=scope.snapshot().epoch;
+        // Only a trusted, visible native dialog records a user's scope consent.
+        // Server remains independently probe/off/pilot gated; consent is not evidence of a successful provider run.
+        AlertDialog d=new AlertDialog.Builder(activity).setTitle("Claude 자동 학습 · 최초 범위 승인")
+            .setMessage("모아에 직접 등록한 미생성 사진과 영상의 순서 있는 축소 프레임만 Claude에 자동 전송합니다. 미등록 자료, 영상 원본·음성은 제외합니다. 기존 Claude 구독 사용량을 사용합니다. 추가 사용량 크레딧은 꺼 두고, 공식 연결 검증 및 pilot 설정이 끝난 경우에만 사용하세요. 시범 한도는 하루 1회·1건입니다. OFF로 언제든 철회할 수 있습니다.")
+            .setNegativeButton("취소",null)
+            .setPositiveButton("범위 승인 및 시범 ON",(dialog,which)->{
+                try{
+                    if(!"claude".equals(pref(ctx).getString("externalEngine815",""))||scope.snapshot().epoch!=requestedEpoch||activity.isFinishing()||activity.isDestroyed())return;
+                    scope.recordPilotConsent("claude",true,true);
+                    pref(ctx).edit().putString(AUTO_STATUS815,"AUTORUN_CONSENT_SAVED").apply();
+                    scheduleAuto815(ctx,1000L);
+                }catch(Exception e){pref(ctx).edit().putString(AUTO_STATUS815,"AUTORUN_SCOPE_WRITE_FAILED").apply();}
+            }).create();
+        d.setOnDismissListener(x->autoDialog815=false);
+        d.show();
+    }
     private WebView web;
     private JobParameters params;
     private long started, lastNotice;
@@ -160,7 +201,10 @@ public final class MoaStudyJob785 extends JobService {
             .put("starting",startPending>0&&SystemClock.elapsedRealtime()-startPending<15000)
             .put("error",p.getString("lastError","")).put("startError",p.getString("startError",""))
             .put("reason",constraint(c)).put("nextAt",p.getLong("nextDue789",0))
-            .put("lastStop",p.getString("lastStop789","")).put("phase",live==null?"":live.phase);
+            .put("lastStop",p.getString("lastStop789","")).put("phase",live==null?"":live.phase)
+            .put("externalAuto815",autoApproved815(c)).put("externalScheduled815",js!=null&&js.getPendingJob(AUTO_JOB815)!=null)
+            .put("externalRunning815",relayService!=null&&relayService.relayAutoParams815!=null)
+            .put("externalCode815",p.getString("autoRelayStatus815",""));
     }
     static void configure(Context c,JSONObject j,Activity activity)throws IOException{
         Context ctx=c.getApplicationContext();SharedPreferences p=pref(ctx);
@@ -170,7 +214,19 @@ public final class MoaStudyJob785 extends JobService {
             throw new IOException("자동 학습 설정 저장 실패");
         JobScheduler js=ctx.getSystemService(JobScheduler.class);
         if(js==null)throw new IOException("Android 작업 예약 서비스 없음");
-        if(!on){js.cancel(JOB);js.cancel(WATCH);if(live!=null)live.finish(-1,"자동 생성 OFF");return;}
+        // Explicit external engine information only; legacy callers without it stay unchanged.
+        if(j.has("engine815")&&!p.edit().putString("externalEngine815",j.optString("engine815")).commit())throw new IOException("외부 AI 설정 저장 실패");
+        if(j.has("engine815")&&!"claude".equals(j.optString("engine815"))){
+            MoaAutorunScope815 scope=new MoaAutorunScope815(ctx);
+            if(scope.snapshot().enabled)scope.revoke();
+            cancelAuto815(ctx);
+        }
+        configureExternal815(ctx,j,activity);
+        if(!on){
+            js.cancel(JOB);js.cancel(WATCH);if(live!=null)live.finish(-1,"자동 생성 OFF");
+            if("claude".equals(j.optString("engine815"))&&autoApproved815(ctx))scheduleAuto815(ctx,1000L);
+            return;
+        }
         if(changed){js.cancel(JOB);js.cancel(WATCH);p.edit().putLong("nextDue789",0).remove("startError").apply();if(live!=null)live.finish(1000,"설정 변경");}
         scheduleWatch(ctx);
         boolean retry=j.optBoolean("retry");
@@ -190,7 +246,9 @@ public final class MoaStudyJob785 extends JobService {
         }
     }
     static void invalidate(Context c,String day){
-        Context ctx=c.getApplicationContext();if(!enabled(ctx))return;
+        Context ctx=c.getApplicationContext();
+        if(autoApproved815(ctx))scheduleAuto815(ctx,1000L);
+        if(!enabled(ctx))return;
         if(live!=null&&live.web!=null&&MoaInline755.backgroundDay785(live.web).equals(day)){live.finish(3000,"등록 내용 변경 · 다시 확인");}
         else if(live!=null&&live.web!=null){live.web.evaluateJavascript("window.MoaInline755&&window.MoaInline755.invalidateScope789()",null);}
         else{pref(ctx).edit().putLong("nextDue789",0).apply();schedule(ctx,1000,true);}
@@ -247,7 +305,54 @@ public final class MoaStudyJob785 extends JobService {
         else begin(null);
         scheduleWatch(getApplicationContext());return START_NOT_STICKY;
     }
+    // Separate persisted job; original SOL scheduler path below is unchanged.
+    // It never starts a foreground service from a background JobScheduler callback.
+    static boolean autoApproved815(Context c){
+        MoaAutorunScope815.Grant g=new MoaAutorunScope815(c).snapshot();
+        return g.enabled&&"claude".equals(g.provider)&&"claude".equals(pref(c).getString("externalEngine815",""));
+    }
+    static void scheduleAuto815(Context c,long delay){
+        if(!autoApproved815(c))return;
+        try{
+            JobScheduler js=c.getSystemService(JobScheduler.class);
+            if(js==null||js.getPendingJob(AUTO_JOB815)!=null)return;
+            if(js.schedule(builder(c,AUTO_JOB815).setMinimumLatency(Math.max(1000L,Math.min(86400000L,delay))).build())!=JobScheduler.RESULT_SUCCESS)
+                pref(c).edit().putString("autoRelayStatus815","AUTORUN_SCHEDULE_REJECTED").apply();
+        }catch(Exception e){pref(c).edit().putString("autoRelayStatus815","AUTORUN_SCHEDULE_ERROR").apply();}
+    }
+    static void cancelAuto815(Context c){
+        JobScheduler js=c.getSystemService(JobScheduler.class);if(js!=null)js.cancel(AUTO_JOB815);
+        MoaStudyJob785 s=relayService;
+        if(s!=null&&s.relayAutoParams815!=null&&s.relayOwner!=null)s.relayOwner.stop();
+    }
+    private static long nextAutoDelay815(String code){
+        if("AUTORUN_BLOCKED_UNCONFIRMED".equals(code)||"AUTORUN_DAILY_CAP".equals(code))return 6*60*60*1000L;
+        if("AUTORUN_NOTHING_PENDING".equals(code))return 30*60*1000L;
+        return 15*60*1000L;
+    }
+    private boolean startAutoJob815(JobParameters p){
+        MoaAutorunScope815 scope=new MoaAutorunScope815(this);
+        MoaAutorunScope815.Grant grant=scope.snapshot();
+        if(!autoApproved815(this)||!scope.permits(grant,"claude"))return false;
+        if(ownsWorker()||MoaInline755.aiBusy785()||!constraint(this).isEmpty()){
+            MAIN.postDelayed(()->scheduleAuto815(getApplicationContext(),60000L),1000L);return false;
+        }
+        relayAutoCode815="";
+        MoaRelayHost8 owner=new MoaRelayHost8(this,event->MAIN.post(()->{
+            String code=event.optString("code","");
+            if(relayAutoParams815!=p)return;
+            relayAutoCode815=code;pref(this).edit().putString("autoRelayStatus815",code).apply();
+            if(code.equals("AUTORUN_RUN_ENDED")||code.equals("AUTORUN_BLOCKED_UNCONFIRMED")||code.equals("AUTORUN_DAILY_CAP")||code.equals("AUTORUN_NOT_CONFIGURED")||code.equals("AUTORUN_MODE_PROBE_ONLY")||code.equals("AUTORUN_BACKOFF")||code.equals("AUTORUN_RATE_LIMITED")||code.equals("AUTORUN_MIN_GAP")){
+                if(relayOwner!=null)relayOwner.stop();
+            }
+        }),AUTO_LOCK815);
+        if(!owner.prepareAuto815(scope,grant)){
+            MAIN.postDelayed(()->scheduleAuto815(getApplicationContext(),15*60*1000L),1000L);return false;
+        }
+        relayAutoParams815=p;openRelay815(owner,false);return true;
+    }
     @Override public boolean onStartJob(JobParameters p){
+        if(p.getJobId()==AUTO_JOB815)return startAutoJob815(p);
         if(!enabled(this)||live!=null||relayPending!=null||relayService!=null||!constraint(this).isEmpty()||pref(this).getLong("nextDue789",0)>System.currentTimeMillis()+2000)return false;
         begin(p);return true;
     }
@@ -311,7 +416,17 @@ public final class MoaStudyJob785 extends JobService {
         if(p!=null)jobFinished(p,false);if(fg){stopForeground(STOP_FOREGROUND_REMOVE);stopSelf();}
         if(next>=0&&enabled(this)){Context c=getApplicationContext();scheduleWatch(c);MAIN.postDelayed(()->schedule(c,next,true),1000);}
     }
-    @Override public boolean onStopJob(JobParameters p){if(params!=p)return false;cleanup();pref(this).edit().putString("lastStop789","Android 작업 중단 · 재예약").apply();return enabled(this);}
+    @Override public boolean onStopJob(JobParameters p){
+        if(relayAutoParams815==p){
+            // OS ended this job. Do not acknowledge a stopped JobParameters twice.
+            MoaRelayHost8 owner=relayOwner;
+            relayAutoParams815=null;relayOwner=null;if(relayService==this)relayService=null;
+            WebView w=relayWeb;relayWeb=null;
+            if(w!=null){try{w.removeJavascriptInterface("MoaRelayNative805");w.stopLoading();w.destroy();}catch(Exception ignored){}}
+            if(owner!=null)owner.serviceLost805();
+            return autoApproved815(this);
+        }
+        if(params!=p)return false;cleanup();pref(this).edit().putString("lastStop789","Android 작업 중단 · 재예약").apply();return enabled(this);}
     @Override public void onTimeout(int startId,int fgsType){if(relayOwner!=null){cleanupRelay805(false);return;}finish(1800000,"Android 포그라운드 서비스 시간 제한");stopSelf();}
     @Override public void onDestroy(){if(relayOwner!=null)cleanupRelay805(false);cleanup();foreground=false;super.onDestroy();}
 }

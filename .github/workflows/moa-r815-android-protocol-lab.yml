@@ -1,20 +1,22 @@
 name: R815 Android native protocol JVM lab (no deployment)
 on:
   push:
-    branches: [lab/moa-r815-android-autorun-20261202]
+    branches: [lab/moa-r815-android-autorun-20261202, lab/moa-r815-scheduler-20261202]
     paths:
       - '.github/workflows/moa-r815-android-protocol-lab.yml'
       - 'experiments/moa-r811-common-engine/source/MoaRelaySession.java'
       - 'experiments/moa-r811-common-engine/source/MoaAutorunScope815.java'
+      - 'experiments/moa-r815-package/**'
       - 'experiments/moa-r811-common-engine/source/MoaRelayHost8.java'
       - 'experiments/moa-r811-common-engine/source/MoaStudyJob785.java'
       - 'experiments/moa-r811-common-engine/web/moa-r755-inline-ai.js'
   pull_request:
-    branches: [feature/moa-r811-common-engine-20261202]
+    branches: [feature/moa-r811-common-engine-20261202, lab/moa-r815-android-autorun-20261202]
     paths:
       - '.github/workflows/moa-r815-android-protocol-lab.yml'
       - 'experiments/moa-r811-common-engine/source/MoaRelaySession.java'
       - 'experiments/moa-r811-common-engine/source/MoaAutorunScope815.java'
+      - 'experiments/moa-r815-package/**'
       - 'experiments/moa-r811-common-engine/source/MoaRelayHost8.java'
       - 'experiments/moa-r811-common-engine/source/MoaStudyJob785.java'
       - 'experiments/moa-r811-common-engine/web/moa-r755-inline-ai.js'
@@ -172,7 +174,7 @@ jobs:
           const registered=new Map(['1','2','3','v4','5'].map(id=>[k(id),row(id)]));
           const deps={readScope:async()=>new Map(registered),readKeys:async()=>new Set([k('1')]),readLegacy:()=>({[k('2')]:null}),stillAllowed:()=>true};
           const result=await inventory(deps);
-          assert.deepEqual(result,{status:'inventory',pending:2,videoPending:1,selected:k('3')});
+          assert.deepEqual(result,{status:'inventory',pending:3,videoPending:1,selected:k('3')});
           assert.equal((await inventory({...deps,limit:1})).pending,1);
           await assert.rejects(inventory({...deps,stillAllowed:()=>false}),/CONSENT_REQUIRED/);
           let reads=0;await assert.rejects(inventory({...deps,readScope:async()=>{const m=new Map(registered);if(++reads>1)m.delete(k('3'));return m}}),/SCOPE_CHANGED/);
@@ -180,7 +182,8 @@ jobs:
           await assert.rejects(inventory({...deps,readKeys:async()=>null}),/CARD_DB_NOT_READY/);
           let permitted=true;await assert.rejects(inventory({...deps,stillAllowed:()=>permitted,readKeys:async()=>{permitted=false;return new Set()}}),/CONSENT_REQUIRED/);
           assert.deepEqual(await inventory({...deps,readKeys:async()=>new Set(registered.keys())}),{status:'inventory',pending:0,videoPending:0,selected:null});
-          console.log('CANONICAL_INVENTORY_LAB_PASS 8');
+          const videoOnly=new Map([[k('v4'),row('v4')]]); assert.deepEqual(await inventory({...deps,readScope:async()=>videoOnly}),{status:'inventory',pending:1,videoPending:1,selected:k('v4')});
+          console.log('CANONICAL_INVENTORY_LAB_PASS 9');
           EOF
       - name: Compile updated relay host and service against Android SDK 35
         shell: bash
@@ -210,7 +213,7 @@ jobs:
           package com.juhyeon.familyjournea.ai;
           import android.content.ContentResolver;
           import org.json.JSONObject;
-          class MoaRelayMedia {interface Allowed{boolean allows(String d,String m);} MoaRelayMedia(ContentResolver c,Allowed a){} JSONObject read(String d,String m,boolean x)throws Exception{return null;}}
+          class MoaRelayMedia {interface LocalGrant{boolean allows(String d,String m);} MoaRelayMedia(ContentResolver c,LocalGrant a){} JSONObject read(String d,String m,boolean x)throws Exception{return null;}}
           EOF
           cat > "$P/MoaInline755.java" <<'EOF'
           package com.juhyeon.familyjournea.ai;
@@ -222,5 +225,82 @@ jobs:
             static void closeBackground785(WebView w){}
           }
           EOF
-          javac -cp "$JAR" -d "$T/classes" $(find "$T/src" -name '*.java')
+          javac --release 17 -cp "$JAR" -d "$T/classes" $(find "$T/src" -name '*.java')
           echo ANDROID_SDK35_SOURCE_COMPILE_PASS
+          echo "MOA_CLASSES=$T/classes" >> "$GITHUB_ENV"
+
+      - name: Verify dedicated scheduler does not start a foreground service from a job
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path('experiments/moa-r811-common-engine/source/MoaStudyJob785.java').read_text()
+          a=s.split('private boolean startAutoJob815(JobParameters p){',1)[1].split('@Override public boolean onStartJob',1)[0]
+          assert 'openRelay815(owner,false)' in a and 'startForegroundService' not in a
+          assert 'if(p.getJobId()==AUTO_JOB815)return startAutoJob815(p);' in s
+          assert 'if(foregroundRelay){startForeground(' in s
+          assert 'scope.permits(grant,"claude")' in a
+          assert 'ownsWorker()||MoaInline755.aiBusy785()' in a
+          assert 'jobFinished(auto,false)' in s and 'relayAutoParams815==p' in s
+          print('SCHEDULER_SOURCE_GATE_PASS 6 (structural, not device execution)')
+          PY
+
+      - name: Assemble unsigned R815 from exact R813, retaining actual gallery and mailbox
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/moa-r815-package"
+          mkdir -p "$OUT"/{oldsmali,newsmali,newdex,changed,refs}
+          curl -fLsS --max-time 60 https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/961bd0e83ef950fb89ebc256753651719551407f/android/releases/moa-r813.apk -o "$OUT/r813.apk"
+          echo "4865a50c8421f45781df2dac5fc3ac6b8180cc3596ae630d03d9393fa158863d  $OUT/r813.apk" | sha256sum -c -
+          unzip -p "$OUT/r813.apk" classes27.dex > "$OUT/original.dex"
+          unzip -p "$OUT/r813.apk" assets/web/moa-r755-inline-ai.js > "$OUT/merged.js"
+          curl -fLsS --max-time 30 https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/f39018f01b300bbb2d1f6ef6d3dfacc2b7c5c244/experiments/moa-r811-common-engine/web/moa-r755-inline-ai.js -o "$OUT/r811.js"
+          git merge-file "$OUT/merged.js" "$OUT/r811.js" experiments/moa-r811-common-engine/web/moa-r755-inline-ai.js
+          node --check "$OUT/merged.js"
+          P=com/juhyeon/familyjournea/ai
+          mkdir -p "$OUT/changed/$P" "$OUT/refs/$P"
+          for f in "$MOA_CLASSES/$P/"*.class; do
+            name=$(basename "$f")
+            case "$name" in MoaRelaySession*.class|MoaRelayHost8*.class|MoaStudyJob785*.class|MoaAutorunScope815*.class) cp "$f" "$OUT/changed/$P/";; *) cp "$f" "$OUT/refs/$P/";; esac
+          done
+          jar cf "$OUT/changed.jar" -C "$OUT/changed" .
+          jar cf "$OUT/refs.jar" -C "$OUT/refs" .
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          if [ ! -x "$BT/d8" ]; then sdkmanager "build-tools;35.0.0"; fi
+          test -x "$BT/d8"
+          "$BT/d8" --min-api 29 --lib "$ANDROID_HOME/platforms/android-35/android.jar" --classpath "$OUT/refs.jar" --output "$OUT/newdex" "$OUT/changed.jar"
+          cat > "$OUT/pom.xml" <<'EOF'
+          <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>lab</groupId><artifactId>moa-dex-build</artifactId><version>1</version><dependencies><dependency><groupId>org.smali</groupId><artifactId>baksmali</artifactId><version>2.5.2</version></dependency><dependency><groupId>org.smali</groupId><artifactId>smali</artifactId><version>2.5.2</version></dependency></dependencies></project>
+          EOF
+          mvn -q -B -f "$OUT/pom.xml" dependency:copy-dependencies -DoutputDirectory="$OUT/smali-lib"
+          java -cp "$OUT/smali-lib/*" org.jf.baksmali.Main disassemble "$OUT/original.dex" -o "$OUT/oldsmali" --api 29
+          java -cp "$OUT/smali-lib/*" org.jf.baksmali.Main disassemble "$OUT/newdex/classes.dex" -o "$OUT/newsmali" --api 29
+          python3 - "$OUT" <<'PY'
+          from pathlib import Path
+          import sys,shutil
+          root=Path(sys.argv[1])
+          p=Path('com/juhyeon/familyjournea/ai')
+          allowed=('MoaRelaySession','MoaRelayHost8','MoaStudyJob785','MoaAutorunScope815')
+          new=list((root/'newsmali').rglob('*.smali'))
+          assert new
+          for f in new:
+           rel=f.relative_to(root/'newsmali')
+           assert rel.parent==p and rel.name.startswith(allowed),rel
+           assert 'MoaRelayMedia$Allowed;' not in f.read_text()
+           dst=root/'oldsmali'/rel
+           dst.parent.mkdir(parents=True,exist_ok=True)
+           shutil.copyfile(f,dst)
+          assert (root/'oldsmali'/p/'MoaRelayMedia$LocalGrant.smali').exists()
+          print('DEX_REPLACEMENT_FILES',len(new))
+          PY
+          java -cp "$OUT/smali-lib/*" org.jf.smali.Main assemble "$OUT/oldsmali" -o "$OUT/merged.dex" --api 29
+          python3 experiments/moa-r815-package/assemble.py "$OUT"
+          "$BT/aapt2" dump badging "$OUT/MOA_R815_UNSIGNED_NOT_INSTALLABLE.apk" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='815'"
+          echo "MOA_PACKAGE_OUT=$OUT" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: R815_UNSIGNED_BUILD_ONLY_NOT_INSTALLABLE
+          path: |
+            ${{ env.MOA_PACKAGE_OUT }}/MOA_R815_UNSIGNED_NOT_INSTALLABLE.apk
+            ${{ env.MOA_PACKAGE_OUT }}/assembly.json

@@ -117,7 +117,7 @@ function createSelectedDeviceAdapter({storage,providerVerified,...deps}){
 function createRelayHost8({storage,cards,readScope,readLegacy,legacyBusy,validate,saveCard,openJournal=openRelayJournal}) {
  let active=null, epoch=0, serial=Promise.resolve();
  const fail=code=>({status:'error',code});
- const keyPattern=/^\d{4}-\d{2}-\d{2}\|\d{1,18}$/;
+ const keyPattern=/^\d{4}-\d{2}-\d{2}\|v?\d{1,18}$/;
  const noncePattern=/^[0-9a-f-]{36}$/i, hashPattern=/^[0-9a-f]{64}$/i;
  const selected=p=>{const x=readEngine7(storage);return x.valid&&x.engine===p&&['claude','chatgpt'].includes(p)};
  const enabled=s=>active===s&&s.epoch===epoch&&selected(s.provider)&&!legacyBusy()&&(!s.autoEpoch||window.MoaRelayNative805?.scopePermitted815?.(s.autoEpoch)===true);
@@ -125,7 +125,7 @@ function createRelayHost8({storage,cards,readScope,readLegacy,legacyBusy,validat
  function revoke(nonce){const s=active;if(!s||s.nonce!==nonce)return Promise.resolve(fail('SESSION_MISMATCH'));active=null;++epoch;return sequence(async()=>{try{if(s.adapter)await s.adapter.revoke();s.journal?.close();return {status:'revoked'}}catch{return fail('REVOKE_FAILED')}})}
  async function init(nonce,provider,key,autoEpoch=""){return sequence(async()=>{
   if(active)return fail('LOCAL_SESSION_ACTIVE');
-  if(!noncePattern.test(nonce)||!keyPattern.test(key))return fail('INVALID_REQUEST');
+  if(!noncePattern.test(nonce)||!keyPattern.test(key)||(!autoEpoch&&key.split("|")[1].startsWith("v")))return fail('INVALID_REQUEST');
   if(!selected(provider))return fail('ENGINE_SELECTION_CHANGED');
   if(autoEpoch&&(!RELAY805||provider!=='claude'||!/^[0-9]{1,19}$/.test(autoEpoch)||window.MoaRelayNative805?.scopePermitted815?.(autoEpoch)!==true))return fail('CONSENT_REQUIRED');
   if(legacyBusy())return fail('SOL_WRITER_BUSY');
@@ -134,7 +134,7 @@ function createRelayHost8({storage,cards,readScope,readLegacy,legacyBusy,validat
    stage='CARD_DB_NOT_READY';const db=cards();if(!db)throw Error('CARD_DB_NOT_READY');stage='LOCAL_JOURNAL_OPEN_FAILED';const journal=await openJournal();s.journal=journal;if(!enabled(s))throw Error('CONSENT_REQUIRED');
    stage='LOCAL_ADAPTER_CREATE_FAILED';const adapter=createSelectedDeviceAdapter({storage,cards:db,journal,readScope:async()=>{s.stage="SCOPE";const all=await readScope();s.stage="ADAPTER";if(!(all instanceof Map))throw Error('SCOPE_NOT_READY');return new Map(all.has(key)?[[key,all.get(key)]]:[])},readLegacy,
     providerVerified:p=>enabled(s)&&p===provider,consent:p=>enabled(s)&&p===provider,exclusive:p=>enabled(s)&&p===provider,canWrite:()=>enabled(s),
-    readMedia:async(row,opts)=>{if(!enabled(s)||row.day+'|'+row.id!==key||!s.snapshot)throw Error('MEDIA_NOT_READY');return opts.hashOnly?{originalSha256:s.snapshot.originalSha256}: {kind:'photo',originalSha256:s.snapshot.originalSha256,images:[{nativeAttachmentPending:true}]}},validate,saveCard});
+    readMedia:async(row,opts)=>{if(!enabled(s)||row.day+'|'+row.id!==key||!s.snapshot)throw Error('MEDIA_NOT_READY');return opts.hashOnly?{originalSha256:s.snapshot.originalSha256}: {kind:s.snapshot.kind,originalSha256:s.snapshot.originalSha256,images:[{nativeAttachmentPending:true}]}},validate,saveCard});
    s.adapter=adapter;stage='LOCAL_JOURNAL_RESET_FAILED';await adapter.revoke(); // discard previous uncommitted grant, preserve saved cards
    if(!enabled(s)){active=null;journal.close();return fail('CONSENT_REQUIRED')}
    return {status:'ready'};
@@ -142,8 +142,8 @@ function createRelayHost8({storage,cards,readScope,readLegacy,legacyBusy,validat
  })}
  async function call(nonce,provider,method,args,snapshot){return sequence(async()=>{
   const s=active;if(!s||s.nonce!==nonce||s.provider!==provider||!enabled(s))return fail('CONSENT_REQUIRED');
-  if(!snapshot||snapshot.kind!=='photo'||!hashPattern.test(snapshot.originalSha256)||!['claimLearningJob','submitLearningCard','commitLearningCard'].includes(method))return fail('INVALID_REQUEST');
-  s.snapshot={originalSha256:snapshot.originalSha256};s.stage='ADAPTER';const t0=Date.now();let timer;
+  if(!snapshot||snapshot.kind!==(s.key.split('|')[1].startsWith('v')?'video':'photo')||!hashPattern.test(snapshot.originalSha256)||!['claimLearningJob','submitLearningCard','commitLearningCard'].includes(method))return fail('INVALID_REQUEST');
+  s.snapshot={kind:snapshot.kind,originalSha256:snapshot.originalSha256};s.stage='ADAPTER';const t0=Date.now();let timer;
   try{const deadline=new Promise(res=>{timer=setTimeout(()=>res(DEADLINE8),RELAY_JS_DEADLINE_MS8)});const result=await Promise.race([s.adapter.call(provider,method,args),deadline]);
    if(result===DEADLINE8){const code='LOCAL_JS_DEADLINE_'+(s.stage==='SCOPE'?'SCOPE':'ADAPTER');relayDiag8({method,code,ms:Date.now()-t0});if(active===s){active=null;++epoch;try{s.journal?.close()}catch{}}return fail(code)}
    relayDiag8({method,code:String(result?.code||result?.status||''),ms:Date.now()-t0});return enabled(s)?result:fail('CONSENT_REQUIRED');
@@ -169,7 +169,7 @@ async function autorunInventory815({readScope,readKeys,readLegacy,stillAllowed,l
  let pending=0,videoPending=0,selected=null;
  for(const [key,row] of latest){
   if(key!==row.day+'|'+row.id||!/^\d{4}-\d{2}-\d{2}\|v?\d{1,18}$/.test(key)||keys.has(key)||Object.hasOwn(legacyB,key))continue;
-  if(row.id.startsWith('v')){videoPending++;continue;} // Native video attachment support is not established.
+  if(row.id.startsWith('v'))videoPending++; // Existing native reader sends three ordered JPEG frames, not original video.
   pending++;if(!selected||key.localeCompare(selected)<0)selected=key;
  }
  permitted();
@@ -274,7 +274,17 @@ async function openRelay8(control){
   relay8Status='기기 연결 요청 대기 · 기존 동기화 명령 이후 자동 연결';syncSettings785();const [day,media]=key.split('|');await command('relayOpen8',{provider:p,day,media});
  }catch(e){if(attempt!==relayAttempt801)return;relay8Busy=false;relay8Key='';const code=safeRelayCode801(e);relay8Status=(relayStatusLabels8[code]||'기기 연결 요청 실패')+' ['+code+']';syncSettings785()}
 }
-function makeRelayPanel8(){const panel=el('div');panel.id='moa-r8-relay';panel.style.cssText='display:grid;gap:8px;min-width:0';const info=el('small'),pick=el('select');pick.setAttribute('aria-label','연결 시험 대상 사진');const opt=el('option','사진 목록 조회 후 선택');opt.value='';pick.append(opt);const list=button('미생성 사진 조회',()=>void listRelay8(pick)),start=button('선택 사진 1장 · 외부 AI 연결',()=>void openRelay8(pick)),stop=button('외부 AI 연결 종료',()=>{void command('relayStop8').catch(()=>{relay8Status='종료 요청 실패';syncSettings785()})});panel.append(el('strong','외부 AI 연결 시험'),info,list,pick,start,stop,el('small','저장된 기기 인증키는 자동 재사용합니다. 승인한 사진 한 장만 전송하며 AI에서 직접 학습 요청이 필요합니다. 자동 실행·영상·무료 계정은 미검증 상태입니다.'));return {panel,info,pick,list,start,stop};}
+let externalActionBusy815=false;
+async function requestExternal815(action){
+ if(externalActionBusy815||!['approve','off'].includes(action))return;
+ if(action==='approve'&&readEngine7(localStorage).engine!=='claude')return;
+ externalActionBusy815=true;syncSettings785();
+ try{
+  await command('bgConfig785',{engine815:readEngine7(localStorage).engine||'',enabled:!!(prefs.auto&&prefs.background785&&legacyAllowed7(localStorage)),wifi:!!prefs.wifi785,charge:!!prefs.charge785,interactive:!document.hidden&&!state.job,wantWork:true,externalAction815:action});
+ }catch(e){relay8Status='자동 학습 설정 요청 실패 · '+safeRelayCode801(e);}
+ finally{externalActionBusy815=false;bgCfgKey785='';configure785();syncSettings785();}
+}
+function makeRelayPanel8(){const panel=el('div');panel.id='moa-r8-relay';panel.style.cssText='display:grid;gap:8px;min-width:0';const info=el('small'),pick=el('select');pick.setAttribute('aria-label','연결 시험 대상 사진');const opt=el('option','사진 목록 조회 후 선택');opt.value='';pick.append(opt);const list=button('미생성 사진 조회',()=>void listRelay8(pick)),start=button('선택 사진 1장 · 외부 AI 연결',()=>void openRelay8(pick)),stop=button('외부 AI 연결 종료',()=>{void command('relayStop8').catch(()=>{relay8Status='종료 요청 실패';syncSettings785()})});panel.append(el('strong','외부 AI 연결 시험'),info,list,pick,start,stop,el('small','저장된 기기 인증키는 자동 재사용합니다. 승인한 사진 한 장만 전송하며 AI에서 직접 학습 요청이 필요합니다. 자동 실행·영상·무료 계정은 미검증 상태입니다.'));const pilot=el('div'),pilotStatus=el('small'),pilotOn=button('Claude 최초 범위 승인 · 자동 학습 ON',()=>void requestExternal815('approve')),pilotOff=button('자동 학습 OFF · 승인 철회',()=>void requestExternal815('off'));pilot.style.cssText='display:grid;gap:8px;min-width:0';pilot.append(el('strong','Claude 자동 학습 · 시범'),pilotStatus,pilotOn,pilotOff,el('small','등록 미생성 사진·영상만 · 하루 1회, 1건. 영상은 순서 있는 축소 프레임만 전송합니다. 기존 구독 사용량 사용. 서버 실증 및 pilot 설정 필요.'));panel.prepend(pilot);return {panel,info,pick,list,start,stop,pilot,pilotStatus,pilotOn,pilotOff};}
 
 const INBOX779='moa.study.commit-inbox.v779';const MAX_AUTO779=5;let sessionRetries779=0,sessionBlocked781=false;
 function autoModel781(){const mode=prefs.autoModelMode781||'sol';if(mode==='selected')return state.models.find(m=>m.slug===prefs.model)?.slug||'';const exact=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'')==='gpt62sol';return state.models.find(m=>exact(m.slug)||exact(m.label))?.slug||''}
@@ -384,13 +394,13 @@ function readConfig785(){
 function legacyKey785(){try{return JSON.parse(localStorage.getItem(LEGACYACTIVE785)||'null')?.key||''}catch{return ''}}
 function configure785(retry=false){
  if(BG785||!window.MoaPeerControl?.request)return;if(bgCfgBusy785){if(retry)bgKick789=true;return;}
- const body={enabled:!!(prefs.auto&&prefs.background785&&legacyAllowed7(localStorage)),wifi:!!prefs.wifi785,charge:!!prefs.charge785,retry:!!retry,interactive:!document.hidden&&!state.job,wantWork:!!retry||!observed787||observed787.done<observed787.total};
- const k=[body.enabled,body.wifi,body.charge,body.interactive,body.wantWork].join('|'),now=Date.now();
+ const body={engine815:readEngine7(localStorage).engine||'',enabled:!!(prefs.auto&&prefs.background785&&legacyAllowed7(localStorage)),wifi:!!prefs.wifi785,charge:!!prefs.charge785,retry:!!retry,interactive:!document.hidden&&!state.job,wantWork:!!retry||!observed787||observed787.done<observed787.total};
+ const k=[body.engine815,body.enabled,body.wifi,body.charge,body.interactive,body.wantWork].join('|'),now=Date.now();
  if(!retry&&k===bgCfgKey785&&now-bgCfgAt785<5000)return;
  bgCfgBusy785=true;bgCfgAt785=now;bgCfgKey785=k;
  command('bgConfig785',body).catch(()=>{bgCfgKey785='';bgNative785={error:'백그라운드 예약 연결 대기'}}).finally(()=>{bgCfgBusy785=false;autoStatus771();if(bgKick789){bgKick789=false;configure785(true)}});
 }
-function invalidateBackground785(day){if(BG785)return;scanDirty783=true;if(prefs.auto&&prefs.background785)command('bgInvalidate785',{day:String(day||'')}).catch(()=>{});wake783()}
+function invalidateBackground785(day){if(BG785)return;scanDirty783=true;if((prefs.auto&&prefs.background785)||readEngine7(localStorage).engine==='claude')command('bgInvalidate785',{day:String(day||'')}).catch(()=>{});wake783()}
 async function readCard785(k){if(!studyDB771)return null;return await new Promise((resolve,reject)=>{const tx=studyDB771.transaction('cards','readonly'),r=tx.objectStore('cards').get(k);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);tx.onabort=()=>reject(tx.error||Error('학습 읽기 중단'))})}
 async function reloadForeground785(){
  if(BG785||!studyDB771)return;
@@ -484,7 +494,7 @@ function paint787(){if(BG785)return;const t=observed787,w=localRead787(LIVE787),
 }
 async function refresh787(force=false){if(BG785||reading787)return;const s=document.querySelector('section.page[data-page="settings"]'),v=state.view;
  if(!force&&(document.hidden||(!s||s.hidden||s.getAttribute('aria-hidden')==='true')&&!(v?.panel.isConnected&&v.details.open)))return;
- if(prefs.background785&&prefs.auto)configure785();
+ if((prefs.background785&&prefs.auto)||readEngine7(localStorage).engine==='claude')configure785();
  reading787=true;try{
   if(typeof window.MoaStudyCurated783!=='function'||!storageReady771||!studyDB771)throw Error('학습 저장소 준비 대기');
   const bound=p=>new Promise((yes,no)=>{const t=setTimeout(()=>no(Error('조회 시간 초과')),8000);Promise.resolve(p).then(x=>{clearTimeout(t);yes(x)},e=>{clearTimeout(t);no(e)})});
@@ -615,7 +625,7 @@ function syncSettings785(){
  z.model.value=state.model;z.model.disabled=!!state.job||!state.models.length;z.mode.value=prefs.autoModelMode781||'sol';z.place.checked=!!prefs.autoPlace;
  for(const k of Object.keys(voiceOptions785))z[k].value=prefs[k];
  for(const k of ['background785','wifi785','charge785'])z[k].checked=!!prefs[k];
- const p7=readEngine7(localStorage),legacy7=legacyAllowed7(localStorage);const at8=document.getElementById('moa-r783-auto-toggle');if(at8){at8.disabled=!legacy7;at8.checked=legacy7&&!!prefs.auto;}for(const k of ['background785','wifi785','charge785'])z[k].disabled=!legacy7;if(z.relay8){const q=z.relay8;q.panel.style.display=legacy7?'none':'grid';q.info.textContent=relay8Status;q.list.disabled=relay8Busy;q.pick.disabled=relay8Busy;q.start.disabled=relay8Busy;q.stop.disabled=!relay8Busy;}z.engine.value=p7.engine||'';z.engine.disabled=engineBusy7();z.engineStatus.textContent=engineStatus7(localStorage);z.legacyPanel.hidden=!legacy7;z.legacyPanel.style.display=legacy7?'grid':'none';
+ const p7=readEngine7(localStorage),legacy7=legacyAllowed7(localStorage);const at8=document.getElementById('moa-r783-auto-toggle');if(at8){at8.disabled=!legacy7;at8.checked=legacy7&&!!prefs.auto;}for(const k of ['background785','wifi785','charge785'])z[k].disabled=!legacy7;if(z.relay8){const q=z.relay8;q.panel.style.display=legacy7?'none':'grid';q.info.textContent=relay8Status;q.list.disabled=relay8Busy;q.pick.disabled=relay8Busy;q.start.disabled=relay8Busy;q.stop.disabled=!relay8Busy;q.pilot.style.display=p7.engine==='claude'?'grid':'none';const on=bgNative785?.externalAuto815===true;q.pilotOn.disabled=externalActionBusy815||on||relay8Busy;q.pilotOff.disabled=externalActionBusy815;q.pilotStatus.textContent=bgNative785?.externalCode815?String(bgNative785.externalCode815)+(on?' · 승인 등록됨':' · 승인 OFF'):on?'승인 등록됨 · 실행 확인 대기':'최초 승인 필요 · 실행 미확인';}z.engine.value=p7.engine||'';z.engine.disabled=engineBusy7();z.engineStatus.textContent=engineStatus7(localStorage);z.legacyPanel.hidden=!legacy7;z.legacyPanel.style.display=legacy7?'grid':'none';
  const resolved=autoModel781();z.effective.textContent='실제 자동 생성 모델: '+(state.models.find(m=>m.slug===resolved)?.label||'계정·모델 확인 필요 (자동 전환하지 않음)');
 }
 function mountAutoSettings783(){
