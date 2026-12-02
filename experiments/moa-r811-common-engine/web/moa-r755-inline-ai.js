@@ -384,13 +384,13 @@ function readConfig785(){
 function legacyKey785(){try{return JSON.parse(localStorage.getItem(LEGACYACTIVE785)||'null')?.key||''}catch{return ''}}
 function configure785(retry=false){
  if(BG785||!window.MoaPeerControl?.request)return;if(bgCfgBusy785){if(retry)bgKick789=true;return;}
- const body={enabled:!!(prefs.auto&&prefs.background785&&legacyAllowed7(localStorage)),wifi:!!prefs.wifi785,charge:!!prefs.charge785,retry:!!retry,interactive:!document.hidden&&!state.job,wantWork:!!retry||!observed787||observed787.done<observed787.total};
- const k=[body.enabled,body.wifi,body.charge,body.interactive,body.wantWork].join('|'),now=Date.now();
+ const body={engine815:readEngine7(localStorage).engine||'',enabled:!!(prefs.auto&&prefs.background785&&legacyAllowed7(localStorage)),wifi:!!prefs.wifi785,charge:!!prefs.charge785,retry:!!retry,interactive:!document.hidden&&!state.job,wantWork:!!retry||!observed787||observed787.done<observed787.total};
+ const k=[body.engine815,body.enabled,body.wifi,body.charge,body.interactive,body.wantWork].join('|'),now=Date.now();
  if(!retry&&k===bgCfgKey785&&now-bgCfgAt785<5000)return;
  bgCfgBusy785=true;bgCfgAt785=now;bgCfgKey785=k;
  command('bgConfig785',body).catch(()=>{bgCfgKey785='';bgNative785={error:'백그라운드 예약 연결 대기'}}).finally(()=>{bgCfgBusy785=false;autoStatus771();if(bgKick789){bgKick789=false;configure785(true)}});
 }
-function invalidateBackground785(day){if(BG785)return;scanDirty783=true;if(prefs.auto&&prefs.background785)command('bgInvalidate785',{day:String(day||'')}).catch(()=>{});wake783()}
+function invalidateBackground785(day){if(BG785)return;scanDirty783=true;if((prefs.auto&&prefs.background785)||readEngine7(localStorage).engine==='claude')command('bgInvalidate785',{day:String(day||'')}).catch(()=>{});wake783()}
 async function readCard785(k){if(!studyDB771)return null;return await new Promise((resolve,reject)=>{const tx=studyDB771.transaction('cards','readonly'),r=tx.objectStore('cards').get(k);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);tx.onabort=()=>reject(tx.error||Error('학습 읽기 중단'))})}
 async function reloadForeground785(){
  if(BG785||!studyDB771)return;
