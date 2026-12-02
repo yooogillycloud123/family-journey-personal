@@ -11,3 +11,7 @@ Existing Worker name and /mcp endpoint retained. `wrangler.toml` now selects the
 
 ## 2026-12-02 — R791 contract relay 0.4.4
 R803 physical Claude image claim succeeded; card rejected at schema validation. The relay now publishes a compatible generation schema in tools/list, getLearningCardSchema and each leased claim, and field-path diagnostics on rejection. Existing validator, app R803 and credentials unchanged. CI 46808023705 18/18; public health must report 0.4.4 before claiming live deployment. No actual device save yet.
+
+
+## 2026-12-02 — Claude device-parity candidate 0.4.5 (source only, NOT deployed)
+Branch `claude/moa-relay-device-parity-20261202`. The server pre-check now mirrors the actual device adapter gate (R803/R805 `moa-r755-inline-ai.js` submit): original R791 `complete779` + non-empty `storyKo` + JSON ≤ 262144 UTF-8 bytes; `relay-core` measures UTF-8 bytes. Validator file unchanged. `node --test experiments/moa-universal-mcp-deploy/test/*.test.mjs` 7/7. Details and real call evidence: `MOA_CLAUDE_CHATGPT_HANDOFF.md`.

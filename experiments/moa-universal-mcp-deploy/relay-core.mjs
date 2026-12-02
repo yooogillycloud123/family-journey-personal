@@ -6,7 +6,7 @@ function argsOK(method,a){
   const keys=method==="submitLearningCard"?["id","revision","lease","card"]:["id","revision","lease"];
   if(Object.keys(a).length!==keys.length||keys.some(k=>!Object.hasOwn(a,k)))return false;
   if(![a.id,a.lease].every(s=>typeof s==="string"&&/^[0-9a-f-]{36}$/i.test(s))||typeof a.revision!=="string"||!/^[0-9a-f]{64}$/i.test(a.revision))return false;
-  if(method==="submitLearningCard"&&(!a.card||typeof a.card!=="object"||Array.isArray(a.card)||JSON.stringify(a.card).length>262144))return false;
+  if(method==="submitLearningCard"&&(!a.card||typeof a.card!=="object"||Array.isArray(a.card)||new TextEncoder().encode(JSON.stringify(a.card)).length>262144))return false;
   return true;
 }
 function safeReply(method,args,result){
