@@ -7,3 +7,7 @@ Local original R3 36/36 and standalone Worker 17/17 passed; Git blob 321dae7b83d
 
 ## 2026-12-02 — relay 0.4.2 deployment
 Existing Worker name and /mcp endpoint retained. `wrangler.toml` now selects the runtime-tested relay worker, retains existing dashboard secrets and enables the SQLite Durable Object relay. No provider secrets or raw device credential in Git. A newly generated high-entropy device key is verified by its SHA-256 digest (an existing explicitly configured device Secret takes precedence). `GET /health` must return serverVersion 0.4.2 and relayConfigured true before starting the signed R797 lab. Existing R3 source `worker.mjs` remains untouched. Device connection and real model output still require physical testing; do not publish the app update channel prematurely.
+
+
+## 2026-12-02 — R791 contract relay 0.4.4
+R803 physical Claude image claim succeeded; card rejected at schema validation. The relay now publishes a compatible generation schema in tools/list, getLearningCardSchema and each leased claim, and field-path diagnostics on rejection. Existing validator, app R803 and credentials unchanged. CI 46808023705 18/18; public health must report 0.4.4 before claiming live deployment. No actual device save yet.
