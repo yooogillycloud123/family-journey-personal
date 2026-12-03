@@ -34,14 +34,20 @@ Claude에게 "MOA requestAutorunProbe 실행하고 getAutorunStatus 확인해"�
 
 ## B단계 — 실제 자동 학습 (⛔ 현재 비활성: Android 통합 완료와 ChatGPT·Claude 합의 전에는 진행하지 않습니다)
 > 지금은 학습용 예약 작업을 만들지 말고, `MOA_CLAUDE_AUTORUN_MODE`를 `pilot`으로 바꾸지 마세요. 기존 R813과 Sol은 그대로 동작합니다.
-1. `claude.ai/code/routines` → **New scheduled task**를 누릅니다.
+> ⚠️ **영구 규칙: API 트리거 작업은 반드시 소유자가 웹 UI의 `새 작업 ⌄ → 직접 설정`으로 만든다.**
+> - Claude가 채팅에서 도구(create_trigger)로 만들거나 `새 작업 → Claude로 만들기`로 만든 작업은 목록에 **"채팅"** 배지가 붙고, 편집 화면의 트리거 선택지가 **"스케줄"뿐이라 API를 붙일 수 없다**(2026-12-02 `trig_01Pa5qZK…`, 2026-12-03 `trig_018jQ7Mh…` 두 번 확인).
+> - API가 붙은 정상 작업은 목록에 **"Code"** 배지와 **"활성 · API를 통해"**가 보인다. 이것이 보이지 않으면 Cloudflare에 넣을 `trig_…`가 아니다.
+> - Claude는 API 트리거용 작업을 대신 만들지 말고, 아래 항목대로 소유자에게 `직접 설정`을 안내한다. 이미 만든 "채팅" 작업은 사용하지 않는다.
+1. `claude.ai/code/routines` → **새 작업 ⌄ → 직접 설정**을 누릅니다(**"Claude로 만들기"가 아님**).
    - 이름: `MOA Claude 자동 학습`
-   - Instructions: `ROUTINE_PROMPT.txt` 전체를 붙여넣습니다. 모델은 기본값입니다.
+   - Instructions: `ROUTINE_PROMPT.txt` 전체를 붙여넣습니다. 모델은 **기본 모델**입니다(특정 모델 고정 금지: 플랜·모델 제공이 바뀌어도 실행이 깨지지 않도록).
    - Repositories: 선택하지 않습니다(필수로 요구되면 `family-journey-personal` 하나만).
    - Cloud environment: **Default**
    - Trigger: **API**(일정은 넣지 않습니다)
    - Advanced settings → Connectors: **MOA Universal MCP만** 남깁니다.
    - **Create** → **API token** 창의 토큰을 복사합니다(한 번만 표시).
+   - 만든 뒤 목록에서 **"Code" 배지 + "활성 · API를 통해"**인지 확인하고, 그 작업의 `trig_…`를 씁니다.
+   - 참고: 예약 작업 API 실행은 Pro 이상 전용입니다. 기본 모델로 두어도 무료 플랜에서는 실행되지 않으며, 그 경우 서버가 "실행 확인 불가"로 차단할 뿐 과금은 없습니다.
 2. Cloudflare(A-3과 같은 화면)에서 `MOA_CLAUDE_ROUTINE_TOKEN`을 새 토큰으로 **Edit**하고, `MOA_CLAUDE_ROUTINE_ID`를 새 `trig_…`로, `MOA_CLAUDE_AUTORUN_MODE`를 `pilot`으로 바꾼 뒤 Deploy합니다.
 3. 모아 앱(autorun1 버전)에서 학습 AI를 **Claude**로 고르고, 자동 학습 **ON**과 등록 미디어 범위 승인을 **한 번만** 합니다. 그다음부터는 사진별 승인이나 채팅 입력이 필요 없습니다.
 4. 시범 기간에는 하루 1회, 1장입니다. 안정성이 확인되면 Cloudflare 변수 `MOA_CLAUDE_AUTORUN_MAX_RUNS_PER_DAY`(최대 24)와 `MOA_CLAUDE_AUTORUN_CARDS_PER_RUN`(최대 5)으로 늘립니다.
