@@ -39,3 +39,5 @@ assert.equal(cleanAnswer('그대로 유지'),'그대로 유지');
 assert.deepEqual(Array.from(timelineTimes('[00:10] 도입\n본문 10:20 설명\n- 01:20:00 다음\n99:99 오류')),['00:10','01:20:00']);
 assert.equal(visualSections('## 핵심\n- 내용')[0].items[0],'내용');
 console.log('5 additional R004 assertions passed');
+
+assert(html.includes('R005'));assert(html.includes('autoImport'));assert(html.includes('mapMode'));assert(html.includes('cardMode'));console.log('4 additional R005 static checks passed');

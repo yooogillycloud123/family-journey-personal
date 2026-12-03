@@ -1,0 +1,18 @@
+name: MOA Video MAX R005 UI verification
+on:
+  push:
+    branches: [feature/moa-video-max-r005-ui]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/smoke.cjs
+      - run: sha256sum app/src/main/assets/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA-Video-MAX-R005-verified-ui
+          path: app/src/main/assets/index.html
+          if-no-files-found: error
