@@ -1,0 +1,106 @@
+name: MOA R827 Free share import integrated candidate
+on:
+  push:
+    branches: [lab/moa-r827-chatgpt-one-tap-20261203]
+    paths: [.github/workflows/moa-r827-free-integrated.yml, 'experiments/moa-r827-one-tap/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R825_R826_ORIGINAL_SIGNED_VERIFIED
+          run-id: 47067256837
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R791_R792_ORIGINAL_SIGNED_VERIFIED
+          run-id: 46139204510
+          github-token: ${{ github.token }}
+          path: /tmp/golden
+      - name: Exact APK patch and original payload protection
+        shell: bash
+        run: |
+          set -euo pipefail
+          E=experiments/moa-r827-one-tap
+          A=/tmp/base/MOA_R825_ORIGINAL_SIGNED_BETA.apk
+          echo "13d82bddcf7a6d9f726eb331548aab8985bf416ccbb66933023ffbfc9cf3cf21  $A" | sha256sum -c -
+          D=/tmp/free827; mkdir -p "$D"/{out,stubs,classes,helperdex,stubclasses}
+          GOLD=$(find /tmp/golden -type f -name '*.apk' | while read p; do if [ "$(sha256sum "$p" | cut -d' ' -f1)" = d0c13a6e5fe73e9a0e520858a99430981c71494f8e238beb907a53af38d1815a ]; then echo "$p"; fi; done)
+          test -n "$GOLD"
+          unzip -p "$A" assets/web/moa-r755-inline-ai.js >"$D/ai.js"
+          unzip -p "$A" assets/web/moa-r711-mailbox.js >"$D/mail.js"
+          node --input-type=module -e 'import {contract} from "./experiments/moa-universal-mcp-deploy/r791-contract.mjs";console.log(JSON.stringify(contract))' >"$D/contract.json"
+          python3 "$E/patch_one_tap.py" "$D/ai.js"
+          python3 "$E/patch_free.py" ui "$D/ai.js" "$D/mail.js" "$D/contract.json"
+          node --check "$D/ai.js"
+          node --check "$D/mail.js"
+          node --test "$E/semi-launch827.test.mjs"
+          cat >"$D/stubs/MoaInline755.java" <<'EOF'
+          package com.juhyeon.familyjournea.ai;
+          class MoaInline755 { static boolean trusted(android.webkit.WebView w){throw new AssertionError();} }
+          EOF
+          cat >"$D/stubs/MoaRelayMedia.java" <<'EOF'
+          package com.juhyeon.familyjournea.ai;
+          public final class MoaRelayMedia {
+            public interface LocalGrant {boolean allows(String day,String media);}
+            public MoaRelayMedia(android.content.ContentResolver r,LocalGrant g){throw new AssertionError();}
+            public org.json.JSONObject read(String d,String m,boolean h)throws Exception{throw new AssertionError();}
+          }
+          EOF
+          BT="$ANDROID_HOME/build-tools/35.0.0"; JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          javac --release 17 -cp "$JAR" -d "$D/stubclasses" "$D"/stubs/*.java
+          javac --release 17 -cp "$JAR:$D/stubclasses" -d "$D/classes" "$E/MoaFree827.java"
+          jar cf "$D/helper.jar" -C "$D/classes" .
+          "$BT/d8" --min-api 29 --lib "$JAR" --classpath "$D/stubclasses" --output "$D/helperdex" "$D/helper.jar"
+          unzip -p "$A" classes27.dex >"$D/base.dex"
+          cat > "$D/pom.xml" <<'EOF'
+          <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>lab</groupId><artifactId>free827</artifactId><version>1</version><dependencies><dependency><groupId>org.smali</groupId><artifactId>baksmali</artifactId><version>2.5.2</version></dependency><dependency><groupId>org.smali</groupId><artifactId>smali</artifactId><version>2.5.2</version></dependency></dependencies></project>
+          EOF
+          mvn -q -B -f "$D/pom.xml" dependency:copy-dependencies -DoutputDirectory="$D/lib"
+          java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/base.dex" -o "$D/original"
+          P=com/juhyeon/familyjournea/ai/MoaInline755.smali
+          python3 "$E/patch_free.py" smali "$D/original/$P" "$D/changed/$P"
+          java -cp "$D/lib/*" org.jf.smali.Main assemble "$D/changed" -o "$D/changed.dex"
+          javac -cp "$D/lib/*" -d "$D" experiments/moa-r817-consent/MergeDex.java
+          java -cp "$D:$D/lib/*" MergeDex "$D/base.dex" "$D/changed.dex" "$D/merged.dex"
+          java -cp "$D:$D/lib/*" MergeDex "$D/merged.dex" "$D/helperdex/classes.dex" "$D/final.dex"
+          java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/final.dex" -o "$D/final"
+          python3 - "$D" <<'PY'
+          import pathlib,sys,re
+          d=pathlib.Path(sys.argv[1])
+          before={str(p.relative_to(d/'original')):p for p in (d/'original').rglob('*.smali')}
+          after={str(p.relative_to(d/'final')):p for p in (d/'final').rglob('*.smali')}
+          assert before.keys()<=after.keys()
+          for p in before:
+              if p.endswith('/MoaInline755.smali'):
+                  old=before[p].read_text();new=after[p].read_text()
+                  pat=r'(?m)^\.method private command\(Lorg/json/JSONObject;\)V\n[\s\S]*?^\.end method'
+                  assert re.sub(pat,'COMMAND',old)==re.sub(pat,'COMMAND',new)
+                  assert 'MoaFree827;->handle(' in new
+              else:assert before[p].read_bytes()==after[p].read_bytes(),p
+          assert all('/MoaFree827' in p for p in after.keys()-before.keys())
+          print('UNCHANGED_DEX_CLASSES_PASS',len(before)-1,'NEW',len(after.keys()-before.keys()))
+          PY
+          python3 "$E/patch_free.py" apk "$A" "$D/out/MOA_R827_FREE_UNSIGNED_NOT_INSTALLABLE.apk" "$D/ai.js" "$D/mail.js" "$D/final.dex"
+          python3 "$E/patch_free.py" recovery "$GOLD" "$D/out/MOA_R828_RECOVERY_UNSIGNED_NOT_INSTALLABLE.apk"
+          "$BT/aapt2" dump xmltree "$D/out/MOA_R827_FREE_UNSIGNED_NOT_INSTALLABLE.apk" --file AndroidManifest.xml >"$D/out/manifest-827.txt"
+          grep -A4 -B1 'MoaFree827' "$D/out/manifest-827.txt"
+          grep -F 'grantUriPermissions(0x0101001b)=true' "$D/out/manifest-827.txt"
+          "$BT/aapt2" dump badging "$D/out/MOA_R827_FREE_UNSIGNED_NOT_INSTALLABLE.apk" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='827'"
+          "$BT/aapt2" dump badging "$D/out/MOA_R828_RECOVERY_UNSIGNED_NOT_INSTALLABLE.apk" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='828'"
+          sha256sum "$D/out/"*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R827_R828_UNSIGNED_CANDIDATES
+          path: /tmp/free827/out
+          if-no-files-found: error
