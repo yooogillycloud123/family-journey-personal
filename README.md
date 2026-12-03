@@ -16,3 +16,6 @@ Gemini 채팅 수동 전달, API 모델 목록 조회, 복습 카드(Q/A), 선�
 
 ## R004
 Native verified UI channel uses HTTPS raw GitHub fixed branch, manifest schema 1, SHA-256, size limit, minNative, no redirects, atomic private storage, explicit approval and packaged rollback. Web asset updates preserve same origin and localStorage. This is integrity checking with trusted repository, not publisher cryptographic signature. Native APK updates still need stable signing; CI debug keys differ. R003 users must back up before reinstall. Added draft autosave, cleanup, section visuals, source timestamps, optional API autosave. API-free browser handoff remains manual; actual live API/Android device update not verified.
+
+## R005 verified UI channel
+UI-only update, staged in 2cb64c44c23bf61d3d1d80d01f8a05aeb6c7d891 and CI 47102709923 passed. Publish manifest and payload atomically; device checks SHA-256 before applying. R004 native APK required. Not verified on physical Android yet.
