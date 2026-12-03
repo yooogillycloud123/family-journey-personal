@@ -1,0 +1,39 @@
+name: R819 inspect installed R817 socket bytecode
+on:
+  push:
+    branches: [lab/moa-r819-relay-lifecycle-20261203]
+    paths: ['.github/workflows/moa-r819-socket-inspect.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect exact public R817
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/r819inspect"; mkdir -p "$D"
+          curl -fLsS --max-time 45 https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/528667c02ecb80fc4d55d8f731704f9957a1a14b/android/releases/moa-r817.apk -o "$D/base.apk"
+          echo '7f7cab485069a18a613acfd928175ffef10ac4c2e96b1e721aae0f600ba5c89c  '"$D/base.apk" | sha256sum -c -
+          unzip -p "$D/base.apk" classes27.dex > "$D/base.dex"
+          cat > "$D/pom.xml" <<'EOF'
+          <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>lab</groupId><artifactId>inspect</artifactId><version>1</version><dependencies><dependency><groupId>org.smali</groupId><artifactId>baksmali</artifactId><version>2.5.2</version></dependency></dependencies></project>
+          EOF
+          mvn -q -B -f "$D/pom.xml" dependency:copy-dependencies -DoutputDirectory="$D/lib"
+          java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/base.dex" --classes 'Lcom/juhyeon/familyjournea/ai/MoaRelaySocket;' -o "$D/smali" --api 29
+          python3 - "$D" <<'PY'
+          from pathlib import Path
+          import re,sys
+          f=Path(sys.argv[1])/'smali/com/juhyeon/familyjournea/ai/MoaRelaySocket.smali'
+          s=f.read_text()
+          print('\n'.join(l for l in s.splitlines() if l.startswith(('.field ','.method '))))
+          for m in re.findall(r'(?ms)^\.method .*?^\.end method',s):
+           if any(x in m.splitlines()[0] for x in (' readText(', ' readFrame(', ' connect(')):
+            print(m)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r819-original-socket-smali
+          path: ${{ runner.temp }}/r819inspect/smali/
