@@ -2,7 +2,7 @@ const fs=require('fs'),assert=require('assert'),vm=require('vm');
 const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
 const js=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const ctx={module:{exports:{}},URL};vm.runInNewContext(js,ctx);
-const {normalize,promptFor,extractOutput,seconds,payload}=ctx.module.exports;
+const {normalize,promptFor,extractOutput,seconds,payload,noteMatches,parseBlocks}=ctx.module.exports;
 assert.equal(normalize('https://youtu.be/abcdefghijk?si=demo'),'https://www.youtube.com/watch?v=abcdefghijk');
 assert.equal(normalize('https://www.youtube.com/shorts/abcdefghijk'),'https://www.youtube.com/watch?v=abcdefghijk');
 assert.throws(()=>normalize('https://youtube.com.evil.example/watch?v=abcdefghijk'));
@@ -11,3 +11,11 @@ assert(promptFor('https://youtu.be/abcdefghijk','','심층',['핵심']).includes
 assert.equal(extractOutput({output_text:'test'}),'test');
 assert.equal(payload('https://youtu.be/abcdefghijk','test','gemini-test').input[1].type,'video');
 console.log('8 assertions passed; no live AI call');
+
+assert(noteMatches({url:'abc',result:'영어 학습'},'영어'));
+assert(!noteMatches({url:'abc',result:'영어 학습'},'수학'));
+assert.equal(parseBlocks('## 요약\n- 내용')[0].kind,'heading');
+assert.equal(parseBlocks('## 요약\n- 내용')[1].kind,'bullet');
+assert.equal(parseBlocks('| A | B |\n| --- | --- |\n| 1 | 2 |')[0].rows.length,2);
+assert.equal(parseBlocks('<script>test</script>')[0].text,'<script>test</script>');
+console.log('6 additional R002 assertions passed');

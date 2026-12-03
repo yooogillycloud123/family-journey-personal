@@ -1,4 +1,4 @@
-name: MOA Video MAX R001 Android
+name: MOA Video MAX R002 Android
 on:
   push:
     branches: [feature/moa-video-max-r001]
@@ -25,6 +25,6 @@ jobs:
       - run: sha256sum app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: MOA-Video-MAX-R001-debug
+          name: MOA-Video-MAX-R002-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
