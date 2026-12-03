@@ -37,7 +37,9 @@ public final class MoaRelaySession implements AutoCloseable {
  private void run(String endpoint,MoaRelayCredential credential){
   try(MoaRelaySocket s=MoaRelaySocket.connect(endpoint,credential.read())){
    socket=s;if(stopped.get())return;s.setReadTimeout819(20000);status.changed("TRANSPORT_CONNECTED");boolean greeted=false,autoAdvertised=false,consentAck=false;
-   final String semiWindow=adapter.semiWindow825();final boolean semi=!semiWindow.isEmpty();boolean semiAck=false;
+   final String semiWindow=adapter.semiWindow825();final boolean semi=!semiWindow.isEmpty();
+   final String semiEpoch=semi?adapter.autorunEpoch():"",semiProvider=semi?adapter.semiProvider825():"";
+   boolean semiAck=false,semiRequested=false;
    String activeRun819="";boolean strict825=false;JSONObject lease825=null;java.util.LinkedHashSet<String> earlyEnds819=new java.util.LinkedHashSet<>();
    while(!stopped.get()){
     String raw=s.readText();if(raw==null){if(!stopped.get())status.changed("FAIL_REMOTE_CLOSED");break;}JSONObject q=new JSONObject(raw);String type=q.optString("type","");
@@ -45,33 +47,33 @@ public final class MoaRelaySession implements AutoCloseable {
      if(q.optInt("protocol")!=1||!adapter.ready()||!(adapter.allows("claude")||adapter.allows("chatgpt")))throw new IOException("LOCAL_ADAPTER_NOT_READY");
      String epoch=adapter.autorunEpoch();
      boolean retainAck=consentAck&&autoAdvertised&&epoch.equals(wireEpoch)&&autoLive(epoch);
-     autoAdvertised=adapter.allowsAutorun()&&adapter.allows("claude")&&validEpoch(epoch);
+     autoAdvertised=!semi&&adapter.allowsAutorun()&&adapter.allows("claude")&&validEpoch(epoch);
      wireEpoch=autoAdvertised?epoch:"";
      JSONObject hello=new JSONObject().put("type","hello").put("protocol",1).put("localAdapterReady",true).put("consent",true);
      if(autoAdvertised)hello.put("features",new org.json.JSONArray().put("autorun1").put("semi1"));
-     if(semi){if(!validRun819(semiWindow)||adapter.semiRemaining825()<=0)throw new IOException("LOCAL_ADAPTER_NOT_READY");hello.put("features",new org.json.JSONArray().put("autorun1").put("semi1"));}
+     if(semi){if(!validRun819(semiWindow)||!validEpoch(semiEpoch)||!semiEpoch.equals(epoch)||!semiProvider.equals(adapter.semiProvider825())||adapter.semiRemaining825()<=0)throw new IOException("LOCAL_ADAPTER_NOT_READY");semiAck=false;semiRequested=false;hello.put("features",new org.json.JSONArray().put("autorun1").put("semi1"));}
      s.sendText(hello.toString());if(autoAdvertised)status.changed("AUTORUN_HELLO_SENT");greeted=false;consentAck=retainAck&&autoAdvertised;continue;
     }
     if("helloAccepted".equals(type)){
      if(q.optInt("protocol")!=1)throw new IOException("PROTOCOL_MISMATCH");
      greeted=true;s.setReadTimeout819(semi||autoAdvertised&&!consentAck?30000:1560000);status.changed("LOCAL_ADAPTER_CONNECTED");
-     org.json.JSONArray features=q.optJSONArray("features");
+     strict825=false;org.json.JSONArray features=q.optJSONArray("features");
      if(features!=null)for(int i=0;i<features.length();i++)if("semi1".equals(features.optString(i)))strict825=true;
      if(autoAdvertised)adapter.batchSupport825(strict825);
-     if(semi){sendConsent(s,adapter.autorunEpoch(),adapter.semiProvider825(),true);status.changed("SEMI_CONSENT_SENT");}
+     if(semi){if(!strict825){status.changed("SEMI_SERVER_UNSUPPORTED");break;}sendConsent(s,semiEpoch,semiProvider,true);status.changed("SEMI_CONSENT_SENT");}
      if(autoAdvertised&&autoLive(wireEpoch)){sendConsent(s,wireEpoch,true);status.changed("AUTORUN_CONSENT_SENT");}
      continue;
     }
     if(greeted&&semi&&"autorunStatus".equals(type)){
      if(q.optInt("protocol")!=1)throw new IOException("PROTOCOL_MISMATCH");
      String code=q.optString("code","");
-     // Legacy server labels ChatGPT consent as OFF even when it stores an enabled provider grant.
-     // The matching window ACK is always required before any RPC; no pending/fire is ever sent.
-     if("AUTORUN_CONSENT_SAVED".equals(code)||"chatgpt".equals(adapter.semiProvider825())&&"AUTORUN_CONSENT_OFF".equals(code)){
-      if(adapter.semiRemaining825()<=0)break;
-      s.sendText(new JSONObject().put("type","semiWindowOpen").put("protocol",1).put("windowId",semiWindow).put("provider",adapter.semiProvider825()).put("epoch",adapter.autorunEpoch()).put("limit",5).toString());
-      status.changed("SEMI_WINDOW_REQUESTED");
-     }else if("AUTORUN_INVALID_CONSENT".equals(code)){status.changed(code);break;}
+     // A denied/OFF ACK is never treated as consent. Require the new server contract.
+     if("AUTORUN_CONSENT_SAVED".equals(code)){
+      if(semiRequested)continue;
+      if(adapter.semiRemaining825()<=0||!semiEpoch.equals(adapter.autorunEpoch())||!semiProvider.equals(adapter.semiProvider825())||!adapter.allows(semiProvider))break;
+      s.sendText(new JSONObject().put("type","semiWindowOpen").put("protocol",1).put("windowId",semiWindow).put("provider",semiProvider).put("epoch",semiEpoch).put("limit",5).toString());
+      semiRequested=true;status.changed("SEMI_WINDOW_REQUESTED");
+     }else if("AUTORUN_INVALID_CONSENT".equals(code)||"AUTORUN_CONSENT_OFF".equals(code)){status.changed("SEMI_CONSENT_DENIED");break;}
      continue;
     }
     if(greeted&&semi&&"semiStatus".equals(type)){
@@ -80,7 +82,7 @@ public final class MoaRelaySession implements AutoCloseable {
      String code=q.optString("code","");
      if(!code.matches("SEMI_[A-Z0-9_]{1,40}"))throw new IOException("PROTOCOL_MISMATCH");
      status.changed(code);
-     if("SEMI_WINDOW_OPEN".equals(code)){semiAck=true;adapter.batchSupport825(true);s.setReadTimeout819(1560000);}
+     if("SEMI_WINDOW_OPEN".equals(code)){if(!semiRequested||!strict825||!semiEpoch.equals(adapter.autorunEpoch())||!semiProvider.equals(adapter.semiProvider825())||!adapter.allows(semiProvider)){status.changed("SEMI_CONSENT_DENIED");break;}semiAck=true;adapter.batchSupport825(true);s.setReadTimeout819(1560000);}
      else if(!"SEMI_PROGRESS".equals(code))break;
      continue;
     }
@@ -119,13 +121,13 @@ public final class MoaRelaySession implements AutoCloseable {
     JSONObject args=q.optJSONObject("args"),result;
     JSONObject rpcCtx=q.optJSONObject("ctx");
     if(autoAdvertised&&rpcCtx!=null){strict825=true;adapter.batchSupport825(true);}
-    String denied=(semi&&(!semiAck||adapter.semiRemaining825()<=0)?"CONSENT_REQUIRED_WINDOW":rpcDenial821(provider,autoAdvertised,consentAck,wireEpoch));
+    String denied=(semi&&(!semiAck||adapter.semiRemaining825()<=0||!semiEpoch.equals(adapter.autorunEpoch())||!semiProvider.equals(provider))?"CONSENT_REQUIRED_WINDOW":rpcDenial821(provider,autoAdvertised,consentAck,wireEpoch));
     boolean bound=semi||autoAdvertised&&strict825;
     if(denied.isEmpty()&&bound)denied=contextDenial825(rpcCtx,semi,semiWindow,activeRun819,provider,method,args,lease825);
     if(!denied.isEmpty())result=error(denied);
     else if(args==null||!("claimLearningJob".equals(method)||"submitLearningCard".equals(method)||"commitLearningCard".equals(method)))result=error("INVALID_REQUEST");
     else{try{result=adapter.call(provider,method,args);if(result==null)result=error("LOCAL_ADAPTER_ERROR");}catch(Exception e){result=error(adapterFailure(e));}}
-    String finalDenial=(semi&&(!semiAck||adapter.semiRemaining825()<=0)?"CONSENT_REQUIRED_WINDOW":rpcDenial821(provider,autoAdvertised,consentAck,wireEpoch));
+    String finalDenial=(semi&&(!semiAck||adapter.semiRemaining825()<=0||!semiEpoch.equals(adapter.autorunEpoch())||!semiProvider.equals(provider))?"CONSENT_REQUIRED_WINDOW":rpcDenial821(provider,autoAdvertised,consentAck,wireEpoch));
     // Never transmit media or a successful receipt after a grant has ceased to be valid.
     // A diagnostic-only denial can be returned if the socket is still usable.
     if(!finalDenial.isEmpty()){status.changed(finalDenial);if(stopped.get())break;result=error(finalDenial);}
