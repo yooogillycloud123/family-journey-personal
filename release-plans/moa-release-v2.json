@@ -1,30 +1,30 @@
 {
-  "publish": true,
+  "publish": false,
   "artifact": {
-    "run_id": 47052679814,
-    "id": 15693910311,
-    "name": "MOA_R823_R824_EXACT_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "8a8635c38e2feb71a1d8a174ddadaeaed9d3fd6f"
+    "run_id": 47067256837,
+    "id": 15700410809,
+    "name": "MOA_R825_R826_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "419638dd47116254dfaea8755a2605bb56ffec1b"
   },
   "candidate": {
-    "version": 823,
-    "file": "r823.apk",
-    "bytes": 11168221,
-    "sha256": "90d1806cd0fca0a699b31f64d12559014be0c91b2dc47ff0a0e009dce2c8aac4"
+    "version": 825,
+    "file": "MOA_R825_ORIGINAL_SIGNED_BETA.apk",
+    "bytes": 11184605,
+    "sha256": "13d82bddcf7a6d9f726eb331548aab8985bf416ccbb66933023ffbfc9cf3cf21"
   },
   "recovery": {
-    "version": 824,
-    "file": "r824.apk",
+    "version": 826,
+    "file": "MOA_R826_ORIGINAL_SIGNED_EXACT_R791_RECOVERY.apk",
     "bytes": 11065821,
-    "sha256": "7cbc903c53eae73a6a7337d6e4114da309793823996d532da2f096bc0261fac4"
+    "sha256": "ee5f16ffdf57f07ec34e55c11b1604f2c08d896b6b93e17f4594a890a28ffe1b"
   },
   "previous": {
-    "version": 821,
-    "sha256": "c2e9e8b86468d23f40dd5c5c41017df5b34885021a635109ea600fa97b85098d"
+    "version": 823,
+    "sha256": "90d1806cd0fca0a699b31f64d12559014be0c91b2dc47ff0a0e009dce2c8aac4"
   },
   "recovery_base": {
     "version": 791,
     "sha256": "d0c13a6e5fe73e9a0e520858a99430981c71494f8e238beb907a53af38d1815a"
   },
-  "notes": "R823 검증용 베타: 첫 실제 Claude 저장 성공 R821 보존. 읽을 수 없는 등록 자료만 이번 실행에서 건너뛰기, 삭제된 자료 제외, 건너뛴 항목 및 최근 저장 ID 진단, 실제 commit 성공 후 이전 오류 제거. 회귀 시험 통과; 실기기 재검증 필요. R824 복구본 별도 보관."
+  "notes": "R825 통합 검증용 베타: 기존 Sol/R823 성공 경로 보존, 영상 null 프레임 복구 및 단계 진단, Claude 무인 3/5·Claude/ChatGPT 반자동 프로토콜 통합시험 PASS(모의 저장·AI). 서버 0.4.8. 실기기 영상/다중 저장/무료 계정은 미검증, ChatGPT 무인 자동 및 무료 대체 경로 미확립. R826 원본 골든 복구 별도 보관."
 }
