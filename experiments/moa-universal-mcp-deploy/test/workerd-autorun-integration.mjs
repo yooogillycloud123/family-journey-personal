@@ -135,6 +135,75 @@ try {
     assert.deepEqual([st.autorun.run.cardsLeased, st.autorun.run.cardsCommitted, st.semiWindow.committed, S.outbound.length], [3, 3, 2, 1]);
     assert.equal((await S.tool("endAutorunRun", { runId: t.runId, outcome: "batch_done" })).structuredContent.status, "ok");
   });
+  const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jhB8AAAAASUVORK5CYII=";
+  const MEDIA = { kind: "photo", consent: true, originalSha256: createHash("sha256").update(Buffer.from(PNG, "base64")).digest("hex"), images: [{ mimeType: "image/png", data: PNG }] };
+  const strictDevice = async (X, epoch) => {
+    const d = await X.connect(); await take(d.q, m => m.type === "helloRequired"); hello(d.s, ["autorun1", "semi1"]);
+    const ack = await take(d.q, m => m.type === "helloAccepted"); assert.deepEqual(ack.features, ["semi1"], "semi1 acknowledged only to new peers");
+    if (epoch) { send(d.s, { type: "autorunConsent", epoch, provider: "claude", enabled: true }); assert.equal((await take(d.q, m => m.type === "autorunStatus")).code, "AUTORUN_CONSENT_SAVED"); }
+    return d;
+  };
+  // One MCP call answered by the fake device; returns [structuredContent, rpcMessageSeenByDevice].
+  const answer = async (X, d, name, args, result) => {
+    const p = X.tool(name, args); const r = await take(d.q, m => m.type === "rpc");
+    d.s.send(JSON.stringify({ type: "reply", id: r.id, provider: "claude", result: typeof result === "function" ? result(r) : result }));
+    return [(await p).structuredContent, r];
+  };
+  const leasedJob = () => ({ id: randomUUID(), revision: "a".repeat(64), lease: randomUUID() });
+  const ok = job => ({ status: "committed", id: job.id, revision: job.revision, localWriteVerified: true, resultHash: "c".repeat(64) });
+  await step("semi1 wire: AUTORUN_FIRING precedes FIRED with the same runId; 5-card run; duplicate commit counted once; failed commit recovers; reconnect keeps the run's own leases", async () => {
+    const F = await instance({ ...pilot, MOA_CLAUDE_AUTORUN_CARDS_PER_RUN: "5", MOA_CLAUDE_AUTORUN_MAX_RUNS_PER_DAY: "24" }, () => "200"); instances.push(F);
+    let d = await strictDevice(F, "e7");
+    send(d.s, { type: "learningPending", provider: "claude", epoch: "e7", pending: 9 });
+    const firing = await take(d.q, m => m.type === "autorunStatus"), fired = await take(d.q, m => m.type === "autorunStatus");
+    assert.deepEqual([firing.code, fired.code], ["AUTORUN_FIRING", "AUTORUN_FIRED"]); assert.equal(firing.runId, fired.runId);
+    const t = JSON.parse(JSON.parse(F.outbound[0].body).text); assert.deepEqual([t.runId, t.cardsPerRun], [firing.runId, 5]);
+    assert.equal((await F.tool("beginAutorunRun", { runId: t.runId })).structuredContent.cardsPerRun, 5);
+    for (let i = 0; i < 5; i++) {
+      const job = leasedJob();
+      const [c, cr] = await answer(F, d, "claimLearningJob", { runId: t.runId }, { status: "leased", ...job, media: MEDIA });
+      assert.equal(c.status, "leased"); assert.deepEqual(cr.ctx, { mode: "auto", runId: t.runId });
+      if (i === 1) { // device-side write failure, then a successful retry of the same job
+        const [e] = await answer(F, d, "commitLearningCard", job, { status: "error", code: "LOCAL_WRITE_FAILED" }); assert.equal(e.code, "LOCAL_WRITE_FAILED");
+        assert.equal((await F.tool("getAutorunStatus")).structuredContent.autorun.run.cardsCommitted, 1);
+      }
+      if (i === 3) { // connection restart between lease and commit: the run keeps its own lease, nothing else
+        d.s.close(); await wait(300); d = await strictDevice(F);
+      }
+      const [k, kr] = await answer(F, d, "commitLearningCard", job, ok(job));
+      assert.equal(k.status, "committed"); assert.deepEqual(kr.ctx, { mode: "auto", runId: t.runId });
+      if (i === 2) await answer(F, d, "commitLearningCard", job, ok(job)); // duplicate receipt
+      assert.equal((await F.tool("getAutorunStatus")).structuredContent.autorun.run.cardsCommitted, i + 1);
+    }
+    assert.equal((await F.tool("commitLearningCard", leasedJob())).structuredContent.code, "SEMI_WINDOW_CLOSED", "a job the run never leased is refused before the device");
+    assert.equal((await F.tool("claimLearningJob", { runId: t.runId })).structuredContent.code, "AUTORUN_RUN_CARD_LIMIT");
+    const st = (await F.tool("getAutorunStatus")).structuredContent.autorun;
+    assert.deepEqual([st.run.cardsLeased, st.run.cardsCommitted, st.attemptsToday, F.outbound.length], [5, 5, 1, 1]);
+    assert.equal((await F.tool("endAutorunRun", { runId: t.runId, outcome: "batch_done" })).structuredContent.status, "ok");
+  });
+  await step("semi1 window: failed commit releases the slot; socket close closes only that window; reopen on the new socket; consent OFF closes it", async () => {
+    const G = await instance(pilot, () => "200"); instances.push(G);
+    let d = await strictDevice(G, "e8");
+    const W1 = randomUUID(); send(d.s, { type: "semiWindowOpen", provider: "claude", epoch: "e8", windowId: W1, limit: 3 });
+    assert.equal((await take(d.q, m => m.type === "semiStatus")).code, "SEMI_WINDOW_OPEN");
+    const j1 = leasedJob(); await answer(G, d, "claimLearningJob", {}, { status: "leased", ...j1, media: MEDIA });
+    assert.equal((await G.tool("claimLearningJob")).structuredContent.code, "SEMI_LEASE_INFLIGHT");
+    assert.equal((await answer(G, d, "commitLearningCard", j1, { status: "error", code: "LOCAL_WRITE_FAILED" }))[0].code, "LOCAL_WRITE_FAILED");
+    const j2 = leasedJob(); const [c2, r2] = await answer(G, d, "claimLearningJob", {}, { status: "leased", ...j2, media: MEDIA });
+    assert.equal(c2.status, "leased", "failed commit released the slot"); assert.deepEqual(r2.ctx, { mode: "semi", windowId: W1 });
+    assert.equal((await answer(G, d, "commitLearningCard", j2, ok(j2)))[0].status, "committed");
+    d.s.close(); await wait(300);
+    const s1 = (await G.tool("getAutorunStatus")).structuredContent.semiWindow; assert.deepEqual([s1.open, s1.closeReason, s1.committed], [false, "socket_closed", 1]);
+    d = await strictDevice(G);
+    assert.equal((await G.tool("claimLearningJob")).structuredContent.code, "SEMI_WINDOW_CLOSED", "no silent carry-over to the new socket");
+    const W2 = randomUUID(); send(d.s, { type: "semiWindowOpen", provider: "claude", epoch: "e8", windowId: W2, limit: 2 });
+    assert.equal((await take(d.q, m => m.type === "semiStatus")).code, "SEMI_WINDOW_OPEN");
+    const j3 = leasedJob(); await answer(G, d, "claimLearningJob", {}, { status: "leased", ...j3, media: MEDIA });
+    send(d.s, { type: "autorunConsent", epoch: "e8", provider: "claude", enabled: false });
+    const closed = await take(d.q, m => m.type === "semiStatus" && m.code === "SEMI_WINDOW_CLOSED"); assert.equal(closed.reason, "consent_changed");
+    assert.equal((await G.tool("commitLearningCard", j3)).structuredContent.code, "SEMI_WINDOW_CLOSED", "no commit after revocation");
+    assert.equal(G.outbound.length, 0, "semi windows never fire a scheduled task");
+  });
   await step("probe mode: requestAutorunProbe fires a read-only probe payload; device signals do not fire", async () => {
     const Q = await instance({ ...pilot, MOA_CLAUDE_AUTORUN_MODE: "probe" }, () => "200"); instances.push(Q);
     const r = (await Q.tool("requestAutorunProbe")).structuredContent; assert.equal(r.code, "AUTORUN_FIRED");
