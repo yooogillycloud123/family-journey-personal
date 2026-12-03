@@ -32,6 +32,10 @@ def patch(base,out,recovery=False):
             s=exact(s,'dialogueRender(v,x);\nconst h=section','dialogueRender(v,x);life831(v,x);\nconst h=section')
             changes[key]=s.encode()
             changes['classes27.dex']=patch_native(z.read('classes27.dex'))
+            cal='assets/web/moa-r697-vertical-calendar.js'
+            cs=z.read(cal).decode()
+            cs=exact(cs,"id:m?String(m.id):'',remote:!!m?.remote,index:ui.idx,total:ui.media.length,note:area.value,openOriginal:","id:m?String(m.id):'',remote:!!m?.remote,index:ui.idx,total:ui.media.length,note:area.value,lifeMediaTime:m?{epoch:Number(m.t),approx:!!m.approx,remote:!!m.remote}:null,openOriginal:")
+            changes[cal]=cs.encode()
         for i in z.infolist():w.writestr(i,changes.get(i.filename,z.read(i.filename)))
     with zipfile.ZipFile(base) as a,zipfile.ZipFile(out) as b:
         assert b.testzip() is None and a.namelist()==b.namelist()

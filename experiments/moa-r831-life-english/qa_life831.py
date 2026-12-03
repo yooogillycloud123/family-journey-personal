@@ -44,6 +44,8 @@ async def main():
   await sec.get_by_text('전치사 그림 · 위치와 이동',exact=True).click()
   await sec.locator('details').filter(has_text='전치사 그림 · 위치와 이동').locator('select').select_option('into')
   assert 'Put the ball into the box.' in await sec.inner_text()
+  await sec.get_by_text('생활 날짜 · 메타데이터 출처',exact=True).click()
+  assert '실제 촬영 시각이 확인되지 않았습니다' in await sec.inner_text()
   await sec.get_by_text('내가 하고 싶은 말 · 개인 표현장',exact=True).click()
   await sec.get_by_placeholder('내가 자주 하는 한국어').fill('물 좀 줄래?')
   await sec.get_by_placeholder('내 영어 또는 확인한 영어 표현').fill('Could you get me some water?')
