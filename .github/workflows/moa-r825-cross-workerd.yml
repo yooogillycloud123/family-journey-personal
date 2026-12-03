@@ -1,0 +1,57 @@
+name: MOA R825 native-workerd cross integration
+on:
+  push:
+    branches: [lab/moa-r825-final-cross-integration-20261203]
+permissions:
+  contents: read
+jobs:
+  cross:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile exact R825 native session with transport-only fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          D=/tmp/moa-cross
+          P="$D/src/com/juhyeon/familyjournea/ai"
+          mkdir -p "$P" "$D/src/android/graphics" "$D/classes"
+          cp experiments/moa-r825-dual-mode/MoaRelaySession.java "$P/"
+          cp experiments/moa-r825-cross-integration/NativeWireFixture.java "$P/"
+          curl -fLsS --retry 3 --retry-delay 2 --max-time 60 https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar -o "$D/json.jar"
+          cat > "$D/src/android/graphics/ImageDecoder.java" <<'EOF'
+          package android.graphics;
+          public class ImageDecoder {public static class DecodeException extends java.io.IOException{}}
+          EOF
+          cat > "$P/MoaRelayCredential.java" <<'EOF'
+          package com.juhyeon.familyjournea.ai;
+          final class MoaRelayCredential {String read(){return "fixture";}}
+          EOF
+          cat > "$P/MoaRelaySocket.java" <<'EOF'
+          package com.juhyeon.familyjournea.ai;
+          import java.io.*;
+          final class MoaRelaySocket implements AutoCloseable{
+           final BufferedReader in=new BufferedReader(new InputStreamReader(System.in));
+           static MoaRelaySocket connect(String endpoint,String key){return new MoaRelaySocket();}
+           String readText()throws IOException{return in.readLine();}
+           synchronized void sendText(String s){System.out.println(s);System.out.flush();}
+           void setReadTimeout819(int ms){}
+           public void close(){}
+          }
+          EOF
+          javac --release 17 -cp "$D/json.jar" -d "$D/classes" $(find "$D/src" -name '*.java')
+          echo "MOA_JAVA_CP=$D/classes:$D/json.jar" >> "$GITHUB_ENV"
+      - name: Use exact reviewed server candidate in actual workerd and test four native flows
+        shell: bash
+        run: |
+          set -euo pipefail
+          S=/tmp/moa-cross-server
+          mkdir -p "$S"
+          git fetch --depth=1 origin 888a326083c35c16972637892b94d2dcb421b085
+          test "$(git rev-parse FETCH_HEAD)" = 888a326083c35c16972637892b94d2dcb421b085
+          git archive FETCH_HEAD experiments/moa-universal-mcp-deploy | tar -x -C "$S"
+          cp experiments/moa-r825-cross-integration/cross-workerd.mjs "$S/experiments/moa-universal-mcp-deploy/"
+          cd "$S/experiments/moa-universal-mcp-deploy"
+          npm install --no-save --no-package-lock miniflare@4.20260730.0 ws@8
+          node cross-workerd.mjs
