@@ -19,7 +19,8 @@ jobs:
           mkdir -p "$P" "$D/src/android/graphics" "$D/classes"
           cp experiments/moa-r825-dual-mode/MoaRelaySession.java "$P/"
           cp experiments/moa-r825-cross-integration/NativeWireFixture.java "$P/"
-          curl -fLsS --retry 3 --retry-delay 2 --max-time 60 https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar -o "$D/json.jar"
+          curl -fLsS --retry 1 --retry-delay 2 --max-time 30 https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar -o "$D/json.jar" || curl -fLsS --retry 2 --max-time 30 https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar -o "$D/json.jar"
+          jar tf "$D/json.jar" | grep -Fx org/json/JSONObject.class
           cat > "$D/src/android/graphics/ImageDecoder.java" <<'EOF'
           package android.graphics;
           public class ImageDecoder {public static class DecodeException extends java.io.IOException{}}
