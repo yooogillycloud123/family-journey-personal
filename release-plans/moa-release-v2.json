@@ -1,30 +1,30 @@
 {
-  "publish": true,
+  "publish": false,
   "artifact": {
-    "run_id": 47067256837,
-    "id": 15700410809,
-    "name": "MOA_R825_R826_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "419638dd47116254dfaea8755a2605bb56ffec1b"
+    "run_id": 47082899467,
+    "id": 15706942047,
+    "name": "MOA_R827_R828_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "34e8544eb25704387083aaf85d39369123dce288"
   },
   "candidate": {
-    "version": 825,
-    "file": "MOA_R825_ORIGINAL_SIGNED_BETA.apk",
-    "bytes": 11184605,
-    "sha256": "13d82bddcf7a6d9f726eb331548aab8985bf416ccbb66933023ffbfc9cf3cf21"
+    "version": 827,
+    "file": "MOA_R827_CHATGPT_FREE_SEMI_BETA.apk",
+    "bytes": 11205085,
+    "sha256": "4859e31ce376ad688e9c9d27f91478d5264f986a533c381b2eb169792e564884"
   },
   "recovery": {
-    "version": 826,
-    "file": "MOA_R826_ORIGINAL_SIGNED_EXACT_R791_RECOVERY.apk",
+    "version": 828,
+    "file": "MOA_R828_EXACT_R791_RECOVERY.apk",
     "bytes": 11065821,
-    "sha256": "ee5f16ffdf57f07ec34e55c11b1604f2c08d896b6b93e17f4594a890a28ffe1b"
+    "sha256": "c9e0627692d4ff6a8d2d6c447daa6ba585ceb2560958dc313efc5fccdc3f3345"
   },
   "previous": {
-    "version": 823,
-    "sha256": "90d1806cd0fca0a699b31f64d12559014be0c91b2dc47ff0a0e009dce2c8aac4"
+    "version": 825,
+    "sha256": "13d82bddcf7a6d9f726eb331548aab8985bf416ccbb66933023ffbfc9cf3cf21"
   },
   "recovery_base": {
     "version": 791,
     "sha256": "d0c13a6e5fe73e9a0e520858a99430981c71494f8e238beb907a53af38d1815a"
   },
-  "notes": "R825 통합 검증용 베타: 기존 Sol/R823 성공 경로 보존, 영상 null 프레임 복구 및 단계 진단, Claude 무인 3/5·Claude/ChatGPT 반자동 프로토콜 통합시험 PASS(모의 저장·AI). 서버 0.4.8. 실기기 영상/다중 저장/무료 계정은 미검증, ChatGPT 무인 자동 및 무료 대체 경로 미확립. R826 원본 골든 복구 별도 보관."
+  "notes": "R827 ChatGPT 무료 반자동 베타: 1~3개 미학습 사진/영상 샘플 프레임 공유, 문구 복사 및 ChatGPT 열기, 사용자 전송·JSON 가져오기, 기존 7과목 검증과 저장. 원본 서명/빌드 및 실제 브라우저 IndexedDB 16개 검증 성공(모의 미디어·AI). 무료 계정 및 Android 공유 실기기 미검증. Sol 기존 기능 보존, 무인 자동 미확립. R828 원본 R791 복구 별도."
 }
