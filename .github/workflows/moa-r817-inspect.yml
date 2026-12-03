@@ -36,5 +36,29 @@ jobs:
             if ('addJavascriptInterface' in m or 'MoaStudyJob785;->configure(' in m or 'MoaInline755;->' in m and ('WebView;' in m and ('attach' in m or 'init' in m))) and ('MoaStudyJob785' not in f.name):
              print('BRIDGE',f.relative_to(r/'smali'),m[:14000])
           PY
+          python3 - "$D" <<'PY'
+          import sys,zipfile,pathlib
+          p=pathlib.Path(sys.argv[1])
+          with zipfile.ZipFile(p/'base.apk') as z:
+           for n in z.namelist():
+            if not n.endswith('.dex'):continue
+            b=z.read(n)
+            if b'MoaPeerControl' in b or b'Lcom/juhyeon/familyjournea/ai/MoaInline755;' in b:
+             print('DEX_HIT',n);(p/n).write_bytes(b)
+          PY
+          for f in "$D"/classes*.dex; do
+            n=$(basename "$f" .dex)
+            if [ "$n" = classes27 ]; then continue; fi
+            java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$f" -o "$D/$n" --api 29
+          done
+          python3 - "$D" <<'PY'
+          import sys,pathlib,re
+          r=pathlib.Path(sys.argv[1])
+          for f in r.rglob('*.smali'):
+           s=f.read_text()
+           for m in re.findall(r'(?ms)^\.method .*?^\.end method',s):
+            if (f.name=='MoaInline755.smali' and any(x in m.splitlines()[0] for x in (' trusted(', ' activity(', ' dispatch('))) or ('MoaPeerControl' in m and '->evaluateJavascript(' in m and f.name!='MoaInline755.smali'):
+             print('NATIVE_POLL_METHOD',f.relative_to(r),m[:17000])
+          PY
           unzip -p "$D/base.apk" assets/web/moa-r711-mailbox.js | sha256sum
           unzip -p "$D/base.apk" assets/web/moa-r755-inline-ai.js | sha256sum
