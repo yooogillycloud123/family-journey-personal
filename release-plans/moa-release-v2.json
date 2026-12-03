@@ -1,16 +1,16 @@
 {
   "publish": false,
   "artifact": {
-    "run_id": 47131989339,
-    "id": 15737485823,
+    "run_id": 47132592598,
+    "id": 15738185673,
     "name": "MOA_R833_R834_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "a6669391e0eb365ed3f3ce9ab1cb95e7e739c539"
+    "head_sha": "8e559662754b29eaa5875132d7c5d8391ab3b687"
   },
   "candidate": {
     "version": 833,
     "file": "MOA_R833_LIFE_ENGLISH_BETA.apk",
-    "bytes": 11246045,
-    "sha256": "a57ebd9f69cff74cd6ac167acbcfc2369169b54f26698943e7280bb634b482ec"
+    "bytes": 11250141,
+    "sha256": "dac5283e296718625469cf38b67da1aab37cda81d65990be6b860d964a4a1479"
   },
   "recovery": {
     "version": 834,
@@ -26,5 +26,5 @@
     "version": 827,
     "sha256": "4859e31ce376ad688e9c9d27f91478d5264f986a533c381b2eb169792e564884"
   },
-  "notes": "R833 Life English 베타: 전체 등록 학습카드 읽기 전용 개념 연결·관련 문장·검색, 자기평가 기반 복습 우선순위, 개인 표현 검색 정규화, 사용자 확인 촬영 정보, YouGlish 전체 브라우저/내부 선택. 자유 AI 번역·실시간 AI 회화·원본 EXIF 자동 확인·광고 가림 실기기 해결 미완료. R834 exact R827 복구 별도."
+  "notes": "R833 Life English 베타: 전체 등록 저장 학습카드 개념 연결, 기존 Sol 표현 검색, 자기평가 기반 적응형 복습, 원본 EXIF·MediaStore·동영상 날짜 및 영어 날짜 읽기, 외부/내부 YouGlish 화면 선택. 자유 AI 번역·실시간 AI 회화 및 실기기 확인은 미완료. 기존 카드 및 골든 보존, R834 복구 별도."
 }
