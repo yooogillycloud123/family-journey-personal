@@ -1,30 +1,30 @@
 {
   "publish": false,
   "artifact": {
-    "run_id": 47126658352,
-    "id": 15732970996,
-    "name": "MOA_R831_R832_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "b4f103d9eac7db152a54a234633fa0e04ae91def"
+    "run_id": 47131989339,
+    "id": 15737485823,
+    "name": "MOA_R833_R834_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "a6669391e0eb365ed3f3ce9ab1cb95e7e739c539"
   },
   "candidate": {
-    "version": 831,
-    "file": "MOA_R831_LIFE_ENGLISH_BETA.apk",
-    "bytes": 11241949,
-    "sha256": "f98b273754eec32df6f89c6eab8b5eb1fb975ab8bfe79b3a50267f2a4f76872b"
+    "version": 833,
+    "file": "MOA_R833_LIFE_ENGLISH_BETA.apk",
+    "bytes": 11246045,
+    "sha256": "a57ebd9f69cff74cd6ac167acbcfc2369169b54f26698943e7280bb634b482ec"
   },
   "recovery": {
-    "version": 832,
-    "file": "MOA_R832_EXACT_R827_RECOVERY.apk",
+    "version": 834,
+    "file": "MOA_R834_EXACT_R827_RECOVERY.apk",
     "bytes": 11205085,
-    "sha256": "969d39a587d5b9cca65d929a3c82f565481977d40d3fa9342c4ed107636b7493"
+    "sha256": "45ced4d37f72fa1d98f2e5c795cd459586f5434805bf50d88c37cf4a01e53ab5"
   },
   "previous": {
-    "version": 829,
-    "sha256": "005e428b9ab91259cc356d5bc95b45e4972a7d697a66d52e7906d2b12b5edb92"
+    "version": 831,
+    "sha256": "f98b273754eec32df6f89c6eab8b5eb1fb975ab8bfe79b3a50267f2a4f76872b"
   },
   "recovery_base": {
     "version": 827,
     "sha256": "4859e31ce376ad688e9c9d27f91478d5264f986a533c381b2eb169792e564884"
   },
-  "notes": "R831 Life English 베타: Sol 회화 생성 지침 강화, 독립 생활 영어 367개·패턴 86개, 복습·즉석 말하기·개념 지도·전치사 그림·개인 표현장·메타데이터 출처. 기존 카드 보존. AI 자유 번역·적응형 회화 및 실기기 검증은 미완료. YouGlish 외부 브라우저 선택 경로, 광고 제거 아님. R832 정확한 R827 복구 별도."
+  "notes": "R833 Life English 베타: 전체 등록 학습카드 읽기 전용 개념 연결·관련 문장·검색, 자기평가 기반 복습 우선순위, 개인 표현 검색 정규화, 사용자 확인 촬영 정보, YouGlish 전체 브라우저/내부 선택. 자유 AI 번역·실시간 AI 회화·원본 EXIF 자동 확인·광고 가림 실기기 해결 미완료. R834 exact R827 복구 별도."
 }
