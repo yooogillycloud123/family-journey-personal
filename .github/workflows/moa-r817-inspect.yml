@@ -1,0 +1,40 @@
+name: R817 actual R815 native bridge inspection
+on:
+  push:
+    branches: [lab/moa-r817-consent-control-20261203]
+    paths: ['.github/workflows/moa-r817-inspect.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Disassemble exact installed candidate and inspect native foreground bridge
+        shell: bash
+        run: |
+          set -euo pipefail
+          D=$(mktemp -d)
+          curl -fLsS --max-time 45 https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/1e83dbb8fe81a0dd3b2f52411d9006f790dc27af/android/releases/moa-r815.apk -o "$D/base.apk"
+          echo '74c5972c972c0e6cf4b964c3ff4d3ec5676f0bb63b14a6988d87db8edfda90ce  '"$D/base.apk" | sha256sum -c -
+          unzip -p "$D/base.apk" classes27.dex > "$D/base.dex"
+          cat > "$D/pom.xml" <<'EOF'
+          <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>lab</groupId><artifactId>inspect</artifactId><version>1</version><dependencies><dependency><groupId>org.smali</groupId><artifactId>baksmali</artifactId><version>2.5.2</version></dependency></dependencies></project>
+          EOF
+          mvn -q -B -f "$D/pom.xml" dependency:copy-dependencies -DoutputDirectory="$D/lib"
+          java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/base.dex" -o "$D/smali" --api 29
+          python3 - "$D" <<'PY'
+          import sys,pathlib,re
+          r=pathlib.Path(sys.argv[1])
+          for f in (r/'smali').rglob('*.smali'):
+           s=f.read_text()
+           if f.name=='MoaInline755.smali':
+            print('INLINE METHODS')
+            print('\n'.join(l for l in s.splitlines() if l.startswith(('.field ','.method '))))
+           for m in re.findall(r'(?ms)^\.method .*?^\.end method',s):
+            if ('addJavascriptInterface' in m or 'MoaStudyJob785;->configure(' in m or 'MoaInline755;->' in m and ('WebView;' in m and ('attach' in m or 'init' in m))) and ('MoaStudyJob785' not in f.name):
+             print('BRIDGE',f.relative_to(r/'smali'),m[:14000])
+          PY
+          unzip -p "$D/base.apk" assets/web/moa-r711-mailbox.js | sha256sum
+          unzip -p "$D/base.apk" assets/web/moa-r755-inline-ai.js | sha256sum
