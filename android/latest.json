@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 829,
-  "bytes": 11209181,
-  "sha256": "005e428b9ab91259cc356d5bc95b45e4972a7d697a66d52e7906d2b12b5edb92",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r829.apk",
+  "versionCode": 831,
+  "bytes": 11241949,
+  "sha256": "f98b273754eec32df6f89c6eab8b5eb1fb975ab8bfe79b3a50267f2a4f76872b",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r831.apk",
   "published": true,
-  "notes": "R829 ChatGPT 반자동 개선 베타: 1·2·3·5·10건 및 미처리 전체 대기열, 최대 10건/30프레임 분할, Android 시스템 파일 선택·클립보드 직접 가져오기. 원본 서명/실제 브라우저 저장 시험 성공(모의 AI/네이티브). 실기기 신규 기능 미검증. ChatGPT 전송/결과 다운로드는 사용자 직접 실행. R827 골든 보존, R830 정확 복구 별도."
+  "notes": "R831 Life English 베타: Sol 회화 생성 지침 강화, 독립 생활 영어 367개·패턴 86개, 복습·즉석 말하기·개념 지도·전치사 그림·개인 표현장·메타데이터 출처. 기존 카드 보존. AI 자유 번역·적응형 회화 및 실기기 검증은 미완료. YouGlish 외부 브라우저 선택 경로, 광고 제거 아님. R832 정확한 R827 복구 별도."
 }
