@@ -1,30 +1,30 @@
 {
   "publish": true,
   "artifact": {
-    "run_id": 47049102645,
-    "id": 15690739508,
-    "name": "MOA_R821_R822_EXACT_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "17b19e6a10d9aa2a3312008fed1101aee94f0540"
+    "run_id": 47052679814,
+    "id": 15693910311,
+    "name": "MOA_R823_R824_EXACT_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "8a8635c38e2feb71a1d8a174ddadaeaed9d3fd6f"
   },
   "candidate": {
-    "version": 821,
-    "file": "r821.apk",
-    "bytes": 11164125,
-    "sha256": "c2e9e8b86468d23f40dd5c5c41017df5b34885021a635109ea600fa97b85098d"
+    "version": 823,
+    "file": "r823.apk",
+    "bytes": 11168221,
+    "sha256": "90d1806cd0fca0a699b31f64d12559014be0c91b2dc47ff0a0e009dce2c8aac4"
   },
   "recovery": {
-    "version": 822,
-    "file": "r822.apk",
+    "version": 824,
+    "file": "r824.apk",
     "bytes": 11065821,
-    "sha256": "4a48787e83db3141e150571857ef50ddd13115e9bc885bc7c8d014638ae692f7"
+    "sha256": "7cbc903c53eae73a6a7337d6e4114da309793823996d532da2f096bc0261fac4"
   },
   "previous": {
-    "version": 819,
-    "sha256": "e715c13cd301d18391708e36d5e46341f85aad89c4d4e167dc31814464ae646f"
+    "version": 821,
+    "sha256": "c2e9e8b86468d23f40dd5c5c41017df5b34885021a635109ea600fa97b85098d"
   },
   "recovery_base": {
     "version": 791,
     "sha256": "d0c13a6e5fe73e9a0e520858a99430981c71494f8e238beb907a53af38d1815a"
   },
-  "notes": "R821 검증용 베타: R819 실제 Claude 자동 호출 및 claim 성공 후 submit CONSENT_REQUIRED 대응. 같은 승인 세대의 재hello 유지, 백그라운드 worker 안정화, 실제 철회 유지, 단계별 RPC 및 동의 실패 진단. JVM 34개·JS 10개 통과; 실제 submit/commit 및 백그라운드 저장 미검증. R822 복구본 별도 보관."
+  "notes": "R823 검증용 베타: 첫 실제 Claude 저장 성공 R821 보존. 읽을 수 없는 등록 자료만 이번 실행에서 건너뛰기, 삭제된 자료 제외, 건너뛴 항목 및 최근 저장 ID 진단, 실제 commit 성공 후 이전 오류 제거. 회귀 시험 통과; 실기기 재검증 필요. R824 복구본 별도 보관."
 }
