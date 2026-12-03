@@ -1,5 +1,5 @@
 // Ordinary ChatGPT Free manual share/return. No server or model API.
-// __FREE_CONTRACT_827__ is replaced at build with original R791 contract.
+// Original R791 contract is injected at build.
 const freeContract827=__FREE_CONTRACT_827__;
 const freeKey827='moa.study.free827.pending.v1';
 const freeFormat827='MOA_FREE_BATCH_R791_V1';
