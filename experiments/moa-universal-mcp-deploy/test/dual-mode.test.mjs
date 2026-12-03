@@ -202,3 +202,56 @@ test('Worker: capabilities expose separated modes and only the caller provider\'
   assert.equal(g.executionModes, 'separated'); assert.equal(g.semiWindow.committed, 1); assert.equal(c.semiWindow, null);
   for (const x of [g, c]) { assert.equal(x.accountPlan, 'unknown'); assert.equal(x.accountPlanVerified, false); assert.ok(!JSON.stringify(x).includes('sk-ant')); }
 });
+
+
+test('R825 wire: capability ACK only for semi1; explicit ChatGPT ON/OFF ACKs; legacy unchanged', async () => {
+  const old = relay(env()); await hello(old, ['autorun1']);
+  assert.deepEqual(lastOf(old,'helloAccepted'), {type:'helloAccepted',protocol:1});
+  await old.msg({type:'autorunConsent',epoch:'e1',provider:'chatgpt',enabled:true});
+  assert.equal(lastOf(old,'autorunStatus').code,'AUTORUN_CONSENT_OFF');
+  const h = relay(env()); await hello(h,['autorun1','semi1']);
+  assert.deepEqual(lastOf(h,'helloAccepted').features,['semi1']);
+  await h.msg({type:'autorunConsent',epoch:'e1',provider:'chatgpt',enabled:true});
+  assert.equal(lastOf(h,'autorunStatus').code,'AUTORUN_CONSENT_SAVED');
+  await h.msg({type:'autorunConsent',epoch:'e1',provider:'chatgpt',enabled:false});
+  assert.equal(lastOf(h,'autorunStatus').code,'AUTORUN_CONSENT_OFF');
+  assert.equal(h.fires.length,0);
+});
+
+test('R825 wire: reserved runId delivered BEFORE the first external fire, old clients unchanged',async()=>{
+  for(const strict of [false,true]){
+    const h=relay(env('3')); await hello(h,strict?['autorun1','semi1']:['autorun1']);
+    await h.msg({type:'autorunConsent',epoch:'e1',provider:'claude',enabled:true});
+    const orig=h.r.fetchImpl; let reached=0;
+    h.r.fetchImpl=async(u,i)=>{
+      const payload=JSON.parse(JSON.parse(i.body).text);
+      const firing=h.sent.find(m=>m.type==='autorunStatus'&&m.code==='AUTORUN_FIRING');
+      if(strict)assert.equal(firing?.runId,payload.runId);else assert.equal(firing,undefined);
+      reached++;return orig(u,i);
+    };
+    await h.msg({type:'learningPending',provider:'claude',epoch:'e1',pending:3});
+    assert.equal(reached,1);assert.equal(lastOf(h,'autorunStatus').code,'AUTORUN_FIRED');
+    assert.equal(h.fires.length,1);
+  }
+});
+
+test('R825 wire: socket close/revoke releases exact window; stale close never releases replacement',async()=>{
+  const h=relay(env());await hello(h,['autorun1','semi1']);
+  await h.msg({type:'autorunConsent',epoch:'e1',provider:'chatgpt',enabled:true});
+  const first=uid(81),second=uid(82);
+  await h.msg({type:'semiWindowOpen',provider:'chatgpt',epoch:'e1',windowId:first,limit:3});
+  await h.r.webSocketClose(h.ws);
+  assert.equal(h.store.get('semi').closeReason,'socket_closed');
+  const ws2={send:m=>h.sent.push(JSON.parse(m)),close(){},deserializeAttachment:()=>({fingerprint:'0'.repeat(64)})};
+  assert.equal(h.r.core.attach(ws2),true);
+  const msg=m=>h.r.webSocketMessage(ws2,JSON.stringify({protocol:1,...m}));
+  await msg({type:'hello',localAdapterReady:true,consent:true,features:['autorun1','semi1']});
+  await msg({type:'autorunConsent',epoch:'e2',provider:'chatgpt',enabled:true});
+  await msg({type:'semiWindowOpen',provider:'chatgpt',epoch:'e2',windowId:second,limit:3});
+  await h.r.webSocketClose(h.ws);
+  assert.equal(h.store.get('semi').windowId,second);
+  assert.equal(h.store.get('semi').closed,false);
+  await msg({type:'revoke'});
+  assert.equal(h.store.get('semi').closeReason,'consent_changed');
+  assert.equal(h.fires.length,0);
+});
