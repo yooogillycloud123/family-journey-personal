@@ -19,3 +19,15 @@ assert.equal(parseBlocks('## 요약\n- 내용')[1].kind,'bullet');
 assert.equal(parseBlocks('| A | B |\n| --- | --- |\n| 1 | 2 |')[0].rows.length,2);
 assert.equal(parseBlocks('<script>test</script>')[0].text,'<script>test</script>');
 console.log('6 additional R002 assertions passed');
+
+const {studyCards,restoreNotes,comparisonPrompt}=ctx.module.exports;
+assert.equal(studyCards('Q: 무엇?\nA: 답')[0].a,'답');
+assert.equal(studyCards('A: 답').length,0);
+const note={url:'https://www.youtube.com/watch?v=abcdefghijk',result:'내용',source:'',date:1};
+const backup=JSON.stringify({format:'moa-video-notes-v1',notes:[note]});
+assert.equal(restoreNotes(backup,[]).length,1);
+assert.equal(restoreNotes(backup,[note]).length,1);
+assert.throws(()=>restoreNotes('{"format":"bad"}',[]));
+assert.throws(()=>comparisonPrompt([note]));
+assert(comparisonPrompt([note,{...note,result:'다른 내용'}]).includes('자료 2'));
+console.log('7 additional R003 assertions passed; no live AI call');

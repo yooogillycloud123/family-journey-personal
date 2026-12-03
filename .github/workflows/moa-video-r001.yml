@@ -1,7 +1,7 @@
-name: MOA Video MAX R002 Android
+name: MOA Video MAX R003 Android
 on:
   push:
-    branches: [feature/moa-video-max-r001]
+    branches: [feature/moa-video-max-r003]
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,6 +25,6 @@ jobs:
       - run: sha256sum app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: MOA-Video-MAX-R002-debug
+          name: MOA-Video-MAX-R003-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
