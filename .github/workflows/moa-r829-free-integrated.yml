@@ -1,0 +1,118 @@
+name: MOA R829 all pending file import candidate
+on:
+  push:
+    branches: [lab/moa-r829-free-file-batch-20261203]
+    paths: [.github/workflows/moa-r829-free-integrated.yml, 'experiments/moa-r829-free-file-batch/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R827_R828_ORIGINAL_SIGNED_VERIFIED
+          run-id: 47082899467
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - name: Exact APK patch and original payload protection
+        shell: bash
+        run: |
+          set -euo pipefail
+          E=experiments/moa-r829-free-file-batch
+          A=/tmp/base/MOA_R827_CHATGPT_FREE_SEMI_BETA.apk
+          echo "4859e31ce376ad688e9c9d27f91478d5264f986a533c381b2eb169792e564884  $A" | sha256sum -c -
+          D=/tmp/free827; mkdir -p "$D"/{out,stubs,classes,helperdex,stubclasses}
+          unzip -p "$A" assets/web/moa-r755-inline-ai.js >"$D/ai.js"
+          unzip -p "$A" assets/web/moa-r711-mailbox.js >"$D/mail.js"
+          python3 "$E/patch829.py" ui "$D/ai.js" "$D/mail.js"
+          node --check "$D/ai.js"
+          node --check "$D/mail.js"
+          cat >"$D/stubs/MoaInline755.java" <<'EOF'
+          package com.juhyeon.familyjournea.ai;
+          class MoaInline755 { static boolean trusted(android.webkit.WebView w){throw new AssertionError();} }
+          EOF
+          cat >"$D/stubs/MoaRelayMedia.java" <<'EOF'
+          package com.juhyeon.familyjournea.ai;
+          public final class MoaRelayMedia {
+            public interface LocalGrant {boolean allows(String day,String media);}
+            public MoaRelayMedia(android.content.ContentResolver r,LocalGrant g){throw new AssertionError();}
+            public org.json.JSONObject read(String d,String m,boolean h)throws Exception{throw new AssertionError();}
+          }
+          EOF
+          BT="$ANDROID_HOME/build-tools/35.0.0"; JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          javac --release 17 -cp "$JAR" -d "$D/stubclasses" "$D"/stubs/*.java
+          javac --release 17 -cp "$JAR:$D/stubclasses" -d "$D/classes" "$E/MoaFree827.java" "$E/MoaFree829Import.java"
+          jar cf "$D/helper.jar" -C "$D/classes" .
+          "$BT/d8" --min-api 29 --lib "$JAR" --classpath "$D/stubclasses" --output "$D/helperdex" "$D/helper.jar"
+          unzip -p "$A" classes27.dex >"$D/base.dex"
+          cat > "$D/pom.xml" <<'EOF'
+          <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>lab</groupId><artifactId>free827</artifactId><version>1</version><dependencies><dependency><groupId>org.smali</groupId><artifactId>baksmali</artifactId><version>2.5.2</version></dependency><dependency><groupId>org.smali</groupId><artifactId>smali</artifactId><version>2.5.2</version></dependency></dependencies></project>
+          EOF
+          mkdir -p "$D/lib"
+          # Avoid Maven resolver stalls on throttled shared runners. Fixed exact Maven Central coordinates.
+          cat > "$D/deps.txt" <<'EOF'
+          org/smali/baksmali/2.5.2/baksmali-2.5.2.jar
+          org/smali/smali/2.5.2/smali-2.5.2.jar
+          org/smali/dexlib2/2.5.2/dexlib2-2.5.2.jar
+          org/smali/util/2.5.2/util-2.5.2.jar
+          com/beust/jcommander/1.64/jcommander-1.64.jar
+          org/antlr/antlr/3.5.2/antlr-3.5.2.jar
+          org/antlr/antlr-runtime/3.5.2/antlr-runtime-3.5.2.jar
+          org/antlr/stringtemplate/3.2.1/stringtemplate-3.2.1.jar
+          antlr/antlr/2.7.7/antlr-2.7.7.jar
+          com/google/guava/guava/27.1-android/guava-27.1-android.jar
+          com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar
+          com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar
+          EOF
+          export D
+          fetchdep(){
+            local p="$1" n="${1##*/}"
+            if [ -s "$HOME/.m2/repository/$p" ]; then cp "$HOME/.m2/repository/$p" "$D/lib/$n"; return; fi
+            for host in https://repo.maven.apache.org/maven2 https://repo1.maven.org/maven2; do
+              if curl -fsSL --connect-timeout 5 --max-time 20 "$host/$p" -o "$D/lib/$n" &&
+                 curl -fsSL --connect-timeout 5 --max-time 10 "$host/$p.sha1" -o "$D/lib/$n.sha1" &&
+                 printf '%s  %s\n' "$(head -c40 "$D/lib/$n.sha1")" "$D/lib/$n" | sha1sum -c -; then return; fi
+            done
+            return 1
+          }
+          export -f fetchdep
+          xargs -P 8 -n 1 bash -c 'fetchdep "$1"' _ < "$D/deps.txt"
+          java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/base.dex" -o "$D/original"
+          javac -cp "$D/lib/*" -d "$D" experiments/moa-r817-consent/MergeDex.java
+          java -cp "$D:$D/lib/*" MergeDex "$D/base.dex" "$D/helperdex/classes.dex" "$D/final.dex"
+          java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/final.dex" -o "$D/final"
+          python3 - "$D" <<'PY'
+          import pathlib,sys,re
+          d=pathlib.Path(sys.argv[1])
+          before={str(p.relative_to(d/'original')):p for p in (d/'original').rglob('*.smali')}
+          after={str(p.relative_to(d/'final')):p for p in (d/'final').rglob('*.smali')}
+          assert before.keys()<=after.keys()
+          for p in before:
+              if '/MoaFree827' in p:continue
+              assert before[p].read_bytes()==after[p].read_bytes(),p
+          assert all('/MoaFree827' in p or '/MoaFree829Import' in p for p in after.keys()-before.keys())
+          print('UNCHANGED_NON_FREE_DEX_CLASSES_PASS',len([p for p in before if '/MoaFree827' not in p]))
+          PY
+          python3 "$E/patch829.py" apk "$A" "$D/out/MOA_R829_FREE_UNSIGNED_NOT_INSTALLABLE.apk" "$D/ai.js" "$D/mail.js" "$D/final.dex"
+          python3 "$E/patch829.py" recovery "$A" "$D/out/MOA_R830_EXACT_R827_RECOVERY_UNSIGNED_NOT_INSTALLABLE.apk"
+          "$BT/aapt2" dump xmltree "$D/out/MOA_R829_FREE_UNSIGNED_NOT_INSTALLABLE.apk" --file AndroidManifest.xml >"$D/out/manifest-827.txt"
+          grep -A4 -B1 'MoaFree827' "$D/out/manifest-827.txt"
+          grep -F 'grantUriPermissions(0x0101001b)=true' "$D/out/manifest-827.txt"
+          "$BT/aapt2" dump badging "$D/out/MOA_R829_FREE_UNSIGNED_NOT_INSTALLABLE.apk" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='829'"
+          "$BT/aapt2" dump badging "$D/out/MOA_R830_EXACT_R827_RECOVERY_UNSIGNED_NOT_INSTALLABLE.apk" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='830'"
+          grep -A3 'MoaFree829Import' "$D/out/manifest-827.txt"
+          sha256sum "$D/out/"*.apk
+          python -m pip install playwright --timeout 15 --retries 1
+          CHROME_BIN="$(which google-chrome || which chromium)" python "$E/qa_all829.py" "$D/out/MOA_R829_FREE_UNSIGNED_NOT_INSTALLABLE.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R829_R830_UNSIGNED_CANDIDATES
+          path: /tmp/free827/out
+          if-no-files-found: error
