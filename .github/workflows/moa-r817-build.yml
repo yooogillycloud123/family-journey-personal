@@ -1,0 +1,90 @@
+name: R817 isolated Claude consent control build
+on:
+  push:
+    branches: [lab/moa-r817-consent-control-20261203]
+    paths: ['experiments/moa-r817-consent/**', '.github/workflows/moa-r817-build.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify original R815 and compile exact control bridge
+        shell: bash
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/r817"
+          mkdir -p "$D"/{src,classes,newdex,inline,host,patchdex}
+          E=experiments/moa-r817-consent
+          curl -fLsS --retry 2 --max-time 45 https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/1e83dbb8fe81a0dd3b2f52411d9006f790dc27af/android/releases/moa-r815.apk -o "$D/base.apk"
+          echo '74c5972c972c0e6cf4b964c3ff4d3ec5676f0bb63b14a6988d87db8edfda90ce  '"$D/base.apk" | sha256sum -c -
+          unzip -p "$D/base.apk" assets/web/moa-r755-inline-ai.js > "$D/merged.js"
+          python3 "$E/patch_js.py" "$D/merged.js"
+          node --check "$D/merged.js"
+          cat > "$D/pom.xml" <<'EOF'
+          <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>lab</groupId><artifactId>r817</artifactId><version>1</version><dependencies><dependency><groupId>org.smali</groupId><artifactId>baksmali</artifactId><version>2.5.2</version></dependency><dependency><groupId>org.smali</groupId><artifactId>smali</artifactId><version>2.5.2</version></dependency></dependencies></project>
+          EOF
+          mvn -q -B -f "$D/pom.xml" dependency:copy-dependencies -DoutputDirectory="$D/lib"
+          javac -cp "$D/lib/*" -d "$D" "$E/FindPoll.java" "$E/MergeDex.java"
+          java -cp "$D:$D/lib/*" FindPoll "$D/base.apk" | tee "$D/poll.tsv"
+          test "$(wc -l < "$D/poll.tsv")" = 1
+          IFS=$'\t' read -r dex type method < "$D/poll.tsv"
+          echo "NATIVE_POLL=$dex $type $method"
+          unzip -p "$D/base.apk" classes27.dex > "$D/classes27.dex"
+          if [ "$dex" != classes27.dex ]; then unzip -p "$D/base.apk" "$dex" > "$D/$dex"; fi
+          java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/classes27.dex" --classes 'Lcom/juhyeon/familyjournea/ai/MoaInline755;' -o "$D/inline" --api 29
+          P="$D/inline/com/juhyeon/familyjournea/ai/MoaInline755.smali"
+          grep -F '.method private static trusted(Landroid/webkit/WebView;)Z' "$P"
+          sed -i 's/^\.method private static trusted(/.method static trusted(/' "$P"
+          java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/$dex" --classes "$type" -o "$D/host" --api 29
+          hostfile="$D/host/${type:1:-1}.smali"
+          python3 "$E/patch_smali.py" "$hostfile" "$method"
+          Q="$D/src/com/juhyeon/familyjournea/ai"; mkdir -p "$Q"
+          cp "$E/MoaConsentControl817.java" "$Q/"
+          cp experiments/moa-r811-common-engine/source/MoaAutorunScope815.java "$Q/"
+          cat > "$Q/MoaInline755.java" <<'EOF'
+          package com.juhyeon.familyjournea.ai;
+          import android.webkit.WebView;
+          class MoaInline755 { static boolean trusted(WebView w){return false;} }
+          EOF
+          cat > "$Q/MoaStudyJob785.java" <<'EOF'
+          package com.juhyeon.familyjournea.ai;
+          import android.content.*;import org.json.*;
+          class MoaStudyJob785 {
+            static SharedPreferences pref(Context c){return null;}
+            static void cancelAuto815(Context c){}
+            static void scheduleAuto815(Context c,long d){}
+            static boolean autoApproved815(Context c){return false;}
+            static JSONObject status(Context c)throws JSONException{return null;}
+          }
+          EOF
+          JAR="$ANDROID_HOME/platforms/android-35/android.jar"; BT="$ANDROID_HOME/build-tools/35.0.0"
+          test -f "$JAR"; test -x "$BT/d8"
+          javac --release 17 -cp "$JAR" -d "$D/classes" $(find "$D/src" -name '*.java')
+          mkdir -p "$D/only/com/juhyeon/familyjournea/ai"
+          cp "$D/classes/com/juhyeon/familyjournea/ai"/MoaConsentControl817*.class "$D/only/com/juhyeon/familyjournea/ai/"
+          jar cf "$D/new.jar" -C "$D/only" .
+          jar cf "$D/refs.jar" -C "$D/classes" .
+          "$BT/d8" --min-api 29 --lib "$JAR" --classpath "$D/refs.jar" --output "$D/newdex" "$D/new.jar"
+          java -cp "$D/lib/*" org.jf.smali.Main assemble "$D/inline" -o "$D/inline.dex" --api 29
+          java -cp "$D/lib/*" org.jf.smali.Main assemble "$D/host" -o "$D/host.dex" --api 29
+          java -cp "$D:$D/lib/*" MergeDex "$D/classes27.dex" "$D/inline.dex" "$D/intermediate.dex"
+          java -cp "$D:$D/lib/*" MergeDex "$D/intermediate.dex" "$D/newdex/classes.dex" "$D/patched-classes27.dex"
+          if [ "$dex" = classes27.dex ]; then
+            java -cp "$D:$D/lib/*" MergeDex "$D/patched-classes27.dex" "$D/host.dex" "$D/combined.dex"
+            mv "$D/combined.dex" "$D/patched-classes27.dex"
+          else
+            java -cp "$D:$D/lib/*" MergeDex "$D/$dex" "$D/host.dex" "$D/patched-$dex"
+          fi
+          python3 "$E/pack.py" "$D"
+          "$BT/aapt2" dump badging "$D/MOA_R817_UNSIGNED_NOT_INSTALLABLE.apk" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='817'"
+          echo "MOA817=$D" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: R817_UNSIGNED_BUILD_ONLY_NOT_INSTALLABLE
+          path: |
+            ${{ env.MOA817 }}/MOA_R817_UNSIGNED_NOT_INSTALLABLE.apk
+            ${{ env.MOA817 }}/assembly.json
+            ${{ env.MOA817 }}/poll.tsv
