@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const s=fs.readFileSync(process.argv[2],'utf8'),a=s.indexOf('async function autorunInventory815('),b=s.indexOf('async function relayInventory815(',a);
+assert.ok(a>=0&&b>a);
+const inventory=new Function(s.slice(a,b)+';return autorunInventory815')();
+const key=(id)=>'2026-12-03|'+id;
+const row=(id)=>[key(id),{day:'2026-12-03',id,updated:1,note:''}];
+let rows=new Map(['1','2','3','v4'].map(row));let allow=true;
+let keys=new Set([key('2')]);const deps={readScope:async()=>new Map(rows),readKeys:async()=>new Set(keys),readLegacy:()=>({}),stillAllowed:()=>allow,readJournal823:async()=>({status:'committed',key:key('2'),id:'00000000-0000-4000-8000-000000000001'})};
+let x=await inventory(deps);assert.equal(x.pending,3);assert.equal(x.selected,key('1'));assert.equal(x.lastCommit823.registered,true);assert.equal(x.lastCommit823.cardPresent,true);
+x=await inventory({...deps,exclude823:[key('1')]});assert.equal(x.selected,key('3'));assert.equal(x.pending,3);
+rows.delete(key('2'));rows.delete(key('1'));x=await inventory(deps);assert.equal(x.selected,key('3'));assert.equal(x.pending,2);assert.equal(x.lastCommit823.registered,false);assert.equal(x.lastCommit823.cardPresent,true);
+x=await inventory({...deps,exclude823:[key('3')]});assert.equal(x.selected,key('v4'));
+x=await inventory({...deps,exclude823:[key('3'),key('v4')]});assert.equal(x.selected,null);assert.equal(x.pending,2);
+allow=false;await assert.rejects(()=>inventory(deps),/CONSENT_REQUIRED/);
+console.log('R823_INVENTORY_SKIP_TEST_PASS');
