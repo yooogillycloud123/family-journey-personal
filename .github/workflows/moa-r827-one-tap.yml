@@ -1,0 +1,29 @@
+name: MOA ChatGPT explicit one tap launch
+on:
+  push:
+    branches: [lab/moa-r827-chatgpt-one-tap-20261203]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R825_R826_ORIGINAL_SIGNED_VERIFIED
+          run-id: 47067256837
+          github-token: ${{ github.token }}
+          path: /tmp/moa825
+      - run: |
+          set -euo pipefail
+          E=experiments/moa-r827-one-tap
+          echo "13d82bddcf7a6d9f726eb331548aab8985bf416ccbb66933023ffbfc9cf3cf21  /tmp/moa825/MOA_R825_ORIGINAL_SIGNED_BETA.apk" | sha256sum -c -
+          unzip -p /tmp/moa825/MOA_R825_ORIGINAL_SIGNED_BETA.apk assets/web/moa-r755-inline-ai.js >/tmp/actual-r825.js
+          python3 "$E/patch_one_tap.py" /tmp/actual-r825.js
+          node --check /tmp/actual-r825.js
+          node --test "$E/semi-launch827.test.mjs"
