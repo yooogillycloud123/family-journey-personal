@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 827,
-  "bytes": 11205085,
-  "sha256": "4859e31ce376ad688e9c9d27f91478d5264f986a533c381b2eb169792e564884",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r827.apk",
+  "versionCode": 829,
+  "bytes": 11209181,
+  "sha256": "005e428b9ab91259cc356d5bc95b45e4972a7d697a66d52e7906d2b12b5edb92",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r829.apk",
   "published": true,
-  "notes": "R827 ChatGPT 무료 반자동 베타: 1~3개 미학습 사진/영상 샘플 프레임 공유, 문구 복사 및 ChatGPT 열기, 사용자 전송·JSON 가져오기, 기존 7과목 검증과 저장. 원본 서명/빌드 및 실제 브라우저 IndexedDB 16개 검증 성공(모의 미디어·AI). 무료 계정 및 Android 공유 실기기 미검증. Sol 기존 기능 보존, 무인 자동 미확립. R828 원본 R791 복구 별도."
+  "notes": "R829 ChatGPT 반자동 개선 베타: 1·2·3·5·10건 및 미처리 전체 대기열, 최대 10건/30프레임 분할, Android 시스템 파일 선택·클립보드 직접 가져오기. 원본 서명/실제 브라우저 저장 시험 성공(모의 AI/네이티브). 실기기 신규 기능 미검증. ChatGPT 전송/결과 다운로드는 사용자 직접 실행. R827 골든 보존, R830 정확 복구 별도."
 }
