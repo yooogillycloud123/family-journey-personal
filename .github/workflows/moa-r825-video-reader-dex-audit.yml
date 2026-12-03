@@ -34,6 +34,7 @@ jobs:
                   out=root/'report'/f'{dex.stem}-reader-{count}.txt'
                   out.write_text(block)
                   print(f'FOUND {out.name}')
+                  if re.search(r"Class descriptor\s*:\s*'[^']*MoaRelayMedia;'",block): print('MEDIA_READER_FULL_BEGIN\n'+block+'\nMEDIA_READER_FULL_END')
                   for line in block.splitlines():
                       if re.search(r'Class descriptor|name\s*:|MediaMetadataRetriever|MediaExtractor|MediaCodec|ContentResolver|openInputStream|openFileDescriptor|BitmapFactory|compress|IMAGE_UNAVAILABLE|getFrameAtTime|setDataSource|createVideoThumbnail|loadThumbnail|FileNotFoundException|SecurityException',line): print(line)
           if not count: raise SystemExit('Reader class definition missing')
