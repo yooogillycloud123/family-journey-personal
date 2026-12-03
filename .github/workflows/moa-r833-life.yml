@@ -71,7 +71,7 @@ jobs:
           fetchdep(){
             local p="$1" n="${1##*/}"
             if [ -s "$HOME/.m2/repository/$p" ]; then cp "$HOME/.m2/repository/$p" "$D/lib/$n"; return; fi
-            for host in https://repo.maven.apache.org/maven2 https://repo1.maven.org/maven2; do
+            for host in https://maven-central.storage-download.googleapis.com/maven2 https://repo.maven.apache.org/maven2 https://repo1.maven.org/maven2; do
               if curl -fsSL --connect-timeout 5 --max-time 20 "$host/$p" -o "$D/lib/$n" &&
                  curl -fsSL --connect-timeout 5 --max-time 10 "$host/$p.sha1" -o "$D/lib/$n.sha1" &&
                  printf '%s  %s\n' "$(head -c40 "$D/lib/$n.sha1")" "$D/lib/$n" | sha1sum -c -; then return; fi
@@ -79,7 +79,7 @@ jobs:
             return 1
           }
           export -f fetchdep
-          xargs -P 8 -n 1 bash -c 'fetchdep "$1"' _ < "$D/deps.txt"
+          xargs -P 2 -n 1 bash -c 'fetchdep "$1"' _ < "$D/deps.txt"
           java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/base.dex" -o "$D/original"
           javac -cp "$D/lib/*" -d "$D" experiments/moa-r817-consent/MergeDex.java
           java -cp "$D:$D/lib/*" MergeDex "$D/base.dex" "$D/helperdex/classes.dex" "$D/final.dex"

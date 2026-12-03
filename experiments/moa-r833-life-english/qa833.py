@@ -6,7 +6,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
  assert 'free827LifeMeta' in mail and 'free827LifeMeta' in js
 anchor='window.MoaInline755={freeResult827,'
 assert js.count(anchor)==1
-js=js[:js.index(anchor)]+'''window.__qa833={find:lifeFind833,pairs:lifePairs833,corpus:lifeCorpus833,mark:lifeMark833,progress:lifeProgress833,setup(db){studyDB771=db;storageReady771=true}};})();'''
+js=js[:js.index(anchor)]+'''window.__qa833={find:lifeFind833,pairs:lifePairs833,corpus:lifeCorpus833,mark:lifeMark833,progress:lifeProgress833,exif:lifeExifEnglish833,setup(db){studyDB771=db;storageReady771=true}};})();'''
 async def main():
  async with async_playwright() as p:
   b=await p.chromium.launch(executable_path=os.environ.get('CHROME_BIN','/usr/bin/google-chrome'),args=['--no-sandbox','--disable-dev-shm-usage'])
@@ -19,7 +19,7 @@ async def main():
    const q=window.__qa833,db=await new Promise((yes,no)=>{const r=indexedDB.open('qa833',1);r.onupgradeneeded=()=>r.result.createObjectStore('cards');r.onsuccess=()=>yes(r.result);r.onerror=no});
    const card={summary:'사진',en:'I take a book.',ko:'책을 가져가요.',story:'I go home.',storyKo:'집에 가요.',words:[{en:'get',ko:'얻다',example:'I get water.',exampleKo:'물을 가져와요.'}],quiz:[{question:'What?',choices:['A','B','C'],answer:0}],dialogue:[{question:'Where do you go?',questionKo:'어디 가요?',answer:'I go home.',answerKo:'집에 가요.',pattern:'go',alternatives:[{en:'I go to school.',ko:'학교에 가요.'}]}]};
    await new Promise((yes,no)=>{const t=db.transaction('cards','readwrite');for(const id of ['2026-12-01|1','2026-12-01|3','2026-12-02|4'])t.objectStore('cards').put(card,id);t.oncomplete=yes;t.onerror=no});q.setup(db);
-   const c=await q.corpus();if(c.registered!==2||c.learned!==1||c.rows.some(x=>x.key!=='2026-12-01|1'))throw Error('SCOPE');
+   if(q.exif('2026:12:01 14:05:06')!=='Tuesday, December first, twenty twenty-six at 2:05 PM'||q.exif('2026:02:31 14:05:06')!==null||q.exif('2026:12:01 25:05:06')!==null)throw Error('EXIF_DATE');const c=await q.corpus();if(c.registered!==2||c.learned!==1||c.rows.some(x=>x.key!=='2026-12-01|1'))throw Error('SCOPE');
    if(!c.concepts.find(x=>x.id==='verb.take'&&x.links[0].en.includes('take')))throw Error('MATCHED_EXPRESSION');
    if(q.find('집에 가요.',c.rows[0].pairs)[0].en!=='I go home.')throw Error('EXACT_FIND');
    if(q.find('없는 표현',c.rows[0].pairs).length)throw Error('FALSE_FIND');
