@@ -1,0 +1,46 @@
+name: MOA R823 video reader DEX audit
+on:
+  push:
+    branches: [lab/moa-r825-video-reader-dex-audit-20261203]
+permissions:
+  contents: read
+jobs:
+  dex:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify published R823 and isolate native reader
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin moa-update-channel
+          mkdir -p /tmp/moa-audit/dex /tmp/moa-audit/report
+          git show FETCH_HEAD:android/releases/moa-r823.apk >/tmp/moa-audit/base.apk
+          echo '90d1806cd0fca0a699b31f64d12559014be0c91b2dc47ff0a0e009dce2c8aac4  /tmp/moa-audit/base.apk' | sha256sum -c -
+          unzip -q /tmp/moa-audit/base.apk 'classes*.dex' -d /tmp/moa-audit/dex
+          DEXDUMP=$(find "$ANDROID_HOME/build-tools" -name dexdump -type f | sort -V | tail -1)
+          test -x "$DEXDUMP"
+          python3 - "$DEXDUMP" <<'PY'
+          import pathlib, re, subprocess, sys
+          root=pathlib.Path('/tmp/moa-audit')
+          count=0
+          for dex in sorted((root/'dex').glob('classes*.dex')):
+              if b'MoaRelayMedia' not in dex.read_bytes(): continue
+              dump=subprocess.check_output([sys.argv[1],'-d',str(dex)],text=True,errors='replace')
+              for block in re.split(r'(?m)(?=^Class #\d+)',dump):
+                  if not re.search(r"Class descriptor\s*:\s*'[^']*MoaRelayMedia(?:\$[^']*)?;'",block): continue
+                  count+=1
+                  out=root/'report'/f'{dex.stem}-reader-{count}.txt'
+                  out.write_text(block)
+                  print(f'FOUND {out.name}')
+                  for line in block.splitlines():
+                      if re.search(r'Class descriptor|name\s*:|MediaMetadataRetriever|MediaExtractor|MediaCodec|ContentResolver|openInputStream|openFileDescriptor|BitmapFactory|compress|IMAGE_UNAVAILABLE|getFrameAtTime|setDataSource|createVideoThumbnail|loadThumbnail|FileNotFoundException|SecurityException',line): print(line)
+          if not count: raise SystemExit('Reader class definition missing')
+          print('EXACT_R823_MEDIA_READER_CLASSES',count)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: R823_MEDIA_READER_DEX_READONLY
+          path: /tmp/moa-audit/report
+          if-no-files-found: error
