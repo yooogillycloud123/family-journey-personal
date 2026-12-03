@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const src=fs.readFileSync(process.argv[2],'utf8');
-const start=src.indexOf('function createRelayHost8('),end=src.indexOf('  return createRelayHost8(',start);
+const start=src.indexOf('function createRelayHost8('),end=src.indexOf(' return createRelayHost8(',start);
 assert.ok(start>=0&&end>start);
 const make=new Function('window','readEngine7','relayDiag8','RELAY805','sha','crypto','createSelectedDeviceAdapter','DEADLINE8','RELAY_JS_DEADLINE_MS8',src.slice(start,end)+';return createRelayHost8');
 let on=true,engine='claude',busy=false,calls=0,mid=null;const diag=[];

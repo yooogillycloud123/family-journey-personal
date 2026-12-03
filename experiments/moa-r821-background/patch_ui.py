@@ -5,7 +5,7 @@ def rep(a,b):
  global s
  assert s.count(a)==1,('anchor',a[:100],s.count(a))
  s=s.replace(a,b,1)
-rep("  const enabled=s=>active===s&&s.epoch===epoch&&selected(s.provider)&&!legacyBusy()&&(!s.autoEpoch||window.MoaRelayNative805?.scopePermitted815?.(s.autoEpoch)===true);", """  function denial821(s,nonce,provider){
+rep(" const enabled=s=>active===s&&s.epoch===epoch&&selected(s.provider)&&!legacyBusy()&&(!s.autoEpoch||window.MoaRelayNative805?.scopePermitted815?.(s.autoEpoch)===true);", """  function denial821(s,nonce,provider){
    if(!s||active!==s)return 'CONSENT_REQUIRED_JS_SESSION';
    if(nonce!==s.nonce)return 'CONSENT_REQUIRED_JS_NONCE';
    if(provider!==s.provider)return 'CONSENT_REQUIRED_PROVIDER';

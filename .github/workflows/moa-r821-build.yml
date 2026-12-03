@@ -119,11 +119,11 @@ jobs:
           javac -cp "$D/lib/*" -d "$D" experiments/moa-r817-consent/MergeDex.java
           java -cp "$D:$D/lib/*" MergeDex "$D/base.dex" "$D/newdex/classes.dex" "$D/patched-classes27.dex"
           python3 "$E/pack.py" "$D"
-          "$BT/aapt2" dump badging "$D/MOA_R821_UNSIGNED_NOT_INSTALLABLE.apk" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='819'"
-          echo "MOA819=$D" >> "$GITHUB_ENV"
+          "$BT/aapt2" dump badging "$D/MOA_R821_UNSIGNED_NOT_INSTALLABLE.apk" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='821'"
+          echo "MOA821=$D" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         with:
           name: R821_UNSIGNED_BUILD_ONLY_NOT_INSTALLABLE
           path: |
-            ${{ env.MOA819 }}/MOA_R821_UNSIGNED_NOT_INSTALLABLE.apk
-            ${{ env.MOA819 }}/assembly.json
+            ${{ env.MOA821 }}/MOA_R821_UNSIGNED_NOT_INSTALLABLE.apk
+            ${{ env.MOA821 }}/assembly.json
