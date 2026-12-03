@@ -1,0 +1,40 @@
+name: R827 signed verification
+on:
+  push:
+    branches: [lab/moa-r827-r828-signed-verify-20261203]
+    paths: ['.github/workflows/moa-r827-signed-verify.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R827_R828_UNSIGNED_CANDIDATES
+          run-id: 47082093719
+          github-token: ${{ github.token }}
+          path: unsigned
+      - name: Reconstruct and verify
+        run: |
+          set -euo pipefail
+          P=experiments/moa-r827-one-tap
+          python "$P/reconstruct827.py" "$P/public-signature-deltas.json" "$(find unsigned -name MOA_R827_FREE_UNSIGNED_NOT_INSTALLABLE.apk)" "$(find unsigned -name MOA_R828_RECOVERY_UNSIGNED_NOT_INSTALLABLE.apk)" signed
+          B="$ANDROID_HOME/build-tools/35.0.0"
+          for f in signed/*.apk; do
+            "$B/apksigner" verify --verbose --print-certs "$f" | tee "$f.verify.txt"
+            grep -i '5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15' "$f.verify.txt"
+            "$B/zipalign" -c -P 16 4 "$f"
+            "$B/aapt2" dump badging "$f" | head -n 5
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R827_R828_ORIGINAL_SIGNED_VERIFIED
+          path: signed/
+      - name: Exact web asset IndexedDB integration
+        run: |
+          python -m pip install playwright --timeout 15 --retries 1
+          CHROME_BIN="$(which google-chrome || which chromium)" python experiments/moa-r827-one-tap/qa_free.py signed/MOA_R827_CHATGPT_FREE_SEMI_BETA.apk
