@@ -1,0 +1,39 @@
+name: MOA Free exact native entry audit
+on:
+  push:
+    branches: [lab/moa-r827-chatgpt-one-tap-20261203]
+    paths: [.github/workflows/moa-free-native-audit.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R825_R826_ORIGINAL_SIGNED_VERIFIED
+          run-id: 47067256837
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - run: |
+          set -euo pipefail
+          A=/tmp/base/MOA_R825_ORIGINAL_SIGNED_BETA.apk
+          echo "13d82bddcf7a6d9f726eb331548aab8985bf416ccbb66933023ffbfc9cf3cf21  $A" | sha256sum -c -
+          mkdir -p /tmp/dex /tmp/audit
+          unzip -p "$A" classes27.dex >/tmp/dex/base.dex
+          cat >/tmp/dex/pom.xml <<'EOF'
+          <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>lab</groupId><artifactId>free</artifactId><version>1</version><dependencies><dependency><groupId>org.smali</groupId><artifactId>baksmali</artifactId><version>2.5.2</version></dependency><dependency><groupId>org.smali</groupId><artifactId>smali</artifactId><version>2.5.2</version></dependency></dependencies></project>
+          EOF
+          mvn -q -B -f /tmp/dex/pom.xml dependency:copy-dependencies -DoutputDirectory=/tmp/dex/lib
+          java -cp '/tmp/dex/lib/*' org.jf.baksmali.Main disassemble /tmp/dex/base.dex -o /tmp/dex/smali
+          cp /tmp/dex/smali/com/juhyeon/familyjournea/ai/MoaInline755*.smali /tmp/audit/
+          cp /tmp/dex/smali/com/juhyeon/familyjournea/ai/MoaRelayMedia*.smali /tmp/audit/
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump xmltree "$A" --file AndroidManifest.xml >/tmp/audit/manifest.txt
+          for f in /tmp/audit/MoaInline755.smali /tmp/audit/MoaRelayMedia.smali; do echo "$f"; grep -E '^\.method|^\.field' "$f"; done
+          grep -A 15 -B 3 -E 'FileProvider|android.support.FILE_PROVIDER_PATHS' /tmp/audit/manifest.txt || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_FREE_NATIVE_AUDIT
+          path: /tmp/audit
