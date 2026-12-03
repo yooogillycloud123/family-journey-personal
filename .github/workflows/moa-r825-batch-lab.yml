@@ -101,6 +101,7 @@ jobs:
           unzip -p "$D/base.apk" classes27.dex > "$D/base.dex"
           unzip -p "$D/base.apk" assets/web/moa-r755-inline-ai.js > "$D/merged.js"
           python3 "$E/patch_batch_ui.py" "$D/merged.js"
+          python3 "$E/patch_modes_ui.py" "$D/merged.js"
           node --check "$D/merged.js"
           node "$E/test_batch_policy.mjs"
           node "$E/test_rotate.mjs" "$D/merged.js"

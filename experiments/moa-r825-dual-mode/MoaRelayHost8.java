@@ -44,9 +44,29 @@ final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
  private final java.util.LinkedHashSet<String> batchKeys825=new java.util.LinkedHashSet<>();
  private final java.util.LinkedHashSet<String> batchJobs825=new java.util.LinkedHashSet<>();
  private static final int LOCAL_BATCH_MAX825=5;
+ private volatile boolean semi825=false,batchSupported825=false;
+ private volatile String semiEpoch825="",semiWindow825="";
+ private volatile long semiUntil825=0;
+ boolean isSemi825(){return semi825;}
+ @Override public String semiWindow825(){return semi825?semiWindow825:"";}
+ @Override public String semiProvider825(){return semi825?provider:"";}
+ @Override public long semiRemaining825(){return semi825?Math.max(0L,semiUntil825-android.os.SystemClock.elapsedRealtime()):0L;}
+ @Override public void batchSupport825(boolean supported){batchSupported825=supported;}
+ boolean prepareSemi825(String p){
+  if(!("claude".equals(p)||"chatgpt".equals(p))||busy()||!"semi".equals(MoaStudyJob785.pref(ctx).getString("externalMode825","auto"))||!p.equals(MoaStudyJob785.pref(ctx).getString("externalEngine815","")))return false;
+  try{if(!keyMatches(credential.read()))return false;}catch(Exception e){return false;}
+  if(!originalAiLock.compareAndSet(false,true))return false;
+  held.set(true);finishing805.set(false);autoScope815=null;autoGrant815=null;semi825=true;batchSupported825=false;
+  semiEpoch825=Long.toString(System.currentTimeMillis());semiWindow825=UUID.randomUUID().toString();semiUntil825=android.os.SystemClock.elapsedRealtime()+25*60*1000L;
+  autoPending815=0;autoCommitted815=false;batchNeedsNext825=false;batchKeys825.clear();batchJobs825.clear();
+  nonce=UUID.randomUUID().toString();provider=p;day="";media="";approvedHash="";terminalCode="";worker805=null;granted.set(true);
+  MoaStudyJob785.pref(ctx).edit().putInt("autoBatchDone825",0).apply();
+  if(!scopePermitted815(semiEpoch825)){finish();return false;}return true;
+ }
  // Only serialized next claim after a verified commit; never automatically fire another session.
  private JSONObject advanceBatch825()throws Exception{
-  if(!allowsAutorun())return json("status","error","code",scopeReason821(autorunEpoch()));
+  if(!scopePermitted815(autorunEpoch()))return json("status","error","code",scopeReason821(autorunEpoch()));
+  if(!batchSupported825)return json("status","empty");
   if(batchJobs825.size()>=LOCAL_BATCH_MAX825)return json("status","error","code","BATCH_CARD_LIMIT");
   final String oldNonce=nonce,oldDay=day,oldMedia=media,oldHash=approvedHash;
   if(!selectReadable823()){
@@ -54,10 +74,10 @@ final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
    return "AUTORUN_NOTHING_PENDING".equals(reason)?json("status","empty"):json("status","error","code",safeCode(reason,"LOCAL_SCOPE_CHECK_FAILED"));
   }
   if(batchKeys825.contains(day+"|"+media))return json("status","error","code","BATCH_DUPLICATE_SELECTION");
-  if(!allowsAutorun())return json("status","error","code",scopeReason821(autorunEpoch()));
+  if(!scopePermitted815(autorunEpoch()))return json("status","error","code",scopeReason821(autorunEpoch()));
   String next=UUID.randomUUID().toString();
   JSONObject r=invoke("rotate825",json("oldNonce",oldNonce,"nonce",next,"provider",provider,"key",day+"|"+media,"autoEpoch",autorunEpoch()));
-  if(!"ready".equals(r.optString("status"))||!allowsAutorun()){
+  if(!"ready".equals(r.optString("status"))||!scopePermitted815(autorunEpoch())){
    terminalCode=safeCode(r.optString("code"),"LOCAL_BATCH_ROTATE_FAILED");stopForCode819(terminalCode);return json("status","error","code",terminalCode);
   }
   nonce=next;batchNeedsNext825=false;status("AUTORUN_BATCH_NEXT_READY");return null;
@@ -83,19 +103,20 @@ final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
   if(scope==null||!scope.permits(grant,"claude")||busy())return false;
   try{if(!keyMatches(credential.read()))return false;}catch(Exception e){return false;}
   if(!originalAiLock.compareAndSet(false,true))return false;
-  held.set(true);finishing805.set(false);autoScope815=scope;autoGrant815=grant;autoPending815=0;autoCommitted815=false;batchNeedsNext825=false;batchKeys825.clear();batchJobs825.clear();
+  held.set(true);finishing805.set(false);semi825=false;batchSupported825=false;autoScope815=scope;autoGrant815=grant;autoPending815=0;autoCommitted815=false;batchNeedsNext825=false;batchKeys825.clear();batchJobs825.clear();
   nonce=UUID.randomUUID().toString();provider="claude";day="";media="";approvedHash="";terminalCode="";worker805=null;granted.set(true);
   if(!scope.permits(grant,"claude")){finish();return false;}return true;
  }
  private String scopeReason821(String epoch){
   MoaAutorunScope815 s=autoScope815;MoaAutorunScope815.Grant g=autoGrant815;
   if(!granted.get()||!held.get())return "CONSENT_REQUIRED_SESSION";
+  if(semi825){if(!semiEpoch825.equals(epoch)||semiRemaining825()<=0)return "CONSENT_REQUIRED_WINDOW";return provider.equals(MoaStudyJob785.pref(ctx).getString("externalEngine815",""))&&"semi".equals(MoaStudyJob785.pref(ctx).getString("externalMode825","auto"))?"":"CONSENT_REQUIRED_ENGINE";}
   if(s==null||g==null)return "CONSENT_REQUIRED_SCOPE";
   if(!Long.toString(g.epoch).equals(epoch))return "CONSENT_REQUIRED_EPOCH";
   MoaAutorunScope815.Grant now=s.snapshot();
   if(!now.enabled)return "CONSENT_REQUIRED_SCOPE";
   if(now.epoch!=g.epoch)return "CONSENT_REQUIRED_EPOCH";
-  if(!"claude".equals(now.provider)||!"claude".equals(MoaStudyJob785.pref(ctx).getString("externalEngine815","")))return "CONSENT_REQUIRED_ENGINE";
+  if(!"auto".equals(MoaStudyJob785.pref(ctx).getString("externalMode825","auto"))||!"claude".equals(now.provider)||!"claude".equals(MoaStudyJob785.pref(ctx).getString("externalEngine815","")))return "CONSENT_REQUIRED_ENGINE";
   return s.permits(g,"claude")?"":"CONSENT_REQUIRED_SCOPE";
  }
  boolean scopePermitted815(String epoch){
@@ -117,11 +138,11 @@ final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
    e.apply();
   }
  }
- @Override public boolean allowsAutorun(){return scopePermitted815(autorunEpoch());}
- @Override public String autorunEpoch(){MoaAutorunScope815.Grant g=autoGrant815;return g==null?"":Long.toString(g.epoch);}
+ @Override public boolean allowsAutorun(){return !semi825&&scopePermitted815(autorunEpoch());}
+ @Override public String autorunEpoch(){MoaAutorunScope815.Grant g=autoGrant815;return semi825?semiEpoch825:g==null?"":Long.toString(g.epoch);}
  @Override public int authorizedPendingCount(){return allowsAutorun()&&!autoCommitted815?autoPending815:0;}
  private static JSONObject json(Object...kv){try{JSONObject q=new JSONObject();for(int i=0;i<kv.length;i+=2)q.put((String)kv[i],kv[i+1]);return q;}catch(Exception e){throw new IllegalArgumentException(e);}}
- boolean isAuto819(){return autoGrant815!=null;}
+ boolean isAuto819(){return autoGrant815!=null||semi825;}
  boolean finishing819(){return finishing805.get();}
  String terminal819(){return terminalCode;}
  private void status(String code){
@@ -134,7 +155,7 @@ final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
    emit.accept(json("type","relayStatus8","code",code));
  }
  private boolean alive(){Activity a=activity.get();return a!=null&&!a.isDestroyed()&&!a.isFinishing()&&web.get()!=null;}
- boolean granted805(){return held.get()&&granted.get()&&(autoGrant815==null||allowsAutorun());}
+ boolean granted805(){return held.get()&&granted.get()&&(!isAuto819()||scopePermitted815(autorunEpoch()));}
  boolean workerStarted805(){return worker805!=null;}
  void workerReady805(WebView w){if(!granted805()||worker805!=null)return;worker805=w;new Thread(()->begin(ENDPOINT),"moa-relay805-init").start();}
  void serviceLost805(){terminalCode="LOCAL_WORKER_STOPPED";revoke();MoaRelaySession s=session;if(s!=null)s.close();else finish();}
@@ -185,9 +206,9 @@ final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
    for(String k:batchKeys825)excluded.put(k);
   MoaStudyJob785.pref(ctx).edit().putString("autoSkipped823","[]").apply();
   for(int i=0;i<=SCAN_LIMIT823;i++){
-   if(!allowsAutorun()){terminalCode=scopeReason821(autorunEpoch());return false;}
-   JSONObject inv=invoke("inventory815",json("epoch",autorunEpoch(),"exclude823",excluded));
-   if(!"inventory".equals(inv.optString("status"))||!allowsAutorun()){terminalCode=safeCode(inv.optString("code"),"LOCAL_SCOPE_CHECK_FAILED");return false;}
+   if(!scopePermitted815(autorunEpoch())){terminalCode=scopeReason821(autorunEpoch());return false;}
+   JSONObject inv=invoke("inventory815",json("epoch",autorunEpoch(),"provider",provider,"exclude823",excluded));
+   if(!"inventory".equals(inv.optString("status"))||!scopePermitted815(autorunEpoch())){terminalCode=safeCode(inv.optString("code"),"LOCAL_SCOPE_CHECK_FAILED");return false;}
    autoPending815=Math.min(100000,inv.optInt("pending"));
    android.content.SharedPreferences.Editor edit=MoaStudyJob785.pref(ctx).edit().putInt("autoPending819",autoPending815);
    JSONObject previous=inv.optJSONObject("lastCommit823");if(previous!=null)edit.putString("autoJournal823",previous.toString());else edit.remove("autoJournal823");
@@ -199,12 +220,12 @@ final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
    String[] parts=key.split("\\|");day=parts[0];media=parts[1];
    mediaDiag823("PRE_READ",key,"STARTED");
    try{
-    MoaRelayMedia pre=new MoaRelayMedia(ctx.getContentResolver(),(d,m)->allowsAutorun()&&day.equals(d)&&media.equals(m));
+    MoaRelayMedia pre=new MoaRelayMedia(ctx.getContentResolver(),(d,m)->scopePermitted815(autorunEpoch())&&day.equals(d)&&media.equals(m));
     approvedHash=pre.read(day,media,false).getString("originalSha256");
-    if(!allowsAutorun()){terminalCode=scopeReason821(autorunEpoch());return false;}
+    if(!scopePermitted815(autorunEpoch())){terminalCode=scopeReason821(autorunEpoch());return false;}
     mediaDiag823("PRE_READ",key,"READABLE");return true;
    }catch(Exception e){
-    if(!allowsAutorun()){terminalCode=scopeReason821(autorunEpoch());return false;}
+    if(!scopePermitted815(autorunEpoch())){terminalCode=scopeReason821(autorunEpoch());return false;}
     String code=MoaRelaySession.adapterFailure(e);mediaDiag823("PRE_READ",key,code);
     if(!skippable823(code)){terminalCode=code;return false;}
     excluded.put(key);skipped.put(json("key",key,"kind",media.startsWith("v")?"video":"photo","stage","PRE_READ","code",code,"at",System.currentTimeMillis()));
@@ -214,7 +235,7 @@ final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
   terminalCode="AUTORUN_MEDIA_SKIPPED_ALL";return false;
  }
  private void begin(String endpoint){try{
-  if(autoGrant815!=null&&!selectReadable823()){finish();return;}
+  if(isAuto819()&&!selectReadable823()){finish();return;}
   JSONObject r=invoke("init",json("nonce",nonce,"provider",provider,"key",day+"|"+media,"autoEpoch",autorunEpoch()));
   if(!"ready".equals(r.optString("status"))||!granted.get()){terminalCode=safeCode(r.optString("code"),"LOCAL_ADAPTER_NOT_READY");finish();return;}
   // Read only the approved photo before advertising readiness; no payload leaves the phone.
@@ -223,9 +244,9 @@ final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
   status("LOCAL_ADAPTER_READY");initialized=true;
   MoaRelaySession s=new MoaRelaySession(this,code->{if("SESSION_STOPPED".equals(code))finish();else if(code.startsWith("FAIL_")||code.startsWith("LOCAL_JS_DEADLINE_")||"LOCAL_SESSION_LOST".equals(code)||"LOCAL_WEBVIEW_RPC_TIMEOUT".equals(code)||"LOCAL_WEBVIEW_RPC_FAILED".equals(code)){terminalCode=code;status(code);}else status(code);});session=s;
   if(!granted.get())throw new IllegalStateException();s.start(endpoint,credential);
-  MAIN.postDelayed(this::monitor,2000);MAIN.postDelayed(()->{if(session==s)stopForCode819("SESSION_WINDOW_ENDED");},(autoGrant815==null?20:25)*60*1000L);
+  MAIN.postDelayed(this::monitor,2000);MAIN.postDelayed(()->{if(session==s)stopForCode819("SESSION_WINDOW_ENDED");},isSemi825()?Math.max(1L,semiRemaining825()):(autoGrant815==null?20:25)*60*1000L);
  }catch(Exception e){terminalCode=e instanceof java.util.concurrent.TimeoutException?"LOCAL_ADAPTER_TIMEOUT":"LOCAL_ADAPTER_NOT_READY";finish();}}
- private void monitor(){if(!held.get())return;if(autoGrant815!=null&&!allowsAutorun()){terminalCode=scopeReason821(autorunEpoch());diag821("MONITOR",terminalCode);stopWithReason805();return;}if(!MoaStudyJob785.ownsRelay805(this)||!workerTrusted805(worker805)){serviceLost805();return;}MAIN.postDelayed(this::monitor,2000);}
+ private void monitor(){if(!held.get())return;if(isAuto819()&&!scopePermitted815(autorunEpoch())){terminalCode=scopeReason821(autorunEpoch());diag821("MONITOR",terminalCode);stopWithReason805();return;}if(!MoaStudyJob785.ownsRelay805(this)||!workerTrusted805(worker805)){serviceLost805();return;}MAIN.postDelayed(this::monitor,2000);}
  private JSONObject invoke(String operation,JSONObject payload)throws Exception{
   final CompletableFuture<JSONObject> f=new CompletableFuture<>();final String rid=UUID.randomUUID().toString();pendingId=rid;pending=f;
   MAIN.post(()->{WebView w=worker805;if(!granted.get()||!MoaStudyJob785.ownsRelay805(this)||!workerTrusted805(w)){f.completeExceptionally(new IllegalStateException("WEBVIEW_NOT_READY"));return;}
@@ -252,12 +273,12 @@ final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
   if(claim&&"leased".equals(result.optString("status"))){JSONObject metadata=result.optJSONObject("media");if(metadata==null||!input.optString("kind").equals(metadata.optString("kind"))||!hash.equals(metadata.optString("originalSha256")))return json("status","error","code","REVISION_CHANGED");
    if(!hash.equals(reader.read(day,media,true).getString("originalSha256")))return json("status","error","code","REVISION_CHANGED");
    result.put("media",input.put("consent",true));}
-  if(autoGrant815!=null&&"commitLearningCard".equals(method)&&"committed".equals(result.optString("status"))&&result.optBoolean("localWriteVerified")){
+  if(isAuto819()&&"commitLearningCard".equals(method)&&"committed".equals(result.optString("status"))&&result.optBoolean("localWriteVerified")){
     autoCommitted815=true;
      String job=result.optString("id","");String key=day+"|"+media;
      if(!job.isEmpty()&&batchJobs825.add(job)){batchKeys825.add(key);batchNeedsNext825=true;}
      MoaStudyJob785.pref(ctx).edit().putInt("autoBatchDone825",batchJobs825.size()).apply();
-    MoaStudyJob785.pref(ctx).edit().remove("autoLastError819").putString("autoSavedKey823",day+"|"+media).putLong("autoSavedAt823",System.currentTimeMillis()).putString("autoSavedJob823",result.optString("id","")).apply();
+    MoaStudyJob785.pref(ctx).edit().remove("autoLastError819").putString("autoRpc821","COMMIT RPC_COMMITTED").putString("autoLastSuccessProvider825",provider).putString("autoSavedKey823",day+"|"+media).putLong("autoSavedAt823",System.currentTimeMillis()).putString("autoSavedJob823",result.optString("id","")).apply();
    }
   return result;
  }

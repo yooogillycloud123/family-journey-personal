@@ -6,7 +6,7 @@ const rotate=new Function(s.slice(start,end)+';return rotateRelayBatch825')();
 let active=true,nonce='old',allowed=true,revokes=0,inits=0;
 const host={isActive:()=>active,revoke:async n=>{if(n!==nonce)return {status:'error',code:'SESSION_MISMATCH'};active=false;revokes++;return {status:'revoked'}},init:async n=>{assert.equal(active,false);nonce=n;active=true;inits++;return {status:'ready'}}};
 const d={provider:'claude',oldNonce:'old',nonce:'next',key:'2026-12-03|25598',autoEpoch:'42'};
-assert.equal((await rotate(host,{...d,provider:'chatgpt'},()=>allowed)).code,'CONSENT_REQUIRED');assert.equal(revokes,0);
+assert.equal((await rotate(host,{...d,provider:'chatgpt'},x=>allowed&&x.provider==='claude')).code,'CONSENT_REQUIRED');assert.equal(revokes,0);
 assert.equal((await rotate(host,d,()=>allowed)).status,'ready');assert.equal(revokes,1);assert.equal(inits,1);
 assert.equal((await rotate(host,d,()=>allowed)).code,'SESSION_MISMATCH');assert.equal(inits,1);
 allowed=false;assert.equal((await rotate(host,{...d,oldNonce:'next',nonce:'third'},()=>allowed)).code,'CONSENT_REQUIRED');assert.equal(inits,1);

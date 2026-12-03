@@ -17,6 +17,10 @@ public final class MoaRelaySession implements AutoCloseable {
   default String autorunEpoch(){return "";}
   // Only a native user-confirmed reset may return true, once per explicit request.
   default boolean consumeAutorunReset(){return false;}
+  default String semiWindow825(){return "";}
+  default String semiProvider825(){return "";}
+  default long semiRemaining825(){return 0;}
+  default void batchSupport825(boolean supported){}
   default String consentDiagnostic821(String provider){return !ready()?"CONSENT_REQUIRED_SESSION":!allows(provider)?"CONSENT_REQUIRED_PROVIDER":!allowsAutorun()?"CONSENT_REQUIRED_SCOPE":"";}
   void revoke(); // invalidate consent and grants before any further data can leave the device
  }
@@ -33,6 +37,7 @@ public final class MoaRelaySession implements AutoCloseable {
  private void run(String endpoint,MoaRelayCredential credential){
   try(MoaRelaySocket s=MoaRelaySocket.connect(endpoint,credential.read())){
    socket=s;if(stopped.get())return;s.setReadTimeout819(20000);status.changed("TRANSPORT_CONNECTED");boolean greeted=false,autoAdvertised=false,consentAck=false;
+   final String semiWindow=adapter.semiWindow825();final boolean semi=!semiWindow.isEmpty();boolean semiAck=false;
    String activeRun819="";java.util.LinkedHashSet<String> earlyEnds819=new java.util.LinkedHashSet<>();
    while(!stopped.get()){
     String raw=s.readText();if(raw==null){if(!stopped.get())status.changed("FAIL_REMOTE_CLOSED");break;}JSONObject q=new JSONObject(raw);String type=q.optString("type","");
@@ -43,14 +48,27 @@ public final class MoaRelaySession implements AutoCloseable {
      autoAdvertised=adapter.allowsAutorun()&&adapter.allows("claude")&&validEpoch(epoch);
      wireEpoch=autoAdvertised?epoch:"";
      JSONObject hello=new JSONObject().put("type","hello").put("protocol",1).put("localAdapterReady",true).put("consent",true);
-     if(autoAdvertised)hello.put("features",new org.json.JSONArray().put("autorun1"));
+     if(autoAdvertised)hello.put("features",new org.json.JSONArray().put("autorun1").put("batch2"));
+     if(semi){if(!validRun819(semiWindow)||adapter.semiRemaining825()<=0)throw new IOException("LOCAL_ADAPTER_NOT_READY");hello.put("features",new org.json.JSONArray().put("semi1"));semiAck=false;}
      s.sendText(hello.toString());if(autoAdvertised)status.changed("AUTORUN_HELLO_SENT");greeted=false;consentAck=retainAck&&autoAdvertised;continue;
     }
     if("helloAccepted".equals(type)){
      if(q.optInt("protocol")!=1)throw new IOException("PROTOCOL_MISMATCH");
-     greeted=true;s.setReadTimeout819(autoAdvertised&&!consentAck?30000:1560000);status.changed("LOCAL_ADAPTER_CONNECTED");
+     greeted=true;s.setReadTimeout819(semi||autoAdvertised&&!consentAck?30000:1560000);status.changed("LOCAL_ADAPTER_CONNECTED");
+     org.json.JSONArray features=q.optJSONArray("features");boolean batch=false;
+     if(features!=null)for(int i=0;i<features.length();i++)if("batch2".equals(features.optString(i)))batch=true;
+     if(autoAdvertised)adapter.batchSupport825(batch);
+     if(semi){s.sendText(new JSONObject().put("type","semiOpen").put("protocol",1).put("windowId",semiWindow).put("provider",adapter.semiProvider825()).put("epoch",adapter.autorunEpoch()).put("remainingMs",adapter.semiRemaining825()).toString());status.changed("SEMIAUTO_WINDOW_REQUESTED");}
      if(autoAdvertised&&autoLive(wireEpoch)){sendConsent(s,wireEpoch,true);status.changed("AUTORUN_CONSENT_SENT");}
      continue;
+    }
+    if(greeted&&semi&&"semiStatus".equals(type)){
+     if(q.optInt("protocol")!=1||!semiWindow.equals(q.optString("windowId")))throw new IOException("PROTOCOL_MISMATCH");
+     String code=q.optString("code","");
+     if(!code.matches("SEMIAUTO_[A-Z0-9_]{1,40}"))throw new IOException("PROTOCOL_MISMATCH");
+     status.changed(code);
+     if(!"SEMIAUTO_WINDOW_OPEN".equals(code))break;
+     semiAck=true;adapter.batchSupport825(true);s.setReadTimeout819(1560000);continue;
     }
     if(greeted&&"autorunStatus".equals(type)&&autoAdvertised){
      if(q.optInt("protocol")!=1)throw new IOException("PROTOCOL_MISMATCH");
@@ -84,11 +102,11 @@ public final class MoaRelaySession implements AutoCloseable {
     String id=q.optString("id",""),provider=q.optString("provider",""),method=q.optString("method","");
     if(!id.matches("[0-9a-fA-F-]{36}")||!("claude".equals(provider)||"chatgpt".equals(provider)))throw new IOException("INVALID_REQUEST");
     JSONObject args=q.optJSONObject("args"),result;
-    String denied=rpcDenial821(provider,autoAdvertised,consentAck,wireEpoch);
+    String denied=(semi&&(!semiAck||adapter.semiRemaining825()<=0)?"CONSENT_REQUIRED_WINDOW":rpcDenial821(provider,autoAdvertised,consentAck,wireEpoch));
     if(!denied.isEmpty())result=error(denied);
     else if(args==null||!("claimLearningJob".equals(method)||"submitLearningCard".equals(method)||"commitLearningCard".equals(method)))result=error("INVALID_REQUEST");
     else{try{result=adapter.call(provider,method,args);if(result==null)result=error("LOCAL_ADAPTER_ERROR");}catch(Exception e){result=error(adapterFailure(e));}}
-    String finalDenial=rpcDenial821(provider,autoAdvertised,consentAck,wireEpoch);
+    String finalDenial=(semi&&(!semiAck||adapter.semiRemaining825()<=0)?"CONSENT_REQUIRED_WINDOW":rpcDenial821(provider,autoAdvertised,consentAck,wireEpoch));
     // Never transmit media or a successful receipt after a grant has ceased to be valid.
     // A diagnostic-only denial can be returned if the socket is still usable.
     if(!finalDenial.isEmpty()){status.changed(finalDenial);if(stopped.get())break;result=error(finalDenial);}

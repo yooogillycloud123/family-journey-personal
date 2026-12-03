@@ -87,7 +87,7 @@ public final class MoaStudyJob785 extends JobService {
         }
     }
     private Notification relayNotice805(){
-        Notification n=notice(relayAutoForeground819?"Claude 자동학습 연결 · 종료 가능":"외부 AI 사진 1장 학습 연결 · 종료 가능");
+        Notification n=notice(relayAutoForeground819?"외부 AI 학습 연결 · 종료 가능":"외부 AI 사진 1장 학습 연결 · 종료 가능");
         Intent stop=new Intent(this,MoaStudyJob785.class).setAction(RELAY_STOP);
         PendingIntent pending=PendingIntent.getService(this,NOTICE+1,stop,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         return Notification.Builder.recoverBuilder(this,n).addAction(new Notification.Action.Builder(android.R.drawable.ic_menu_close_clear_cancel,"연결 종료",pending).build()).build();
@@ -207,7 +207,7 @@ public final class MoaStudyJob785 extends JobService {
             .put("error",p.getString("lastError","")).put("startError",p.getString("startError",""))
             .put("reason",constraint(c)).put("nextAt",p.getLong("nextDue789",0))
             .put("lastStop",p.getString("lastStop789","")).put("phase",live==null?"":live.phase)
-            .put("externalAuto815",autoApproved815(c)).put("externalScheduled815",js!=null&&js.getPendingJob(AUTO_JOB815)!=null)
+            .put("externalMode825",p.getString("externalMode825","auto")).put("externalSemi825",relayService!=null&&relayService.relayOwner!=null&&relayService.relayOwner.isSemi825()).put("externalBatchDone825",p.getInt("autoBatchDone825",0)).put("externalSuccessProvider825",p.getString("autoLastSuccessProvider825","")).put("externalAuto815",autoApproved815(c)).put("externalScheduled815",js!=null&&js.getPendingJob(AUTO_JOB815)!=null)
             .put("externalRunning815",relayService!=null&&relayService.relayOwner!=null&&relayService.relayOwner.isAuto819())
             .put("externalCode815",p.getString("autoRelayStatus815",""))
             .put("externalError819",p.getString("autoLastError819","")).put("externalServer819",p.getString("autoLastServer819","")).put("externalAt819",p.getLong("autoStatusAt819",0)).put("externalPending819",p.getInt("autoPending819",0)).put("externalRpc821",p.getString("autoRpc821","")).put("externalRpcAt821",p.getLong("autoRpcAt821",0))
@@ -316,7 +316,17 @@ public final class MoaStudyJob785 extends JobService {
     // It never starts a foreground service from a background JobScheduler callback.
     static boolean autoApproved815(Context c){
         MoaAutorunScope815.Grant g=new MoaAutorunScope815(c).snapshot();
-        return g.enabled&&"claude".equals(g.provider)&&"claude".equals(pref(c).getString("externalEngine815",""));
+        return "auto".equals(pref(c).getString("externalMode825","auto"))&&g.enabled&&"claude".equals(g.provider)&&"claude".equals(pref(c).getString("externalEngine815",""));
+    }
+    static String requestSemiNow825(Activity a,String provider){
+        Context c=a.getApplicationContext();
+        if(!a.hasWindowFocus()||ownsWorker()||MoaInline755.aiBusy785())return "SEMIAUTO_OTHER_WORKER_BUSY";
+        if(!constraint(c).isEmpty())return "SEMIAUTO_CONSTRAINT_WAIT";
+        MoaRelayHost8 owner=newAutoOwner819(c);
+        if(!owner.prepareSemi825(provider))return "SEMIAUTO_PREPARE_FAILED";
+        if(!startRelay805(a,owner)){owner.stopForCode819("LOCAL_WORKER_START_FAILED");return "SEMIAUTO_PREPARE_FAILED";}
+        pref(c).edit().putString("autoRelayStatus815","SEMIAUTO_CONNECT_REQUESTED").putLong("autoStatusAt819",System.currentTimeMillis()).apply();
+        return "SEMIAUTO_CONNECT_REQUESTED";
     }
     static void scheduleAuto815(Context c,long delay){
         if(!autoApproved815(c))return;
@@ -336,6 +346,7 @@ public final class MoaStudyJob785 extends JobService {
     }
     private static long nextAutoDelay815(String code){
         if("AUTORUN_BLOCKED_UNCONFIRMED".equals(code)||"AUTORUN_DAILY_CAP".equals(code))return 6*60*60*1000L;
+        if("AUTORUN_RUN_ENDED".equals(code))return 2*60*1000L;
         if("AUTORUN_NOTHING_PENDING".equals(code)||"AUTORUN_MEDIA_SKIPPED_ALL".equals(code))return 30*60*1000L;
         if(code.startsWith("FAIL_HTTP_401")||code.startsWith("FAIL_HTTP_403")||code.startsWith("FAIL_WS_CLOSE_1008")||code.startsWith("FAIL_WS_CLOSE_1009"))return 15*60*1000L;
         if(code.startsWith("FAIL_")||code.startsWith("LOCAL_WORKER_"))return 60*1000L;
@@ -381,7 +392,7 @@ public final class MoaStudyJob785 extends JobService {
     }
     @Override public boolean onStartJob(JobParameters p){
         if(p.getJobId()==AUTO_JOB815)return startAutoJob815(p);
-        if("claude".equals(pref(this).getString("externalEngine815",""))||!enabled(this)||live!=null||relayPending!=null||relayService!=null||!constraint(this).isEmpty()||pref(this).getLong("nextDue789",0)>System.currentTimeMillis()+2000)return false;
+        if(!"sol".equals(pref(this).getString("externalEngine815","sol"))||!enabled(this)||live!=null||relayPending!=null||relayService!=null||!constraint(this).isEmpty()||pref(this).getLong("nextDue789",0)>System.currentTimeMillis()+2000)return false;
         begin(p);return true;
     }
     private void begin(JobParameters p){
