@@ -1,0 +1,54 @@
+name: MOA R831 life English candidate
+on:
+  push:
+    branches: [lab/moa-r831-life-english-20261203]
+    paths: ['experiments/moa-r831-life-english/**', '.github/workflows/moa-r831-life-english.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R829_R830_ORIGINAL_SIGNED_VERIFIED
+          run-id: 47088551466
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R827_R828_ORIGINAL_SIGNED_VERIFIED
+          run-id: 47082899467
+          github-token: ${{ github.token }}
+          path: /tmp/golden
+      - name: Exact asset patch and recovery
+        run: |
+          set -euo pipefail
+          E=experiments/moa-r831-life-english
+          A=$(find /tmp/base -name MOA_R829_CHATGPT_FREE_ALL_BETA.apk)
+          G=$(find /tmp/golden -name MOA_R827_CHATGPT_FREE_SEMI_BETA.apk)
+          test -f "$A"; test -f "$G"
+          mkdir -p /tmp/out
+          python "$E/patch831.py" candidate "$A" /tmp/out/MOA_R831_LIFE_ENGLISH_UNSIGNED_NOT_INSTALLABLE.apk
+          python "$E/patch831.py" recovery "$G" /tmp/out/MOA_R832_EXACT_R827_RECOVERY_UNSIGNED_NOT_INSTALLABLE.apk
+          B="$ANDROID_HOME/build-tools/35.0.0"
+          "$B/aapt2" dump badging /tmp/out/MOA_R831_LIFE_ENGLISH_UNSIGNED_NOT_INSTALLABLE.apk | grep -F "package: name='com.juhyeon.familyjournea' versionCode='831'"
+          "$B/aapt2" dump badging /tmp/out/MOA_R832_EXACT_R827_RECOVERY_UNSIGNED_NOT_INSTALLABLE.apk | grep -F "package: name='com.juhyeon.familyjournea' versionCode='832'"
+          unzip -p /tmp/out/MOA_R831_LIFE_ENGLISH_UNSIGNED_NOT_INSTALLABLE.apk assets/web/moa-r755-inline-ai.js >/tmp/ai831.js
+          node --check /tmp/ai831.js
+          sha256sum /tmp/out/*.apk
+      - name: Actual browser tests
+        run: |
+          set -euo pipefail
+          python -m pip install playwright --timeout 15 --retries 1
+          export CHROME_BIN="$(which google-chrome || which chromium)"
+          python experiments/moa-r831-life-english/qa_life831.py /tmp/out/MOA_R831_LIFE_ENGLISH_UNSIGNED_NOT_INSTALLABLE.apk
+          python experiments/moa-r829-free-file-batch/qa_all829.py /tmp/out/MOA_R831_LIFE_ENGLISH_UNSIGNED_NOT_INSTALLABLE.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R831_R832_UNSIGNED_CANDIDATES
+          path: /tmp/out
+          if-no-files-found: error
