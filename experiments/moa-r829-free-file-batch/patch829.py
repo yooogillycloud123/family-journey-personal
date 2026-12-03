@@ -6,59 +6,24 @@ def one(s,a,b):
  assert s.count(a)==1,(a[:150],s.count(a))
  return s.replace(a,b,1)
 def patch_ui(ai,mail):
- s=ai.read_text()
- s=one(s,'x.rows.length<=3','x.rows.length<=10')
- s=one(s,"if(freeBusy827)return;\n if(freeLoad827())", "if(freeBusy827)return;if(![1,2,3,5,10].includes(count))return;\n if(freeLoad827())")
- s=one(s,"Labels ITEM 1, ITEM 2, ITEM 3 are separate learning jobs.","Each distinct ITEM number in the supplied media list is a separate learning job.")
- s=one(s,"810000","2700000") if s.count("810000")==1 else s.replace("810000","2700000")
- s=one(s,"const t=raw.trim().replace(","const t=raw.replace(/^\\uFEFF/,'').trim().replace(")
- s=one(s,"'free827Verify','free827Discard'].includes(op)","'free827Verify','free827Discard','free827Pick','free827Clipboard'].includes(op)")
- s=one(s,"function freeResult827(id,data){const w=freeWait827.get(id);if(!w)return;freeWait827.delete(id);clearTimeout(w.timer);data&&data.status!=='error'?w.yes(data):w.no(Error(data?.code||'NATIVE_ERROR'))}",'''function freeResult827(id,data){
- const w=freeWait827.get(id);if(!w)return;
- const finish=(ok,value)=>{freeWait827.delete(id);clearTimeout(w.timer);ok?w.yes(value):w.no(Error(value))};
- if(data?.status==='fileChunk'||data?.status==='fileComplete'){
-  if(!['free827Pick','free827Clipboard'].includes(w.op)){finish(false,'INVALID_FILE_RESPONSE');return}
-  if(!Number.isInteger(data.total)||data.total<1||data.total>120){finish(false,'INVALID_FILE_CHUNKS');return}
-  if(data.status==='fileChunk'){
-   if(!Number.isInteger(data.index)||data.index!==w.parts.length||data.index>=data.total||typeof data.text!=='string'||data.text.length>24000||(w.total!==null&&w.total!==data.total)){finish(false,'INVALID_FILE_CHUNKS');return}
-   w.total=data.total;w.parts.push(data.text);w.size+=data.text.length;
-   if(w.size>2700000)finish(false,'FILE_TOO_LARGE');
-   return
-  }
-  if(w.total!==data.total||w.parts.length!==data.total){finish(false,'FILE_INCOMPLETE');return}
-  const text=w.parts.join('');
-  if(new TextEncoder().encode(text).length>2700000){finish(false,'FILE_TOO_LARGE');return}
-  finish(true,{status:'fileReady',text});return
- }
- if(data?.status==='error')finish(false,data.code||'NATIVE_ERROR');else if(['free827Pick','free827Clipboard'].includes(w.op))finish(false,'INVALID_FILE_RESPONSE');else if(data)finish(true,data);else finish(false,'NATIVE_ERROR')
-}''')
- s=one(s,"},150000);\n freeWait827.set(id,{yes,no,timer});","},310000);\n freeWait827.set(id,{yes,no,timer,op,parts:[],total:null,size:0});")
- s=one(s,"function freePaint827(){",'''async function freePick829(clipboard){
- if(freeBusy827)return;const batch=freeLoad827();if(!batch)return;
- freeBusy827=true;freePaint827();
- try{
-  freeRequire827();
-  const res=await freeCall827(clipboard?'free827Clipboard':'free827Pick',{});
-  if(res.status!=='fileReady')throw Error('파일 읽기 응답 오류');
-  if(freeLoad827()?.packetId!==batch.packetId)throw Error('학습 요청이 변경되었습니다.');
-  const cards=freeParse827(res.text,batch);
-  freePanel827.input.value=res.text;
-  freeStatus827='가져오기 완료 · '+cards.length+'건 검증됨 · 결과 검증 · 모아에 저장을 누르세요.';
- }catch(e){freeStatus827=e.message==='CANCELLED'?'파일 선택 취소 · 기존 작업 유지':String(e.message||e)}finally{freeBusy827=false;freePaint827()}
-}
-function freePaint827(){''')
- s=one(s,"q.file.disabled=!enabled||!batch;","q.file.disabled=!enabled||!batch;q.clipboard.disabled=!enabled||!batch;")
- s=one(s,"[['1','1건'],['2','2건'],['3','3건']]","[['1','1건'],['2','2건'],['3','3건'],['5','5건'],['10','10건 (부분 결과 허용)']]")
- start=s.index(" const file=el('input');file.type='file';file.accept='.json,application/json,text/plain';")
- end=s.index(" const importBtn=",start)
- s=s[:start]+""" const file=button('JSON 파일 선택 · 다운로드 파일 가져오기',()=>void freePick829(false));
- const clipboard=button('복사된 JSON 바로 가져오기',()=>void freePick829(true));
-"""+s[end:]
- s=one(s,"count,start,reopen,info,input,file,importBtn,cancel);","count,start,reopen,info,file,clipboard,input,importBtn,cancel);")
- s=one(s,"{panel,info,count,start,reopen,input,file,importBtn,cancel}","{panel,info,count,start,reopen,input,file,clipboard,importBtn,cancel}")
- s=one(s,"이미지 공유 확인 → ChatGPT에 붙여넣고 전송 → 응답 JSON 복사/파일 가져오기 → 저장. 영상은 실제 샘플 프레임만 전달.","이미지 및 문구 확인 후 전송 → JSON 다운로드 → 시스템 파일 선택 또는 복사된 JSON 가져오기 → 저장. 문구가 이미 입력됐으면 다시 붙여넣지 마세요. 5·10건은 응답 길이 제한 시 일부 결과부터 저장할 수 있습니다. 영상은 실제 샘플 프레임만 전달.")
- ai.write_text(s)
- m=mail.read_text();m=one(m,"'free827Verify','free827Discard'].includes(j.op)","'free827Verify','free827Discard','free827Pick','free827Clipboard'].includes(j.op)");mail.write_text(m)
+ s=ai.read_text();m=mail.read_text()
+ begin=s.index('// Ordinary ChatGPT Free manual share/return.')
+ end=s.index('function makeRelayPanel8(){',begin)
+ import json
+ anchor='const freeContract827='
+ a=s.index(anchor,begin)+len(anchor)
+ _,n=json.JSONDecoder().raw_decode(s[a:])
+ contract=s[a:a+n]
+ root=Path(__file__).resolve().parent
+ old=(root.parent/'moa-r827-one-tap/free-panel827.js').read_text().replace('__FREE_CONTRACT_827__',contract)
+ assert s[begin:end]==old+'\n','R827 Free panel does not match exact source'
+ new=(root/'free-panel829.js').read_text().replace('__FREE_CONTRACT_827__',contract)
+ s=s[:begin]+new+'\n'+s[end:]
+ a="'free827Prepare','free827Share','free827Verify','free827Discard'"
+ n=a+",'free827Pick','free827Clipboard'"
+ s=one(s,a,n);m=one(m,a,n)
+ s=one(s,"void freeStart827(Number(freePanel827?.count.value||'3'))","void freeStart827(freePanel827?.count.value==='all'?'all':Number(freePanel827?.count.value||'3'))")
+ ai.write_text(s);mail.write_text(m)
 def add_import_activity(b):
  u16=lambda x,i:struct.unpack_from('<H',x,i)[0]
  u32=lambda x,i:struct.unpack_from('<I',x,i)[0]
