@@ -31,3 +31,11 @@ assert.throws(()=>restoreNotes('{"format":"bad"}',[]));
 assert.throws(()=>comparisonPrompt([note]));
 assert(comparisonPrompt([note,{...note,result:'다른 내용'}]).includes('자료 2'));
 console.log('7 additional R003 assertions passed; no live AI call');
+
+const {cleanAnswer,timelineTimes,visualSections}=ctx.module.exports;
+assert.equal(cleanAnswer('header\nMOA_RESULT_BEGIN\n## 요약\n본문\nMOA_RESULT_END\nfooter'),'## 요약\n본문');
+assert.equal(cleanAnswer('Gemini와의 대화\n다음 유튜브 자료를 한국어로 분석하라.\n확보 자료 및 분석 범위 안내\n본문'),'확보 자료 및 분석 범위 안내\n본문');
+assert.equal(cleanAnswer('그대로 유지'),'그대로 유지');
+assert.deepEqual(Array.from(timelineTimes('[00:10] 도입\n본문 10:20 설명\n- 01:20:00 다음\n99:99 오류')),['00:10','01:20:00']);
+assert.equal(visualSections('## 핵심\n- 내용')[0].items[0],'내용');
+console.log('5 additional R004 assertions passed');

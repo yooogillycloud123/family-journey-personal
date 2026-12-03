@@ -13,3 +13,6 @@
 
 ## R003
 Gemini 채팅 수동 전달, API 모델 목록 조회, 복습 카드(Q/A), 선택 자료 비교 프롬프트, JSON 클립보드 백업/병합 복원, 미저장 입력 확인. 모델 목록은 영상 지원을 보증하지 않음. 실기기/실제 API 미검증. CI debug 서명은 빌드 간 동일성을 보증하지 않으므로 기존 설치 삭제 전에 백업하고 정식 업데이트 서명 체계 확보 필요.
+
+## R004
+Native verified UI channel uses HTTPS raw GitHub fixed branch, manifest schema 1, SHA-256, size limit, minNative, no redirects, atomic private storage, explicit approval and packaged rollback. Web asset updates preserve same origin and localStorage. This is integrity checking with trusted repository, not publisher cryptographic signature. Native APK updates still need stable signing; CI debug keys differ. R003 users must back up before reinstall. Added draft autosave, cleanup, section visuals, source timestamps, optional API autosave. API-free browser handoff remains manual; actual live API/Android device update not verified.

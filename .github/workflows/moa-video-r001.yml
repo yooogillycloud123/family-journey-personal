@@ -1,7 +1,7 @@
-name: MOA Video MAX R003 Android
+name: MOA Video MAX R004 Android
 on:
   push:
-    branches: [feature/moa-video-max-r003]
+    branches: [feature/moa-video-max-r004]
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,6 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node tests/smoke.cjs
+      - run: node tests/update.cjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -25,6 +26,6 @@ jobs:
       - run: sha256sum app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: MOA-Video-MAX-R003-debug
+          name: MOA-Video-MAX-R004-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
