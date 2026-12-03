@@ -53,7 +53,7 @@ public final class MoaFree827 {
    if(!verify&&!"free827Prepare".equals(op))throw new IOException("INVALID_REQUEST");
    LinkedHashSet<String> scope=keys(q);if(!WORK.compareAndSet(false,true))throw new IOException("BUSY");owned=true;
    String msg=verify?"반환된 카드의 원본 미디어가 변경되지 않았는지 기기에서만 확인합니다.":"등록된 미학습 자료 "+scope.size()+"건의 사진과 영상 일부 프레임을 학습용 이미지로 만듭니다. 다음 화면에서 ChatGPT 전송 여부를 직접 확인하세요.";
-   new AlertDialog.Builder(a).setTitle(verify?"학습자료 가져오기":"ChatGPT 무료 반자동").setMessage(msg).setNegativeButton("취소",(d,x)->{WORK.set(false);error(w,id,"CANCELLED");}).setOnCancelListener(d->{WORK.set(false);error(w,id,"CANCELLED");}).setPositiveButton("확인",(d,x)->{
+   new AlertDialog.Builder(a).setTitle(verify?"학습자료 가져오기":"ChatGPT 무료 반자동").setMessage(msg).setNegativeButton("취소",(dialog,which)->{WORK.set(false);error(w,id,"CANCELLED");}).setOnCancelListener(d->{WORK.set(false);error(w,id,"CANCELLED");}).setPositiveButton("확인",(dialog,which)->{
      new Thread(()->{try{
       long started=SystemClock.elapsedRealtime();JSONArray rows=new JSONArray();ArrayList<Bitmap> tiles=new ArrayList<>();ArrayList<String> titles=new ArrayList<>();
       MoaRelayMedia reader=new MoaRelayMedia(a.getContentResolver(),(day,media)->scope.contains(day+"|"+media)&&SystemClock.elapsedRealtime()-started<120000&&!Thread.currentThread().isInterrupted());
