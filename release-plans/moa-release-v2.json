@@ -1,30 +1,30 @@
 {
   "publish": false,
   "artifact": {
-    "run_id": 47132592598,
-    "id": 15738185673,
-    "name": "MOA_R833_R834_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "8e559662754b29eaa5875132d7c5d8391ab3b687"
+    "run_id": 47217479805,
+    "id": 15779603004,
+    "name": "MOA_R835_R836_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "7c438690554bd8f2bfb95cce2d408cad9ca65290"
   },
   "candidate": {
-    "version": 833,
-    "file": "MOA_R833_LIFE_ENGLISH_BETA.apk",
-    "bytes": 11250141,
-    "sha256": "dac5283e296718625469cf38b67da1aab37cda81d65990be6b860d964a4a1479"
+    "version": 835,
+    "file": "MOA_R835_GALLERY_FIRST_BETA.apk",
+    "bytes": 11266525,
+    "sha256": "1ea32e34071a8645e950e416a18cfa1944027da440c0c7a71a7705991ee5c972"
   },
   "recovery": {
-    "version": 834,
-    "file": "MOA_R834_EXACT_R827_RECOVERY.apk",
+    "version": 836,
+    "file": "MOA_R836_EXACT_R827_RECOVERY.apk",
     "bytes": 11205085,
-    "sha256": "45ced4d37f72fa1d98f2e5c795cd459586f5434805bf50d88c37cf4a01e53ab5"
+    "sha256": "dcaaabcb00393df6267d8adc0e206fec860d6676b7a4232feac4ec2143524b95"
   },
   "previous": {
-    "version": 831,
-    "sha256": "f98b273754eec32df6f89c6eab8b5eb1fb975ab8bfe79b3a50267f2a4f76872b"
+    "version": 833,
+    "sha256": "a57ebd9f69cff74cd6ac167acbcfc2369169b54f26698943e7280bb634b482ec"
   },
   "recovery_base": {
     "version": 827,
     "sha256": "4859e31ce376ad688e9c9d27f91478d5264f986a533c381b2eb169792e564884"
   },
-  "notes": "R833 Life English 베타: 전체 등록 저장 학습카드 개념 연결, 기존 Sol 표현 검색, 자기평가 기반 적응형 복습, 원본 EXIF·MediaStore·동영상 날짜 및 영어 날짜 읽기, 외부/내부 YouGlish 화면 선택. 자유 AI 번역·실시간 AI 회화 및 실기기 확인은 미완료. 기존 카드 및 골든 보존, R834 복구 별도."
+  "notes": "R835 갤러리 중심 Life English 베타: 기존 일기 과잉 패널 제거, 실제 갤러리 회화 문장 설명·촬영정보 자동 조회, Sol 장면 중심 셀프 통역 지침, 문장별 YouGlish·전체 화면·광고 영역 숨기기, 위치 추가 대기 제한. 기존 카드/7과목 보존. 실기기 광고·속도·발화 품질 및 자유 AI 회화 미검증. R836 exact R827 복구 별도."
 }
