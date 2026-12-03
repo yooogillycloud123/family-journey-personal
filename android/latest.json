@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 815,
-  "bytes": 11151837,
-  "sha256": "74c5972c972c0e6cf4b964c3ff4d3ec5676f0bb63b14a6988d87db8edfda90ce",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r815.apk",
+  "versionCode": 817,
+  "bytes": 11160029,
+  "sha256": "7f7cab485069a18a613acfd928175ffef10ac4c2e96b1e721aae0f600ba5c89c",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r817.apk",
   "published": true,
-  "notes": "R815 실기기 검증용 베타: Claude 사진·영상 자동학습 범위 승인 및 백그라운드 연결. 서버 probe 성공, 실제 학습 저장 및 실기기 미검증. 기존 Sol 유지."
+  "notes": "R817 검증용 베타: Claude 최초 범위 승인 및 철회를 기존 동기화 대기열에서 분리. R815의 나머지 기능 보존 목표. 실제 기기 승인과 Claude 학습용 pilot, 사진·영상 저장은 아직 미검증. R818 복구본 별도 보관."
 }
