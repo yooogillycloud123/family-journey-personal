@@ -70,7 +70,7 @@ def manifest(b,oldver,newver,provider=False):
  assert u16(p,2)==28 and style==0 and flags==0 and styles==0 and start==28+4*cnt
  vals=[]
  for j in range(cnt):
-  n=start+u32(p,28+4*j);l=u16(p,n);assert l<0x8000 and u16(p,n+2+2*l)==0;vals.append(bytes(p[n+2:n+2+l]).decode('utf-16-le'))
+  n=start+u32(p,28+4*j);l=u16(p,n);assert l<0x8000 and u16(p,n+2+2*l)==0;vals.append(bytes(p[n+2:n+2+2*l]).decode('utf-16-le'))
  assert vals.count('MOA-R'+str(oldver))==1
  vals[vals.index('MOA-R'+str(oldver))]='MOA-R'+str(newver)
  def idx(x):
