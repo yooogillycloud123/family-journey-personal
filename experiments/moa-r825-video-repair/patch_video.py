@@ -19,7 +19,7 @@ for c in classes:
     if c=="MoaRelayMedia":
         old=method(s,"read")
         # Verify actual original consent/hash/decoder/encode structure before touching it.
-        assert old.count("->check(Ljava/lang/String;Ljava/lang/String;)V")==4
+        assert old.count("->check(Ljava/lang/String;Ljava/lang/String;)V")==5
         assert old.count("->digest(Landroid/net/Uri;)Ljava/lang/String;")==2
         assert old.count("->decodeBitmap(")==1
         assert old.count("->encode(Landroid/graphics/Bitmap;J)Lorg/json/JSONObject;")==2
@@ -43,7 +43,7 @@ for c in classes:
         replacement=m.group(1)+"\n    if-eqz v10, :moa_video_sample_next\n"+m.group(2)+m.group(3)+"    :moa_video_sample_next\n"+m.group(4)
         new=new[:m.start()]+replacement+new[m.end():]
         assert new.count("->decodeBitmap(")==1 and new.count("->digest(Landroid/net/Uri;)Ljava/lang/String;")==2
-        assert new.count("->check(Ljava/lang/String;Ljava/lang/String;)V")==4
+        assert new.count("->check(Ljava/lang/String;Ljava/lang/String;)V")==5
         s=put_method(s,old,new)
     elif c=="MoaRelaySession":
         old=method(s,"adapterFailure")
@@ -54,10 +54,10 @@ for c in classes:
         old=method(s,"skippable823")
         # Insert one predicate before the exact existing original list.
         assert all(x in old for x in ('"IMAGE_UNAVAILABLE"','"MEDIA_IO_FAILED"'))
-        m=re.search(r"(?m)^    \.(?:registers|locals) \d+\n",old);assert m
+        m=re.search(r"(?m)^    const(?:/\w+)? [^\n]+\n",old);assert m
         insert=("\n    invoke-static {p0}, "+helper+"->isVideoReadError(Ljava/lang/String;)Z\n"
                 "    move-result v0\n    if-eqz v0, :moa_original_skip\n    const/4 v0, 0x1\n    return v0\n    :moa_original_skip\n")
-        new=old[:m.end()]+insert+old[m.end():]
+        new=old[:m.start()]+insert+old[m.start():]
         s=put_method(s,old,new)
     dst=out/pkg/(c+".smali");dst.parent.mkdir(parents=True,exist_ok=True);dst.write_text(s)
     print("PATCHED_EXACT_CLASS",c)
