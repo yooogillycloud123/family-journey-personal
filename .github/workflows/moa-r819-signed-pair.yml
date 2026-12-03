@@ -1,0 +1,55 @@
+name: R819 R820 reconstruct verified original signed pair
+on:
+  push:
+    branches: [lab/moa-r819-relay-lifecycle-20261203]
+    paths: ['release-recovery/r819/**','.github/workflows/moa-r819-signed-pair.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  signed-pair:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: R819_UNSIGNED_BUILD_ONLY_NOT_INSTALLABLE
+          run-id: 47045927972
+          github-token: ${{ github.token }}
+          path: /tmp/input819
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R791_R792_ORIGINAL_SIGNED_VERIFIED
+          run-id: 46139204510
+          github-token: ${{ github.token }}
+          path: /tmp/input791
+      - name: Reconstruct exact local original signed APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          D=/tmp/moa819-verified
+          mkdir -p "$D"
+          cp release-recovery/r819/* "$D/"
+          cp /tmp/input819/MOA_R819_UNSIGNED_NOT_INSTALLABLE.apk "$D/base819.apk"
+          cp /tmp/input791/MOA_R791_ORIGINAL_SIGNED.apk "$D/base820.apk"
+          python3 "$D/reconstruct.py" "$D"
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          for v in 819 820; do
+            "$BT/apksigner" verify --verbose --print-certs --min-sdk-version 29 "$D/r$v.apk" > "$D/cert-$v.txt"
+            grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' "$D/cert-$v.txt"
+            grep -F 'certificate SHA-256 digest: 5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15' "$D/cert-$v.txt"
+            "$BT/zipalign" -c -P 16 4 "$D/r$v.apk"
+            "$BT/aapt2" dump badging "$D/r$v.apk" > "$D/badging-$v.txt"
+            grep -F "package: name='com.juhyeon.familyjournea' versionCode='$v'" "$D/badging-$v.txt"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R819_R820_EXACT_ORIGINAL_SIGNED_VERIFIED
+          path: |
+            /tmp/moa819-verified/r819.apk
+            /tmp/moa819-verified/r820.apk
+            /tmp/moa819-verified/cert-*.txt
+            /tmp/moa819-verified/badging-*.txt
+          if-no-files-found: error
+          retention-days: 90
