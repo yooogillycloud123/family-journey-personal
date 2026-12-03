@@ -17,7 +17,7 @@ root.set('{'+ns+'}versionCode','4')
 root.set('{'+ns+'}versionName','0.4.0')
 tree.write(sys.argv[1],encoding='utf-8',xml_declaration=True)
 PY
-javac -source 8 -target 8 -bootclasspath "$ANDROID" -d "$OUT/classes" $(find app/src/main/java -name '*.java' -print)
+javac --release 8 -classpath "$ANDROID" -d "$OUT/classes" $(find app/src/main/java -name '*.java' -print)
 jar cf "$OUT/classes.jar" -C "$OUT/classes" .
 "$BT/d8" --lib "$ANDROID" --min-api 26 --output "$OUT/dex" "$OUT/classes.jar"
 "$BT/aapt2" link -I "$ANDROID" --manifest "$OUT/AndroidManifest.xml" --min-sdk-version 26 --target-sdk-version 35 -o "$OUT/base.apk"
@@ -45,5 +45,5 @@ else
  rm -f "$OUT/test.jks"
 fi
 "$BT/apksigner" verify --verbose --print-certs "$OUT/MOA-Video-MAX-R004.apk"
-"$BT/aapt" dump badging "$OUT/MOA-Video-MAX-R004.apk" | head -n 10
+"$BT/aapt" dump badging "$OUT/MOA-Video-MAX-R004.apk"
 sha256sum "$OUT/MOA-Video-MAX-R004.apk"
