@@ -101,7 +101,7 @@ async function freeImport827(raw){
   }
   // Keep full mapping for partial results and safe retry; clear only after all items saved with matching markers.
   let all=true;for(const r of batch.rows){const s=await freeExisting827(r.key);if(!s.exists||s.marker?.job!==batch.packetId+':'+r.item){all=false;break}}
-  if(all)freePersist827(null);
+  if(all){freePersist827(null);void freeCall827('free827Discard',{token:batch.token}).catch(()=>{})}
   freeStatus827='저장 및 읽기 검증 '+done+'건 완료'+(all?' · 이번 작업 완료':' · 남은 결과를 같은 작업으로 가져오세요.');
   freePanel827?.input&&(freePanel827.input.value='');
   try{bgReloadAt785=0;await reloadForeground785();void refresh787(true)}catch{}
@@ -121,7 +121,7 @@ function makeFreePanel827(){
  const input=el('textarea');input.rows=4;input.placeholder='ChatGPT 응답의 전체 JSON을 여기에 붙여넣으세요.';input.style.cssText='width:100%;box-sizing:border-box;min-width:0;';
  const file=el('input');file.type='file';file.accept='.json,application/json,text/plain';file.onchange=async()=>{try{const f=file.files?.[0];if(!f)return;if(f.size>810000)throw Error('파일 크기 제한');input.value=await f.text();freeStatus827='파일 준비 완료 · 결과 저장 버튼을 누르세요.';freePaint827()}catch(e){freeStatus827=String(e.message||e);freePaint827()}finally{file.value=''}};
  const importBtn=button('결과 검증 · 모아에 저장',()=>void freeImport827(input.value));
- const cancel=button('이 학습 요청 취소',()=>{if(freeBusy827)return;if(!confirm('미저장 요청만 취소합니다. 저장된 학습카드는 보존됩니다.'))return;try{freePersist827(null);input.value='';freeStatus827='요청 취소 · 기존 카드 유지'}catch(e){freeStatus827=e.message}freePaint827()});
+ const cancel=button('이 학습 요청 취소',()=>{if(freeBusy827)return;if(!confirm('미저장 요청만 취소합니다. 저장된 학습카드는 보존됩니다.'))return;try{const batch=freeLoad827();freePersist827(null);if(batch)void freeCall827('free827Discard',{token:batch.token}).catch(()=>{});input.value='';freeStatus827='요청 취소 · 기존 카드 유지'}catch(e){freeStatus827=e.message}freePaint827()});
  panel.append(el('strong','ChatGPT 무료 · 직접 공유/가져오기'),el('small','MCP 연결이 없어도 사용 가능하도록 설계. 이미지 공유 확인 → ChatGPT에 붙여넣고 전송 → 응답 JSON 복사/파일 가져오기 → 저장. 영상은 실제 샘플 프레임만 전달.'),count,start,reopen,info,input,file,importBtn,cancel);
  freePanel827={panel,info,count,start,reopen,input,file,importBtn,cancel};return freePanel827;
 }
