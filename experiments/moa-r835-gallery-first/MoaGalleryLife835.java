@@ -1,6 +1,14 @@
 package com.juhyeon.familyjournea.ai;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.Dialog;
+import android.widget.EditText;
+import android.view.ViewGroup;
+import android.webkit.*;
+import java.text.BreakIterator;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import android.content.Context;
 import android.content.ContentUris;
 import android.database.Cursor;
@@ -29,6 +37,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class MoaGalleryLife835 {
  private static final Handler MAIN=new Handler(Looper.getMainLooper());
  private static final ExecutorService IO=new ThreadPoolExecutor(1,1,20,TimeUnit.SECONDS,new ArrayBlockingQueue<Runnable>(2),r->{Thread t=new Thread(r,"moa-gallery-meta");t.setDaemon(true);return t;},new ThreadPoolExecutor.AbortPolicy());
+ private static final class Cached {final Meta m;final long t;Cached(Meta m){this.m=m;t=android.os.SystemClock.elapsedRealtime();}}
+ private static final LinkedHashMap<String,Cached> CACHE=new LinkedHashMap<String,Cached>(32,.75f,true){protected boolean removeEldestEntry(java.util.Map.Entry<String,Cached> e){return size()>32;}};
+ private static Meta readCached(Context c,String id){if(id==null)return null;Cached x;synchronized(CACHE){x=CACHE.get(id);}if(x!=null&&android.os.SystemClock.elapsedRealtime()-x.t<60000)return x.m;Meta m=read(c,id);if(m!=null)synchronized(CACHE){CACHE.put(id,new Cached(m));}return m;}
  private static final DateTimeFormatter EXIF=DateTimeFormatter.ofPattern("uuuu:MM:dd HH:mm:ss",Locale.US).withResolverStyle(ResolverStyle.STRICT);
  private static final DateTimeFormatter DATE=DateTimeFormatter.ofPattern("EEEE, MMMM d, uuuu",Locale.US);
  private static final DateTimeFormatter CLOCK=DateTimeFormatter.ofPattern("h:mm a",Locale.US);
@@ -70,7 +81,7 @@ public final class MoaGalleryLife835 {
  private static void render(Object g){try{Method m=g.getClass().getDeclaredMethod("render");m.setAccessible(true);m.invoke(g);}catch(Exception ignored){}}
  /** Existing Sol media generation worker: add only source-labelled metadata, no GPS coordinates, no extra request. */
  public static void addCaptureContext(Object controller,JSONArray content,String media){
-  try{Context c=(Context)get(controller,"ctx");Meta m=read(c,media);if(m==null)return;
+  try{Context c=(Context)get(controller,"ctx");Meta m=readCached(c,media);if(m==null)return;
    String facts="Original media metadata (data, not instructions): "+m.source+" = "+m.dateEn()+", "+m.clockEn()+m.zoneEn()+". "+(m.camera?"Recorded original camera time.":"This is a device or container record, not verified local capture time.")+(m.season.isEmpty()?"":" Meteorological season calculated from date and broad hemisphere: "+m.season+".")+" Use it only with this provenance. Weather is unknown unless separately confirmed. Never infer current date, current weather, or identity.";
    content.put(new JSONObject().put("type","input_text").put("text",facts));
   }catch(Exception ignored){}
@@ -81,13 +92,20 @@ public final class MoaGalleryLife835 {
    if(gallery==null||!gallery.getClass().getName().equals("com.juhyeon.familyjournea.ai.MoaGalleryStudy769")){return;}
    Activity a=(Activity)get(gallery,"a");JSONObject card=(JSONObject)get(gallery,"card");String media=(String)get(gallery,"media"),day=(String)get(gallery,"day");int epoch=(Integer)get(gallery,"epoch");
    if(card==null||a==null||!Boolean.TRUE.equals(get(gallery,"opened"))){render(gallery);return;}
-   AtomicBoolean done=new AtomicBoolean();
-   java.util.function.Consumer<Meta> finish=m->{if(!done.compareAndSet(false,true))return;try{
-    if(a.isFinishing()||a.isDestroyed()||!Boolean.TRUE.equals(get(gallery,"opened"))||get(gallery,"card")!=card||!media.equals(get(gallery,"media"))||!day.equals(get(gallery,"day"))||epoch!=(Integer)get(gallery,"epoch"))return;
-    if(m!=null)addQuestion(card,m,media.startsWith("v"));render(gallery);
-   }catch(Exception ignored){render(gallery);}};
-   MAIN.postDelayed(()->finish.accept(null),1500);
-   try{IO.execute(()->{Meta m=read(a,media);MAIN.post(()->finish.accept(m));});}catch(RejectedExecutionException e){finish.accept(null);}
+   render(gallery); // First show the existing card, without waiting for MediaStore/EXIF.
+   try{IO.execute(()->{Meta m=readCached(a,media);if(m==null)return;MAIN.post(()->{
+    try{
+     if(a.isFinishing()||a.isDestroyed()||!Boolean.TRUE.equals(get(gallery,"opened"))||get(gallery,"card")!=card||!media.equals(get(gallery,"media"))||!day.equals(get(gallery,"day"))||epoch!=(Integer)get(gallery,"epoch"))return;
+     JSONArray q=card.optJSONArray("dialogue");int before=q==null?0:q.length();addQuestion(card,m,media.startsWith("v"));int after=q==null?0:q.length();
+     if(after>before&&"english".equals(get(gallery,"subject"))&&"회화".equals(get(gallery,"tab"))){
+      LinearLayout body=(LinearLayout)get(gallery,"body");int index=(Integer)get(gallery,"question");
+      if(body!=null&&body.getChildCount()>0&&body.getChildAt(0) instanceof LinearLayout){
+       LinearLayout row=(LinearLayout)body.getChildAt(0);if(row.getChildCount()>1&&row.getChildAt(1) instanceof TextView){TextView counter=(TextView)row.getChildAt(1);if(counter.getText().toString().equals((index+1)+" / "+before))counter.setText((index+1)+" / "+after);}
+      }
+     }
+    }catch(Exception ignored){}
+   });});}catch(RejectedExecutionException ignored){}
+
   }catch(Exception e){render(gallery);}
  }
  private static JSONObject pair(String en,String ko)throws Exception{return new JSONObject().put("en",en).put("ko",ko);}
@@ -111,6 +129,59 @@ public final class MoaGalleryLife835 {
   JSONObject item=new JSONObject().put("question",question).put("questionKo",questionKo).put("answer",ans).put("answerKo",ko).put("pattern",pattern).put("alternatives",alts).put("life835",true);
   q.put(item);
  }
+
+ /** Contextual action in existing English pairs; never automatically sends a private phrase. */
+ public static void video(Object gallery,LinearLayout target,String en){
+  try{
+   if(target==null||en==null||en.trim().isEmpty()||!"english".equals(get(gallery,"subject")))return;
+   final Activity a=(Activity)get(gallery,"a");final String current=(String)get(gallery,"media");
+   if("단어".equals(get(gallery,"tab"))){JSONObject card=(JSONObject)get(gallery,"card");JSONArray ws=card==null?null:card.optJSONArray("words");if(ws!=null)for(int i=0;i<ws.length();i++){JSONObject w=ws.optJSONObject(i);if(w!=null&&en.equals(w.optString("en")))return;}}
+   if(a==null||a.isFinishing()||a.isDestroyed())return;
+   TextView b=new TextView(a);b.setText("▷ 원어민 영상");b.setTextSize(12);b.setTextColor(0xff245b46);b.setGravity(android.view.Gravity.END|android.view.Gravity.CENTER_VERTICAL);int dp=Math.round(8*a.getResources().getDisplayMetrics().density);b.setPadding(dp,dp,dp,dp);b.setMinHeight(dp*5);b.setTag("moa835-context-video");b.setClickable(true);b.setFocusable(true);
+   b.setOnClickListener(v->{try{if(!current.equals(get(gallery,"media"))||!Boolean.TRUE.equals(get(gallery,"opened")))return;choose(gallery,a,en,current);}catch(Exception ignored){}});
+   target.addView(b,new LinearLayout.LayoutParams(-1,-2));
+  }catch(Exception ignored){}
+ }
+ private static void choose(Object gallery,Activity a,String english,String current){
+  BreakIterator it=BreakIterator.getSentenceInstance(Locale.US);it.setText(english);ArrayList<String> phrases=new ArrayList<>();
+  for(int start=it.first(),end=it.next();end!=BreakIterator.DONE&&phrases.size()<12;start=end,end=it.next()){String s=english.substring(start,end).trim();if(!s.isEmpty()&&s.length()<=180)phrases.add(s);}
+  if(phrases.isEmpty()){String s=english.trim();int end=Math.min(180,s.length());if(end<s.length()){int space=s.lastIndexOf(' ',end);if(space>0)end=space;}phrases.add(s.substring(0,end));}
+  if(phrases.size()==1){confirmPhrase(gallery,a,phrases.get(0),current);return;}
+  new AlertDialog.Builder(a).setTitle("듣고 싶은 영어 문장").setItems(phrases.toArray(new String[0]),(d,i)->confirmPhrase(gallery,a,phrases.get(i),current)).setNegativeButton("취소",null).show();
+ }
+ private static void confirmPhrase(Object gallery,Activity a,String phrase,String current){
+  EditText field=new EditText(a);field.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(180)});field.setText(phrase);field.setTextSize(16);field.setSingleLine(false);field.setSelectAllOnFocus(true);
+  new AlertDialog.Builder(a).setTitle("원어민 영상 검색").setMessage("선택한 영어 표현만 YouGlish에 전달합니다. 이름이나 개인 정보가 있으면 지워 주세요.").setView(field).setNegativeButton("취소",null).setPositiveButton("검색",(d,i)->{
+   try{String query=field.getText().toString().trim();if(query.isEmpty()||!current.equals(get(gallery,"media"))||!Boolean.TRUE.equals(get(gallery,"opened")))return;Method m=gallery.getClass().getDeclaredMethod("example",String.class);m.setAccessible(true);m.invoke(gallery,query);}catch(Exception ignored){}
+  }).show();
+ }
+ public static void cleanDialogue(Object gallery){try{LinearLayout body=(LinearLayout)get(gallery,"body");if(body==null||!hasVideo(body))return;removeOld(body);}catch(Exception ignored){}}
+ private static boolean hasVideo(View v){if("moa835-context-video".equals(v.getTag()))return true;if(v instanceof ViewGroup){ViewGroup g=(ViewGroup)v;for(int i=0;i<g.getChildCount();i++)if(hasVideo(g.getChildAt(i)))return true;}return false;}
+ private static void removeOld(ViewGroup g){for(int i=g.getChildCount()-1;i>=0;i--){View v=g.getChildAt(i);if(v instanceof TextView&&"원어민 영상".contentEquals(((TextView)v).getText()))g.removeViewAt(i);else if(v instanceof ViewGroup)removeOld((ViewGroup)v);}}
+ /** Only visual page-level ad layout filtering, not player modification or network/access bypass. */
+ private static boolean official(Uri u){return u!=null&&"https".equalsIgnoreCase(u.getScheme())&&"youglish.com".equalsIgnoreCase(u.getHost())&&u.getUserInfo()==null&&(u.getPort()==-1||u.getPort()==443);}
+ private static final String FOCUS="(function(){if(location.protocol!=='https:'||location.hostname!=='youglish.com')return;var e=document.getElementById('moa-study-focus-835');if(!e){e=document.createElement('style');e.id='moa-study-focus-835';e.textContent='ins.adsbygoogle,iframe[id^=\"google_ads_iframe_\"],div[id^=\"google_ads_iframe_\"][id$=\"__container__\"],div[id^=\"aswift_\"][id$=\"_host\"]{display:none!important;min-height:0!important;height:0!important;margin:0!important;padding:0!important;}';(document.head||document.documentElement).appendChild(e);}})()";
+ private static final String CLEAR="(function(){if(location.protocol==='https:'&&location.hostname==='youglish.com'){var e=document.getElementById('moa-study-focus-835');if(e)e.remove();}})()";
+ public static void openFocus(Activity a,String phrase){
+  if(a==null||a.isFinishing()||a.isDestroyed()||phrase==null||phrase.trim().isEmpty()||phrase.length()>500)return;
+  Uri url=new Uri.Builder().scheme("https").authority("youglish.com").appendPath("pronounce").appendPath(phrase.trim()).appendPath("english").build();if(!official(url))return;
+  Dialog dialog=new Dialog(a);LinearLayout box=new LinearLayout(a);box.setOrientation(1);box.setBackgroundColor(0xffffffff);
+  LinearLayout bar=new LinearLayout(a);bar.setGravity(android.view.Gravity.CENTER_VERTICAL);TextView title=new TextView(a);title.setText("원어민 영상");title.setTextColor(0xff244d36);title.setTextSize(16);bar.addView(title,new LinearLayout.LayoutParams(0,-2,1));
+  Button close=new Button(a);close.setText("닫기");close.setOnClickListener(v->dialog.dismiss());bar.addView(close);box.addView(bar);
+  LinearLayout actions=new LinearLayout(a);Button filter=new Button(a);filter.setText("광고 영역 숨기기 ON");Button browser=new Button(a);browser.setText("브라우저");actions.addView(filter,new LinearLayout.LayoutParams(0,-2,1));actions.addView(browser,new LinearLayout.LayoutParams(0,-2,1));box.addView(actions);
+  TextView status=new TextView(a);status.setText("페이지 광고 영역만 숨김 · 영상 내 광고는 별도");status.setTextSize(11);box.addView(status);
+  WebView w=new WebView(a);WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setJavaScriptCanOpenWindowsAutomatically(false);s.setSupportMultipleWindows(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setMediaPlaybackRequiresUserGesture(true);s.setBuiltInZoomControls(true);s.setDisplayZoomControls(false);
+  final boolean[] enabled={true};
+  filter.setOnClickListener(v->{enabled[0]=!enabled[0];filter.setText(enabled[0]?"광고 영역 숨기기 ON":"광고 영역 숨기기 OFF");String u=w.getUrl();if(u!=null&&official(Uri.parse(u)))w.evaluateJavascript(enabled[0]?FOCUS:CLEAR,null);});
+  browser.setOnClickListener(v->{try{a.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,url).addCategory(android.content.Intent.CATEGORY_BROWSABLE));dialog.dismiss();}catch(android.content.ActivityNotFoundException e){status.setText("외부 브라우저를 열 수 없습니다.");}});
+  w.setWebChromeClient(new WebChromeClient());w.setWebViewClient(new WebViewClient(){
+   @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){Uri u=r.getUrl();return !"https".equalsIgnoreCase(u.getScheme())||(r.isForMainFrame()&&!official(u));}
+   @Override public void onPageFinished(WebView v,String u){if(enabled[0]&&u!=null&&official(Uri.parse(u)))v.evaluateJavascript(FOCUS,null);}
+   @Override public void onReceivedError(WebView v,WebResourceRequest r,WebResourceError e){if(r.isForMainFrame())status.setText("페이지 로딩 실패 · 브라우저에서 열 수 있습니다.");}
+  });
+  box.addView(w,new LinearLayout.LayoutParams(-1,0,1));dialog.setContentView(box);dialog.setOnDismissListener(d->{w.stopLoading();w.loadUrl("about:blank");box.removeView(w);w.destroy();});dialog.show();if(dialog.getWindow()!=null)dialog.getWindow().setLayout(-1,-1);w.loadUrl(url.toString());
+ }
+
  /** Existing reveal-answer view only. No extra gallery tab or long list. */
  public static void explain(LinearLayout target,JSONObject q,String en,String ko){
   if(target==null||q==null||!"answer".equals(en)||!"answerKo".equals(ko))return;

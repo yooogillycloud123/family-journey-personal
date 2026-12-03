@@ -79,7 +79,7 @@ jobs:
           d=pathlib.Path(sys.argv[1]);a={str(p.relative_to(d/'original')):p for p in (d/'original').rglob('*.smali')};b={str(p.relative_to(d/'check')):p for p in (d/'check').rglob('*.smali')}
           assert a.keys()<=b.keys()
           changed=[k for k in a if a[k].read_bytes()!=b[k].read_bytes()]
-          assert set(changed)=={'com/juhyeon/familyjournea/ai/MoaGalleryStudy769.smali','com/juhyeon/familyjournea/ai/MoaInline755.smali'},changed
+          assert set(changed)=={'com/juhyeon/familyjournea/ai/MoaGalleryStudy769.smali','com/juhyeon/familyjournea/ai/MoaInline755.smali','com/juhyeon/familyjournea/ai/MoaStudyWeb769.smali'},changed
           assert b.keys()-a.keys() and all('MoaGalleryLife835' in k for k in b.keys()-a.keys())
           print('R835_PROTECTED_DEX_CLASSES_PASS',len(a)-len(changed))
           PY
