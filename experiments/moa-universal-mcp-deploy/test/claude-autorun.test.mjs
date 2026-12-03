@@ -80,8 +80,8 @@ test('run lifecycle: begin → claim gate (1 card) → commit attribution → en
   assert.equal(A.claimGate(s, RID, T0 + 3, consent, cfg).ok, true);
   s = A.recordClaim(s, RID, {status: 'leased', id: 'job-1'}, T0 + 3);
   assert.equal(A.claimGate(s, RID, T0 + 4, consent, cfg).error, 'AUTORUN_RUN_CARD_LIMIT');
-  s = A.recordCommit(s, {status: 'committed', id: 'job-1', localWriteVerified: true}, T0 + 5);
-  s = A.recordCommit(s, {status: 'committed', id: 'job-x', localWriteVerified: true}, T0 + 5);
+  s = A.recordCommit(s, {status: 'committed', id: 'job-1', localWriteVerified: true, resultHash: 'b'.repeat(64)}, T0 + 5);
+  s = A.recordCommit(s, {status: 'committed', id: 'job-x', localWriteVerified: true, resultHash: 'b'.repeat(64)}, T0 + 5);
   assert.equal(s.run.cardsCommitted, 1, 'only jobs leased in this run are attributed');
   const e = A.end(s, RID, 'batch_done', T0 + 6); assert.equal(e.state.run.phase, 'ended');
   assert.equal(A.decideLearning(e.state, A.autorunConfig({...pilotEnv, MOA_CLAUDE_AUTORUN_MAX_RUNS_PER_DAY: '5'}), T0 + A.AUTORUN.minGapMs + 10, sig(), consent).fire, true, 'next batch allowed after a terminal run');

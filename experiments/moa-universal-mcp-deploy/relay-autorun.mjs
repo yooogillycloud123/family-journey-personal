@@ -95,7 +95,7 @@ export function decideProbe(st, cfg, now) {
 export function reserve(s, now, kind, runId, consentEpoch = '') {
   return { ...s, attemptsToday: s.attemptsToday + 1, lastFireAt: now, lastCode: 'AUTORUN_FIRING',
     run: { id: runId, kind, phase: 'reserved', consentEpoch, reservedAt: now, firedAt: 0, confirmedAt: 0, lastActivityAt: 0, endedAt: 0,
-      outcome: '', sessionId: '', cardsLeased: 0, cardsCommitted: 0, jobIds: [] } };
+      outcome: '', sessionId: '', cardsLeased: 0, cardsCommitted: 0, jobIds: [], committedJobIds: [] } };
 }
 
 export function parseRetryAfter(v, now) {
@@ -165,17 +165,103 @@ export function claimGate(st, runId, now, consent, cfg) {
 export function recordClaim(st, runId, result, now) {
   const s = normalize(st, now), r = s.run;
   if (!r || r.id !== runId || r.phase !== 'confirmed') return s;
-  if (result?.status === 'leased' && typeof result.id === 'string')
+  if (result?.status === 'leased' && typeof result.id === 'string') {
+    // Idempotent: a duplicated/replayed lease of the same job never consumes a second card of the budget.
+    if (r.jobIds.includes(result.id)) return { ...s, run: { ...r, lastActivityAt: now } };
     return { ...s, run: { ...r, cardsLeased: r.cardsLeased + 1, jobIds: [...r.jobIds, result.id].slice(-10), lastActivityAt: now } };
+  }
   if (result?.status === 'empty') return { ...s, lastCode: 'AUTORUN_QUEUE_DRAINED', run: { ...r, phase: 'ended', outcome: 'queue_empty', endedAt: now } };
   return { ...s, run: { ...r, lastActivityAt: now } };
 }
 export function recordCommit(st, result, now) {
   const s = normalize(st, now), r = s.run;
   if (!r || r.phase !== 'confirmed' || !r.jobIds.includes(result?.id)) return s;
-  if (result.status === 'committed' && result.localWriteVerified === true)
-    return { ...s, run: { ...r, cardsCommitted: r.cardsCommitted + 1, lastActivityAt: now } };
+  const done = r.committedJobIds || [];
+  // Counted once per job, only on a verified durable receipt (a repeated commit reply is not a second card).
+  if (result.status === 'committed' && result.localWriteVerified === true && HASH.test(result.resultHash || '') && !done.includes(result.id))
+    return { ...s, run: { ...r, cardsCommitted: r.cardsCommitted + 1, committedJobIds: [...done, result.id].slice(-10), lastActivityAt: now } };
   return { ...s, run: { ...r, lastActivityAt: now } };
+}
+// Strict (semi1) devices: submit/commit without a runId belong to the active unattended run only if that
+// run leased this exact job. Anything else must go through an explicit semi-automatic window.
+export function autoOwnsJob(st, jobId, now) {
+  const s = reconcile(st, now), r = s.run;
+  return !!r && r.kind === 'learning' && r.phase === 'confirmed' && validRunId(jobId) && r.jobIds.includes(jobId) ? r.id : '';
+}
+export const autoBusy = (st, now) => busy(reconcile(st, now).run);
+
+// ---------------- Semi-automatic window (shared by Claude and ChatGPT chats) ----------------
+// Opened only by an explicit user action on the device (semiWindowOpen over the authenticated /device socket).
+// Bound to provider + consent epoch + windowId; 1..5 verified cards; one lease at a time; 25 min maximum.
+// It never fires a scheduled task, never counts toward the unattended daily cap and never bypasses account limits.
+export const SEMI = Object.freeze({ maxWindowMs: 25 * 60_000, leaseIdleMs: 10 * 60_000, maxLimit: 5 });
+export const SEMI_PROVIDERS = ['claude', 'chatgpt'];
+const HASH = /^[0-9a-f]{64}$/i;
+export const consentFor = (c, provider, epoch) => c?.enabled === true && c.provider === provider && validEpoch(c.epoch) && (epoch === undefined || c.epoch === epoch);
+function semiLive(w, now) { return !!w && !w.closed && Number.isFinite(w.until) && now < w.until; }
+function semiLeaseFresh(w, now) { return !!w?.lease && now - w.lease.at <= SEMI.leaseIdleMs; }
+export function semiOpen(w, msg, consent, now, autoIsBusy) {
+  const limit = msg?.limit;
+  if (!SEMI_PROVIDERS.includes(msg?.provider) || !validEpoch(msg?.epoch) || !validRunId(msg?.windowId) || !Number.isInteger(limit) || limit < 1 || limit > SEMI.maxLimit)
+    return { state: w, code: 'SEMI_INVALID_REQUEST' };
+  if (!consentFor(consent, msg.provider, msg.epoch)) return { state: w, code: 'SEMI_CONSENT_MISMATCH' };
+  if (semiLive(w, now)) {
+    if (w.windowId === msg.windowId && w.provider === msg.provider && w.epoch === msg.epoch) return { state: w, code: 'SEMI_WINDOW_OPEN' };
+    return { state: w, code: 'SEMI_WINDOW_BUSY' };
+  }
+  if (autoIsBusy) return { state: w, code: 'SEMI_AUTO_RUN_ACTIVE' };
+  return { state: { windowId: msg.windowId, provider: msg.provider, epoch: msg.epoch, openedAt: now, until: now + SEMI.maxWindowMs,
+    limit, lease: null, committed: [], closed: false, closeReason: '' }, code: 'SEMI_WINDOW_OPEN' };
+}
+export function semiClose(w, reason, now, windowId) {
+  if (!w || w.closed || (windowId !== undefined && w.windowId !== windowId)) return w;
+  return { ...w, closed: true, closeReason: reason, closedAt: now, lease: null };
+}
+// Consent change (OFF, engine change, new epoch) closes the window immediately.
+export function semiApplyConsent(w, consent, now) {
+  return w && !w.closed && !consentFor(consent, w.provider, w.epoch) ? semiClose(w, 'consent_changed', now) : w;
+}
+// Server-side authorization for a chat (no runId) call while a window is the only allowed path.
+export function semiGate(w, { provider, method, args }, consent, now) {
+  if (!semiLive(w, now)) return { error: 'SEMI_WINDOW_CLOSED', state: w && !w.closed && now >= w.until ? semiClose(w, 'expired', now) : w };
+  if (!consentFor(consent, w.provider, w.epoch)) return { error: 'SEMI_WINDOW_CLOSED', state: semiClose(w, 'consent_changed', now) };
+  if (provider !== w.provider) return { error: 'SEMI_PROVIDER_MISMATCH', state: w };
+  const lease = semiLeaseFresh(w, now) ? w.lease : null, cur = lease ? w : { ...w, lease: null };
+  if (method === 'claimLearningJob') {
+    if (lease) return { error: 'SEMI_LEASE_INFLIGHT', state: cur };
+    if (w.committed.length >= w.limit) return { error: 'SEMI_BATCH_LIMIT', state: cur };
+    return { ok: true, state: cur };
+  }
+  if (method === 'submitLearningCard' || method === 'commitLearningCard')
+    return lease && lease.id === args?.id && lease.lease === args?.lease && lease.revision === args?.revision ? { ok: true, state: cur } : { error: 'SEMI_LEASE_MISMATCH', state: cur };
+  return { error: 'INVALID_REQUEST', state: cur };
+}
+export function semiRecord(w, method, args, result, now) {
+  if (!w || w.closed) return w;
+  if (method === 'claimLearningJob') {
+    if (result?.status === 'leased' && validRunId(result.id) && !w.committed.some(c => c.id === result.id))
+      return { ...w, lease: { id: result.id, lease: result.lease, revision: result.revision, at: now } };
+    if (result?.status === 'empty') return semiClose(w, 'queue_empty', now);
+    return w;
+  }
+  if (!w.lease || w.lease.id !== args?.id) return w;
+  if (method === 'submitLearningCard') return { ...w, lease: { ...w.lease, at: now } };
+  if (method === 'commitLearningCard') {
+    if (result?.status === 'committed' && result.localWriteVerified === true && HASH.test(result.resultHash || '') && result.id === w.lease.id) {
+      const n = { ...w, lease: null, committed: [...w.committed, { id: result.id, resultHash: result.resultHash.toLowerCase(), at: now }] };
+      return n.committed.length >= n.limit ? semiClose(n, 'batch_done', now) : n;
+    }
+    return { ...w, lease: null }; // a failed commit releases the slot; the device keeps its own lease rules
+  }
+  return w;
+}
+export function semiPublic(w, now) {
+  if (!w) return null;
+  const iso = t => (t ? new Date(t).toISOString() : '');
+  const open = semiLive(w, now);
+  return { windowId: w.windowId, provider: w.provider, open, until: iso(w.until), limit: w.limit, committed: w.committed.length,
+    leaseInFlight: open && semiLeaseFresh(w, now), closeReason: open ? '' : (w.closeReason || 'expired'),
+    receipts: w.committed.map(c => ({ id: c.id, resultHash: c.resultHash })) };
 }
 export function end(st, runId, outcome, now) {
   const s = normalize(st, now), r = s.run;
@@ -202,8 +288,11 @@ export function publicStatus(st, cfg, now) {
   const s = reconcile(st, now), r = s.run, iso = t => (t ? new Date(t).toISOString() : '');
   return { mode: cfg.mode, configured: cfg.ok, day: s.day, attemptsToday: s.attemptsToday, confirmedToday: s.confirmedToday,
     maxRunsPerDay: cfg.maxRunsPerDay, cardsPerRun: cfg.cardsPerRun, blocked: s.blocked, backoffUntil: iso(s.backoffUntil > now ? s.backoffUntil : 0), lastCode: s.lastCode,
+    lastReject: s.lastReject ? { code: s.lastReject.code, at: iso(s.lastReject.at) } : null,
     run: r ? { id: r.id, kind: r.kind, phase: r.phase, reservedAt: iso(r.reservedAt), firedAt: iso(r.firedAt), confirmedAt: iso(r.confirmedAt),
       endedAt: iso(r.endedAt), outcome: r.outcome, sessionId: r.sessionId, cardsLeased: r.cardsLeased, cardsCommitted: r.cardsCommitted } : null };
 }
-export const firePayload = (kind, runId, cardsPerRun, pending) =>
+// Pre-fire refusals are otherwise only visible on the device; keep the latest one (code + time only).
+export const noteReject = (st, code, now) => (code ? { ...normalize(st, now), lastReject: { code, at: now } } : st);
+export const firePayload =(kind, runId, cardsPerRun, pending) =>
   JSON.stringify({ kind: 'moa-autorun-v1', runKind: kind, runId, cardsPerRun, ...(kind === 'learning' ? { pending } : {}) });

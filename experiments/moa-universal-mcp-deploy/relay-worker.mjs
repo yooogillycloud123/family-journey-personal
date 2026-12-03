@@ -4,7 +4,8 @@ function connectionPolicyStatus(provider){return {accountPlan:'unknown',accountP
 import {RelayCore,argsOK} from "./relay-core.mjs";
 import {encodeModelReply} from "./relay-media.mjs";
 import {contract,cardSchema,cardIssues,deviceAccepts} from "./r791-contract.mjs";
-import {autorunConfig,decideLearning,decideProbe,reserve,fireRoutine,settle,begin,claimGate,recordClaim,recordCommit,end,applyConsent,userReset,publicStatus,firePayload,consentOK,validRunId,validEpoch,END_OUTCOMES} from "./relay-autorun.mjs";
+import {autorunConfig,decideLearning,decideProbe,reserve,fireRoutine,settle,begin,claimGate,recordClaim,recordCommit,end,applyConsent,userReset,publicStatus,firePayload,consentOK,validRunId,validEpoch,END_OUTCOMES,
+  autoOwnsJob,autoBusy,semiOpen,semiClose,semiApplyConsent,semiGate,semiRecord,semiPublic,noteReject} from "./relay-autorun.mjs";
 const enc = new TextEncoder();
 const enabled = env => env.MOA_RELAY_ENABLED === "true" && !!env.MOA_RELAY;
 const stub = env => env.MOA_RELAY.get(env.MOA_RELAY.idFromName("owner-device-v1"));
@@ -61,7 +62,7 @@ async function identity(req,env){
 }
 export default {async fetch(req,env){
   const url=new URL(req.url);
-  if(url.pathname==='/health'&&req.method==='GET')return response({status:'running',serverVersion:'0.4.7',relayConfigured:enabled(env),modelExecutionVerified:false});
+  if(url.pathname==='/health'&&req.method==='GET')return response({status:'running',serverVersion:'0.4.8',relayConfigured:enabled(env),modelExecutionVerified:false});
   if(url.pathname==="/device"){
     if(!enabled(env))return response({error:"RELAY_DISABLED"},503);
     if(req.headers.get("origin")||req.method!=="GET"||req.headers.get("upgrade")?.toLowerCase()!=="websocket")return response({error:"DEVICE_WEBSOCKET_REQUIRED"},400);
@@ -91,7 +92,7 @@ export default {async fetch(req,env){
   if(!Object.hasOwn(msg,'id'))return response(null,202);
   if(!validId)return err(-32600,'Invalid Request');
   switch(msg.method){
-    case 'initialize':return ok({protocolVersion:versions.has(msg.params?.protocolVersion)?msg.params.protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'moa-universal-mcp-auth',version:'0.4.7'}});
+    case 'initialize':return ok({protocolVersion:versions.has(msg.params?.protocolVersion)?msg.params.protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'moa-universal-mcp-auth',version:'0.4.8'}});
     case 'ping':return ok({});
     case 'tools/list':return ok({tools:listedTools(env)}); // stable discovery; actual RPC still requires the authorized ready device
     case 'tools/call':{
@@ -137,7 +138,9 @@ export default {async fetch(req,env){
       const a=msg.params.arguments??{};
       if(!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).length)return err(-32602,'Invalid arguments');
       const s=await getRelayStatus(env);
-      const status={requestId:crypto.randomUUID(),checkedVia:'mcp',providerCredential:provider,authentication:'fixed-header',authenticated:true,deviceConnected:s.connected===true,deviceAdapterReady:s.ready===true,claimLearningJob:s.ready===true,submitLearningCard:s.ready===true,commitLearningCard:s.ready===true,claudeAutorunMode:autorunConfig(env).mode,modelExecutionVerified:false,...connectionPolicyStatus(provider)};
+      // semiWindow reflects only an explicit user-opened window on the device; it says nothing about the account plan.
+      const status={requestId:crypto.randomUUID(),checkedVia:'mcp',providerCredential:provider,authentication:'fixed-header',authenticated:true,deviceConnected:s.connected===true,deviceAdapterReady:s.ready===true,claimLearningJob:s.ready===true,submitLearningCard:s.ready===true,commitLearningCard:s.ready===true,claudeAutorunMode:autorunConfig(env).mode,modelExecutionVerified:false,...connectionPolicyStatus(provider),
+        ...(s.strictModes===true?{executionModes:'separated',semiWindow:s.semiWindow&&s.semiWindow.provider===provider?s.semiWindow:null}:{})};
       return ok({content:[{type:'text',text:JSON.stringify(status)}],structuredContent:status});
     }
     default:return err(-32601,'Method not found');
@@ -150,10 +153,11 @@ export default {async fetch(req,env){
 export class MoaDeviceRelay {
   constructor(state,env){
     this.state=state;this.env=env;this.core=new RelayCore();
-    this.now=()=>Date.now();this.fetchImpl=(u,i)=>fetch(u,i);this.autorunChain=Promise.resolve();this.features=new Set();
+    this.now=()=>Date.now();this.fetchImpl=(u,i)=>fetch(u,i);this.autorunChain=Promise.resolve();this.features=new Set();this.semiOwnerWindow="";
     const sockets=state.getWebSockets();
     if(sockets.length===1){
       const ws=sockets[0];this.core.attach(ws);
+      try{const w=ws.deserializeAttachment()?.semiWindowId;if(validRunId(w))this.semiOwnerWindow=w;}catch{}
       // After hibernation, require a fresh device readiness message before new RPC.
       // Pending requests are never reconstructed or assumed to have succeeded.
       try{ws.send(JSON.stringify({type:"helloRequired",protocol:1}));}catch{this.core.detach(ws);}
@@ -165,7 +169,7 @@ export class MoaDeviceRelay {
     const current=await deviceFingerprint(this.env);
     let attachment=null;try{attachment=ws.deserializeAttachment()}catch{}
     // Rotated/revoked key invalidates the previous socket. Never persist the raw secret.
-    if(!current||attachment?.fingerprint!==current){this.core.detach(ws);try{ws.close(1008,"reauth required")}catch{}return false}
+    if(!current||attachment?.fingerprint!==current){await this.detachDevice(ws,"consent_changed");try{ws.close(1008,"reauth required")}catch{}return false}
     return true;
   }
   async waitReady(){
@@ -193,49 +197,96 @@ export class MoaDeviceRelay {
       return new Response(null,{status:101,webSocket:client});
     }
     if(path.startsWith("/autorun/")&&req.method==="POST")return response(await this.autorunOp(path.slice(9),await req.json().catch(()=>({}))));
-    if(path==="/status"){const ready=await this.waitReady();const connected=await this.validSocket();return response({connected,ready:connected&&ready});}
+    if(path==="/status"){const ready=await this.waitReady();const connected=await this.validSocket();const w=semiPublic(await this.state.storage.get("semi"),this.now());
+      return response({connected,ready:connected&&ready,strictModes:connected&&this.features.has("semi1"),semiWindow:w?{open:w.open,provider:w.provider,until:w.until,limit:w.limit,committed:w.committed}:null});}
     if(path!=="/rpc"||req.method!=="POST")return response({error:"NOT_FOUND"},404);
     if(!await this.waitReady())return response({status:"error",code:"DEVICE_NOT_READY"});
     let body;try{body=await req.json()}catch{return response({status:"error",code:"INVALID_REQUEST"})}
+    const strict=this.features.has("semi1"); // R823 and earlier: unchanged legacy path
+    let ctx=null,semi=false,autoRun="";
     if(body?.runId!==undefined){
       if(body.provider!=="claude"||body.method!=="claimLearningJob")return response({status:"error",code:"INVALID_REQUEST"});
       const consent=await this.state.storage.get("autorunConsent");let gateErr="";
       await this.autorunUpdate(cur=>{const g=claimGate(cur,body.runId,this.now(),consent,autorunConfig(this.env));gateErr=g.error||"";return g.state});
       if(gateErr){this.notifyRunEnd();return response({status:"error",code:gateErr})}
+      if(strict)ctx={mode:"auto",runId:body.runId};
+    }else if(strict){
+      // Unattended submit/commit carry no runId: they are accepted only for a job leased by the active run.
+      if(body?.provider==="claude"&&body?.method!=="claimLearningJob")autoRun=autoOwnsJob(await this.state.storage.get("autorun"),body?.args?.id,this.now());
+      if(autoRun)ctx={mode:"auto",runId:autoRun};
+      else{
+        const consent=await this.state.storage.get("autorunConsent");let gateErr="";
+        await this.semiUpdate(w=>{const g=semiGate(w,{provider:body?.provider,method:body?.method,args:body?.args},consent,this.now());gateErr=g.error||"";return g.state});
+        if(gateErr){this.notifySemi();return response({status:"error",code:gateErr==="SEMI_WINDOW_CLOSED"&&autoBusy(await this.state.storage.get("autorun"),this.now())&&body?.method==="claimLearningJob"?"AUTORUN_RUNID_REQUIRED":gateErr})}
+        semi=true;ctx={mode:"semi",windowId:(await this.state.storage.get("semi")).windowId};
+      }
     }
     const id=crypto.randomUUID();
     const result=await new Promise(resolve=>{
       const timer=setTimeout(()=>this.core.expire(id),18000);
       const settle=v=>{clearTimeout(timer);resolve(v)};
-      const status=this.core.begin({id,provider:body?.provider,method:body?.method,args:body?.args,settle});
+      const status=this.core.begin({id,provider:body?.provider,method:body?.method,args:body?.args,settle,ctx});
       if(status!=="SENT")settle({status:"error",code:status});
     });
     if(body?.runId!==undefined){await this.autorunUpdate(cur=>recordClaim(cur,body.runId,result,this.now()));this.notifyRunEnd()}
+    else if(semi){await this.semiUpdate(w=>semiRecord(w,body.method,body.args,result,this.now()));this.notifySemi()}
     else if(body?.provider==="claude"&&body?.method==="commitLearningCard")await this.autorunUpdate(cur=>recordCommit(cur,result,this.now()));
     return response(result);
   }
+  semiUpdate(fn){
+    const job=this.autorunChain.then(async()=>{const cur=await this.state.storage.get("semi");const next=await fn(cur);if(next&&next!==cur)await this.state.storage.put("semi",next);return next});
+    this.autorunChain=job.catch(()=>{});return job;
+  }
+  notifySemi(){
+    // Progress/close notifications for the explicit window (semi1 devices only).
+    this.autorunChain=this.autorunChain.then(async()=>{const w=await this.state.storage.get("semi");const ws=this.core.device;
+      if(!w||!ws||!this.features.has("semi1"))return;const key=`${w.windowId}:${w.committed.length}:${w.closed?w.closeReason:""}`;if(w.notified===key)return;
+      const p=semiPublic(w,this.now());
+      try{ws.send(JSON.stringify({type:"semiStatus",protocol:1,code:p.open?"SEMI_PROGRESS":"SEMI_WINDOW_CLOSED",windowId:w.windowId,committed:p.committed,limit:w.limit,reason:p.closeReason,receipts:p.receipts}));await this.state.storage.put("semi",{...w,notified:key})}catch{}
+    }).catch(()=>{});
+  }
   async webSocketMessage(ws,data){
     if(ws!==this.core.device||!await this.validSocket())return;
-    if(typeof data!=="string"||data.length>6000000){this.core.detach(ws);try{ws.close(1009,"message too large")}catch{}return}
+    if(typeof data!=="string"||data.length>6000000){await this.detachDevice(ws,"socket_closed");try{ws.close(1009,"message too large")}catch{}return}
     let msg;try{msg=JSON.parse(data)}catch{return}
     if(msg?.type==="hello"){
-      if(!this.core.hello(ws,msg)){this.core.detach(ws);try{ws.close(1008,"readiness rejected")}catch{}return}
+      if(!this.core.hello(ws,msg)){await this.detachDevice(ws,"consent_changed");try{ws.close(1008,"readiness rejected")}catch{}return}
       // Optional capability list; devices that do not advertise autorun1 (R813 and earlier) never receive new message types.
       this.features=new Set(Array.isArray(msg.features)?msg.features.filter(x=>typeof x==="string"&&x.length<=32).slice(0,8):[]);
-      try{ws.send(JSON.stringify({type:"helloAccepted",protocol:1}))}catch{this.core.detach(ws)}
+      try{ws.send(JSON.stringify({type:"helloAccepted",protocol:1,...(this.features.has("semi1")?{features:["semi1"]}:{})}))}catch{await this.detachDevice(ws,"socket_closed")}
       return;
     }
-    if(msg?.type==="revoke"){this.features.clear();this.core.detach(ws);try{ws.close(1000,"revoked")}catch{}return}
+    if(msg?.type==="revoke"){await this.detachDevice(ws,"consent_changed");try{ws.close(1000,"revoked")}catch{}return}
     if(["autorunConsent","learningPending","autorunReset"].includes(msg?.type)){
       if(!this.core.ready||!this.features.has("autorun1")||msg.protocol!==1)return; // unknown to old devices; never reply
       const out=await this.deviceAutorun(ws,msg);
       try{ws.send(JSON.stringify({type:"autorunStatus",protocol:1,...out}))}catch{}
       return;
     }
+    if(["semiWindowOpen","semiWindowClose"].includes(msg?.type)){
+      if(!this.core.ready||!this.features.has("semi1")||msg.protocol!==1)return; // never reply to devices without semi1
+      const now=this.now();let code="";
+      if(msg.type==="semiWindowOpen"){
+        await this.semiUpdate(async w=>{const consent=await this.state.storage.get("autorunConsent"),busy=autoBusy(await this.state.storage.get("autorun"),this.now());
+          if(this.core.device!==ws||!this.core.ready||!this.features.has("semi1")){code="SEMI_WINDOW_CLOSED";return w;}
+          const r=semiOpen(w,msg,consent,this.now(),busy);code=r.code;return r.state});
+        if(code==="SEMI_WINDOW_OPEN"){
+          if(this.core.device!==ws){await this.semiUpdate(w=>semiClose(w,"socket_closed",this.now(),msg.windowId));return;}
+          this.semiOwnerWindow=msg.windowId;
+          try{ws.serializeAttachment({...ws.deserializeAttachment(),semiWindowId:msg.windowId})}catch{}
+        }
+      }else{
+        if(!validRunId(msg.windowId))code="SEMI_INVALID_REQUEST";
+        else{await this.semiUpdate(w=>semiClose(w,"user_closed",now,msg.windowId));code="SEMI_WINDOW_CLOSED"}
+      }
+      const w=await this.state.storage.get("semi"),p=w&&w.windowId===msg.windowId?semiPublic(w,now):null;
+      try{ws.send(JSON.stringify({type:"semiStatus",protocol:1,code,windowId:msg.windowId,...(p?{until:p.until,limit:p.limit,committed:p.committed}:{})}))}catch{}
+      return;
+    }
     this.core.receive(ws,msg);
   }
   autorunUpdate(fn){
-    const job=this.autorunChain.then(async()=>{const cur=await this.state.storage.get("autorun");const next=fn(cur);if(next&&next!==cur)await this.state.storage.put("autorun",next);return next});
+    const job=this.autorunChain.then(async()=>{const cur=await this.state.storage.get("autorun");const next=await fn(cur);if(next&&next!==cur)await this.state.storage.put("autorun",next);return next});
     this.autorunChain=job.catch(()=>{});return job;
   }
   notifyRunEnd(){
@@ -245,8 +296,8 @@ export class MoaDeviceRelay {
       try{ws.send(JSON.stringify({type:"autorunStatus",protocol:1,code:"AUTORUN_RUN_ENDED",runId:r.id,outcome:r.outcome}));await this.state.storage.put("autorun",{...s,run:{...r,notified:true}})}catch{}
     }).catch(()=>{});
   }
-  async fireReserved(cfg,kind,runId,text,stillValid){
-    if(!await stillValid()){await this.autorunUpdate(cur=>settle(cur,runId,{outcome:"not_started",code:"AUTORUN_ABORTED_BEFORE_FIRE",backoffMs:0},this.now()));return {code:"AUTORUN_ABORTED_BEFORE_FIRE"}}
+  async fireReserved(cfg,kind,runId,text,stillValid,beforeFire){
+    if(!await stillValid()||(beforeFire&&!beforeFire())){await this.autorunUpdate(cur=>settle(cur,runId,{outcome:"not_started",code:"AUTORUN_ABORTED_BEFORE_FIRE",backoffMs:0},this.now()));return {code:"AUTORUN_ABORTED_BEFORE_FIRE"}}
     const res=await fireRoutine(this.fetchImpl,cfg,text,this.now());
     await this.autorunUpdate(cur=>settle(cur,runId,res,this.now()));
     return {code:res.code,runId};
@@ -258,20 +309,29 @@ export class MoaDeviceRelay {
       const consent={epoch:msg.epoch,provider:msg.provider,enabled:msg.enabled,at:this.now()};
       await this.state.storage.put("autorunConsent",consent);
       await this.autorunUpdate(cur=>applyConsent(cur,consent,this.now()));this.notifyRunEnd();
-      return {code:consentOK(consent)?"AUTORUN_CONSENT_SAVED":"AUTORUN_CONSENT_OFF"};
+      await this.semiUpdate(w=>semiApplyConsent(w,consent,this.now()));this.notifySemi();
+      return {code:consentOK(consent)||(this.features.has("semi1")&&consent.provider==="chatgpt"&&consent.enabled)?"AUTORUN_CONSENT_SAVED":"AUTORUN_CONSENT_OFF"};
     }
     const consent=await this.state.storage.get("autorunConsent");
     if(msg.type==="autorunReset"){let e="";await this.autorunUpdate(cur=>{const r=userReset(cur,this.now(),consent,msg.epoch);e=r.error||"";return r.state});return {code:e||"AUTORUN_RESET"}}
     let runId=null,code="";
-    await this.autorunUpdate(cur=>{const now=this.now(),d=decideLearning(cur,cfg,now,{provider:msg.provider,epoch:msg.epoch,pending:msg.pending},consent);code=d.code||"";if(!d.fire)return d.state??cur;runId=crypto.randomUUID();return reserve(d.state,now,"learning",runId,msg.epoch)});
+    // An explicit semi window and an unattended run never overlap (no double use of the same leases/usage).
+    await this.autorunUpdate(async cur=>{const now=this.now();const semiOpenNow=semiPublic(await this.state.storage.get("semi"),now)?.open===true;if(semiOpenNow){code="AUTORUN_SEMI_WINDOW_OPEN";return noteReject(cur,code,now)}
+      const liveConsent=await this.state.storage.get("autorunConsent");
+      if(this.core.device!==ws||!this.core.ready){code="AUTORUN_ABORTED_BEFORE_FIRE";return cur;}
+      const d=decideLearning(cur,cfg,now,{provider:msg.provider,epoch:msg.epoch,pending:msg.pending},liveConsent);code=d.code||"";if(!d.fire)return noteReject(d.state??cur,code,now);runId=crypto.randomUUID();return reserve(d.state,now,"learning",runId,msg.epoch)});
     if(!runId)return {code};
     // Re-check the exact socket, readiness, capability and consent epoch immediately before the paid-subscription launch.
-    return this.fireReserved(cfg,"learning",runId,firePayload("learning",runId,cfg.cardsPerRun,msg.pending),async()=>this.core.device===ws&&this.core.ready&&this.features.has("autorun1")&&consentOK(await this.state.storage.get("autorunConsent"),msg.epoch));
+    return this.fireReserved(cfg,"learning",runId,firePayload("learning",runId,cfg.cardsPerRun,msg.pending),async()=>this.core.device===ws&&this.core.ready&&this.features.has("autorun1")&&consentOK(await this.state.storage.get("autorunConsent"),msg.epoch),()=>{
+      if(this.core.device!==ws||!this.core.ready)return false;
+      if(!this.features.has("semi1"))return true; // preserve R823 wire order
+      try{ws.send(JSON.stringify({type:"autorunStatus",protocol:1,code:"AUTORUN_FIRING",runId}));return true}catch{return false}
+    });
   }
   async autorunOp(op,b){
     const cfg=autorunConfig(this.env),now=this.now();
     if(cfg.mode==="off")return {status:"error",code:"AUTORUN_NOT_CONFIGURED"};
-    if(op==="status")return {status:"ok",autorun:publicStatus(await this.state.storage.get("autorun"),cfg,now)};
+    if(op==="status")return {status:"ok",autorun:publicStatus(await this.state.storage.get("autorun"),cfg,now),semiWindow:semiPublic(await this.state.storage.get("semi"),now)};
     if(b?.provider!=="claude")return {status:"error",code:"INVALID_REQUEST"};
     if(op==="probe"){
       let runId=null,code="";
@@ -289,6 +349,13 @@ export class MoaDeviceRelay {
     const s=publicStatus(await this.state.storage.get("autorun"),cfg,this.now());
     return {status:"ok",runId:b.runId,kind:s.run?.kind,phase:s.run?.phase,cardsPerRun:s.run?.kind==="learning"?cfg.cardsPerRun:0};
   }
-  webSocketClose(ws){if(ws===this.core.device)this.features.clear();this.core.detach(ws);}
-  webSocketError(ws){if(ws===this.core.device)this.features.clear();this.core.detach(ws);try{ws.close(1011,"device error")}catch{}}
+  async detachDevice(ws,reason){
+    const current=ws===this.core.device;let id="";
+    if(current){id=this.semiOwnerWindow;this.semiOwnerWindow="";this.features.clear();}
+    this.core.detach(ws);
+    // Close only the explicit window bound to this socket, never a replacement socket or legacy run.
+    if(current&&validRunId(id))await this.semiUpdate(w=>semiClose(w,reason,this.now(),id));
+  }
+  async webSocketClose(ws){await this.detachDevice(ws,"socket_closed");}
+  async webSocketError(ws){await this.detachDevice(ws,"socket_closed");try{ws.close(1011,"device error")}catch{}}
 }

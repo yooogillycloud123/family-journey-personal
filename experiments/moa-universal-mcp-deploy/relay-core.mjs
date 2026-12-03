@@ -24,12 +24,15 @@ class RelayCore{
   constructor(){this.device=null;this.ready=false;this.pending=null}
   attach(socket){if(this.device&&this.device!==socket)return false;this.device=socket;this.ready=false;return true}
   hello(socket,msg){if(this.device!==socket||msg?.type!=="hello"||msg.protocol!==1||msg.localAdapterReady!==true||msg.consent!==true)return false;this.ready=true;return true}
-  begin({id,provider,method,args,settle}){
+  begin({id,provider,method,args,settle,ctx}){
     if(!["claude","chatgpt"].includes(provider)||!argsOK(method,args))return "INVALID_REQUEST";
     if(!this.device||!this.ready)return "DEVICE_NOT_READY";
     if(this.pending)return "DEVICE_BUSY";
     this.pending={id,provider,method,args,settle,socket:this.device};
-    try{this.device.send(JSON.stringify({type:"rpc",id,provider,method,args}));return "SENT"}catch{this.expire(id,"DEVICE_SEND_FAILED");return "DEVICE_SEND_FAILED"}
+    // ctx ({mode:"auto",runId} | {mode:"semi",windowId}) is sent only to devices that advertised semi1,
+    // so the device can enforce the same binding locally. Older devices receive the unchanged message.
+    const m={type:"rpc",id,provider,method,args};if(ctx)m.ctx=ctx;
+    try{this.device.send(JSON.stringify(m));return "SENT"}catch{this.expire(id,"DEVICE_SEND_FAILED");return "DEVICE_SEND_FAILED"}
   }
   receive(socket,msg){
     const p=this.pending;
