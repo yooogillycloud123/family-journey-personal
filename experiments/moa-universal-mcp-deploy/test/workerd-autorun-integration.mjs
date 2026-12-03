@@ -35,9 +35,9 @@ const hello = (s, features) => s.send(JSON.stringify({ type: "hello", protocol: 
 const send = (s, m) => s.send(JSON.stringify({ protocol: 1, ...m }));
 const instances = [];
 try {
-  await step("autorun off: health 0.4.7 and the exact existing five tools (old clients unaffected)", async () => {
+  await step("autorun off: health 0.4.8 and the exact existing five tools (old clients unaffected)", async () => {
     const x = await instance({}, () => "200"); instances.push(x);
-    assert.equal((await (await fetch(new URL("/health", x.base))).json()).serverVersion, "0.4.7");
+    assert.equal((await (await fetch(new URL("/health", x.base))).json()).serverVersion, "0.4.8");
     assert.deepEqual((await x.rpc("tools/list")).result.tools.map(t => t.name), ["getConnectionCapabilities", "claimLearningJob", "submitLearningCard", "commitLearningCard", "getLearningCardSchema"]);
     assert.equal((await x.tool("getConnectionCapabilities")).structuredContent.claudeAutorunMode, "off");
   });
@@ -98,6 +98,42 @@ try {
     mode = "200"; send(d.s, { type: "learningPending", provider: "claude", epoch: "e9", pending: 1 }); assert.equal((await take(d.q, m => m.type === "autorunStatus")).code, "AUTORUN_INFLIGHT");
     assert.equal(U.outbound.length, 1); assert.equal((await U.tool("getAutorunStatus")).structuredContent.autorun.run.phase, "unknown");
     send(d.s, { type: "autorunReset", epoch: "e9" }); assert.equal((await take(d.q, m => m.type === "autorunStatus")).code, "AUTORUN_RESET");
+  });
+  await step("semi1 device: explicit semi window (2 cards, ctx semi) and a 3-card unattended run (ctx auto) never overlap", async () => {
+    const S = await instance({ ...pilot, MOA_CLAUDE_AUTORUN_CARDS_PER_RUN: "3", MOA_CLAUDE_AUTORUN_MAX_RUNS_PER_DAY: "24" }, () => "200"); instances.push(S);
+    const d = await S.connect(); await take(d.q, m => m.type === "helloRequired"); hello(d.s, ["autorun1", "semi1"]); await take(d.q, m => m.type === "helloAccepted");
+    send(d.s, { type: "autorunConsent", epoch: "e5", provider: "claude", enabled: true }); await take(d.q, m => m.type === "autorunStatus");
+    assert.equal((await S.tool("claimLearningJob")).structuredContent.code, "SEMI_WINDOW_CLOSED"); await none(d.q, m => m.type === "rpc", 200);
+    const W = randomUUID(); send(d.s, { type: "semiWindowOpen", provider: "claude", epoch: "e5", windowId: W, limit: 2 });
+    assert.equal((await take(d.q, m => m.type === "semiStatus")).code, "SEMI_WINDOW_OPEN");
+    send(d.s, { type: "learningPending", provider: "claude", epoch: "e5", pending: 5 });
+    assert.equal((await take(d.q, m => m.type === "autorunStatus")).code, "AUTORUN_SEMI_WINDOW_OPEN"); assert.equal(S.outbound.length, 0);
+    const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jhB8AAAAASUVORK5CYII=";
+    const media = { kind: "photo", consent: true, originalSha256: createHash("sha256").update(Buffer.from(png, "base64")).digest("hex"), images: [{ mimeType: "image/png", data: png }] };
+    const cycle = async (claimArgs, expectCtx) => {
+      const job = { id: randomUUID(), revision: "a".repeat(64), lease: randomUUID() };
+      const c = S.tool("claimLearningJob", claimArgs); const r = await take(d.q, m => m.type === "rpc");
+      assert.deepEqual(r.args, {}); assert.deepEqual(r.ctx, expectCtx(r));
+      d.s.send(JSON.stringify({ type: "reply", id: r.id, provider: "claude", result: { status: "leased", ...job, media } }));
+      assert.equal((await c).structuredContent.status, "leased");
+      const k = S.tool("commitLearningCard", job); const kr = await take(d.q, m => m.type === "rpc");
+      assert.equal(kr.method, "commitLearningCard"); assert.deepEqual(kr.ctx, expectCtx(kr));
+      d.s.send(JSON.stringify({ type: "reply", id: kr.id, provider: "claude", result: { status: "committed", id: job.id, revision: job.revision, localWriteVerified: true, resultHash: "c".repeat(64) } }));
+      assert.equal((await k).structuredContent.status, "committed");
+    };
+    for (let i = 0; i < 2; i++) await cycle({}, () => ({ mode: "semi", windowId: W }));
+    const closed = await take(d.q, m => m.type === "semiStatus" && m.code === "SEMI_WINDOW_CLOSED"); assert.deepEqual([closed.reason, closed.committed], ["batch_done", 2]);
+    assert.equal((await S.tool("claimLearningJob")).structuredContent.code, "SEMI_WINDOW_CLOSED");
+    send(d.s, { type: "learningPending", provider: "claude", epoch: "e5", pending: 3 });
+    assert.equal((await take(d.q, m => m.type === "autorunStatus" && m.code === "AUTORUN_FIRED")).code, "AUTORUN_FIRED");
+    const t = JSON.parse(JSON.parse(S.outbound[0].body).text); assert.equal(t.cardsPerRun, 3);
+    assert.equal((await S.tool("beginAutorunRun", { runId: t.runId })).structuredContent.cardsPerRun, 3);
+    assert.equal((await S.tool("claimLearningJob")).structuredContent.code, "AUTORUN_RUNID_REQUIRED");
+    for (let i = 0; i < 3; i++) await cycle({ runId: t.runId }, () => ({ mode: "auto", runId: t.runId }));
+    assert.equal((await S.tool("claimLearningJob", { runId: t.runId })).structuredContent.code, "AUTORUN_RUN_CARD_LIMIT");
+    const st = (await S.tool("getAutorunStatus")).structuredContent;
+    assert.deepEqual([st.autorun.run.cardsLeased, st.autorun.run.cardsCommitted, st.semiWindow.committed, S.outbound.length], [3, 3, 2, 1]);
+    assert.equal((await S.tool("endAutorunRun", { runId: t.runId, outcome: "batch_done" })).structuredContent.status, "ok");
   });
   await step("probe mode: requestAutorunProbe fires a read-only probe payload; device signals do not fire", async () => {
     const Q = await instance({ ...pilot, MOA_CLAUDE_AUTORUN_MODE: "probe" }, () => "200"); instances.push(Q);
