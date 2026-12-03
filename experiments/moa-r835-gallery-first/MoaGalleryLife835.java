@@ -107,7 +107,7 @@ public final class MoaGalleryLife835 {
   }
   String pattern="출처: "+m.source+" · on + 날짜/요일, at + 시각. 기록값과 실제 현지 시각을 구분해요.";
   JSONArray alts=new JSONArray().put(pair("On "+date+".",""+m.time.getYear()+"년 "+m.time.getMonthValue()+"월 "+m.time.getDayOfMonth()+"일에.")).put(pair("At "+clock+m.zoneEn()+".",(m.time.getHour()<12?"오전 ":"오후 ")+(m.time.getHour()%12==0?12:m.time.getHour()%12)+"시 "+m.time.getMinute()+"분"+m.zoneKo()+"에."));
-  if(!m.season.isEmpty())alts.put(pair("By the meteorological calendar, it was "+m.season+".","기상학적 계절로는 "+m.seasonKo()+"이었어."));
+  if(!m.season.isEmpty())alts.put(pair("By the meteorological calendar, it was "+m.season+".","기상학적 계절로는 "+m.seasonKo+"이었어."));
   JSONObject item=new JSONObject().put("question",question).put("questionKo",questionKo).put("answer",ans).put("answerKo",ko).put("pattern",pattern).put("alternatives",alts).put("life835",true);
   q.put(item);
  }
