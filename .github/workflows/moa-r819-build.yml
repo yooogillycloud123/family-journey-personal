@@ -1,0 +1,132 @@
+name: R819 Claude relay lifecycle regression and build
+on:
+  push:
+    branches: [lab/moa-r819-relay-lifecycle-20261203]
+    paths: ['experiments/moa-r819-relay/**','.github/workflows/moa-r819-build.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replay historical probe end, matching fire/end, RPC and diagnostics
+        run: |
+          set -euo pipefail
+          T=$(mktemp -d)
+          P="$T/src/com/juhyeon/familyjournea/ai"
+          mkdir -p "$P" "$T/src/android/graphics" "$T/classes"
+          cp experiments/moa-r819-relay/{MoaRelaySession,Relay819Test}.java "$P/"
+          curl -fLsS --retry 2 --max-time 30 https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar -o "$T/json.jar"
+          cat > "$T/src/android/graphics/ImageDecoder.java" <<'EOF'
+          package android.graphics;
+          public class ImageDecoder {public static class DecodeException extends java.io.IOException{}}
+          EOF
+          cat > "$P/MoaRelayCredential.java" <<'EOF'
+          package com.juhyeon.familyjournea.ai;
+          final class MoaRelayCredential {String read(){return "fake-not-a-secret";}}
+          EOF
+          cat > "$P/MoaRelaySocket.java" <<'EOF'
+          package com.juhyeon.familyjournea.ai;
+          import java.util.concurrent.*;import org.json.*;
+          final class MoaRelaySocket implements AutoCloseable {
+            static volatile MoaRelaySocket next;volatile int timeout;
+            final BlockingQueue<String> in=new LinkedBlockingQueue<>();
+            final BlockingQueue<JSONObject> out=new LinkedBlockingQueue<>();
+            static MoaRelaySocket connect(String e,String s){return next;}
+            String readText()throws Exception{String s=in.poll(8,TimeUnit.SECONDS);return s==null||s.isEmpty()?null:s;}
+            void sendText(String s){out.add(new JSONObject(s));}
+            void setReadTimeout819(int t){timeout=t;}
+            public void close(){in.offer("");}
+          }
+          EOF
+          javac -cp "$T/json.jar" -d "$T/classes" $(find "$T/src" -name '*.java')
+          java -cp "$T/classes:$T/json.jar" com.juhyeon.familyjournea.ai.Relay819Test
+      - name: Compile updated relay host and service against Android SDK 35
+        shell: bash
+        run: |
+          set -euo pipefail
+          JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          if [ ! -f "$JAR" ]; then sdkmanager 'platforms;android-35'; fi
+          T=$(mktemp -d)
+          P="$T/src/com/juhyeon/familyjournea/ai"
+          mkdir -p "$P" "$T/classes"
+          cp experiments/moa-r819-relay/{MoaRelaySession,MoaRelayHost8,MoaStudyJob785,MoaConsentControl817}.java "$P/"
+          cp experiments/moa-r811-common-engine/source/MoaAutorunScope815.java "$P/"
+          cat > "$P/MoaRelayCredential.java" <<'EOF'
+          package com.juhyeon.familyjournea.ai;
+          import android.content.Context;
+          class MoaRelayCredential {MoaRelayCredential(Context c){} String read(){return "";} void save(String s){}}
+          EOF
+          cat > "$P/MoaRelaySocket.java" <<'EOF'
+          package com.juhyeon.familyjournea.ai;
+          class MoaRelaySocket implements AutoCloseable {
+            static MoaRelaySocket connect(String s,String k){return null;}
+            String readText() throws Exception{return null;}
+            void sendText(String s) throws Exception{}
+            public void setReadTimeout819(int ms) throws Exception{}
+            public void close(){}
+          }
+          EOF
+          cat > "$P/MoaRelayMedia.java" <<'EOF'
+          package com.juhyeon.familyjournea.ai;
+          import android.content.ContentResolver;
+          import org.json.JSONObject;
+          class MoaRelayMedia {interface LocalGrant{boolean allows(String d,String m);} MoaRelayMedia(ContentResolver c,LocalGrant a){} JSONObject read(String d,String m,boolean x)throws Exception{return null;}}
+          EOF
+          cat > "$P/MoaInline755.java" <<'EOF'
+          package com.juhyeon.familyjournea.ai;
+          import android.webkit.WebView;
+          class MoaInline755 {
+            static boolean aiBusy785(){return false;}
+            static boolean trusted(WebView w){return false;}
+            static String backgroundDay785(WebView w){return "";}
+            static void dispatchBackground785(WebView w,String s){}
+            static void closeBackground785(WebView w){}
+          }
+          EOF
+          javac --release 17 -cp "$JAR" -d "$T/classes" $(find "$T/src" -name '*.java')
+          echo ANDROID_SDK35_SOURCE_COMPILE_PASS
+          echo "MOA_CLASSES=$T/classes" >> "$GITHUB_ENV"
+
+
+      - name: Patch exact R817 socket bytecode and merge compiled classes
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/r819"; mkdir -p "$D"/{changed,refs,newdex,socket}
+          E=experiments/moa-r819-relay
+          curl -fLsS --max-time 45 https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/528667c02ecb80fc4d55d8f731704f9957a1a14b/android/releases/moa-r817.apk -o "$D/base.apk"
+          echo '7f7cab485069a18a613acfd928175ffef10ac4c2e96b1e721aae0f600ba5c89c  '"$D/base.apk" | sha256sum -c -
+          unzip -p "$D/base.apk" classes27.dex > "$D/base.dex"
+          unzip -p "$D/base.apk" assets/web/moa-r755-inline-ai.js > "$D/merged.js"
+          python3 "$E/patch_ui.py" "$D/merged.js"
+          node --check "$D/merged.js"
+          P=com/juhyeon/familyjournea/ai
+          mkdir -p "$D/changed/$P" "$D/refs/$P"
+          for f in "$MOA_CLASSES/$P/"*.class; do
+            case "$(basename "$f")" in MoaRelaySession*.class|MoaRelayHost8*.class|MoaStudyJob785*.class|MoaConsentControl817*.class) cp "$f" "$D/changed/$P/";; *) cp "$f" "$D/refs/$P/";; esac
+          done
+          jar cf "$D/changed.jar" -C "$D/changed" .
+          jar cf "$D/refs.jar" -C "$D/refs" .
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          "$BT/d8" --min-api 29 --lib "$ANDROID_HOME/platforms/android-35/android.jar" --classpath "$D/refs.jar" --output "$D/newdex" "$D/changed.jar"
+          cat > "$D/pom.xml" <<'EOF'
+          <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>lab</groupId><artifactId>r819</artifactId><version>1</version><dependencies><dependency><groupId>org.smali</groupId><artifactId>baksmali</artifactId><version>2.5.2</version></dependency><dependency><groupId>org.smali</groupId><artifactId>smali</artifactId><version>2.5.2</version></dependency></dependencies></project>
+          EOF
+          mvn -q -B -f "$D/pom.xml" dependency:copy-dependencies -DoutputDirectory="$D/lib"
+          java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/base.dex" --classes 'Lcom/juhyeon/familyjournea/ai/MoaRelaySocket;' -o "$D/socket" --api 29
+          python3 "$E/patch_socket.py" "$D/socket/$P/MoaRelaySocket.smali"
+          java -cp "$D/lib/*" org.jf.smali.Main assemble "$D/socket" -o "$D/socket.dex" --api 29
+          javac -cp "$D/lib/*" -d "$D" experiments/moa-r817-consent/MergeDex.java
+          java -cp "$D:$D/lib/*" MergeDex "$D/base.dex" "$D/newdex/classes.dex" "$D/intermediate.dex"
+          java -cp "$D:$D/lib/*" MergeDex "$D/intermediate.dex" "$D/socket.dex" "$D/patched-classes27.dex"
+          python3 "$E/pack.py" "$D"
+          "$BT/aapt2" dump badging "$D/MOA_R819_UNSIGNED_NOT_INSTALLABLE.apk" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='819'"
+          echo "MOA819=$D" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: R819_UNSIGNED_BUILD_ONLY_NOT_INSTALLABLE
+          path: |
+            ${{ env.MOA819 }}/MOA_R819_UNSIGNED_NOT_INSTALLABLE.apk
+            ${{ env.MOA819 }}/assembly.json

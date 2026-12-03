@@ -31,8 +31,8 @@ public final class MoaRelaySession implements AutoCloseable {
  }
  private void run(String endpoint,MoaRelayCredential credential){
   try(MoaRelaySocket s=MoaRelaySocket.connect(endpoint,credential.read())){
-   socket=s;if(stopped.get())return;status.changed("TRANSPORT_CONNECTED");boolean greeted=false,autoAdvertised=false,consentAck=false;
-   String activeRun819="",earlyEnd819="";
+   socket=s;if(stopped.get())return;s.setReadTimeout819(20000);status.changed("TRANSPORT_CONNECTED");boolean greeted=false,autoAdvertised=false,consentAck=false;
+   String activeRun819="";java.util.LinkedHashSet<String> earlyEnds819=new java.util.LinkedHashSet<>();
    while(!stopped.get()){
     String raw=s.readText();if(raw==null){if(!stopped.get())status.changed("FAIL_REMOTE_CLOSED");break;}JSONObject q=new JSONObject(raw);String type=q.optString("type","");
     if("helloRequired".equals(type)){
@@ -46,7 +46,7 @@ public final class MoaRelaySession implements AutoCloseable {
     }
     if("helloAccepted".equals(type)){
      if(q.optInt("protocol")!=1)throw new IOException("PROTOCOL_MISMATCH");
-     greeted=true;status.changed("LOCAL_ADAPTER_CONNECTED");
+     greeted=true;s.setReadTimeout819(autoAdvertised?30000:1560000);status.changed("LOCAL_ADAPTER_CONNECTED");
      if(autoAdvertised&&autoLive(wireEpoch)){sendConsent(s,wireEpoch,true);status.changed("AUTORUN_CONSENT_SENT");}
      continue;
     }
@@ -60,18 +60,18 @@ public final class MoaRelaySession implements AutoCloseable {
      String run=q.optString("runId","");
      if("AUTORUN_RUN_ENDED".equals(code)){
       if(validRun819(run)&&run.equals(activeRun819)){status.changed(code);break;}
-      if(activeRun819.isEmpty()&&validRun819(run))earlyEnd819=run;
+      if(activeRun819.isEmpty()&&validRun819(run)){if(earlyEnds819.size()>=4)earlyEnds819.remove(earlyEnds819.iterator().next());earlyEnds819.add(run);}
       status.changed("AUTORUN_HISTORICAL_END_IGNORED");continue;
      }
      if("AUTORUN_FIRED".equals(code)){
       if(!validRun819(run))throw new IOException("INVALID_RUN_ID");
       activeRun819=run;status.changed(code);
-      if(run.equals(earlyEnd819)){status.changed("AUTORUN_RUN_ENDED");break;}
+      if(earlyEnds819.contains(run)){status.changed("AUTORUN_RUN_ENDED");break;}
       continue;
      }
      status.changed(code);
      if("AUTORUN_CONSENT_SAVED".equals(code)){
-      if(!consentAck){consentAck=true;if(adapter.consumeAutorunReset()&&autoLive(wireEpoch)){
+      if(!consentAck){consentAck=true;s.setReadTimeout819(1560000);if(adapter.consumeAutorunReset()&&autoLive(wireEpoch)){
        s.sendText(new JSONObject().put("type","autorunReset").put("protocol",1).put("epoch",wireEpoch).toString());
       }else if(activeRun819.isEmpty())sendPending(s,wireEpoch);}
      }else if(consentAck&&"AUTORUN_RESET".equals(code)&&activeRun819.isEmpty()){sendPending(s,wireEpoch);}
@@ -91,6 +91,10 @@ public final class MoaRelaySession implements AutoCloseable {
     if("LOCAL_SESSION_LOST".equals(terminal)||terminal.startsWith("LOCAL_JS_DEADLINE_")||"LOCAL_WEBVIEW_RPC_TIMEOUT".equals(terminal)||"LOCAL_WEBVIEW_RPC_FAILED".equals(terminal)){status.changed(terminal);break;}
    }
   }catch(Exception e){if(!stopped.get())status.changed(failure(e));}finally{socket=null;wireEpoch="";stopped.set(true);status.changed("SESSION_STOPPED");}
+ }
+ static IOException closeFailure819(byte[] payload){
+  int n=payload!=null&&payload.length>=2?((payload[0]&255)<<8)|(payload[1]&255):1005;
+  return new IOException(n>=1000&&n<=4999?"WS_CLOSE_"+n:"INVALID_CLOSE");
  }
  private static boolean validRun819(String s){return s!=null&&s.matches("(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");}
  private static boolean validEpoch(String e){return e!=null&&e.matches("[A-Za-z0-9._:-]{1,64}");}
