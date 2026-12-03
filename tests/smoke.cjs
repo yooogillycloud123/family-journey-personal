@@ -1,0 +1,13 @@
+const fs=require('fs'),assert=require('assert'),vm=require('vm');
+const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
+const js=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const ctx={module:{exports:{}},URL};vm.runInNewContext(js,ctx);
+const {normalize,promptFor,extractOutput,seconds,payload}=ctx.module.exports;
+assert.equal(normalize('https://youtu.be/abcdefghijk?si=demo'),'https://www.youtube.com/watch?v=abcdefghijk');
+assert.equal(normalize('https://www.youtube.com/shorts/abcdefghijk'),'https://www.youtube.com/watch?v=abcdefghijk');
+assert.throws(()=>normalize('https://youtube.com.evil.example/watch?v=abcdefghijk'));
+assert.equal(seconds('01:02:03'),3723);assert.equal(seconds('00:99'),null);
+assert(promptFor('https://youtu.be/abcdefghijk','','심층',['핵심']).includes('접근 실패'));
+assert.equal(extractOutput({output_text:'test'}),'test');
+assert.equal(payload('https://youtu.be/abcdefghijk','test','gemini-test').input[1].type,'video');
+console.log('8 assertions passed; no live AI call');
