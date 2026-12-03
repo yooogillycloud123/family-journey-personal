@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 831,
-  "bytes": 11241949,
-  "sha256": "f98b273754eec32df6f89c6eab8b5eb1fb975ab8bfe79b3a50267f2a4f76872b",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r831.apk",
+  "versionCode": 833,
+  "bytes": 11246045,
+  "sha256": "a57ebd9f69cff74cd6ac167acbcfc2369169b54f26698943e7280bb634b482ec",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r833.apk",
   "published": true,
-  "notes": "R831 Life English 베타: Sol 회화 생성 지침 강화, 독립 생활 영어 367개·패턴 86개, 복습·즉석 말하기·개념 지도·전치사 그림·개인 표현장·메타데이터 출처. 기존 카드 보존. AI 자유 번역·적응형 회화 및 실기기 검증은 미완료. YouGlish 외부 브라우저 선택 경로, 광고 제거 아님. R832 정확한 R827 복구 별도."
+  "notes": "R833 Life English 베타: 전체 등록 학습카드 읽기 전용 개념 연결·관련 문장·검색, 자기평가 기반 복습 우선순위, 개인 표현 검색 정규화, 사용자 확인 촬영 정보, YouGlish 전체 브라우저/내부 선택. 자유 AI 번역·실시간 AI 회화·원본 EXIF 자동 확인·광고 가림 실기기 해결 미완료. R834 exact R827 복구 별도."
 }
