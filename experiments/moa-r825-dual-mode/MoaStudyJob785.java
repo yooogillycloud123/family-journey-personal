@@ -207,7 +207,7 @@ public final class MoaStudyJob785 extends JobService {
             .put("error",p.getString("lastError","")).put("startError",p.getString("startError",""))
             .put("reason",constraint(c)).put("nextAt",p.getLong("nextDue789",0))
             .put("lastStop",p.getString("lastStop789","")).put("phase",live==null?"":live.phase)
-            .put("externalMode825",p.getString("externalMode825","auto")).put("externalSemi825",relayService!=null&&relayService.relayOwner!=null&&relayService.relayOwner.isSemi825()).put("externalBatchDone825",p.getInt("autoBatchDone825",0)).put("externalSuccessProvider825",p.getString("autoLastSuccessProvider825","")).put("externalAuto815",autoApproved815(c)).put("externalScheduled815",js!=null&&js.getPendingJob(AUTO_JOB815)!=null)
+            .put("externalMode825",p.getString("externalMode825","auto")).put("externalSemi825",relayService!=null&&relayService.relayOwner!=null&&relayService.relayOwner.isSemi825()).put("externalSemiReady825",relayService!=null&&relayService.relayOwner!=null&&relayService.relayOwner.semiReady825()).put("externalErrorAt825",p.getLong("autoLastErrorAt825",0L)).put("externalBatchDone825",p.getInt("autoBatchDone825",0)).put("externalSuccessProvider825",p.getString("autoLastSuccessProvider825","")).put("externalAuto815",autoApproved815(c)).put("externalScheduled815",js!=null&&js.getPendingJob(AUTO_JOB815)!=null)
             .put("externalRunning815",relayService!=null&&relayService.relayOwner!=null&&relayService.relayOwner.isAuto819())
             .put("externalCode815",p.getString("autoRelayStatus815",""))
             .put("externalError819",p.getString("autoLastError819","")).put("externalServer819",p.getString("autoLastServer819","")).put("externalAt819",p.getLong("autoStatusAt819",0)).put("externalPending819",p.getInt("autoPending819",0)).put("externalRpc821",p.getString("autoRpc821","")).put("externalRpcAt821",p.getLong("autoRpcAt821",0))
@@ -329,13 +329,19 @@ public final class MoaStudyJob785 extends JobService {
         return "SEMIAUTO_CONNECT_REQUESTED";
     }
     static void scheduleAuto815(Context c,long delay){
-        if(!autoApproved815(c))return;
+        if(!autoApproved815(c)||!pref(c).getBoolean("externalBackground825",true))return;
         try{
             JobScheduler js=c.getSystemService(JobScheduler.class);
             if(js==null||js.getPendingJob(AUTO_JOB815)!=null||relayPending!=null&&relayPending.isAuto819()||relayService!=null&&relayService.relayOwner!=null&&relayService.relayOwner.isAuto819())return;
             if(js.schedule(builder(c,AUTO_JOB815).setMinimumLatency(Math.max(1000L,Math.min(86400000L,delay))).build())!=JobScheduler.RESULT_SUCCESS)
                 pref(c).edit().putString("autoRelayStatus815","AUTORUN_SCHEDULE_REJECTED").apply();
         }catch(Exception e){pref(c).edit().putString("autoRelayStatus815","AUTORUN_SCHEDULE_ERROR").apply();}
+    }
+    static void background825(Context c,boolean on){
+        SharedPreferences p=pref(c);boolean changed=p.getBoolean("externalBackground825",true)!=on;
+        if(!changed)return;
+        p.edit().putBoolean("externalBackground825",on).apply();
+        if(on)scheduleAuto815(c,1000L);else{JobScheduler js=c.getSystemService(JobScheduler.class);if(js!=null)js.cancel(AUTO_JOB815);}
     }
     static void cancelAuto815(Context c){
         JobScheduler js=c.getSystemService(JobScheduler.class);if(js!=null)js.cancel(AUTO_JOB815);
@@ -379,7 +385,7 @@ public final class MoaStudyJob785 extends JobService {
     private boolean startAutoJob815(JobParameters p){
         MoaAutorunScope815 scope=new MoaAutorunScope815(this);
         MoaAutorunScope815.Grant grant=scope.snapshot();
-        if(!autoApproved815(this)||!scope.permits(grant,"claude"))return false;
+        if(!autoApproved815(this)||!pref(this).getBoolean("externalBackground825",true)||!scope.permits(grant,"claude"))return false;
         if(ownsWorker()||MoaInline755.aiBusy785()||!constraint(this).isEmpty()){
             MAIN.postDelayed(()->scheduleAuto815(getApplicationContext(),60000L),1000L);return false;
         }

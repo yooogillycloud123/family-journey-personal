@@ -48,6 +48,7 @@ final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
  private volatile String semiEpoch825="",semiWindow825="";
  private volatile long semiUntil825=0;
  boolean isSemi825(){return semi825;}
+ boolean semiReady825(){return semi825&&batchSupported825&&ready()&&semiRemaining825()>0;}
  @Override public String semiWindow825(){return semi825?semiWindow825:"";}
  @Override public String semiProvider825(){return semi825?provider:"";}
  @Override public long semiRemaining825(){return semi825?Math.max(0L,semiUntil825-android.os.SystemClock.elapsedRealtime()):0L;}
@@ -80,7 +81,7 @@ final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
   if(!"ready".equals(r.optString("status"))||!scopePermitted815(autorunEpoch())){
    terminalCode=safeCode(r.optString("code"),"LOCAL_BATCH_ROTATE_FAILED");stopForCode819(terminalCode);return json("status","error","code",terminalCode);
   }
-  nonce=next;batchNeedsNext825=false;status("AUTORUN_BATCH_NEXT_READY");return null;
+  nonce=next;batchNeedsNext825=false;status(semi825?"SEMI_BATCH_NEXT_READY":"AUTORUN_BATCH_NEXT_READY");return null;
  }
  private static final String ENDPOINT="wss://moa-universal-mcp-auth.yooogilly.workers.dev/device";
  // Digest only, not the raw device key. Current deployment's specific high-entropy credential.
@@ -105,6 +106,7 @@ final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
   if(!originalAiLock.compareAndSet(false,true))return false;
   held.set(true);finishing805.set(false);semi825=false;batchSupported825=false;autoScope815=scope;autoGrant815=grant;autoPending815=0;autoCommitted815=false;batchNeedsNext825=false;batchKeys825.clear();batchJobs825.clear();
   nonce=UUID.randomUUID().toString();provider="claude";day="";media="";approvedHash="";terminalCode="";worker805=null;granted.set(true);
+  MoaStudyJob785.pref(ctx).edit().putInt("autoBatchDone825",0).apply();
   if(!scope.permits(grant,"claude")){finish();return false;}return true;
  }
  private String scopeReason821(String epoch){
@@ -133,8 +135,9 @@ final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
  }
  private void diag821(String phase,String code){
   if(isAuto819()&&phase.matches("[A-Z_]{1,40}")&&code.matches("[A-Z0-9_]{1,64}")){
+   if("STOP".equals(phase)&&("AUTORUN_RUN_ENDED".equals(code)||"SEMI_WINDOW_CLOSED".equals(code))&&autoCommitted815)return;
    android.content.SharedPreferences.Editor e=MoaStudyJob785.pref(ctx).edit().putString("autoRpc821",phase+" "+code).putLong("autoRpcAt821",System.currentTimeMillis());
-   if(code.startsWith("CONSENT_REQUIRED")||code.startsWith("LOCAL_")||code.startsWith("FAIL_"))e.putString("autoLastError819",code);
+   if(code.startsWith("CONSENT_REQUIRED")||code.startsWith("LOCAL_")||code.startsWith("FAIL_"))e.putString("autoLastError819",code).putLong("autoLastErrorAt825",System.currentTimeMillis());
    e.apply();
   }
  }
@@ -148,7 +151,7 @@ final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
  private void status(String code){
    if(isAuto819()){
     android.content.SharedPreferences.Editor e=MoaStudyJob785.pref(ctx).edit().putString("autoRelayStatus815",code).putLong("autoStatusAt819",System.currentTimeMillis());
-    if(code.startsWith("FAIL_")||code.startsWith("LOCAL_")&&!code.equals("LOCAL_ADAPTER_READY")&&!code.equals("LOCAL_ADAPTER_CONNECTED")||code.startsWith("CONSENT_REQUIRED"))e.putString("autoLastError819",code);
+    if(code.startsWith("FAIL_")||code.startsWith("LOCAL_")&&!code.equals("LOCAL_ADAPTER_READY")&&!code.equals("LOCAL_ADAPTER_CONNECTED")||code.startsWith("CONSENT_REQUIRED"))e.putString("autoLastError819",code).putLong("autoLastErrorAt825",System.currentTimeMillis());
     if(code.startsWith("AUTORUN_")&&!code.equals("AUTORUN_HISTORICAL_END_IGNORED"))e.putString("autoLastServer819",code);
     e.apply();
    }
@@ -242,7 +245,7 @@ final class MoaRelayHost8 implements MoaRelaySession.LocalAdapter {
   if(!isAuto819())try{MoaRelayMedia pre=new MoaRelayMedia(ctx.getContentResolver(),(d,m)->granted.get()&&day.equals(d)&&media.equals(m));approvedHash=pre.read(day,media,false).getString("originalSha256");}catch(Exception e){terminalCode=MoaRelaySession.adapterFailure(e);finish();return;}
   if(!granted.get()){finish();return;}
   status("LOCAL_ADAPTER_READY");initialized=true;
-  MoaRelaySession s=new MoaRelaySession(this,code->{if("SESSION_STOPPED".equals(code))finish();else if(code.startsWith("FAIL_")||code.startsWith("LOCAL_JS_DEADLINE_")||"LOCAL_SESSION_LOST".equals(code)||"LOCAL_WEBVIEW_RPC_TIMEOUT".equals(code)||"LOCAL_WEBVIEW_RPC_FAILED".equals(code)){terminalCode=code;status(code);}else status(code);});session=s;
+  MoaRelaySession s=new MoaRelaySession(this,code->{if("SESSION_STOPPED".equals(code))finish();else if(code.equals("SEMI_WINDOW_CLOSED")||code.startsWith("SEMI_")&&!code.equals("SEMI_WINDOW_OPEN")&&!code.equals("SEMI_PROGRESS")&&!code.equals("SEMI_WINDOW_REQUESTED")&&!code.equals("SEMI_CONSENT_SENT")&&!code.equals("SEMI_BATCH_NEXT_READY")||code.startsWith("FAIL_")||code.startsWith("LOCAL_JS_DEADLINE_")||"LOCAL_SESSION_LOST".equals(code)||"LOCAL_WEBVIEW_RPC_TIMEOUT".equals(code)||"LOCAL_WEBVIEW_RPC_FAILED".equals(code)){terminalCode=code;status(code);}else status(code);});session=s;
   if(!granted.get())throw new IllegalStateException();s.start(endpoint,credential);
   MAIN.postDelayed(this::monitor,2000);MAIN.postDelayed(()->{if(session==s)stopForCode819("SESSION_WINDOW_ENDED");},isSemi825()?Math.max(1L,semiRemaining825()):(autoGrant815==null?20:25)*60*1000L);
  }catch(Exception e){terminalCode=e instanceof java.util.concurrent.TimeoutException?"LOCAL_ADAPTER_TIMEOUT":"LOCAL_ADAPTER_NOT_READY";finish();}}

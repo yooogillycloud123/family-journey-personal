@@ -38,7 +38,7 @@ public final class MoaRelaySession implements AutoCloseable {
   try(MoaRelaySocket s=MoaRelaySocket.connect(endpoint,credential.read())){
    socket=s;if(stopped.get())return;s.setReadTimeout819(20000);status.changed("TRANSPORT_CONNECTED");boolean greeted=false,autoAdvertised=false,consentAck=false;
    final String semiWindow=adapter.semiWindow825();final boolean semi=!semiWindow.isEmpty();boolean semiAck=false;
-   String activeRun819="";java.util.LinkedHashSet<String> earlyEnds819=new java.util.LinkedHashSet<>();
+   String activeRun819="";boolean strict825=false;JSONObject lease825=null;java.util.LinkedHashSet<String> earlyEnds819=new java.util.LinkedHashSet<>();
    while(!stopped.get()){
     String raw=s.readText();if(raw==null){if(!stopped.get())status.changed("FAIL_REMOTE_CLOSED");break;}JSONObject q=new JSONObject(raw);String type=q.optString("type","");
     if("helloRequired".equals(type)){
@@ -48,27 +48,41 @@ public final class MoaRelaySession implements AutoCloseable {
      autoAdvertised=adapter.allowsAutorun()&&adapter.allows("claude")&&validEpoch(epoch);
      wireEpoch=autoAdvertised?epoch:"";
      JSONObject hello=new JSONObject().put("type","hello").put("protocol",1).put("localAdapterReady",true).put("consent",true);
-     if(autoAdvertised)hello.put("features",new org.json.JSONArray().put("autorun1").put("batch2"));
-     if(semi){if(!validRun819(semiWindow)||adapter.semiRemaining825()<=0)throw new IOException("LOCAL_ADAPTER_NOT_READY");hello.put("features",new org.json.JSONArray().put("semi1"));semiAck=false;}
+     if(autoAdvertised)hello.put("features",new org.json.JSONArray().put("autorun1").put("semi1"));
+     if(semi){if(!validRun819(semiWindow)||adapter.semiRemaining825()<=0)throw new IOException("LOCAL_ADAPTER_NOT_READY");hello.put("features",new org.json.JSONArray().put("autorun1").put("semi1"));}
      s.sendText(hello.toString());if(autoAdvertised)status.changed("AUTORUN_HELLO_SENT");greeted=false;consentAck=retainAck&&autoAdvertised;continue;
     }
     if("helloAccepted".equals(type)){
      if(q.optInt("protocol")!=1)throw new IOException("PROTOCOL_MISMATCH");
      greeted=true;s.setReadTimeout819(semi||autoAdvertised&&!consentAck?30000:1560000);status.changed("LOCAL_ADAPTER_CONNECTED");
-     org.json.JSONArray features=q.optJSONArray("features");boolean batch=false;
-     if(features!=null)for(int i=0;i<features.length();i++)if("batch2".equals(features.optString(i)))batch=true;
-     if(autoAdvertised)adapter.batchSupport825(batch);
-     if(semi){s.sendText(new JSONObject().put("type","semiOpen").put("protocol",1).put("windowId",semiWindow).put("provider",adapter.semiProvider825()).put("epoch",adapter.autorunEpoch()).put("remainingMs",adapter.semiRemaining825()).toString());status.changed("SEMIAUTO_WINDOW_REQUESTED");}
+     org.json.JSONArray features=q.optJSONArray("features");
+     if(features!=null)for(int i=0;i<features.length();i++)if("semi1".equals(features.optString(i)))strict825=true;
+     if(autoAdvertised)adapter.batchSupport825(strict825);
+     if(semi){sendConsent(s,adapter.autorunEpoch(),adapter.semiProvider825(),true);status.changed("SEMI_CONSENT_SENT");}
      if(autoAdvertised&&autoLive(wireEpoch)){sendConsent(s,wireEpoch,true);status.changed("AUTORUN_CONSENT_SENT");}
      continue;
     }
-    if(greeted&&semi&&"semiStatus".equals(type)){
-     if(q.optInt("protocol")!=1||!semiWindow.equals(q.optString("windowId")))throw new IOException("PROTOCOL_MISMATCH");
+    if(greeted&&semi&&"autorunStatus".equals(type)){
+     if(q.optInt("protocol")!=1)throw new IOException("PROTOCOL_MISMATCH");
      String code=q.optString("code","");
-     if(!code.matches("SEMIAUTO_[A-Z0-9_]{1,40}"))throw new IOException("PROTOCOL_MISMATCH");
+     // Legacy server labels ChatGPT consent as OFF even when it stores an enabled provider grant.
+     // The matching window ACK is always required before any RPC; no pending/fire is ever sent.
+     if("AUTORUN_CONSENT_SAVED".equals(code)||"chatgpt".equals(adapter.semiProvider825())&&"AUTORUN_CONSENT_OFF".equals(code)){
+      if(adapter.semiRemaining825()<=0)break;
+      s.sendText(new JSONObject().put("type","semiWindowOpen").put("protocol",1).put("windowId",semiWindow).put("provider",adapter.semiProvider825()).put("epoch",adapter.autorunEpoch()).put("limit",5).toString());
+      status.changed("SEMI_WINDOW_REQUESTED");
+     }else if("AUTORUN_INVALID_CONSENT".equals(code)){status.changed(code);break;}
+     continue;
+    }
+    if(greeted&&semi&&"semiStatus".equals(type)){
+     if(q.optInt("protocol")!=1)throw new IOException("PROTOCOL_MISMATCH");
+     if(!semiWindow.equals(q.optString("windowId")))continue; // old window notice
+     String code=q.optString("code","");
+     if(!code.matches("SEMI_[A-Z0-9_]{1,40}"))throw new IOException("PROTOCOL_MISMATCH");
      status.changed(code);
-     if(!"SEMIAUTO_WINDOW_OPEN".equals(code))break;
-     semiAck=true;adapter.batchSupport825(true);s.setReadTimeout819(1560000);continue;
+     if("SEMI_WINDOW_OPEN".equals(code)){semiAck=true;adapter.batchSupport825(true);s.setReadTimeout819(1560000);}
+     else if(!"SEMI_PROGRESS".equals(code))break;
+     continue;
     }
     if(greeted&&"autorunStatus".equals(type)&&autoAdvertised){
      if(q.optInt("protocol")!=1)throw new IOException("PROTOCOL_MISMATCH");
@@ -83,8 +97,9 @@ public final class MoaRelaySession implements AutoCloseable {
       if(activeRun819.isEmpty()&&validRun819(run)){if(earlyEnds819.size()>=4)earlyEnds819.remove(earlyEnds819.iterator().next());earlyEnds819.add(run);}
       status.changed("AUTORUN_HISTORICAL_END_IGNORED");continue;
      }
-     if("AUTORUN_FIRED".equals(code)){
+     if("AUTORUN_FIRED".equals(code)||"AUTORUN_FIRING".equals(code)){
       if(!validRun819(run))throw new IOException("INVALID_RUN_ID");
+      if(!activeRun819.isEmpty()&&!activeRun819.equals(run))throw new IOException("INVALID_RUN_ID");
       activeRun819=run;status.changed(code);
       if(earlyEnds819.contains(run)){status.changed("AUTORUN_RUN_ENDED");break;}
       continue;
@@ -102,7 +117,11 @@ public final class MoaRelaySession implements AutoCloseable {
     String id=q.optString("id",""),provider=q.optString("provider",""),method=q.optString("method","");
     if(!id.matches("[0-9a-fA-F-]{36}")||!("claude".equals(provider)||"chatgpt".equals(provider)))throw new IOException("INVALID_REQUEST");
     JSONObject args=q.optJSONObject("args"),result;
+    JSONObject rpcCtx=q.optJSONObject("ctx");
+    if(autoAdvertised&&rpcCtx!=null){strict825=true;adapter.batchSupport825(true);}
     String denied=(semi&&(!semiAck||adapter.semiRemaining825()<=0)?"CONSENT_REQUIRED_WINDOW":rpcDenial821(provider,autoAdvertised,consentAck,wireEpoch));
+    boolean bound=semi||autoAdvertised&&strict825;
+    if(denied.isEmpty()&&bound)denied=contextDenial825(rpcCtx,semi,semiWindow,activeRun819,provider,method,args,lease825);
     if(!denied.isEmpty())result=error(denied);
     else if(args==null||!("claimLearningJob".equals(method)||"submitLearningCard".equals(method)||"commitLearningCard".equals(method)))result=error("INVALID_REQUEST");
     else{try{result=adapter.call(provider,method,args);if(result==null)result=error("LOCAL_ADAPTER_ERROR");}catch(Exception e){result=error(adapterFailure(e));}}
@@ -111,6 +130,12 @@ public final class MoaRelaySession implements AutoCloseable {
     // A diagnostic-only denial can be returned if the socket is still usable.
     if(!finalDenial.isEmpty()){status.changed(finalDenial);if(stopped.get())break;result=error(finalDenial);}
     if("error".equals(result.optString("status")))status.changed(result.optString("code","LOCAL_ADAPTER_ERROR"));
+    if(bound&&"claimLearningJob".equals(method)&&"leased".equals(result.optString("status"))){
+     String job=result.optString("id"),lease=result.optString("lease"),revision=result.optString("revision");
+     if(!validRun819(job)||!validRun819(lease)||!revision.matches("[0-9a-fA-F]{64}"))result=error("LOCAL_REPLY_INVALID");
+     else lease825=new JSONObject().put("id",job).put("lease",lease).put("revision",revision);
+    }
+    if(bound&&"commitLearningCard".equals(method)&&"committed".equals(result.optString("status"))&&result.optBoolean("localWriteVerified")&&result.optString("resultHash").matches("[0-9a-fA-F]{64}"))lease825=null;
     s.sendText(new JSONObject().put("type","reply").put("id",id).put("provider",provider).put("result",result).toString());
     String terminal=result.optString("code", "");
     if("LOCAL_SESSION_LOST".equals(terminal)||terminal.startsWith("LOCAL_JS_DEADLINE_")||"LOCAL_WEBVIEW_RPC_TIMEOUT".equals(terminal)||"LOCAL_WEBVIEW_RPC_FAILED".equals(terminal)){status.changed(terminal);break;}
@@ -131,11 +156,22 @@ public final class MoaRelaySession implements AutoCloseable {
   }
   return "";
  }
+ private static String contextDenial825(JSONObject c,boolean semi,String window,String run,String provider,String method,JSONObject args,JSONObject lease){
+  if(c==null)return "CONSENT_REQUIRED_CONTEXT";
+  if(semi){if(!"semi".equals(c.optString("mode"))||!window.equals(c.optString("windowId")))return "CONSENT_REQUIRED_WINDOW";}
+  else if(!"claude".equals(provider)||!"auto".equals(c.optString("mode"))||!validRun819(run)||!run.equals(c.optString("runId")))return "CONSENT_REQUIRED_RUN";
+  if("claimLearningJob".equals(method))return lease==null?"":"LEASE_INFLIGHT";
+  if(!"submitLearningCard".equals(method)&&!"commitLearningCard".equals(method))return "INVALID_REQUEST";
+  if(args==null||lease==null)return "LEASE_MISMATCH";
+  for(String k:new String[]{"id","lease","revision"})if(!lease.optString(k).equals(args.optString(k)))return "LEASE_MISMATCH";
+  return "";
+ }
  private static boolean validRun819(String s){return s!=null&&s.matches("(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");}
  private static boolean validEpoch(String e){return e!=null&&e.matches("[A-Za-z0-9._:-]{1,64}");}
  private boolean autoLive(String epoch){return !stopped.get()&&validEpoch(epoch)&&epoch.equals(adapter.autorunEpoch())&&adapter.ready()&&adapter.allowsAutorun()&&adapter.allows("claude");}
- private static void sendConsent(MoaRelaySocket s,String epoch,boolean enabled)throws Exception{
-  s.sendText(new JSONObject().put("type","autorunConsent").put("protocol",1).put("provider","claude").put("epoch",epoch).put("enabled",enabled).toString());
+ private static void sendConsent(MoaRelaySocket s,String epoch,boolean enabled)throws Exception{sendConsent(s,epoch,"claude",enabled);}
+ private static void sendConsent(MoaRelaySocket s,String epoch,String provider,boolean enabled)throws Exception{
+  s.sendText(new JSONObject().put("type","autorunConsent").put("protocol",1).put("provider",provider).put("epoch",epoch).put("enabled",enabled).toString());
  }
  private void sendPending(MoaRelaySocket s,String epoch)throws Exception{
   if(!autoLive(epoch))return;
