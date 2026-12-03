@@ -196,11 +196,13 @@ try {
     const s1 = (await G.tool("getAutorunStatus")).structuredContent.semiWindow; assert.deepEqual([s1.open, s1.closeReason, s1.committed], [false, "socket_closed", 1]);
     d = await strictDevice(G);
     assert.equal((await G.tool("claimLearningJob")).structuredContent.code, "SEMI_WINDOW_CLOSED", "no silent carry-over to the new socket");
+    const stale = await take(d.q, m => m.type === "semiStatus" && m.windowId === W1); // the new socket is told W1 is closed
+    assert.deepEqual([stale.code, stale.reason], ["SEMI_WINDOW_CLOSED", "socket_closed"]);
     const W2 = randomUUID(); send(d.s, { type: "semiWindowOpen", provider: "claude", epoch: "e8", windowId: W2, limit: 2 });
-    assert.equal((await take(d.q, m => m.type === "semiStatus")).code, "SEMI_WINDOW_OPEN");
+    assert.equal((await take(d.q, m => m.type === "semiStatus" && m.windowId === W2)).code, "SEMI_WINDOW_OPEN");
     const j3 = leasedJob(); await answer(G, d, "claimLearningJob", {}, { status: "leased", ...j3, media: MEDIA });
     send(d.s, { type: "autorunConsent", epoch: "e8", provider: "claude", enabled: false });
-    const closed = await take(d.q, m => m.type === "semiStatus" && m.code === "SEMI_WINDOW_CLOSED"); assert.equal(closed.reason, "consent_changed");
+    const closed = await take(d.q, m => m.type === "semiStatus" && m.windowId === W2 && m.code === "SEMI_WINDOW_CLOSED"); assert.equal(closed.reason, "consent_changed");
     assert.equal((await G.tool("commitLearningCard", j3)).structuredContent.code, "SEMI_WINDOW_CLOSED", "no commit after revocation");
     assert.equal(G.outbound.length, 0, "semi windows never fire a scheduled task");
   });
