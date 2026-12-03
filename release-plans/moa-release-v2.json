@@ -1,30 +1,30 @@
 {
-  "publish": true,
+  "publish": false,
   "artifact": {
-    "run_id": 47082899467,
-    "id": 15706942047,
-    "name": "MOA_R827_R828_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "34e8544eb25704387083aaf85d39369123dce288"
+    "run_id": 47088551466,
+    "id": 15708458400,
+    "name": "MOA_R829_R830_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "ecd65a48938e8cce1eba9da80e61d99d5f4239d1"
   },
   "candidate": {
-    "version": 827,
-    "file": "MOA_R827_CHATGPT_FREE_SEMI_BETA.apk",
-    "bytes": 11205085,
-    "sha256": "4859e31ce376ad688e9c9d27f91478d5264f986a533c381b2eb169792e564884"
+    "version": 829,
+    "file": "MOA_R829_CHATGPT_FREE_ALL_BETA.apk",
+    "bytes": 11209181,
+    "sha256": "005e428b9ab91259cc356d5bc95b45e4972a7d697a66d52e7906d2b12b5edb92"
   },
   "recovery": {
-    "version": 828,
-    "file": "MOA_R828_EXACT_R791_RECOVERY.apk",
-    "bytes": 11065821,
-    "sha256": "c9e0627692d4ff6a8d2d6c447daa6ba585ceb2560958dc313efc5fccdc3f3345"
+    "version": 830,
+    "file": "MOA_R830_EXACT_R827_RECOVERY.apk",
+    "bytes": 11205085,
+    "sha256": "de0a5bc7bf27023fcab70f5bc09522f0c8dfc014659ae0c59963d3166f20610f"
   },
   "previous": {
-    "version": 825,
-    "sha256": "13d82bddcf7a6d9f726eb331548aab8985bf416ccbb66933023ffbfc9cf3cf21"
+    "version": 827,
+    "sha256": "4859e31ce376ad688e9c9d27f91478d5264f986a533c381b2eb169792e564884"
   },
   "recovery_base": {
-    "version": 791,
-    "sha256": "d0c13a6e5fe73e9a0e520858a99430981c71494f8e238beb907a53af38d1815a"
+    "version": 827,
+    "sha256": "4859e31ce376ad688e9c9d27f91478d5264f986a533c381b2eb169792e564884"
   },
-  "notes": "R827 ChatGPT 무료 반자동 베타: 1~3개 미학습 사진/영상 샘플 프레임 공유, 문구 복사 및 ChatGPT 열기, 사용자 전송·JSON 가져오기, 기존 7과목 검증과 저장. 원본 서명/빌드 및 실제 브라우저 IndexedDB 16개 검증 성공(모의 미디어·AI). 무료 계정 및 Android 공유 실기기 미검증. Sol 기존 기능 보존, 무인 자동 미확립. R828 원본 R791 복구 별도."
+  "notes": "R829 ChatGPT 반자동 개선 베타: 1·2·3·5·10건 및 미처리 전체 대기열, 최대 10건/30프레임 분할, Android 시스템 파일 선택·클립보드 직접 가져오기. 원본 서명/실제 브라우저 저장 시험 성공(모의 AI/네이티브). 실기기 신규 기능 미검증. ChatGPT 전송/결과 다운로드는 사용자 직접 실행. R827 골든 보존, R830 정확 복구 별도."
 }
