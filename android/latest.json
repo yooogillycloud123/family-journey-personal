@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 819,
+  "versionCode": 821,
   "bytes": 11164125,
-  "sha256": "e715c13cd301d18391708e36d5e46341f85aad89c4d4e167dc31814464ae646f",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r819.apk",
+  "sha256": "c2e9e8b86468d23f40dd5c5c41017df5b34885021a635109ea600fa97b85098d",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r821.apk",
   "published": true,
-  "notes": "R819 검증용 베타: Claude 전용 즉시 연결, 이전 프로브 종료 무시, 실제 미생성 건수, 원본 소켓 HTTP/close 진단, 25분 실행 구간 및 재연결 개선. 23개 프로토콜 JVM 시험 통과. 실제 서버 연결 및 자동학습 저장은 실기기 미검증. R820 복구 별도 보관."
+  "notes": "R821 검증용 베타: R819 실제 Claude 자동 호출 및 claim 성공 후 submit CONSENT_REQUIRED 대응. 같은 승인 세대의 재hello 유지, 백그라운드 worker 안정화, 실제 철회 유지, 단계별 RPC 및 동의 실패 진단. JVM 34개·JS 10개 통과; 실제 submit/commit 및 백그라운드 저장 미검증. R822 복구본 별도 보관."
 }
