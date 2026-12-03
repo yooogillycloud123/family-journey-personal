@@ -22,14 +22,26 @@ const lifeRows831=lifeData831.words.concat(lifeBasics831());
 function lifeReadProgress831(){try{const x=JSON.parse(localStorage.getItem(lifeProgressKey831)||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch{return {}}}
 function lifeRemember831(id,known){const p=lifeReadProgress831(),old=p[id]||{},level=known?Math.min(5,(Number.isInteger(old.level)?old.level:0)+1):0;p[id]={level,due:Date.now()+(known?[1,3,7,14,30][level-1]:0)*86400000,attempts:(Number.isInteger(old.attempts)?old.attempts:0)+1};try{localStorage.setItem(lifeProgressKey831,JSON.stringify(p));return true}catch{return false}}
 function lifeContext831(x){if(!validLesson(x))return [];return conversations(x).filter(dialogueOK).map((q,i)=>({id:'context:'+i,category:'내 사진·영상 회화',en:q.answer,ko:q.answerKo,question:q.question,questionKo:q.questionKo,note:q.pattern,alternatives:q.alternatives.map(a=>a.en+' — '+a.ko).join(' / '),context:true}));}
+// Fixed offline questions are practice, not AI conversation or observed speech.
+const lifePractice831=[
+ ['home','What do you usually do when you get home?','집에 오면 보통 뭐 해?','I change my clothes and get dinner ready.','옷을 갈아입고 저녁 준비를 해.','Try saying why, when, or with whom. / 이유·시간·함께하는 사람을 바꿔 말해 보세요.'],
+ ['work','What are you working on today?','오늘 무슨 일을 하고 있어?','I’m working on a few applications.','신청서 몇 건을 처리하고 있어.','Change the action and add a reason. / 행동과 이유를 바꿔 보세요.'],
+ ['family','What do you want to do this weekend?','이번 주말에 뭐 하고 싶어?','I’d like to spend some time with my family.','가족과 시간을 보내고 싶어.','Give a different answer and ask a follow-up question. / 다른 답과 이어지는 질문을 만들어 보세요.'],
+ ['shop','What do you need to pick up?','뭐 사 와야 해?','I need to pick up some milk on my way home.','집에 오는 길에 우유를 좀 사야 해.','Change the item and the place. / 물건과 장소를 바꿔 보세요.'],
+ ['travel','What would you do if it started raining?','비가 내리기 시작하면 어떻게 할래?','I’d look for somewhere to stay dry.','비를 피할 곳을 찾아볼 거야.','Make your own conditional answer. / 자기 상황에 맞게 조건문을 만들어 보세요.'],
+ ['past','What did you do earlier today?','오늘 아까 뭐 했어?','I ran a few errands.','볼일 몇 가지를 봤어.','Use something you really did, then add a detail. / 실제 했던 일과 세부 내용을 말해 보세요.'],
+ ['request','Could you tell me how to get there?','거기 어떻게 가는지 알려줄래?','Go straight and turn left at the next intersection.','직진한 다음 다음 교차로에서 좌회전하세요.','Give directions to an imaginary place. / 가상의 장소까지 길을 설명해 보세요.'],
+ ['opinion','Why do you like doing that?','왜 그거 하는 걸 좋아해?','It helps me relax after work.','퇴근 후 긴장을 푸는 데 도움이 돼.','Use your own reason, not this sample. / 예문이 아닌 자신의 이유로 말해 보세요.']
+].map(([id,question,questionKo,en,ko,note])=>({id:'practice:'+id,category:'즉석 말하기 · 가상 역할극',question,questionKo,en,ko,note}));
+function lifeShuffle831(rows){const a=rows.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function life831(v,x){
  const sec=section(v,'생활 영어 · 필수 어휘와 말하기',false);sec.id='moa-life831';
  const desc=el('small','사진 없이도 가능 · 실생활 표현 먼저, 문법은 필요할 때 · 예문은 가상 연습');sec.append(desc);
- const ctx=lifeContext831(x),date=lifeDate831(v.day),tabs=[['words','생활 어휘'],['patterns','회화·문법'],['review','복습'],['context','내 일상']];
- let mode='words',category='',index=0,revealed=false,immersion=false,search='',items=[],shown=null,typed='',typedId='';
+ const ctx=lifeContext831(x),date=lifeDate831(v.day),tabs=[['words','생활 어휘'],['patterns','회화·문법'],['review','복습'],['context','내 일상'],['practice','즉석 말하기']];
+ let practiceOrder=lifeShuffle831(lifePractice831);let mode='words',category='',index=0,revealed=false,immersion=false,search='',items=[],shown=null,typed='',typedId='';
  const nav=el('div','','ma769-actions'),pick=el('select'),find=el('input'),head=el('small'),host=el('div','','ma769-card'),tools=el('div','','ma769-actions'),notice=el('small');find.type='search';find.placeholder='영어·한국어 검색';find.setAttribute('aria-label','생활 영어 검색');pick.setAttribute('aria-label','생활 영어 주제');notice.setAttribute('aria-live','polite');
  const immerse=button('영어 먼저: OFF',()=>{immersion=!immersion;immerse.textContent='영어 먼저: '+(immersion?'ON':'OFF');revealed=false;draw()});
- const buttons=tabs.map(([id,label])=>{const b=button(label,()=>{mode=id;category='';index=0;search='';find.value='';revealed=false;draw()});b.setAttribute('aria-pressed','false');nav.append(b);return [id,b]});
+ const buttons=tabs.map(([id,label])=>{const b=button(label,()=>{mode=id;if(id==='practice')practiceOrder=lifeShuffle831(lifePractice831);category='';index=0;search='';find.value='';revealed=false;draw()});b.setAttribute('aria-pressed','false');nav.append(b);return [id,b]});
  const prev=button('이전',()=>{if(index>0){index--;revealed=false;draw()}}),next=button('다음',()=>{if(index+1<items.length){index++;revealed=false;draw()}});
  const show=button('정답·표현 보기',()=>{typed=host.querySelector('textarea')?.value||'';revealed=!revealed;draw()}),again=button('다시 연습',()=>remember(false)),known=button('혼자 말했어요',()=>remember(true));
  tools.append(prev,next,show,again,known);sec.append(nav,immerse,pick,find,head,host,tools,notice);
@@ -37,7 +49,7 @@ function life831(v,x){
  function draw(){
   if(!sec.isConnected)return;
   stopVoice();v.groups=v.groups.filter(g=>!host.contains(g.wrap));host.replaceChildren();
-  const progress=lifeReadProgress831();const all=lifeRows831.concat(lifeData831.patterns),base=mode==='words'?lifeRows831:mode==='patterns'?lifeData831.patterns:mode==='review'?all.filter(a=>progress[a.id]&&progress[a.id].due<=Date.now()):[...ctx];
+  const progress=lifeReadProgress831();const all=lifeRows831.concat(lifeData831.patterns,lifePractice831),base=mode==='words'?lifeRows831:mode==='patterns'?lifeData831.patterns:mode==='review'?all.filter(a=>progress[a.id]&&progress[a.id].due<=Date.now()):mode==='practice'?practiceOrder:[...ctx];
   if(mode==='context'&&date)base.push({id:'date',category:'기록 날짜',en:date.en,ko:date.ko,question:'What day was this?',questionKo:'이 기록의 날짜는?',note:'달력에 등록한 날짜 · 촬영시각이나 날씨를 추정하지 않음',context:true});
   if(mode==='context'&&!ctx.length&&!date){host.append(el('p','저장된 학습자료가 없어요. 생활 어휘와 회화·문법은 바로 학습할 수 있어요.'))}
   const cats=[...new Set(base.map(a=>a.category))];pick.replaceChildren();for(const k of ['전체',...cats]){const o=el('option',k);o.value=k==='전체'?'':k;pick.append(o)}if(!cats.includes(category))category='';pick.value=category;
@@ -46,13 +58,13 @@ function life831(v,x){
   index=Math.max(0,Math.min(index,items.length-1));shown=items[index]||null;head.textContent=(items.length?index+1:0)+' / '+items.length+' · 전체 기초 '+all.length+'개 · 연습 기록 '+Object.keys(progress).length+'개';
   prev.disabled=index<=0;next.disabled=index+1>=items.length;show.disabled=!shown;again.disabled=known.disabled=!shown||!!shown.context||!revealed;show.textContent=revealed?'다시 가리기':'정답·표현 보기';
   if(!shown){host.append(el('p','해당하는 학습 항목이 없습니다.'));return}
-  const a=shown;if(typedId!==a.id){typed='';typedId=a.id}host.append(el('small',a.category));
+  const a=shown;if(a.category==='즉석 말하기 · 가상 역할극')host.append(el('small','먼저 나의 실제 답을 말하세요. 정답은 비교용 가상 예시이며 AI 평가가 아닙니다.'));if(typedId!==a.id){typed='';typedId=a.id}host.append(el('small',a.category));
   if(a.question){const q=speechText(host,'h3',a.question,'en-US');listen(v,host,'질문 듣기',[q]);if(!immersion)host.append(el('p',a.questionKo||''))}
   else if(immersion){const prompt=speechText(host,'h3',a.en,'en-US');listen(v,host,'영어 듣기',[prompt]);host.append(el('small','뜻을 떠올리고 이 표현으로 직접 말해 보세요.'))}
   else{host.append(el('h3',a.ko),el('small','먼저 영어로 말한 뒤 정답을 확인하세요.'))}
   const input=el('textarea');input.rows=2;input.placeholder='직접 말하거나 영어로 입력 (선택)';input.setAttribute('aria-label','나의 영어 답변');input.value=typed;input.oninput=()=>{typed=input.value};host.append(input);const mic=localAnswerControls(v,host,input);host.append(mic.b,mic.msg);
   if(revealed){
-   const en=speechText(host,'h3',a.en,'en-US');host.append(el('p',a.ko));listen(v,host,'표현 듣기',[en]);if(!a.context)host.append(realLink(a.en));
+   const en=speechText(host,'h3',a.en,'en-US');host.append(el('p',a.ko));listen(v,host,'표현 듣기',[en]);if(!a.context&&a.category!=='즉석 말하기 · 가상 역할극')host.append(realLink(a.en));
    if(a.example){const ex=speechText(host,'p',a.example,'en-US');host.append(el('small',a.translation));listen(v,host,'회화 예문 듣기',[ex]);host.append(realLink(a.example))}
    if(a.note||a.alternatives){const detail=el('details');detail.append(el('summary','왜? · 문법과 다른 표현'));if(a.note)detail.append(el('p',a.note));if(a.alternatives)detail.append(el('p',a.alternatives));if(a.altKo)detail.append(el('p',a.altKo));host.append(detail)}
    host.append(el('small','뜻이 통하는 자연스러운 다른 답변도 가능해요. 정답 확인 후 내 말로 한 번 더 말해 보세요.'));

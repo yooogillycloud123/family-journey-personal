@@ -1,334 +1,384 @@
 # 색깔·모양
-red|빨간색|I'd like the red one.|빨간 걸로 할게요.
-orange|주황색|That orange shirt looks nice.|저 주황색 셔츠 괜찮네.
-yellow|노란색|Look at the yellow flowers.|노란 꽃 좀 봐.
-green|초록색|The light's green.|신호가 초록색이야.
-blue|파란색|Is this your blue bag?|이거 네 파란 가방이야?
-purple|보라색|She picked the purple one.|그녀는 보라색 걸 골랐어.
-pink|분홍색|Do you want the pink cup?|분홍색 컵 쓸래?
-brown|갈색|Where's my brown jacket?|내 갈색 재킷 어디 있어?
-black|검은색|I'll take the black one.|검은 걸로 할게요.
-white|흰색|We need a white towel.|흰 수건이 필요해.
-gray|회색|It's a gray sky today.|오늘 하늘이 잿빛이네.
-beige|베이지색|I like those beige pants.|저 베이지색 바지 마음에 들어.
-circle|원|Can you draw a circle?|동그라미 그릴 수 있어?
-square|정사각형|Cut it into squares.|네모나게 잘라.
-triangle|삼각형|It looks like a triangle.|삼각형처럼 생겼네.
-rectangle|직사각형|Draw a rectangle here.|여기에 직사각형을 그려.
-round|둥근|We have a round table.|우리 집에 둥근 탁자가 있어.
-straight|곧은·직진|Go straight ahead.|앞으로 쭉 가.
+catalog:1|red|빨간색|I'd like the red one.|빨간 걸로 할게요.
+catalog:2|orange|주황색|That orange shirt looks nice.|저 주황색 셔츠 괜찮네.
+catalog:3|yellow|노란색|Look at the yellow flowers.|노란 꽃 좀 봐.
+catalog:4|green|초록색|The light's green.|신호가 초록색이야.
+catalog:5|blue|파란색|Is this your blue bag?|이거 네 파란 가방이야?
+catalog:6|purple|보라색|She picked the purple one.|그녀는 보라색 걸 골랐어.
+catalog:7|pink|분홍색|Do you want the pink cup?|분홍색 컵 쓸래?
+catalog:8|brown|갈색|Where's my brown jacket?|내 갈색 재킷 어디 있어?
+catalog:9|black|검은색|I'll take the black one.|검은 걸로 할게요.
+catalog:10|white|흰색|We need a white towel.|흰 수건이 필요해.
+catalog:11|gray|회색|It's a gray sky today.|오늘 하늘이 잿빛이네.
+catalog:12|beige|베이지색|I like those beige pants.|저 베이지색 바지 마음에 들어.
+catalog:13|circle|원|Can you draw a circle?|동그라미 그릴 수 있어?
+catalog:14|square|정사각형|Cut it into squares.|네모나게 잘라.
+catalog:15|triangle|삼각형|It looks like a triangle.|삼각형처럼 생겼네.
+catalog:16|rectangle|직사각형|Draw a rectangle here.|여기에 직사각형을 그려.
+catalog:17|round|둥근|We have a round table.|우리 집에 둥근 탁자가 있어.
+catalog:18|straight|곧은·직진|Go straight ahead.|앞으로 쭉 가.
 # 가족·사람·몸
-mother|어머니|I'll call my mom later.|나중에 엄마한테 전화할게.
-father|아버지|My dad's on his way.|아빠가 오고 있어.
-parents|부모님|I'm visiting my parents.|부모님 댁에 가는 중이야.
-daughter|딸|My daughter's asleep.|딸이 잠들었어.
-son|아들|My son's getting ready.|아들이 준비하고 있어.
-sister|자매|I'll ask my sister.|내 자매한테 물어볼게.
-brother|형제|My brother's here.|형제가 여기 와 있어.
-baby|아기|Don't wake the baby.|아기 깨우지 마.
-child|아이|She's still a child.|아직 어린아이야.
-children|아이들|The children are playing.|아이들이 놀고 있어.
-friend|친구|I'm meeting a friend.|친구 만나러 가.
-neighbor|이웃|I ran into my neighbor.|이웃과 마주쳤어.
-head|머리|Watch your head.|머리 조심해.
-hair|머리카락|Let me brush your hair.|머리 빗겨 줄게.
-eye|눈|Close your eyes.|눈 감아 봐.
-ear|귀|My ear hurts.|귀가 아파.
-nose|코|Wipe your nose.|코 닦아.
-mouth|입|Open your mouth.|입 벌려 봐.
-tooth|치아 하나|I've got a loose tooth.|이가 하나 흔들려.
-teeth|치아 여러 개|Brush your teeth.|양치해.
-arm|팔|Put your arms down.|팔 내려.
-hand|손|Hold my hand.|내 손 잡아.
-finger|손가락|Watch your fingers.|손가락 조심해.
-leg|다리|My legs are tired.|다리가 피곤해.
-foot|발 하나|I hurt my foot.|발을 다쳤어.
-feet|발 여러 개|Keep your feet dry.|발이 젖지 않게 해.
-back|등·허리|My back hurts.|허리가 아파.
-shoulder|어깨|Relax your shoulders.|어깨 힘 빼.
+catalog:19|mother|어머니|I'll call my mom later.|나중에 엄마한테 전화할게.
+catalog:20|father|아버지|My dad's on his way.|아빠가 오고 있어.
+catalog:21|parents|부모님|I'm visiting my parents.|부모님 댁에 가는 중이야.
+catalog:22|daughter|딸|My daughter's asleep.|딸이 잠들었어.
+catalog:23|son|아들|My son's getting ready.|아들이 준비하고 있어.
+catalog:24|sister|자매|I'll ask my sister.|내 자매한테 물어볼게.
+catalog:25|brother|형제|My brother's here.|형제가 여기 와 있어.
+catalog:26|baby|아기|Don't wake the baby.|아기 깨우지 마.
+catalog:27|child|아이|She's still a child.|아직 어린아이야.
+catalog:28|children|아이들|The children are playing.|아이들이 놀고 있어.
+catalog:29|friend|친구|I'm meeting a friend.|친구 만나러 가.
+catalog:30|neighbor|이웃|I ran into my neighbor.|이웃과 마주쳤어.
+catalog:31|head|머리|Watch your head.|머리 조심해.
+catalog:32|hair|머리카락|Let me brush your hair.|머리 빗겨 줄게.
+catalog:33|eye|눈|Close your eyes.|눈 감아 봐.
+catalog:34|ear|귀|My ear hurts.|귀가 아파.
+catalog:35|nose|코|Wipe your nose.|코 닦아.
+catalog:36|mouth|입|Open your mouth.|입 벌려 봐.
+catalog:37|tooth|치아 하나|I've got a loose tooth.|이가 하나 흔들려.
+catalog:38|teeth|치아 여러 개|Brush your teeth.|양치해.
+catalog:39|arm|팔|Put your arms down.|팔 내려.
+catalog:40|hand|손|Hold my hand.|내 손 잡아.
+catalog:41|finger|손가락|Watch your fingers.|손가락 조심해.
+catalog:42|leg|다리|My legs are tired.|다리가 피곤해.
+catalog:43|foot|발 하나|I hurt my foot.|발을 다쳤어.
+catalog:44|feet|발 여러 개|Keep your feet dry.|발이 젖지 않게 해.
+catalog:45|back|등·허리|My back hurts.|허리가 아파.
+catalog:46|shoulder|어깨|Relax your shoulders.|어깨 힘 빼.
 # 집·방·가구
-house|집|I'm heading back to the house.|집으로 돌아가는 중이야.
-apartment|아파트|Which apartment is yours?|어느 집이 네 집이야?
-room|방|It's in the other room.|다른 방에 있어.
-living room|거실|Let's sit in the living room.|거실에 앉자.
-bedroom|침실|She's in the bedroom.|그녀는 침실에 있어.
-kitchen|부엌|I'll be in the kitchen.|나 부엌에 있을게.
-bathroom|화장실·욕실|Where's the bathroom?|화장실 어디예요?
-door|문|Could you close the door?|문 좀 닫아 줄래?
-window|창문|Open the window a little.|창문 조금 열어.
-wall|벽|Don't draw on the wall.|벽에 낙서하지 마.
-floor|바닥·층|Pick it up off the floor.|바닥에 있는 거 주워.
-ceiling|천장|Look up at the ceiling.|천장 위를 봐.
-stairs|계단|Be careful on the stairs.|계단 조심해.
-sofa|소파|Come sit on the sofa.|소파에 와서 앉아.
-chair|의자|Pull up a chair.|의자 하나 가져와 앉아.
-table|탁자|Leave it on the table.|탁자 위에 놔둬.
-desk|책상|It's on my desk.|내 책상 위에 있어.
-bed|침대|It's time for bed.|잘 시간이야.
-pillow|베개|I need another pillow.|베개 하나 더 필요해.
-blanket|담요|Grab a blanket.|담요 하나 가져와.
-mattress|매트리스|This mattress is too soft.|이 매트리스는 너무 푹신해.
-closet|옷장|It's in the closet.|옷장에 있어.
-drawer|서랍|Check the top drawer.|맨 위 서랍을 확인해.
-shelf|선반|Put it back on the shelf.|선반에 다시 올려놔.
-mirror|거울|Look in the mirror.|거울 봐.
-curtain|커튼|Could you open the curtains?|커튼 좀 열어 줄래?
-rug|러그·작은 카펫|Don't spill that on the rug.|러그에 그거 쏟지 마.
-lamp|스탠드·램프|Turn off the lamp.|램프 꺼.
+catalog:47|house|집|I'm heading back to the house.|집으로 돌아가는 중이야.
+catalog:48|apartment|아파트|Which apartment is yours?|어느 집이 네 집이야?
+catalog:49|room|방|It's in the other room.|다른 방에 있어.
+catalog:50|living room|거실|Let's sit in the living room.|거실에 앉자.
+catalog:51|bedroom|침실|She's in the bedroom.|그녀는 침실에 있어.
+catalog:52|kitchen|부엌|I'll be in the kitchen.|나 부엌에 있을게.
+catalog:53|bathroom|화장실·욕실|Where's the bathroom?|화장실 어디예요?
+catalog:54|door|문|Could you close the door?|문 좀 닫아 줄래?
+catalog:55|window|창문|Open the window a little.|창문 조금 열어.
+catalog:56|wall|벽|Don't draw on the wall.|벽에 낙서하지 마.
+catalog:57|floor|바닥·층|Pick it up off the floor.|바닥에 있는 거 주워.
+catalog:58|ceiling|천장|Look up at the ceiling.|천장 위를 봐.
+catalog:59|stairs|계단|Be careful on the stairs.|계단 조심해.
+catalog:60|sofa|소파|Come sit on the sofa.|소파에 와서 앉아.
+catalog:61|chair|의자|Pull up a chair.|의자 하나 가져와 앉아.
+catalog:62|table|탁자|Leave it on the table.|탁자 위에 놔둬.
+catalog:63|desk|책상|It's on my desk.|내 책상 위에 있어.
+catalog:64|bed|침대|It's time for bed.|잘 시간이야.
+catalog:65|pillow|베개|I need another pillow.|베개 하나 더 필요해.
+catalog:66|blanket|담요|Grab a blanket.|담요 하나 가져와.
+catalog:67|mattress|매트리스|This mattress is too soft.|이 매트리스는 너무 푹신해.
+catalog:68|closet|옷장|It's in the closet.|옷장에 있어.
+catalog:69|drawer|서랍|Check the top drawer.|맨 위 서랍을 확인해.
+catalog:70|shelf|선반|Put it back on the shelf.|선반에 다시 올려놔.
+catalog:71|mirror|거울|Look in the mirror.|거울 봐.
+catalog:72|curtain|커튼|Could you open the curtains?|커튼 좀 열어 줄래?
+catalog:73|rug|러그·작은 카펫|Don't spill that on the rug.|러그에 그거 쏟지 마.
+catalog:74|lamp|스탠드·램프|Turn off the lamp.|램프 꺼.
 # 가전·전자기기
-fridge|냉장고|Put the milk in the fridge.|우유 냉장고에 넣어.
-freezer|냉동고|It's in the freezer.|냉동고에 있어.
-microwave|전자레인지|Heat it up in the microwave.|전자레인지에 데워.
-oven|오븐|The oven's still hot.|오븐이 아직 뜨거워.
-stove|레인지·가스레인지|Turn off the stove.|레인지 꺼.
-rice cooker|전기밥솥|The rice cooker's on.|밥솥이 켜져 있어.
-kettle|주전자|I'll put the kettle on.|물 끓일게.
-toaster|토스터|Put the bread in the toaster.|빵을 토스터에 넣어.
-dishwasher|식기세척기|Can you load the dishwasher?|식기세척기에 그릇 넣어 줄래?
-washing machine|세탁기|The washing machine's running.|세탁기가 돌아가고 있어.
-dryer|건조기|Put the towels in the dryer.|수건 건조기에 넣어.
-vacuum|진공청소기|Where's the vacuum?|청소기 어디 있어?
-air conditioner|에어컨|Turn on the air conditioner.|에어컨 켜.
-fan|선풍기|Could you turn the fan off?|선풍기 좀 꺼 줄래?
-heater|난방기|Let's turn the heater on.|난방기 켜자.
-air purifier|공기청정기|The air purifier's on.|공기청정기가 켜져 있어.
-humidifier|가습기|Fill the humidifier with water.|가습기에 물 채워.
-TV|텔레비전|Turn the TV down.|텔레비전 소리 줄여.
-remote|리모컨|Have you seen the remote?|리모컨 봤어?
-phone|휴대폰|My phone's about to die.|휴대폰 배터리가 거의 다 됐어.
-tablet|태블릿|Can I use your tablet?|태블릿 써도 돼?
-laptop|노트북|I left my laptop at home.|노트북을 집에 두고 왔어.
-computer|컴퓨터|The computer won't start.|컴퓨터가 안 켜져.
-keyboard|키보드|I need a new keyboard.|새 키보드가 필요해.
-mouse|마우스|My mouse isn't working.|마우스가 안 돼.
-charger|충전기|Do you have a charger?|충전기 있어?
-cable|케이블|Plug in the cable.|케이블 연결해.
-outlet|콘센트|Is there an outlet nearby?|근처에 콘센트 있어요?
-headphones|헤드폰|Put your headphones on.|헤드폰 써.
-earbuds|이어버드|Where are my earbuds?|내 이어버드 어디 있어?
-screen|화면|The screen's cracked.|화면이 깨졌어.
-battery|배터리|The battery's low.|배터리가 얼마 안 남았어.
-Wi-Fi|와이파이|What's the Wi-Fi password?|와이파이 비밀번호가 뭐예요?
+catalog:75|fridge|냉장고|Put the milk in the fridge.|우유 냉장고에 넣어.
+catalog:76|freezer|냉동고|It's in the freezer.|냉동고에 있어.
+catalog:77|microwave|전자레인지|Heat it up in the microwave.|전자레인지에 데워.
+catalog:78|oven|오븐|The oven's still hot.|오븐이 아직 뜨거워.
+catalog:79|stove|레인지·가스레인지|Turn off the stove.|레인지 꺼.
+catalog:80|rice cooker|전기밥솥|The rice cooker's on.|밥솥이 켜져 있어.
+catalog:81|kettle|주전자|I'll put the kettle on.|물 끓일게.
+catalog:82|toaster|토스터|Put the bread in the toaster.|빵을 토스터에 넣어.
+catalog:83|dishwasher|식기세척기|Can you load the dishwasher?|식기세척기에 그릇 넣어 줄래?
+catalog:84|washing machine|세탁기|The washing machine's running.|세탁기가 돌아가고 있어.
+catalog:85|dryer|건조기|Put the towels in the dryer.|수건 건조기에 넣어.
+catalog:86|vacuum|진공청소기|Where's the vacuum?|청소기 어디 있어?
+catalog:87|air conditioner|에어컨|Turn on the air conditioner.|에어컨 켜.
+catalog:88|fan|선풍기|Could you turn the fan off?|선풍기 좀 꺼 줄래?
+catalog:89|heater|난방기|Let's turn the heater on.|난방기 켜자.
+catalog:90|air purifier|공기청정기|The air purifier's on.|공기청정기가 켜져 있어.
+catalog:91|humidifier|가습기|Fill the humidifier with water.|가습기에 물 채워.
+catalog:92|TV|텔레비전|Turn the TV down.|텔레비전 소리 줄여.
+catalog:93|remote|리모컨|Have you seen the remote?|리모컨 봤어?
+catalog:94|phone|휴대폰|My phone's about to die.|휴대폰 배터리가 거의 다 됐어.
+catalog:95|tablet|태블릿|Can I use your tablet?|태블릿 써도 돼?
+catalog:96|laptop|노트북|I left my laptop at home.|노트북을 집에 두고 왔어.
+catalog:97|computer|컴퓨터|The computer won't start.|컴퓨터가 안 켜져.
+catalog:98|keyboard|키보드|I need a new keyboard.|새 키보드가 필요해.
+catalog:99|mouse|마우스|My mouse isn't working.|마우스가 안 돼.
+catalog:100|charger|충전기|Do you have a charger?|충전기 있어?
+catalog:101|cable|케이블|Plug in the cable.|케이블 연결해.
+catalog:102|outlet|콘센트|Is there an outlet nearby?|근처에 콘센트 있어요?
+catalog:103|headphones|헤드폰|Put your headphones on.|헤드폰 써.
+catalog:104|earbuds|이어버드|Where are my earbuds?|내 이어버드 어디 있어?
+catalog:105|screen|화면|The screen's cracked.|화면이 깨졌어.
+catalog:106|battery|배터리|The battery's low.|배터리가 얼마 안 남았어.
+catalog:107|Wi-Fi|와이파이|What's the Wi-Fi password?|와이파이 비밀번호가 뭐예요?
 # 생활용품·청소·욕실
-towel|수건|Can you grab me a towel?|수건 하나 가져다줄래?
-soap|비누|Wash your hands with soap.|비누로 손 씻어.
-shampoo|샴푸|We're out of shampoo.|샴푸가 다 떨어졌어.
-toothbrush|칫솔|That's my toothbrush.|그거 내 칫솔이야.
-toothpaste|치약|Put a little toothpaste on it.|치약 조금 짜.
-toilet paper|화장지|We need more toilet paper.|화장지가 더 필요해.
-tissue|휴지|Do you need a tissue?|휴지 필요해?
-trash can|쓰레기통|Throw it in the trash can.|쓰레기통에 버려.
-trash bag|쓰레기봉투|We need a new trash bag.|새 쓰레기봉투가 필요해.
-sponge|스펀지|Use the sponge.|스펀지를 써.
-dish soap|주방 세제|We're out of dish soap.|주방 세제가 다 떨어졌어.
-detergent|세탁 세제|Don't use too much detergent.|세제를 너무 많이 쓰지 마.
-broom|빗자루|Get the broom.|빗자루 가져와.
-mop|대걸레|Can you get the mop?|대걸레 좀 가져올래?
-hanger|옷걸이|Put your coat on a hanger.|코트를 옷걸이에 걸어.
-basket|바구니|Put the clothes in the basket.|옷을 바구니에 넣어.
-key|열쇠|Where did I put my keys?|내 열쇠를 어디에 뒀지?
-wallet|지갑|I forgot my wallet.|지갑을 깜빡했어.
-umbrella|우산|Don't forget your umbrella.|우산 잊지 마.
-scissors|가위|Pass me the scissors.|가위 좀 건네줘.
-tape|테이프|Do we have any tape?|테이프 있어?
-bottle|병|Put the lid back on the bottle.|병뚜껑 다시 닫아.
-box|상자|What's in the box?|상자 안에 뭐 있어?
-bag|가방·봉지|Put it in your bag.|가방에 넣어.
+catalog:108|towel|수건|Can you grab me a towel?|수건 하나 가져다줄래?
+catalog:109|soap|비누|Wash your hands with soap.|비누로 손 씻어.
+catalog:110|shampoo|샴푸|We're out of shampoo.|샴푸가 다 떨어졌어.
+catalog:111|toothbrush|칫솔|That's my toothbrush.|그거 내 칫솔이야.
+catalog:112|toothpaste|치약|Put a little toothpaste on it.|치약 조금 짜.
+catalog:113|toilet paper|화장지|We need more toilet paper.|화장지가 더 필요해.
+catalog:114|tissue|휴지|Do you need a tissue?|휴지 필요해?
+catalog:115|trash can|쓰레기통|Throw it in the trash can.|쓰레기통에 버려.
+catalog:116|trash bag|쓰레기봉투|We need a new trash bag.|새 쓰레기봉투가 필요해.
+catalog:117|sponge|스펀지|Use the sponge.|스펀지를 써.
+catalog:118|dish soap|주방 세제|We're out of dish soap.|주방 세제가 다 떨어졌어.
+catalog:119|detergent|세탁 세제|Don't use too much detergent.|세제를 너무 많이 쓰지 마.
+catalog:120|broom|빗자루|Get the broom.|빗자루 가져와.
+catalog:121|mop|대걸레|Can you get the mop?|대걸레 좀 가져올래?
+catalog:122|hanger|옷걸이|Put your coat on a hanger.|코트를 옷걸이에 걸어.
+catalog:123|basket|바구니|Put the clothes in the basket.|옷을 바구니에 넣어.
+catalog:124|key|열쇠|Where did I put my keys?|내 열쇠를 어디에 뒀지?
+catalog:125|wallet|지갑|I forgot my wallet.|지갑을 깜빡했어.
+catalog:126|umbrella|우산|Don't forget your umbrella.|우산 잊지 마.
+catalog:127|scissors|가위|Pass me the scissors.|가위 좀 건네줘.
+catalog:128|tape|테이프|Do we have any tape?|테이프 있어?
+catalog:129|bottle|병|Put the lid back on the bottle.|병뚜껑 다시 닫아.
+catalog:130|box|상자|What's in the box?|상자 안에 뭐 있어?
+catalog:131|bag|가방·봉지|Put it in your bag.|가방에 넣어.
 # 음식·주방
-water|물|Can I have some water?|물 좀 주실래요?
-milk|우유|Do you want some milk?|우유 좀 마실래?
-coffee|커피|I'm making coffee.|커피 만들고 있어.
-tea|차|Would you like some tea?|차 좀 드실래요?
-juice|주스|The juice is in the fridge.|주스 냉장고에 있어.
-rice|쌀·밥|Do you want more rice?|밥 더 먹을래?
-bread|빵|We're out of bread.|빵이 다 떨어졌어.
-egg|달걀|How many eggs do we have?|달걀 몇 개 있어?
-apple|사과|Want a slice of apple?|사과 한 조각 먹을래?
-banana|바나나|Peel the banana.|바나나 껍질 벗겨.
-carrot|당근|Cut up the carrots.|당근을 잘라.
-potato|감자|The potatoes are ready.|감자 다 됐어.
-tomato|토마토|Slice the tomatoes.|토마토를 썰어.
-chicken|닭고기|We're having chicken tonight.|오늘 저녁은 닭고기야.
-beef|소고기|I don't eat much beef.|소고기를 많이 먹진 않아.
-fish|생선|Do you like fish?|생선 좋아해?
-soup|수프·국|The soup's too hot.|국이 너무 뜨거워.
-salt|소금|Add a little salt.|소금 조금 넣어.
-sugar|설탕|No sugar, please.|설탕은 빼 주세요.
-cup|컵|Grab a cup.|컵 하나 가져와.
-glass|유리컵|A glass of water, please.|물 한 잔 주세요.
-plate|접시|Put it on a plate.|접시에 올려.
-bowl|그릇|Can I have another bowl?|그릇 하나 더 주실래요?
-spoon|숟가락|Use a spoon.|숟가락 써.
-fork|포크|I need a fork.|포크가 필요해.
-knife|칼|Be careful with the knife.|칼 조심해.
-chopsticks|젓가락|Can you use chopsticks?|젓가락 쓸 수 있어?
-pan|프라이팬|Put a little oil in the pan.|팬에 기름 조금 넣어.
-pot|냄비|Put the lid on the pot.|냄비 뚜껑 닫아.
-lid|뚜껑|Where's the lid?|뚜껑 어디 있어?
+catalog:132|water|물|Can I have some water?|물 좀 주실래요?
+catalog:133|milk|우유|Do you want some milk?|우유 좀 마실래?
+catalog:134|coffee|커피|I'm making coffee.|커피 만들고 있어.
+catalog:135|tea|차|Would you like some tea?|차 좀 드실래요?
+catalog:136|juice|주스|The juice is in the fridge.|주스 냉장고에 있어.
+catalog:137|rice|쌀·밥|Do you want more rice?|밥 더 먹을래?
+catalog:138|bread|빵|We're out of bread.|빵이 다 떨어졌어.
+catalog:139|egg|달걀|How many eggs do we have?|달걀 몇 개 있어?
+catalog:140|apple|사과|Want a slice of apple?|사과 한 조각 먹을래?
+catalog:141|banana|바나나|Peel the banana.|바나나 껍질 벗겨.
+catalog:142|carrot|당근|Cut up the carrots.|당근을 잘라.
+catalog:143|potato|감자|The potatoes are ready.|감자 다 됐어.
+catalog:144|tomato|토마토|Slice the tomatoes.|토마토를 썰어.
+catalog:145|chicken|닭고기|We're having chicken tonight.|오늘 저녁은 닭고기야.
+catalog:146|beef|소고기|I don't eat much beef.|소고기를 많이 먹진 않아.
+catalog:147|fish|생선|Do you like fish?|생선 좋아해?
+catalog:148|soup|수프·국|The soup's too hot.|국이 너무 뜨거워.
+catalog:149|salt|소금|Add a little salt.|소금 조금 넣어.
+catalog:150|sugar|설탕|No sugar, please.|설탕은 빼 주세요.
+catalog:151|cup|컵|Grab a cup.|컵 하나 가져와.
+catalog:152|glass|유리컵|A glass of water, please.|물 한 잔 주세요.
+catalog:153|plate|접시|Put it on a plate.|접시에 올려.
+catalog:154|bowl|그릇|Can I have another bowl?|그릇 하나 더 주실래요?
+catalog:155|spoon|숟가락|Use a spoon.|숟가락 써.
+catalog:156|fork|포크|I need a fork.|포크가 필요해.
+catalog:157|knife|칼|Be careful with the knife.|칼 조심해.
+catalog:158|chopsticks|젓가락|Can you use chopsticks?|젓가락 쓸 수 있어?
+catalog:159|pan|프라이팬|Put a little oil in the pan.|팬에 기름 조금 넣어.
+catalog:160|pot|냄비|Put the lid on the pot.|냄비 뚜껑 닫아.
+catalog:161|lid|뚜껑|Where's the lid?|뚜껑 어디 있어?
 # 동물·자연
-dog|개|Can I pet your dog?|강아지 쓰다듬어도 돼요?
-cat|고양이|The cat's under the chair.|고양이가 의자 밑에 있어.
-bird|새|Look at that bird.|저 새 좀 봐.
-rabbit|토끼|The rabbit's hiding.|토끼가 숨고 있어.
-hamster|햄스터|The hamster's asleep.|햄스터가 자고 있어.
-duck|오리|There are ducks on the pond.|연못에 오리들이 있어.
-chicken|닭|Look at the chickens.|닭들 좀 봐.
-cow|소|That's a cow.|저건 소야.
-pig|돼지|Have you seen a pig before?|돼지 본 적 있어?
-horse|말|The horse is running.|말이 달리고 있어.
-sheep|양|Look at those sheep.|저 양들 좀 봐.
-goat|염소|The goat's eating.|염소가 먹고 있어.
-lion|사자|The lion's sleeping.|사자가 자고 있어.
-tiger|호랑이|That's a tiger.|저건 호랑이야.
-elephant|코끼리|Look how big the elephant is.|코끼리가 얼마나 큰지 봐.
-monkey|원숭이|The monkey's climbing.|원숭이가 올라가고 있어.
-bear|곰|That's a picture of a bear.|곰 사진이야.
-giraffe|기린|Look at the giraffe's neck.|기린 목을 봐.
-fish|물고기|Can you see the fish?|물고기 보여?
-turtle|거북이|The turtle's moving slowly.|거북이가 천천히 움직여.
-butterfly|나비|A butterfly landed on a flower.|나비가 꽃에 앉았어.
-bee|벌|There's a bee over there.|저기에 벌이 있어.
-ant|개미|Look at those ants.|저 개미들 봐.
-tree|나무|Let's sit under the tree.|나무 아래 앉자.
-flower|꽃|Don't pick the flowers.|꽃 꺾지 마.
-grass|잔디·풀|Keep off the grass.|잔디에 들어가지 마.
-leaf|잎|A leaf fell on my head.|잎 하나가 머리에 떨어졌어.
-sky|하늘|Look up at the sky.|하늘을 올려다봐.
-cloud|구름|That cloud looks like a heart.|저 구름 하트처럼 생겼네.
-river|강|Let's walk along the river.|강을 따라 걷자.
+catalog:162|dog|개|Can I pet your dog?|강아지 쓰다듬어도 돼요?
+catalog:163|cat|고양이|The cat's under the chair.|고양이가 의자 밑에 있어.
+catalog:164|bird|새|Look at that bird.|저 새 좀 봐.
+catalog:165|rabbit|토끼|The rabbit's hiding.|토끼가 숨고 있어.
+catalog:166|hamster|햄스터|The hamster's asleep.|햄스터가 자고 있어.
+catalog:167|duck|오리|There are ducks on the pond.|연못에 오리들이 있어.
+catalog:168|chicken|닭|Look at the chickens.|닭들 좀 봐.
+catalog:169|cow|소|That's a cow.|저건 소야.
+catalog:170|pig|돼지|Have you seen a pig before?|돼지 본 적 있어?
+catalog:171|horse|말|The horse is running.|말이 달리고 있어.
+catalog:172|sheep|양|Look at those sheep.|저 양들 좀 봐.
+catalog:173|goat|염소|The goat's eating.|염소가 먹고 있어.
+catalog:174|lion|사자|The lion's sleeping.|사자가 자고 있어.
+catalog:175|tiger|호랑이|That's a tiger.|저건 호랑이야.
+catalog:176|elephant|코끼리|Look how big the elephant is.|코끼리가 얼마나 큰지 봐.
+catalog:177|monkey|원숭이|The monkey's climbing.|원숭이가 올라가고 있어.
+catalog:178|bear|곰|That's a picture of a bear.|곰 사진이야.
+catalog:179|giraffe|기린|Look at the giraffe's neck.|기린 목을 봐.
+catalog:180|fish|물고기|Can you see the fish?|물고기 보여?
+catalog:181|turtle|거북이|The turtle's moving slowly.|거북이가 천천히 움직여.
+catalog:182|butterfly|나비|A butterfly landed on a flower.|나비가 꽃에 앉았어.
+catalog:183|bee|벌|There's a bee over there.|저기에 벌이 있어.
+catalog:184|ant|개미|Look at those ants.|저 개미들 봐.
+catalog:185|tree|나무|Let's sit under the tree.|나무 아래 앉자.
+catalog:186|flower|꽃|Don't pick the flowers.|꽃 꺾지 마.
+catalog:187|grass|잔디·풀|Keep off the grass.|잔디에 들어가지 마.
+catalog:188|leaf|잎|A leaf fell on my head.|잎 하나가 머리에 떨어졌어.
+catalog:189|sky|하늘|Look up at the sky.|하늘을 올려다봐.
+catalog:190|cloud|구름|That cloud looks like a heart.|저 구름 하트처럼 생겼네.
+catalog:191|river|강|Let's walk along the river.|강을 따라 걷자.
 # 옷·외출·육아
-shirt|셔츠|Put your shirt on.|셔츠 입어.
-T-shirt|티셔츠|I need a clean T-shirt.|깨끗한 티셔츠가 필요해.
-pants|바지|These pants are too big.|이 바지는 너무 커.
-dress|원피스|I like your dress.|원피스 예쁘다.
-jacket|재킷|Take a jacket with you.|재킷 챙겨 가.
-coat|코트|Put your coat on.|코트 입어.
-socks|양말|Where are your socks?|양말 어디 있어?
-shoes|신발|Take your shoes off.|신발 벗어.
-hat|모자|Don't forget your hat.|모자 잊지 마.
-gloves|장갑|Put your gloves on.|장갑 껴.
-pajamas|잠옷|Change into your pajamas.|잠옷으로 갈아입어.
-diaper|기저귀|I need to change the diaper.|기저귀 갈아야 해.
-stroller|유모차|Let's put it in the stroller.|유모차에 넣자.
-car seat|카시트|Buckle up in your car seat.|카시트 안전벨트 매.
-toy|장난감|Put your toys away.|장난감 정리해.
-book|책|Want me to read you a book?|책 읽어 줄까?
-crayon|크레용|Which crayon do you want?|어떤 크레용 쓸래?
-backpack|책가방|Grab your backpack.|가방 챙겨.
+catalog:192|shirt|셔츠|Put your shirt on.|셔츠 입어.
+catalog:193|T-shirt|티셔츠|I need a clean T-shirt.|깨끗한 티셔츠가 필요해.
+catalog:194|pants|바지|These pants are too big.|이 바지는 너무 커.
+catalog:195|dress|원피스|I like your dress.|원피스 예쁘다.
+catalog:196|jacket|재킷|Take a jacket with you.|재킷 챙겨 가.
+catalog:197|coat|코트|Put your coat on.|코트 입어.
+catalog:198|socks|양말|Where are your socks?|양말 어디 있어?
+catalog:199|shoes|신발|Take your shoes off.|신발 벗어.
+catalog:200|hat|모자|Don't forget your hat.|모자 잊지 마.
+catalog:201|gloves|장갑|Put your gloves on.|장갑 껴.
+catalog:202|pajamas|잠옷|Change into your pajamas.|잠옷으로 갈아입어.
+catalog:203|diaper|기저귀|I need to change the diaper.|기저귀 갈아야 해.
+catalog:204|stroller|유모차|Let's put it in the stroller.|유모차에 넣자.
+catalog:205|car seat|카시트|Buckle up in your car seat.|카시트 안전벨트 매.
+catalog:206|toy|장난감|Put your toys away.|장난감 정리해.
+catalog:207|book|책|Want me to read you a book?|책 읽어 줄까?
+catalog:208|crayon|크레용|Which crayon do you want?|어떤 크레용 쓸래?
+catalog:209|backpack|책가방|Grab your backpack.|가방 챙겨.
 # 교통·장소·쇼핑
-car|자동차|Get in the car.|차에 타.
-bus|버스|We're on the bus.|버스 타고 가는 중이야.
-train|기차|What time's the train?|기차 몇 시야?
-subway|지하철|Let's take the subway.|지하철 타자.
-taxi|택시|Should we get a taxi?|택시 탈까?
-airplane|비행기|It's my first time on an airplane.|비행기는 처음 타 봐.
-bike|자전거|Do you wanna ride your bike?|자전거 탈래?
-road|도로|Watch the road.|길 잘 봐.
-street|거리|Let's cross the street here.|여기서 길 건너자.
-crosswalk|횡단보도|Use the crosswalk.|횡단보도로 건너.
-traffic light|신호등|Wait for the traffic light to change.|신호 바뀔 때까지 기다려.
-parking lot|주차장|Where's the parking lot?|주차장 어디예요?
-station|역|I'll meet you at the station.|역에서 만날게.
-airport|공항|We're heading to the airport.|공항 가는 중이야.
-park|공원|Let's go to the park.|공원에 가자.
-playground|놀이터|The kids are at the playground.|아이들이 놀이터에 있어.
-school|학교|It's time to go to school.|학교 갈 시간이야.
-store|가게|I'm going to the store.|가게에 가는 중이야.
-grocery store|식료품점|I'll stop by the grocery store.|마트에 들를게.
-hospital|병원|We need to go to the hospital.|병원에 가야 해.
-pharmacy|약국|Is there a pharmacy nearby?|근처에 약국 있어요?
-restaurant|식당|Let's try that restaurant.|저 식당 가 보자.
-café|카페|There's a café around the corner.|모퉁이 돌면 카페가 있어.
-price|가격|What's the price?|가격이 얼마예요?
-receipt|영수증|Can I get a receipt?|영수증 받을 수 있을까요?
-cash|현금|Do you take cash?|현금 받으세요?
-card|카드|Can I pay by card?|카드로 결제해도 돼요?
-change|잔돈|Keep the change.|잔돈은 가지세요.
+catalog:210|car|자동차|Get in the car.|차에 타.
+catalog:211|bus|버스|We're on the bus.|버스 타고 가는 중이야.
+catalog:212|train|기차|What time's the train?|기차 몇 시야?
+catalog:213|subway|지하철|Let's take the subway.|지하철 타자.
+catalog:214|taxi|택시|Should we get a taxi?|택시 탈까?
+catalog:215|airplane|비행기|It's my first time on an airplane.|비행기는 처음 타 봐.
+catalog:216|bike|자전거|Do you wanna ride your bike?|자전거 탈래?
+catalog:217|road|도로|Watch the road.|길 잘 봐.
+catalog:218|street|거리|Let's cross the street here.|여기서 길 건너자.
+catalog:219|crosswalk|횡단보도|Use the crosswalk.|횡단보도로 건너.
+catalog:220|traffic light|신호등|Wait for the traffic light to change.|신호 바뀔 때까지 기다려.
+catalog:221|parking lot|주차장|Where's the parking lot?|주차장 어디예요?
+catalog:222|station|역|I'll meet you at the station.|역에서 만날게.
+catalog:223|airport|공항|We're heading to the airport.|공항 가는 중이야.
+catalog:224|park|공원|Let's go to the park.|공원에 가자.
+catalog:225|playground|놀이터|The kids are at the playground.|아이들이 놀이터에 있어.
+catalog:226|school|학교|It's time to go to school.|학교 갈 시간이야.
+catalog:227|store|가게|I'm going to the store.|가게에 가는 중이야.
+catalog:228|grocery store|식료품점|I'll stop by the grocery store.|마트에 들를게.
+catalog:229|hospital|병원|We need to go to the hospital.|병원에 가야 해.
+catalog:230|pharmacy|약국|Is there a pharmacy nearby?|근처에 약국 있어요?
+catalog:231|restaurant|식당|Let's try that restaurant.|저 식당 가 보자.
+catalog:232|café|카페|There's a café around the corner.|모퉁이 돌면 카페가 있어.
+catalog:233|price|가격|What's the price?|가격이 얼마예요?
+catalog:234|receipt|영수증|Can I get a receipt?|영수증 받을 수 있을까요?
+catalog:235|cash|현금|Do you take cash?|현금 받으세요?
+catalog:236|card|카드|Can I pay by card?|카드로 결제해도 돼요?
+catalog:237|change|잔돈|Keep the change.|잔돈은 가지세요.
 # 날씨·시간·계절
-sunny|맑은|It's sunny today.|오늘 날씨가 맑아.
-cloudy|흐린|It's getting cloudy.|점점 흐려지고 있어.
-rain|비|It's starting to rain.|비가 오기 시작해.
-snow|눈|It's snowing outside.|밖에 눈이 와.
-windy|바람 부는|It's really windy out.|밖에 바람이 많이 불어.
-hot|더운·뜨거운|It's hot in here.|여기 덥네.
-cold|추운·차가운|I'm cold.|나 추워.
-warm|따뜻한|It's nice and warm.|따뜻해서 좋네.
-cool|선선한|It's getting cooler.|점점 선선해지고 있어.
-chilly|쌀쌀한|It's a little chilly.|좀 쌀쌀하네.
-humid|습한|It's hot and humid.|덥고 습해.
-spring|봄|I love spring.|난 봄이 좋아.
-summer|여름|It's hot in summer.|여름에는 더워.
-fall|가을|The leaves change color in the fall.|가을에는 잎 색이 변해.
-winter|겨울|It gets cold in winter.|겨울에는 추워져.
-morning|아침|See you in the morning.|아침에 봐.
-afternoon|오후|I'll call you this afternoon.|오늘 오후에 전화할게.
-evening|저녁|What are you doing this evening?|오늘 저녁에 뭐 해?
-night|밤|I don't like driving at night.|밤에 운전하는 걸 안 좋아해.
-today|오늘|What are we doing today?|오늘 뭐 할까?
-tomorrow|내일|See you tomorrow.|내일 봐.
-yesterday|어제|I saw it yesterday.|어제 그거 봤어.
-weekend|주말|What are your plans for the weekend?|주말에 뭐 할 계획이야?
+catalog:238|sunny|맑은|It's sunny today.|오늘 날씨가 맑아.
+catalog:239|cloudy|흐린|It's getting cloudy.|점점 흐려지고 있어.
+catalog:240|rain|비|It's starting to rain.|비가 오기 시작해.
+catalog:241|snow|눈|It's snowing outside.|밖에 눈이 와.
+catalog:242|windy|바람 부는|It's really windy out.|밖에 바람이 많이 불어.
+catalog:243|hot|더운·뜨거운|It's hot in here.|여기 덥네.
+catalog:244|cold|추운·차가운|I'm cold.|나 추워.
+catalog:245|warm|따뜻한|It's nice and warm.|따뜻해서 좋네.
+catalog:246|cool|선선한|It's getting cooler.|점점 선선해지고 있어.
+catalog:247|chilly|쌀쌀한|It's a little chilly.|좀 쌀쌀하네.
+catalog:248|humid|습한|It's hot and humid.|덥고 습해.
+catalog:249|spring|봄|I love spring.|난 봄이 좋아.
+catalog:250|summer|여름|It's hot in summer.|여름에는 더워.
+catalog:251|fall|가을|The leaves change color in the fall.|가을에는 잎 색이 변해.
+catalog:252|winter|겨울|It gets cold in winter.|겨울에는 추워져.
+catalog:253|morning|아침|See you in the morning.|아침에 봐.
+catalog:254|afternoon|오후|I'll call you this afternoon.|오늘 오후에 전화할게.
+catalog:255|evening|저녁|What are you doing this evening?|오늘 저녁에 뭐 해?
+catalog:256|night|밤|I don't like driving at night.|밤에 운전하는 걸 안 좋아해.
+catalog:257|today|오늘|What are we doing today?|오늘 뭐 할까?
+catalog:258|tomorrow|내일|See you tomorrow.|내일 봐.
+catalog:259|yesterday|어제|I saw it yesterday.|어제 그거 봤어.
+catalog:260|weekend|주말|What are your plans for the weekend?|주말에 뭐 할 계획이야?
 # 고빈도 동사·덩어리
-get ready|준비하다|Get ready to go.|나갈 준비해.
-get home|집에 도착하다|I just got home.|나 방금 집에 왔어.
-get some sleep|잠을 좀 자다|I've gotta get some sleep.|나 좀 자야겠어.
-get used to|익숙해지다|I'm getting used to it.|점점 익숙해지고 있어.
-get it|이해하다|I don't get it.|이해가 안 돼.
-get in|안으로 들어가다·타다|Get in the car.|차에 타.
-get out|나오다|Let's get out of here.|여기서 나가자.
-have a seat|앉다|Have a seat.|앉으세요.
-have time|시간이 있다|Do you have time?|시간 있어?
-have to|해야 한다|I've gotta go.|나 가야 해.
-have lunch|점심을 먹다|Did you have lunch?|점심 먹었어?
-have enough|충분히 있다|Do we have enough?|충분히 있어?
-take a look|한번 보다|Take a look at this.|이것 좀 봐.
-take your time|천천히 하다|Take your time.|천천히 해.
-take care of|돌보다·처리하다|I'll take care of it.|내가 처리할게.
-take off|벗다|Take your jacket off.|재킷 벗어.
-make sure|꼭 확인하다|Make sure the door's locked.|문 잠겼는지 꼭 확인해.
-make sense|말이 되다|That makes sense.|말이 되네.
-make it|해내다·참석하다|I can't make it today.|나 오늘 못 갈 것 같아.
-make someone laugh|누군가를 웃게 하다|You always make me laugh.|넌 늘 나를 웃게 해.
-do the dishes|설거지하다|I'll do the dishes.|내가 설거지할게.
-do me a favor|부탁을 들어주다|Could you do me a favor?|부탁 하나 들어줄래?
-go ahead|먼저 하다·진행하다|Go ahead.|먼저 해.
-go to bed|자러 가다|Let's go to bed.|자러 가자.
-come over|놀러 오다|Do you wanna come over?|우리 집에 놀러 올래?
-come on|어서·자|Come on, let's go.|어서, 가자.
-put away|정리하다|Put it away.|그거 정리해.
-put on|입다·쓰다|Put your shoes on.|신발 신어.
-pick up|줍다·데리러 가다|I'll pick you up at five.|다섯 시에 데리러 갈게.
-turn on|켜다|Turn on the lights.|불 켜.
-turn off|끄다|Turn it off.|그거 꺼.
-turn down|소리를 줄이다|Could you turn it down?|소리 좀 줄여 줄래?
-look for|찾다|I'm looking for my keys.|열쇠 찾고 있어.
-look like|~처럼 보이다|It looks like rain.|비가 올 것 같아.
-look forward to|기대하다|I'm looking forward to it.|기대하고 있어.
-let me|내가 ~하게 하다|Let me help you.|내가 도와줄게.
-keep going|계속하다|Keep going.|계속해.
-figure out|알아내다|I'll figure it out.|내가 알아낼게.
-find it hard to|~하기 어렵다고 느끼다|I find it hard to get up early.|일찍 일어나기가 어려워.
-find myself doing|나도 모르게 ~하다|I found myself smiling.|나도 모르게 웃고 있었어.
-call back|다시 전화하다|I'll call you back in a bit.|조금 있다 다시 전화할게.
-hang out|함께 시간을 보내다|Wanna hang out later?|나중에 같이 놀래?
+catalog:261|get ready|준비하다|Get ready to go.|나갈 준비해.
+catalog:262|get home|집에 도착하다|I just got home.|나 방금 집에 왔어.
+catalog:263|get some sleep|잠을 좀 자다|I've gotta get some sleep.|나 좀 자야겠어.
+catalog:264|get used to|익숙해지다|I'm getting used to it.|점점 익숙해지고 있어.
+catalog:265|get it|이해하다|I don't get it.|이해가 안 돼.
+catalog:266|get in|안으로 들어가다·타다|Get in the car.|차에 타.
+catalog:267|get out|나오다|Let's get out of here.|여기서 나가자.
+catalog:268|have a seat|앉다|Have a seat.|앉으세요.
+catalog:269|have time|시간이 있다|Do you have time?|시간 있어?
+catalog:270|have to|해야 한다|I've gotta go.|나 가야 해.
+catalog:271|have lunch|점심을 먹다|Did you have lunch?|점심 먹었어?
+catalog:272|have enough|충분히 있다|Do we have enough?|충분히 있어?
+catalog:273|take a look|한번 보다|Take a look at this.|이것 좀 봐.
+catalog:274|take your time|천천히 하다|Take your time.|천천히 해.
+catalog:275|take care of|돌보다·처리하다|I'll take care of it.|내가 처리할게.
+catalog:276|take off|벗다|Take your jacket off.|재킷 벗어.
+catalog:277|make sure|꼭 확인하다|Make sure the door's locked.|문 잠겼는지 꼭 확인해.
+catalog:278|make sense|말이 되다|That makes sense.|말이 되네.
+catalog:279|make it|해내다·참석하다|I can't make it today.|나 오늘 못 갈 것 같아.
+catalog:280|make someone laugh|누군가를 웃게 하다|You always make me laugh.|넌 늘 나를 웃게 해.
+catalog:281|do the dishes|설거지하다|I'll do the dishes.|내가 설거지할게.
+catalog:282|do me a favor|부탁을 들어주다|Could you do me a favor?|부탁 하나 들어줄래?
+catalog:283|go ahead|먼저 하다·진행하다|Go ahead.|먼저 해.
+catalog:284|go to bed|자러 가다|Let's go to bed.|자러 가자.
+catalog:285|come over|놀러 오다|Do you wanna come over?|우리 집에 놀러 올래?
+catalog:286|come on|어서·자|Come on, let's go.|어서, 가자.
+catalog:287|put away|정리하다|Put it away.|그거 정리해.
+catalog:288|put on|입다·쓰다|Put your shoes on.|신발 신어.
+catalog:289|pick up|줍다·데리러 가다|I'll pick you up at five.|다섯 시에 데리러 갈게.
+catalog:290|turn on|켜다|Turn on the lights.|불 켜.
+catalog:291|turn off|끄다|Turn it off.|그거 꺼.
+catalog:292|turn down|소리를 줄이다|Could you turn it down?|소리 좀 줄여 줄래?
+catalog:293|look for|찾다|I'm looking for my keys.|열쇠 찾고 있어.
+catalog:294|look like|~처럼 보이다|It looks like rain.|비가 올 것 같아.
+catalog:295|look forward to|기대하다|I'm looking forward to it.|기대하고 있어.
+catalog:296|let me|내가 ~하게 하다|Let me help you.|내가 도와줄게.
+catalog:297|keep going|계속하다|Keep going.|계속해.
+catalog:298|figure out|알아내다|I'll figure it out.|내가 알아낼게.
+catalog:299|find it hard to|~하기 어렵다고 느끼다|I find it hard to get up early.|일찍 일어나기가 어려워.
+catalog:300|find myself doing|나도 모르게 ~하다|I found myself smiling.|나도 모르게 웃고 있었어.
+catalog:301|call back|다시 전화하다|I'll call you back in a bit.|조금 있다 다시 전화할게.
+catalog:302|hang out|함께 시간을 보내다|Wanna hang out later?|나중에 같이 놀래?
 # 짧은 실제 회화·소리
-Got it.|알겠어.|Got it. I'll do it now.|알겠어. 지금 할게.
-Not yet.|아직 아니야.|Not yet. Give me a minute.|아직. 잠깐만.
-Hang on.|잠깐만.|Hang on. I'll be right back.|잠깐만. 금방 돌아올게.
-Sounds good.|좋아.|Sounds good. See you then.|좋아. 그때 봐.
-Here you go.|여기 있어요.|Here you go. Is that enough?|여기 있어. 충분해?
-No worries.|괜찮아.|No worries. Take your time.|괜찮아. 천천히 해.
-I mean|내 말은|I mean, we can try again.|내 말은 다시 해 볼 수 있다는 거야.
-How come?|왜 그래?|How come you're still up?|왜 아직 안 자?
-I'm not sure.|잘 모르겠어.|I'm not sure yet.|아직 잘 모르겠어.
-Can't wait.|기대돼.|I can't wait to see you.|빨리 보고 싶어.
-I've|I have의 축약형|I've already eaten.|나 이미 먹었어.
-I'm|I am의 축약형|I'm on my way.|나 가고 있어.
-I'd|I would의 축약형 예|I'd like some water.|물 좀 주세요.
-I'll|I will의 축약형|I'll be right back.|금방 돌아올게.
-gonna|going to의 비격식 구어|I'm gonna head home.|나 집에 갈 거야.
-wanna|want to의 비격식 구어|Do you wanna come along?|같이 갈래?
-gotta|got to의 비격식 구어|I gotta run.|나 가봐야 해.
-lemme|let me의 비격식 구어|Lemme see.|어디 보자.
-gimme|give me의 비격식 구어|Gimme a second.|잠깐만.
-dunno|don't know의 비격식 구어|I dunno. Maybe later.|모르겠어. 아마 나중에.
+catalog:303|Got it.|알겠어.|Got it. I'll do it now.|알겠어. 지금 할게.
+catalog:304|Not yet.|아직 아니야.|Not yet. Give me a minute.|아직. 잠깐만.
+catalog:305|Hang on.|잠깐만.|Hang on. I'll be right back.|잠깐만. 금방 돌아올게.
+catalog:306|Sounds good.|좋아.|Sounds good. See you then.|좋아. 그때 봐.
+catalog:307|Here you go.|여기 있어요.|Here you go. Is that enough?|여기 있어. 충분해?
+catalog:308|No worries.|괜찮아.|No worries. Take your time.|괜찮아. 천천히 해.
+catalog:309|I mean|내 말은|I mean, we can try again.|내 말은 다시 해 볼 수 있다는 거야.
+catalog:310|How come?|왜 그래?|How come you're still up?|왜 아직 안 자?
+catalog:311|I'm not sure.|잘 모르겠어.|I'm not sure yet.|아직 잘 모르겠어.
+catalog:312|Can't wait.|기대돼.|I can't wait to see you.|빨리 보고 싶어.
+catalog:313|I've|I have의 축약형|I've already eaten.|나 이미 먹었어.
+catalog:314|I'm|I am의 축약형|I'm on my way.|나 가고 있어.
+catalog:315|I'd|I would의 축약형 예|I'd like some water.|물 좀 주세요.
+catalog:316|I'll|I will의 축약형|I'll be right back.|금방 돌아올게.
+catalog:317|gonna|going to의 비격식 구어|I'm gonna head home.|나 집에 갈 거야.
+catalog:318|wanna|want to의 비격식 구어|Do you wanna come along?|같이 갈래?
+catalog:319|gotta|got to의 비격식 구어|I gotta run.|나 가봐야 해.
+catalog:320|lemme|let me의 비격식 구어|Lemme see.|어디 보자.
+catalog:321|gimme|give me의 비격식 구어|Gimme a second.|잠깐만.
+catalog:322|dunno|don't know의 비격식 구어|I dunno. Maybe later.|모르겠어. 아마 나중에.
+# 직장·업무·전화
+catalog:323|coworker|동료|I'll ask my coworker.|동료에게 물어볼게.
+catalog:324|meeting|회의|I have a meeting at ten.|열 시에 회의가 있어.
+catalog:325|schedule|일정|Let me check my schedule.|일정 좀 확인할게.
+catalog:326|deadline|마감 기한|When's the deadline?|마감이 언제야?
+catalog:327|form|서식·양식|Could you fill out this form?|이 양식 작성해 주시겠어요?
+catalog:328|application|신청서|I need to submit my application.|신청서를 제출해야 해.
+catalog:329|appointment|약속·예약|I'd like to make an appointment.|예약하고 싶어요.
+catalog:330|on hold|전화 대기 중|I've been on hold for five minutes.|5분째 전화 대기 중이야.
+catalog:331|get back to you|다시 연락하다|I'll get back to you tomorrow.|내일 다시 연락드릴게요.
+catalog:332|take a day off|하루 쉬다|I'm taking a day off on Friday.|금요일에 하루 쉴 거야.
+catalog:333|work from home|재택근무하다|I'm working from home today.|오늘 재택근무해.
+catalog:334|clock in|출근 기록을 찍다|I need to clock in.|출근 기록을 찍어야 해.
+# 여행·숙소·길 찾기
+catalog:335|reservation|예약|I have a reservation.|예약했어요.
+catalog:336|check in|체크인하다|What time can we check in?|몇 시부터 체크인할 수 있어요?
+catalog:337|check out|체크아웃하다|We need to check out by eleven.|열한 시까지 체크아웃해야 해.
+catalog:338|luggage|짐|Can we leave our luggage here?|여기에 짐을 맡겨도 될까요?
+catalog:339|boarding pass|탑승권|Where's my boarding pass?|내 탑승권 어디 있지?
+catalog:340|intersection|교차로|Turn left at the intersection.|교차로에서 좌회전하세요.
+catalog:341|crosswalk|횡단보도|Let's use the crosswalk.|횡단보도로 건너자.
+catalog:342|parking space|주차 공간|Is there a parking space nearby?|근처에 주차할 곳이 있나요?
+catalog:343|street address|도로명 주소|What's the street address?|도로명 주소가 어떻게 돼요?
+catalog:344|zip code|미국 우편번호|What's your ZIP code?|우편번호가 어떻게 돼요?
+catalog:345|round trip|왕복|I'd like a round-trip ticket.|왕복표 한 장 주세요.
+# 건강·안전·생활 문제
+catalog:346|sore throat|목 통증|I have a sore throat.|목이 아파.
+catalog:347|runny nose|콧물|She's got a runny nose.|그녀는 콧물이 나.
+catalog:348|bandage|붕대·반창고|Do we have any bandages?|반창고 있어?
+catalog:349|slippery|미끄러운|Be careful. The floor's slippery.|조심해. 바닥이 미끄러워.
+catalog:350|out of order|고장 난|The elevator's out of order.|엘리베이터가 고장 났어.
+catalog:351|run out of|다 써 버리다|We're running out of milk.|우유가 거의 다 떨어졌어.
+# 가사·욕실·청소
+catalog:352|dustpan|쓰레받기|Where's the dustpan?|쓰레받기 어디 있어?
+catalog:353|laundry basket|빨래 바구니|Put it in the laundry basket.|빨래 바구니에 넣어.
+catalog:354|detergent|세제|We're out of laundry detergent.|세탁 세제가 다 떨어졌어.
+catalog:355|dish soap|주방 세제|We need more dish soap.|주방 세제가 더 필요해.
+catalog:356|faucet|수도꼭지|Turn off the faucet.|수도꼭지 잠가.
+catalog:357|drain|배수구|The drain is clogged.|배수구가 막혔어.
+catalog:358|bath mat|욕실 매트|Hang up the bath mat to dry.|욕실 매트 걸어서 말려.
+catalog:359|toilet paper|화장지|Can you bring me some toilet paper?|화장지 좀 가져다줄래?
+# 생각·의견·즉석 회화
+catalog:360|make sense|이해가 되다|That makes sense.|그렇구나. 이해돼.
+catalog:361|figure out|알아내다|I'll figure it out.|내가 알아낼게.
+catalog:362|I'm not sure|잘 모르겠어|I'm not sure what to do.|뭘 해야 할지 잘 모르겠어.
+catalog:363|What do you mean?|무슨 뜻이야?|Sorry, what do you mean?|미안한데 무슨 뜻이야?
+catalog:364|It depends.|상황에 따라 달라.|It depends on the weather.|날씨에 따라 달라.
+catalog:365|I was wondering if|혹시 ~인지 궁금해서|I was wondering if you could help.|혹시 도와주실 수 있을까 해서요.
+catalog:366|give it a try|한번 해 보다|Let's give it a try.|한번 해 보자.
+catalog:367|take your time|천천히 해|Take your time. We're not in a rush.|천천히 해. 급하지 않아.

@@ -8,8 +8,9 @@ def parse(name,fields):
     for line in (D/name).read_text().splitlines():
         if not line.strip():continue
         if line.startswith('# '):cat=line[2:];continue
-        parts=line.split('|');assert cat and len(parts)==len(fields) and all(parts),(name,line)
-        rows.append(dict(id=name.split('.')[0]+':'+str(len(rows)+1),category=cat,**dict(zip(fields,parts))))
+        parts=line.split('|');assert cat and len(parts)==len(fields)+1 and all(parts),(name,line)
+        rows.append(dict(id=parts[0],category=cat,**dict(zip(fields,parts[1:]))))
+    assert len({r['id'] for r in rows})==len(rows), 'DUPLICATE_STABLE_ID'
     return rows
 def exact(s,a,b):
     assert s.count(a)==1,(a,s.count(a))
@@ -23,7 +24,7 @@ def patch(base,out,recovery=False):
             key='assets/web/moa-r755-inline-ai.js';s=z.read(key).decode()
             words=parse('catalog.tsv',['en','ko','example','translation'])
             patterns=parse('patterns.tsv',['ko','en','note','alternatives','altKo'])
-            assert len(words)==322 and len(patterns)==66
+            assert len(words)==367 and len(patterns)==86
             extra=(D/'life831.js').read_text().replace('__LIFE_DATA_831__',json.dumps(dict(words=words,patterns=patterns),ensure_ascii=False,separators=(',',':')))
             s=exact(s,'function render(){',extra+'\nfunction render(){')
             s=exact(s,'if(!validLesson(x)){archive(v);return}', 'if(!validLesson(x)){life831(v,null);archive(v);return}')
