@@ -34,6 +34,35 @@ const lifePractice831=[
  ['opinion','Why do you like doing that?','왜 그거 하는 걸 좋아해?','It helps me relax after work.','퇴근 후 긴장을 푸는 데 도움이 돼.','Use your own reason, not this sample. / 예문이 아닌 자신의 이유로 말해 보세요.']
 ].map(([id,question,questionKo,en,ko,note])=>({id:'practice:'+id,category:'즉석 말하기 · 가상 역할극',question,questionKo,en,ko,note}));
 function lifeShuffle831(rows){const a=rows.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+// Read-only cross-card links and separate learner-authored notebook.
+const lifeNotebookKey831='moa.life.english.notebook.v1';
+function lifeNotebookRead831(){try{const a=JSON.parse(localStorage.getItem(lifeNotebookKey831)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.ko==='string'&&typeof x.en==='string').slice(0,200):[]}catch{return []}}
+function lifeConcepts831(x){if(!validLesson(x))return [];const t=[x.en,x.story,...conversations(x).map(q=>q.answer+' '+q.question),...x.words.map(w=>w.en+' '+w.example)].join(' ').toLowerCase();return [['prep.place.in','in · 안',/\bin (?:the|a|an|my|our|your)\b/],['prep.place.on','on · 표면',/\bon (?:the|a|an|my|our|your)\b/],['prep.place.at','at · 지점',/\bat (?:the|a|an|home|work|school)\b/],['prep.motion.into','into · 안으로',/\binto\b/],['prep.motion.across','across · 가로질러',/\bacross\b/],['prep.motion.through','through · 통과',/\bthrough\b/],['verb.get','get · 행동 덩어리',/\b(?:get|gets|getting|got|gotten)\b/],['verb.take','take · 행동 덩어리',/\b(?:take|takes|taking|took|taken)\b/],['verb.make','make · 행동 덩어리',/\b(?:make|makes|making|made)\b/],['modal.can','can · 가능·요청',/\b(?:can|could)\b/],['time.because','because · 이유',/\bbecause\b/],['question.do','do · 질문',/\b(?:do|does|did) (?:you|he|she|they|we)\b/]].filter(a=>a[2].test(t)).map(([id,label])=>({id,label}))}
+function lifeLinks831(cards,id){return Object.entries(cards||{}).filter(([k,x])=>/^\d{4}-\d{2}-\d{2}\|v?\d{1,18}$/.test(k)&&lifeConcepts831(x).some(c=>c.id===id)).map(([k,x])=>({key:k,example:conversations(x)[0]?.answer||x.words[0]?.example||x.en})).slice(0,30)}
+function lifeSupplement831(v,x,sec){
+ const map=el('details'),mapBody=el('div');map.append(el('summary','영어 개념 지도 · 기존 카드 연결'),mapBody);
+ const current=lifeConcepts831(x),all=new Map();for(const c of Object.values(state.lessons||{}))for(const t of lifeConcepts831(c))all.set(t.id,t.label);
+ for(const t of current)all.set(t.id,t.label);
+ mapBody.append(el('small','영어 표현에 기반한 후보 연결 · 문법 의미 자동 확정 아님 · 현재 불러온 카드만 집계'));
+ for(const [id,label]of all){const links=lifeLinks831(state.lessons,id),d=el('details');d.append(el('summary',label+' · '+links.length+'개'+(current.some(c=>c.id===id)?' · 현재 카드':'')));for(const a of links){const p=el('p',a.key.split('|')[0]+' · '+a.example.slice(0,240));d.append(p)}mapBody.append(d)}
+ if(!all.size)mapBody.append(el('p','저장된 카드가 불러와지면 연결이 나타납니다.'));
+ const visual=el('details');visual.append(el('summary','전치사 그림 · 위치와 이동'));
+ const svgNS='http://www.w3.org/2000/svg';const make=(name,attrs)=>{const n=document.createElementNS(svgNS,name);for(const [k,val]of Object.entries(attrs))n.setAttribute(k,val);return n};
+ const cases=[['in','안에',75,55,75,55,'The ball is in the box.'],['on','위에',75,22,75,22,'The ball is on the box.'],['at','지점에',135,70,135,70,'Meet me at the door.'],['into','밖에서 안으로',25,55,75,55,'Put the ball into the box.'],['across','가로질러',20,85,140,85,'Walk across the street.'],['through','통과하여',15,55,145,55,'Walk through the doorway.']];
+ const sel=el('select'),view=el('div');for(const a of cases){const o=el('option',a[0]+' · '+a[1]);o.value=a[0];sel.append(o)}visual.append(sel,view);
+ function diagram(){view.replaceChildren();const a=cases.find(x=>x[0]===sel.value)||cases[0],svg=make('svg',{viewBox:'0 0 160 110',width:'100%',role:'img','aria-label':a[0]+' '+a[1]});svg.style.maxHeight='180px';
+ if(a[0]==='across'){svg.append(make('rect',{x:40,y:10,width:80,height:90,fill:'#64748b',opacity:.5}),make('path',{d:'M80 10V100',stroke:'currentColor','stroke-dasharray':'6 5'}))}
+ else if(a[0]==='at'){svg.append(make('rect',{x:105,y:20,width:30,height:55,fill:'none',stroke:'currentColor','stroke-width':2}))}
+ else if(a[0]==='through'){svg.append(make('path',{d:'M55 80V25H105V80',fill:'none',stroke:'currentColor','stroke-width':3}))}
+ else svg.append(make('rect',{x:45,y:32,width:60,height:43,rx:2,fill:'#60a5fa',opacity:.25,stroke:'currentColor','stroke-width':2}));
+ if(a[2]!==a[4]||a[3]!==a[5]){svg.append(make('circle',{cx:a[2],cy:a[3],r:5,fill:'currentColor',opacity:.5}),make('path',{d:'M'+a[2]+' '+a[3]+'L'+a[4]+' '+a[5],stroke:'#f59e0b','stroke-width':3,'stroke-dasharray':'5 3'}),make('path',{d:'M'+(a[4]-8)+' '+(a[5]-5)+'L'+a[4]+' '+a[5]+'L'+(a[4]-8)+' '+(a[5]+5),fill:'none',stroke:'#f59e0b','stroke-width':3}))}
+ svg.append(make('circle',{cx:a[4],cy:a[5],r:7,fill:'#f59e0b'}));view.append(svg,el('p',a[5]===undefined?'':a[6]),el('small','독립 가상 그림 · 실제 사진을 분석한 결과가 아닙니다.'))}sel.onchange=diagram;diagram();
+ const note=el('details'),ko=el('textarea'),en=el('textarea'),results=el('div'),saved=el('div'),msg=el('small');ko.placeholder='내가 자주 하는 한국어';en.placeholder='내 영어 또는 확인한 영어 표현';ko.maxLength=300;en.maxLength=500;note.append(el('summary','내가 하고 싶은 말 · 개인 표현장'),el('small','기존 도감 검색과 직접 기록 · 새 AI 번역 호출 없음'),ko,en,button('관련 영어 찾아보기',()=>{results.replaceChildren();const q=ko.value.trim();if(!q)return;const arr=[...lifeRows831,...lifeData831.patterns].filter(a=>a.ko.includes(q)||q.includes(a.ko)).slice(0,8);for(const a of arr)results.append(button(a.en,()=>{en.value=a.en}));if(!arr.length)results.append(el('p','일치 표현 없음 · 직접 영어를 입력하거나 기존 Sol 카드에서 배운 표현을 기록하세요.'))}),button('개인 표현 저장',()=>{if(!ko.value.trim()||!en.value.trim())return;try{const a=lifeNotebookRead831();a.unshift({ko:ko.value.trim(),en:en.value.trim(),at:Date.now()});localStorage.setItem(lifeNotebookKey831,JSON.stringify(a.slice(0,200)));ko.value=en.value='';msg.textContent='기기에 저장됨';drawSaved()}catch{msg.textContent='저장 실패'}}),msg,results,saved);
+ function drawSaved(){saved.replaceChildren();for(const [i,a]of lifeNotebookRead831().entries()){const d=el('div','','ma769-card');d.append(el('p',a.ko),el('p',a.en),button('삭제',()=>{if(!confirm('이 개인 표현만 삭제할까요?'))return;try{const all=lifeNotebookRead831();all.splice(i,1);localStorage.setItem(lifeNotebookKey831,JSON.stringify(all));drawSaved()}catch{msg.textContent='삭제 실패'}}));saved.append(d)}}drawSaved();
+ const meta=el('details');meta.append(el('summary','생활 날짜 · 메타데이터 출처'));const day=lifeDate831(v.day);if(day)meta.append(el('p',day.en),el('small','달력 기록일 · 실제 촬영 날짜/시간으로 단정하지 않음'));meta.append(el('small','확인된 촬영 시각·시간대·날씨가 제공되지 않아 표시하지 않습니다.'));
+ sec.append(map,visual,note,meta)
+}
+
 function life831(v,x){
  const sec=section(v,'생활 영어 · 필수 어휘와 말하기',false);sec.id='moa-life831';
  const desc=el('small','사진 없이도 가능 · 실생활 표현 먼저, 문법은 필요할 때 · 예문은 가상 연습');sec.append(desc);
@@ -44,7 +73,7 @@ function life831(v,x){
  const buttons=tabs.map(([id,label])=>{const b=button(label,()=>{mode=id;if(id==='practice')practiceOrder=lifeShuffle831(lifePractice831);category='';index=0;search='';find.value='';revealed=false;draw()});b.setAttribute('aria-pressed','false');nav.append(b);return [id,b]});
  const prev=button('이전',()=>{if(index>0){index--;revealed=false;draw()}}),next=button('다음',()=>{if(index+1<items.length){index++;revealed=false;draw()}});
  const show=button('정답·표현 보기',()=>{typed=host.querySelector('textarea')?.value||'';revealed=!revealed;draw()}),again=button('다시 연습',()=>remember(false)),known=button('혼자 말했어요',()=>remember(true));
- tools.append(prev,next,show,again,known);sec.append(nav,immerse,pick,find,head,host,tools,notice);
+ tools.append(prev,next,show,again,known);sec.append(nav,immerse,pick,find,head,host,tools,notice);lifeSupplement831(v,x,sec);
  function remember(ok){if(!shown||shown.context)return;if(!revealed){notice.textContent='먼저 말하고 정답을 확인하세요.';return}if(!lifeRemember831(shown.id,ok)){notice.textContent='복습 기록 저장 실패';return}notice.textContent=ok?'스스로 기억한 것으로 기록했어요.':'다시 복습할 항목으로 기록했어요.';if(mode!=='review')index=Math.min(index+1,items.length-1);revealed=false;draw()}
  function draw(){
   if(!sec.isConnected)return;

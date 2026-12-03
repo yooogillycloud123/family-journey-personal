@@ -3,6 +3,7 @@ import sys, json, zipfile, hashlib
 D=Path(__file__).resolve().parent
 sys.path.insert(0,str(D.parent/'moa-r827-one-tap'))
 from patch_free import manifest
+from native831 import patch_native
 def parse(name,fields):
     rows=[];cat=None
     for line in (D/name).read_text().splitlines():
@@ -30,6 +31,7 @@ def patch(base,out,recovery=False):
             s=exact(s,'if(!validLesson(x)){archive(v);return}', 'if(!validLesson(x)){life831(v,null);archive(v);return}')
             s=exact(s,'dialogueRender(v,x);\nconst h=section','dialogueRender(v,x);life831(v,x);\nconst h=section')
             changes[key]=s.encode()
+            changes['classes27.dex']=patch_native(z.read('classes27.dex'))
         for i in z.infolist():w.writestr(i,changes.get(i.filename,z.read(i.filename)))
     with zipfile.ZipFile(base) as a,zipfile.ZipFile(out) as b:
         assert b.testzip() is None and a.namelist()==b.namelist()
