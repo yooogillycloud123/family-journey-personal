@@ -1,0 +1,45 @@
+{
+  "exact": {
+    "status": 200,
+    "versionCode": 825,
+    "headers": {
+      "Cache-Control": "max-age=300",
+      "ETag": "\"e0201a4a0d41af7a2e7e787e4bae401fa0d3d5aae5c7cce5bd46eb1b955ce9a0\"",
+      "Date": "Thu, 03 Dec 2026 08:39:44 GMT",
+      "X-Cache": "MISS"
+    }
+  },
+  "nonce": {
+    "status": 200,
+    "versionCode": 825,
+    "headers": {
+      "Cache-Control": "max-age=300",
+      "ETag": "\"e0201a4a0d41af7a2e7e787e4bae401fa0d3d5aae5c7cce5bd46eb1b955ce9a0\"",
+      "Date": "Thu, 03 Dec 2026 08:39:44 GMT",
+      "X-Cache": "HIT"
+    }
+  },
+  "immutable": {
+    "status": 200,
+    "versionCode": 825,
+    "headers": {
+      "Cache-Control": "max-age=300",
+      "ETag": "\"e0201a4a0d41af7a2e7e787e4bae401fa0d3d5aae5c7cce5bd46eb1b955ce9a0\"",
+      "Date": "Thu, 03 Dec 2026 08:39:44 GMT",
+      "X-Cache": "MISS"
+    }
+  },
+  "apk": {
+    "status": 200,
+    "bytes": 11184605,
+    "sha256": "13d82bddcf7a6d9f726eb331548aab8985bf416ccbb66933023ffbfc9cf3cf21",
+    "headers": {
+      "Cache-Control": "max-age=300",
+      "ETag": "\"29dff6ec8c9814a430745b74e9266d784435ac7b90cbf347ab0d117b58ec8a30\"",
+      "Date": "Thu, 03 Dec 2026 08:39:44 GMT",
+      "X-Cache": "MISS"
+    }
+  },
+  "commit": "295c3edfe23bb7e8fc48540003ab13dc9f90007b",
+  "verifiedAtUTC": "2026-12-03T08:39:44.609586+00:00"
+}
