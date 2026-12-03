@@ -31,7 +31,14 @@ public final class MoaFree827 {
   String op=q.optString("op");if(!op.startsWith("free827"))return false;
   String id=q.optString("id");if(w==null||background||busy||!MoaInline755.trusted(w)){error(w,id,"LOCAL_NOT_READY");return true;}
   Activity a=activity(w);if(!alive(w,a)||!a.hasWindowFocus()){error(w,id,"FOREGROUND_REQUIRED");return true;}
+  boolean owned=false;
   try{
+   if("free827Discard".equals(op)){
+    String token=q.getString("token");File f=file(a,token);
+    a.revokeUriPermission(Uri.parse("content://"+AUTH+"/"+token+".jpg"),Intent.FLAG_GRANT_READ_URI_PERMISSION);
+    if(f.exists())f.delete();
+    reply(w,id,obj("status","discarded"));return true;
+   }
    if("free827Share".equals(op)){
     String token=q.getString("token"),prompt=q.getString("prompt");
     File f=file(a,token);if(!f.isFile()||System.currentTimeMillis()-f.lastModified()>TTL||prompt.length()>40000)throw new IOException("PACKET_EXPIRED");
@@ -44,7 +51,7 @@ public final class MoaFree827 {
    }
    boolean verify="free827Verify".equals(op);
    if(!verify&&!"free827Prepare".equals(op))throw new IOException("INVALID_REQUEST");
-   LinkedHashSet<String> scope=keys(q);if(!WORK.compareAndSet(false,true))throw new IOException("BUSY");
+   LinkedHashSet<String> scope=keys(q);if(!WORK.compareAndSet(false,true))throw new IOException("BUSY");owned=true;
    String msg=verify?"반환된 카드의 원본 미디어가 변경되지 않았는지 기기에서만 확인합니다.":"등록된 미학습 자료 "+scope.size()+"건의 사진과 영상 일부 프레임을 학습용 이미지로 만듭니다. 다음 화면에서 ChatGPT 전송 여부를 직접 확인하세요.";
    new AlertDialog.Builder(a).setTitle(verify?"학습자료 가져오기":"ChatGPT 무료 반자동").setMessage(msg).setNegativeButton("취소",(d,x)->{WORK.set(false);error(w,id,"CANCELLED");}).setOnCancelListener(d->{WORK.set(false);error(w,id,"CANCELLED");}).setPositiveButton("확인",(d,x)->{
      new Thread(()->{try{
@@ -80,7 +87,7 @@ public final class MoaFree827 {
       }finally{for(Bitmap bm:tiles)bm.recycle();}
      }catch(Exception e){String code=e.getMessage();error(w,id,code!=null&&code.matches("[A-Z0-9_]{1,64}")?code:"MEDIA_PREPARE_FAILED");}finally{WORK.set(false);}},"moa-free827").start();
    }).show();
-  }catch(Exception e){error(w,id,"FREE_REQUEST_FAILED");}
+  }catch(Exception e){if(owned)WORK.set(false);error(w,id,"FREE_REQUEST_FAILED");}
   return true;
  }
  public static final class Provider extends ContentProvider {
