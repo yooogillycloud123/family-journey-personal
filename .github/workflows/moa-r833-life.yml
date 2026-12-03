@@ -1,0 +1,114 @@
+name: MOA R833 Life English integration candidate
+on:
+  push:
+    branches: [lab/moa-r833-life-english-20261203]
+    paths: ['.github/workflows/moa-r833-life.yml','experiments/moa-r833-life-english/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R831_R832_ORIGINAL_SIGNED_VERIFIED
+          run-id: 47126658352
+          github-token: ${{ github.token }}
+          path: /tmp/base831
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R827_R828_ORIGINAL_SIGNED_VERIFIED
+          run-id: 47082899467
+          github-token: ${{ github.token }}
+          path: /tmp/base827
+      - name: Patch native metadata bridge and preserve all other classes
+        shell: bash
+        run: |
+          set -euo pipefail
+          E=experiments/moa-r833-life-english
+          A="$(find /tmp/base831 -name MOA_R831_LIFE_ENGLISH_BETA.apk -print -quit)"
+          G="$(find /tmp/base827 -name MOA_R827_CHATGPT_FREE_SEMI_BETA.apk -print -quit)"
+          echo "f98b273754eec32df6f89c6eab8b5eb1fb975ab8bfe79b3a50267f2a4f76872b  $A" | sha256sum -c -
+          D=/tmp/life833; mkdir -p "$D"/{out,stubs,classes,helperdex,stubclasses}
+          cat >"$D/stubs/MoaInline755.java" <<'EOF'
+          package com.juhyeon.familyjournea.ai;
+          class MoaInline755 { static boolean trusted(android.webkit.WebView w){throw new AssertionError();} }
+          EOF
+          cat >"$D/stubs/MoaRelayMedia.java" <<'EOF'
+          package com.juhyeon.familyjournea.ai;
+          public final class MoaRelayMedia {
+            public interface LocalGrant {boolean allows(String day,String media);}
+            public MoaRelayMedia(android.content.ContentResolver r,LocalGrant g){throw new AssertionError();}
+            public org.json.JSONObject read(String d,String m,boolean h)throws Exception{throw new AssertionError();}
+          }
+          EOF
+          BT="$ANDROID_HOME/build-tools/35.0.0"; JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          javac --release 17 -cp "$JAR" -d "$D/stubclasses" "$D"/stubs/*.java
+          javac --release 17 -cp "$JAR:$D/stubclasses" -d "$D/classes" "$E/MoaFree827.java" "$E/MoaLife833Meta.java" experiments/moa-r829-free-file-batch/MoaFree829Import.java
+          jar cf "$D/helper.jar" -C "$D/classes" .
+          "$BT/d8" --min-api 29 --lib "$JAR" --classpath "$D/stubclasses" --output "$D/helperdex" "$D/helper.jar"
+          unzip -p "$A" classes27.dex >"$D/base.dex"
+          mkdir -p "$D/lib"
+          # Avoid Maven resolver stalls on throttled shared runners. Fixed exact Maven Central coordinates.
+          cat > "$D/deps.txt" <<'EOF'
+          org/smali/baksmali/2.5.2/baksmali-2.5.2.jar
+          org/smali/smali/2.5.2/smali-2.5.2.jar
+          org/smali/dexlib2/2.5.2/dexlib2-2.5.2.jar
+          org/smali/util/2.5.2/util-2.5.2.jar
+          com/beust/jcommander/1.64/jcommander-1.64.jar
+          org/antlr/antlr/3.5.2/antlr-3.5.2.jar
+          org/antlr/antlr-runtime/3.5.2/antlr-runtime-3.5.2.jar
+          org/antlr/stringtemplate/3.2.1/stringtemplate-3.2.1.jar
+          antlr/antlr/2.7.7/antlr-2.7.7.jar
+          com/google/guava/guava/27.1-android/guava-27.1-android.jar
+          com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar
+          com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar
+          EOF
+          export D
+          fetchdep(){
+            local p="$1" n="${1##*/}"
+            if [ -s "$HOME/.m2/repository/$p" ]; then cp "$HOME/.m2/repository/$p" "$D/lib/$n"; return; fi
+            for host in https://repo.maven.apache.org/maven2 https://repo1.maven.org/maven2; do
+              if curl -fsSL --connect-timeout 5 --max-time 20 "$host/$p" -o "$D/lib/$n" &&
+                 curl -fsSL --connect-timeout 5 --max-time 10 "$host/$p.sha1" -o "$D/lib/$n.sha1" &&
+                 printf '%s  %s\n' "$(head -c40 "$D/lib/$n.sha1")" "$D/lib/$n" | sha1sum -c -; then return; fi
+            done
+            return 1
+          }
+          export -f fetchdep
+          xargs -P 8 -n 1 bash -c 'fetchdep "$1"' _ < "$D/deps.txt"
+          java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/base.dex" -o "$D/original"
+          javac -cp "$D/lib/*" -d "$D" experiments/moa-r817-consent/MergeDex.java
+          java -cp "$D:$D/lib/*" MergeDex "$D/base.dex" "$D/helperdex/classes.dex" "$D/final.dex"
+          java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/final.dex" -o "$D/final"
+          python3 - "$D" <<'PY'
+          import pathlib,sys
+          d=pathlib.Path(sys.argv[1])
+          before={str(p.relative_to(d/'original')):p for p in (d/'original').rglob('*.smali')}
+          after={str(p.relative_to(d/'final')):p for p in (d/'final').rglob('*.smali')}
+          assert before.keys()<=after.keys()
+          for p in before:
+              if '/MoaFree827' in p:continue
+              assert before[p].read_bytes()==after[p].read_bytes(),p
+          assert all('/MoaLife833Meta' in p or '/MoaFree827' in p for p in after.keys()-before.keys())
+          print('UNCHANGED_NON_METADATA_DEX_CLASSES_PASS')
+          PY
+          python3 "$E/patch833.py" apk "$A" "$D/out/MOA_R833_LIFE_ENGLISH_UNSIGNED_NOT_INSTALLABLE.apk" "$D/final.dex"
+          python3 "$E/patch833.py" recovery "$G" "$D/out/MOA_R834_EXACT_R827_RECOVERY_UNSIGNED_NOT_INSTALLABLE.apk"
+          unzip -p "$D/out/MOA_R833_LIFE_ENGLISH_UNSIGNED_NOT_INSTALLABLE.apk" assets/web/moa-r755-inline-ai.js >"$D/ai.js"
+          node --check "$D/ai.js"
+          "$BT/aapt2" dump badging "$D/out/MOA_R833_LIFE_ENGLISH_UNSIGNED_NOT_INSTALLABLE.apk" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='833'"
+          "$BT/aapt2" dump badging "$D/out/MOA_R834_EXACT_R827_RECOVERY_UNSIGNED_NOT_INSTALLABLE.apk" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='834'"
+          sha256sum "$D/out/"*.apk
+          python -m pip install playwright --timeout 15 --retries 1
+          CHROME_BIN="$(which google-chrome || which chromium)" python experiments/moa-r829-free-file-batch/qa_all829.py "$D/out/MOA_R833_LIFE_ENGLISH_UNSIGNED_NOT_INSTALLABLE.apk"
+          CHROME_BIN="$(which google-chrome || which chromium)" python experiments/moa-r831-life-english/qa_life831.py "$D/out/MOA_R833_LIFE_ENGLISH_UNSIGNED_NOT_INSTALLABLE.apk"
+          CHROME_BIN="$(which google-chrome || which chromium)" python "$E/qa833.py" "$D/out/MOA_R833_LIFE_ENGLISH_UNSIGNED_NOT_INSTALLABLE.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R833_R834_UNSIGNED_CANDIDATES
+          path: /tmp/life833/out
+          if-no-files-found: error
