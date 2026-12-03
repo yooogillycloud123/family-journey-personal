@@ -58,7 +58,7 @@ async def main():
     rejectHash=true;await q.importCard(make([1]));assert(!(await q.existing(batch.rows[0].key)).exists,'changed source hash rejected without write');rejectHash=false;
     await q.importCard(make([1]));assert((await q.existing(batch.rows[0].key)).marker?.job===batch.packetId+':1','first card durable original store marker');assert(q.loaded()?.packetId===batch.packetId,'partial batch preserved');
     await q.importCard(make([1]));assert(q.loaded()?.packetId===batch.packetId,'retry exact first card idempotent');
-    await q.importCard(make([2,3]));assert(!q.loaded(),'three cards all committed and batch closed');
+    await q.importCard(make([2,3]));assert(!q.loaded(),'three cards all committed and batch closed: '+q.getStatus());
     for(const r of batch.rows){const stored=await q.existing(r.key);assert(stored.exists&&await q.hash(stored.value)===await q.hash(card),'actual IDB readback item '+r.item)}
     // New queue: 13 pending photos plus 2 videos; one existing card and one unregistered item are excluded.
     const extra=['444','555','666','777','888','999','1001','1002','1003','1004','1005','1006','1007','v1008','v1009'];
@@ -72,7 +72,7 @@ async def main():
     assert(!queue.keys.some(k=>['2026-12-01|111','2026-12-01|v222','2026-12-01|333'].includes(k)),'already saved excluded');
     const makeBatch=(batch,ids)=>JSON.stringify({format:'MOA_FREE_BATCH_R791_V1',packetId:batch.packetId,cards:ids.map(item=>({item,card}))});
     await q.importCard(makeBatch(b1,[1,2,3,4,5,6,7,8,9,10]));
-    assert(!q.loaded()&&q.queue()?.id===queue.id,'whole first group saved, queue preserved');
+    assert(!q.loaded()&&q.queue()?.id===queue.id,'whole first group saved, queue preserved: '+q.getStatus());
     assert(q.queue().keys.length===15,'snapshot retained in storage');
     // A newly registered item after queue creation is not silently included; removed item skipped.
     rows[0].photoIds=rows[0].photoIds.filter(id=>id!=='1007');rows[0].photoIds.push('1010');hashes['2026-12-01|1010']='f'.repeat(64);
