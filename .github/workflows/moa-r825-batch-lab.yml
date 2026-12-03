@@ -2,7 +2,7 @@ name: R825 Claude relay lifecycle regression and build
 on:
   push:
     branches: [lab/moa-r825-dual-provider-batch-20261203]
-    paths: ['experiments/moa-r825-dual-mode/**','.github/workflows/moa-r825-build.yml']
+    paths: ['experiments/moa-r825-dual-mode/**','.github/workflows/moa-r825-batch-lab.yml']
 permissions:
   contents: read
 jobs:
@@ -121,7 +121,7 @@ jobs:
           javac -cp "$D/lib/*" -d "$D" experiments/moa-r817-consent/MergeDex.java
           java -cp "$D:$D/lib/*" MergeDex "$D/base.dex" "$D/newdex/classes.dex" "$D/patched-classes27.dex"
           python3 "$E/pack.py" "$D"
-          "$BT/aapt2" dump badging "$D/MOA_R825_UNSIGNED_NOT_INSTALLABLE.apk" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='823'"
+          "$BT/aapt2" dump badging "$D/MOA_R825_UNSIGNED_NOT_INSTALLABLE.apk" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='825'"
           echo "MOA825=$D" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         with:
