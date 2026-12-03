@@ -1,0 +1,43 @@
+name: R833 original signed verification
+on:
+  push:
+    branches: [lab/lab/moa-r833-life-english-completion-20261203]
+    paths: ['.github/workflows/moa-r833-signed-verify.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R833_R834_UNSIGNED_CANDIDATES
+          run-id: 47131195841
+          github-token: ${{ github.token }}
+          path: unsigned
+      - name: Reconstruct and verify
+        run: |
+          set -euo pipefail
+          P=experiments/moa-r833-signature
+          python "$P/reconstruct833.py" "$P/public-signature-deltas.json" "$(find unsigned -name MOA_R833_LIFE_ENGLISH_UNSIGNED.apk)" "$(find unsigned -name MOA_R834_EXACT_R827_UNSIGNED.apk)" signed
+          B="$ANDROID_HOME/build-tools/35.0.0"
+          for f in signed/*.apk; do
+            "$B/apksigner" verify --verbose --print-certs "$f" | tee "$f.verify.txt"
+            grep -i '5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15' "$f.verify.txt"
+            "$B/zipalign" -c -P 16 4 "$f"
+            "$B/aapt2" dump badging "$f" | head -n 5
+          done
+      - name: Exact web asset IndexedDB integration
+        run: |
+          python -m pip install playwright --timeout 15 --retries 1
+          CHROME_BIN="$(which google-chrome || which chromium)" python experiments/moa-r829-free-file-batch/qa_all829.py signed/MOA_R833_LIFE_ENGLISH_BETA.apk
+          CHROME_BIN="$(which google-chrome || which chromium)" python experiments/moa-r831-life-english/qa_life831.py signed/MOA_R833_LIFE_ENGLISH_BETA.apk
+          CHROME_BIN="$(which google-chrome || which chromium)" python experiments/moa-r833-life-english/qa833.py signed/MOA_R833_LIFE_ENGLISH_BETA.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R833_R834_ORIGINAL_SIGNED_VERIFIED
+          path: signed/
+          if-no-files-found: error
