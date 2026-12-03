@@ -157,8 +157,8 @@ async function freeImport827(raw){
  }catch(e){freeStatus827=(done?'이미 검증 저장 '+done+'건 · ':'')+String(e.message||e)}finally{freeBusy827=false;freePaint827()}
 }
 async function freeRead829(op){
- if(freeBusy827||!freeLoad827())return;freeBusy827=true;freePaint827();
- try{freeRequire827();const result=await freeCall827(op,{});if(result.status!=='fileReady')throw Error('파일 응답 오류');freeParse827(result.text,freeLoad827());if(freePanel827)freePanel827.input.value=result.text;freeStatus827='결과 읽기 완료 · 결과 검증 및 저장 버튼을 누르세요.'}
+ if(freeBusy827||!freeLoad827())return;const packetId=freeLoad827().packetId;freeBusy827=true;freePaint827();
+ try{freeRequire827();const result=await freeCall827(op,{});if(result.status!=='fileReady')throw Error('파일 응답 오류');const batch=freeLoad827();if(!batch||batch.packetId!==packetId)throw Error('학습 요청 변경');freeParse827(result.text,batch);if(freePanel827)freePanel827.input.value=result.text;freeStatus827='결과 읽기 완료 · 결과 검증 및 저장 버튼을 누르세요.'}
  catch(e){freeStatus827=String(e.message||e)}finally{freeBusy827=false;freePaint827()}
 }
 function freePaint827(){
@@ -171,7 +171,7 @@ function freePaint827(){
 }
 function makeFreePanel827(){
  const panel=el('div');panel.style.cssText='display:grid;gap:8px;min-width:0;border:1px solid currentColor;border-radius:10px;padding:10px';panel.id='moa-free827';
- const info=el('small',freeStatus827),count=select785('한 번에 학습할 자료 수',[['1','1건'],['2','2건'],['3','3건'],['5','5건'],['10','10건'],['all','미처리 전체']],()=>{});count.value='3';
+ const info=el('small',freeStatus827),count=select785('학습할 자료 수',[['1','1건'],['2','2건'],['3','3건'],['5','5건'],['10','10건'],['all','미처리 전체']],()=>{});count.value='3';
  const start=button('무료 반자동 시작 · 이미지 준비 및 ChatGPT 열기',()=>void freeStart827(count.value==='all'?'all':Number(count.value)));
  const reopen=button('준비한 요청 다시 열기',()=>void freeReopen827());
  const input=el('textarea');input.rows=4;input.placeholder='ChatGPT 응답의 전체 JSON을 여기에 붙여넣으세요.';input.style.cssText='width:100%;box-sizing:border-box;min-width:0;';
@@ -179,6 +179,6 @@ function makeFreePanel827(){
  const clip=button('복사한 JSON 바로 가져오기',()=>void freeRead829('free827Clipboard'));
  const importBtn=button('결과 검증 · 모아에 저장',()=>void freeImport827(input.value));
  const cancel=button('이 학습 요청 취소',()=>{if(freeBusy827)return;if(!confirm('현재 미저장 요청과 남은 대기열을 취소합니다. 저장된 학습카드는 보존됩니다.'))return;try{const batch=freeLoad827();freePersist827(null);freeQueueSave829(null);freeQueueInfo829='';if(batch)void freeCall827('free827Discard',{token:batch.token}).catch(()=>{});input.value='';freeStatus827='요청 취소 · 기존 카드 유지'}catch(e){freeStatus827=e.message}freePaint827()});
- panel.append(el('strong','ChatGPT 무료 · 직접 공유/가져오기'),el('small','미처리 전체는 시작 시점의 미학습 자료를 대기열로 보존합니다. 1~10건씩 최대 30프레임으로 분할하며, 저장 완료 후 다음 묶음을 직접 시작합니다. ChatGPT 전송과 결과 다운로드/복사는 직접 진행하세요.'),count,start,reopen,info,input,file,clip,importBtn,cancel);
+ panel.append(el('strong','ChatGPT 무료 · 직접 공유/가져오기'),el('small','미처리 전체는 시작 시점의 미학습 자료를 대기열로 보존합니다. 1~10건씩 최대 30프레임으로 분할하며, 저장 완료 후 다음 묶음을 직접 시작합니다. ChatGPT에 문구가 이미 입력됐으면 다시 붙여넣지 말고 전송하세요. 결과 다운로드/복사는 직접 진행하세요.'),count,start,reopen,info,input,file,clip,importBtn,cancel);
  freePanel827={panel,info,count,start,reopen,input,file,clip,importBtn,cancel};return freePanel827;
 }
