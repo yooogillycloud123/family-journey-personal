@@ -13,7 +13,7 @@ def patch_ui(ai,mail):
  anchor='const freeContract827='
  a=s.index(anchor,begin)+len(anchor)
  _,n=json.JSONDecoder().raw_decode(s[a:])
- contract=s[a:a+n]
+ contract=s[a:a+n+1];assert contract.endswith('\n')
  root=Path(__file__).resolve().parent
  old=(root.parent/'moa-r827-one-tap/free-panel827.js').read_text().replace('__FREE_CONTRACT_827__',contract)
  assert s[begin:end]==old+'\n','R827 Free panel does not match exact source'
