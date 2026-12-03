@@ -1,4 +1,4 @@
-const fs=require('fs'),assert=require('assert'),crypto=require('crypto');const m=JSON.parse(fs.readFileSync('updates/manifest.json'));assert.equal(m.schema,1);assert([5,6].includes(m.version));assert.equal(m.minNative,4);assert.equal(crypto.createHash('sha256').update(fs.readFileSync('updates/ui-r'+m.version+'.html')).digest('hex'),m.sha256);const j=fs.readFileSync('app/src/main/java/com/moa/video/MainActivity.java','utf8');for(const s of ['SHA-256','setInstanceFollowRedirects(false)','AtomicFile','v<=activeVersion','minNative','rollbackUi','MAX_HTML'])assert(j.includes(s));console.log('11 update static and integrity checks passed; no live device update');
+const fs=require('fs'),assert=require('assert'),crypto=require('crypto');const m=JSON.parse(fs.readFileSync('updates/manifest.json'));assert.equal(m.schema,1);assert([5,6,7].includes(m.version));assert.equal(m.minNative,4);assert.equal(crypto.createHash('sha256').update(fs.readFileSync('updates/ui-r'+m.version+'.html')).digest('hex'),m.sha256);const j=fs.readFileSync('app/src/main/java/com/moa/video/MainActivity.java','utf8');for(const s of ['SHA-256','setInstanceFollowRedirects(false)','AtomicFile','v<=activeVersion','minNative','rollbackUi','MAX_HTML'])assert(j.includes(s));console.log('11 update static and integrity checks passed; no live device update');
 const vm=require('vm');
 const bytes=fs.readFileSync('updates/ui-r6.html');
 const js=bytes.toString('utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
@@ -22,3 +22,21 @@ ctx.mockSave=()=>{saves++;return true};ctx.mockLookup=()=>lookup++;
 vm.runInContext("render=()=>{};saveDraft=()=>true;readNotes=()=>[];saveCurrent=mockSave;lookupVideo=mockLookup;",ctx);
 const drain=()=>new Promise(resolve=>setImmediate(resolve));
 (async()=>{vm.runInContext("acceptLink('https://youtu.be/abcdefghijk')",ctx);assert.equal(requests,0);assert.equal(lookup,1);vm.runInContext("startAuto()",ctx);await drain();assert.equal(requests,1);assert.equal(saves,1);assert.equal(confirmations,1);assert.equal(els.result.value,'실제 테스트용 모의 결과');vm.runInContext("acceptLink('https://youtu.be/abcdefghijk')",ctx);await drain();assert.equal(requests,1);els.result.value='';vm.runInContext("acceptLink('https://youtu.be/lmnopqrstuv')",ctx);await drain();assert.equal(requests,2);assert.equal(saves,2);assert.equal(confirmations,1);fail=true;els.result.value='';vm.runInContext("acceptLink('https://youtu.be/zyxwvutsrqp')",ctx);await drain();assert.equal(requests,3);assert.equal(saves,2);assert(els.status.textContent.includes('자동 저장하지 않습니다'));vm.runInContext('stopAuto()',ctx);assert.equal(els.key.value,'');console.log('R006 mocked auto-flow and safety checks passed; no live network or Android test');console.log('R006_PAYLOAD_SHA256='+crypto.createHash('sha256').update(bytes).digest('hex'));})().catch(e=>{console.error(e);process.exitCode=1});
+
+const r7bytes=fs.readFileSync('updates/ui-r7.html');
+const r7ctx=vm.createContext({module:{exports:{}},URL,AbortController,console,setTimeout,clearTimeout});
+vm.runInContext(r7bytes.toString('utf8').match(/<script>([\s\S]*?)<\/script>/)[1],r7ctx);
+(async()=>{
+ const {requestWithRetry}=r7ctx.module.exports;
+ let calls=0,delays=[],signal=new AbortController().signal;
+ const report=()=>{},delay=async ms=>delays.push(ms);
+ const run=(send,sig=signal,d=delay)=>requestWithRetry({},'mock',sig,report,d,send);
+ assert.equal((await run(async()=>++calls<3?{ok:false,status:503}:{ok:true,json:async()=>({ok:true})})).ok,true);
+ assert.equal(calls,3);assert.equal(delays.length,2);assert(delays[0]>=5000&&delays[1]>=15000);
+ calls=0;delays=[];await assert.rejects(run(async()=>{calls++;return {ok:false,status:503}}),/503/);assert.equal(calls,4);assert.equal(delays.length,3);
+ for(const code of [400,401,403,404,429,500]){calls=0;await assert.rejects(run(async()=>{calls++;return {ok:false,status:code}}),new RegExp(String(code)));assert.equal(calls,1)}
+ calls=0;await assert.rejects(run(async()=>{calls++;throw Error('network')}),/네트워크/);assert.equal(calls,1);
+ const ctrl=new AbortController();calls=0;await assert.rejects(run(async()=>{calls++;return {ok:false,status:503}},ctrl.signal,async()=>ctrl.abort()),/취소/);assert.equal(calls,1);
+ console.log('R007 retry, stop, quota and cancellation tests passed; mock network only');
+ console.log('R007_PAYLOAD_SHA256='+crypto.createHash('sha256').update(r7bytes).digest('hex'));
+})().catch(e=>{console.error(e);process.exitCode=1});
