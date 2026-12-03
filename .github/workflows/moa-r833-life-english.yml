@@ -1,0 +1,52 @@
+name: MOA R833 Life English continuation
+on:
+  push:
+    branches: [lab/moa-r833-life-english-completion-20261203]
+    paths: ['experiments/moa-r833-life-english/**', '.github/workflows/moa-r833-life-english.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R831_R832_ORIGINAL_SIGNED_VERIFIED
+          run-id: 47126658352
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R827_R828_ORIGINAL_SIGNED_VERIFIED
+          run-id: 47082899467
+          github-token: ${{ github.token }}
+          path: /tmp/golden
+      - name: Exact patch
+        run: |
+          set -euo pipefail
+          E=experiments/moa-r833-life-english
+          mkdir -p /tmp/out
+          python "$E/patch833.py" candidate "$(find /tmp/base -name MOA_R831_LIFE_ENGLISH_BETA.apk)" /tmp/out/MOA_R833_LIFE_ENGLISH_UNSIGNED.apk
+          python "$E/patch833.py" recovery "$(find /tmp/golden -name MOA_R827_CHATGPT_FREE_SEMI_BETA.apk)" /tmp/out/MOA_R834_EXACT_R827_UNSIGNED.apk
+          B="$ANDROID_HOME/build-tools/35.0.0"
+          "$B/aapt2" dump badging /tmp/out/MOA_R833_LIFE_ENGLISH_UNSIGNED.apk | grep "versionCode='833'"
+          "$B/aapt2" dump badging /tmp/out/MOA_R834_EXACT_R827_UNSIGNED.apk | grep "versionCode='834'"
+          unzip -p /tmp/out/MOA_R833_LIFE_ENGLISH_UNSIGNED.apk assets/web/moa-r755-inline-ai.js >/tmp/ai833.js
+          node --check /tmp/ai833.js
+          sha256sum /tmp/out/*.apk
+      - name: Browser regression
+        run: |
+          set -euo pipefail
+          python -m pip install playwright --timeout 15 --retries 1
+          export CHROME_BIN="$(which google-chrome || which chromium)"
+          python experiments/moa-r833-life-english/qa833.py /tmp/out/MOA_R833_LIFE_ENGLISH_UNSIGNED.apk
+          python experiments/moa-r831-life-english/qa_life831.py /tmp/out/MOA_R833_LIFE_ENGLISH_UNSIGNED.apk
+          python experiments/moa-r829-free-file-batch/qa_all829.py /tmp/out/MOA_R833_LIFE_ENGLISH_UNSIGNED.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R833_R834_UNSIGNED_CANDIDATES
+          path: /tmp/out
+          if-no-files-found: error
