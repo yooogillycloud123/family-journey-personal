@@ -54,7 +54,7 @@ for c in classes:
         old=method(s,"skippable823")
         # Insert one predicate before the exact existing original list.
         assert all(x in old for x in ('"IMAGE_UNAVAILABLE"','"MEDIA_IO_FAILED"'))
-        m=re.search(r"(?m)^    const(?:/\w+)? [^\n]+\n",old);assert m
+        m=re.search(r"(?m)^    const[\w/-]* [^\n]+\n",old);assert m
         insert=("\n    invoke-static {p0}, "+helper+"->isVideoReadError(Ljava/lang/String;)Z\n"
                 "    move-result v0\n    if-eqz v0, :moa_original_skip\n    const/4 v0, 0x1\n    return v0\n    :moa_original_skip\n")
         new=old[:m.start()]+insert+old[m.start():]
