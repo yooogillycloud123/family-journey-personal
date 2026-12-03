@@ -31,7 +31,7 @@ public final class NativeWireFixture {
    }
    if(lease==null)return error("LEASE_MISMATCH");
    for(String k:new String[]{"id","revision","lease"})if(!lease.getString(k).equals(a.optString(k)))return error("LEASE_MISMATCH");
-   if(m.equals("submitLearningCard")){submitted=true;return new JSONObject().put("status","ready").put("id",lease.getString("id")).put("revision",lease.getString("revision"));}
+   if(m.equals("submitLearningCard")){submitted=true;return new JSONObject().put("status","ready").put("id",lease.getString("id")).put("revision",lease.getString("revision")).put("localWriteVerified",false);}
    if(!m.equals("commitLearningCard")||!submitted)return error("NOT_READY");
    JSONObject result=new JSONObject().put("status","committed").put("id",lease.getString("id")).put("revision",lease.getString("revision")).put("localWriteVerified",true).put("resultHash","c".repeat(64));
    count++;lease=null;submitted=false;return result;
