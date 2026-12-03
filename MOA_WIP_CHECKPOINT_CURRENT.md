@@ -1,3 +1,5 @@
+> **2026-12-03 R829 최신 베타 재개 지점:** [MOA_SOL_CHATGPT_FREE_PRIORITY_20261203.md](MOA_SOL_CHATGPT_FREE_PRIORITY_20261203.md) §8. R827 사용자 Golden 불변, R829 1·2·3·5·10건/미처리 전체, SAF 파일 가져오기/클립보드, 전체 대기열 분할 및 이어서 처리. 원본 서명/IndexedDB 검증 CI 47088551466 SUCCESS, artifact 15708458400; Library 보존. R830 exact R827 복구 별도. V2 dry 47088714311 SUCCESS, 공개 활성화 run 47088844068. 실기기 새 기능 검증 필요. 기존 Sol/Claude 보존.
+
 > **2026-12-03 R827 사용자 지정 최신 Golden:** [MOA_R827_USER_GOLDEN_LOCK_20261203.md](MOA_R827_USER_GOLDEN_LOCK_20261203.md). 실제 ChatGPT JSON 복사/붙여넣기→영상 2건 저장 및 읽기 검증 성공. 파일선택 실패와 배치 3건 제한은 차기 별도 R829+에서 수정. R827 Golden 원본 및 R791 역사 골든 불변. 차기 복구는 R827 정확한 payload로 제작. Sol 주력 유지, Claude 후순위. 자동 UI 응답 추출 대신 공식 사용자 승인 공유/파일 경로 우선. 상세 증거 및 제한사항은 lock 문서 참조.
 
 > **2026-12-03 R827 최신 개발 지점:** [MOA_SOL_CHATGPT_FREE_PRIORITY_20261203.md](MOA_SOL_CHATGPT_FREE_PRIORITY_20261203.md) §7 우선 확인. R827 무료 반자동 실제 APK 제작, 원본 서명/브라우저 IndexedDB 16개 검증 성공(CI 47082899467, artifact 15706942047), Library 보존. R828 exact R791 복구 별도. 실제 무료 계정 및 휴대폰 공유/반환 미검증; 사용자 JSON 가져오기 필요, 무인 자동 미확립. V2 검증 47083063349 성공, 공개 게시 확인 작업 47083186248. 실기기 결과로 이어가고 기존 Sol 보존, Claude 보류. 
