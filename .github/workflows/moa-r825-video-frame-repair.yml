@@ -1,0 +1,127 @@
+name: MOA R825 audited video repair and integrated APK
+on:
+  push:
+    branches: [lab/moa-r825-video-frame-repair-20261203]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  repair:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: R825_UNSIGNED_BUILD_ONLY_NOT_INSTALLABLE
+          run-id: 47062893953
+          github-token: ${{ github.token }}
+          path: /tmp/moa-r825-base
+      - name: Exercise only newly added video decoder behavior on JVM stubs
+        shell: bash
+        run: |
+          set -euo pipefail
+          E=experiments/moa-r825-video-repair
+          D=$(mktemp -d)
+          mkdir -p "$D/src/android/graphics" "$D/src/android/media" "$D/src/android/util" "$D/classes"
+          cat > "$D/src/android/graphics/Bitmap.java" <<'EOF'
+          package android.graphics;
+          public class Bitmap {
+            public boolean recycled;
+            public void recycle(){recycled=true;}
+            public static Bitmap createScaledBitmap(Bitmap b,int w,int h,boolean f){return new Bitmap();}
+          }
+          EOF
+          cat > "$D/src/android/util/Log.java" <<'EOF'
+          package android.util; public class Log{public static int i(String t,String m){return 0;}}
+          EOF
+          cat > "$D/src/android/media/MediaMetadataRetriever.java" <<'EOF'
+          package android.media;
+          import android.graphics.Bitmap;
+          public class MediaMetadataRetriever{
+            public static final int OPTION_PREVIOUS_SYNC=0, OPTION_NEXT_SYNC=1, OPTION_CLOSEST_SYNC=2, OPTION_CLOSEST=3;
+            public int scaledCalls,fullCalls,successOption=-1; public long lastTime;
+            public boolean fullSuccess,throwFirst,security,sourceFailure;
+            public String width="1920",height="1080"; public Bitmap lastRaw;
+            public Bitmap getScaledFrameAtTime(long t,int opt,int w,int h){
+              lastTime=t;scaledCalls++;if(security)throw new SecurityException();
+              if(throwFirst&&scaledCalls==1)throw new IllegalStateException();
+              return opt==successOption?new Bitmap():null;
+            }
+            public Bitmap getFrameAtTime(long t,int o){fullCalls++;return fullSuccess?(lastRaw=new Bitmap()):null;}
+            public String extractMetadata(int key){return key==18?width:key==19?height:"10000";}
+            public void setDataSource(java.io.FileDescriptor f){if(sourceFailure)throw new IllegalStateException();}
+          }
+          EOF
+          javac --release 17 -d "$D/classes" $(find "$D/src" -name '*.java') "$E/MoaVideoFrame825.java" "$E/VideoFrame825Test.java"
+          java -cp "$D/classes" com.juhyeon.familyjournea.ai.VideoFrame825Test
+      - name: Repair exact prior unsigned candidate and verify unchanged payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          E=experiments/moa-r825-video-repair
+          D=/tmp/moa-r825-repair
+          mkdir -p "$D/classes" "$D/helperdex" "$D/out"
+          BASE=/tmp/moa-r825-base/MOA_R825_UNSIGNED_NOT_INSTALLABLE.apk
+          echo "2a62ed5a3c6555adc4ba9b5ce10d787846a93522d382c8f0c6c7fed201d42f1d  $BASE" | sha256sum -c -
+          unzip -p "$BASE" classes27.dex >"$D/base.dex"
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          javac --release 17 -cp "$JAR" -d "$D/classes" "$E/MoaVideoFrame825.java"
+          jar cf "$D/helper.jar" -C "$D/classes" .
+          "$BT/d8" --min-api 29 --lib "$JAR" --output "$D/helperdex" "$D/helper.jar"
+          cat > "$D/pom.xml" <<'EOF'
+          <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>lab</groupId><artifactId>r825video</artifactId><version>1</version><dependencies><dependency><groupId>org.smali</groupId><artifactId>baksmali</artifactId><version>2.5.2</version></dependency><dependency><groupId>org.smali</groupId><artifactId>smali</artifactId><version>2.5.2</version></dependency></dependencies></project>
+          EOF
+          mvn -q -B -f "$D/pom.xml" dependency:copy-dependencies -DoutputDirectory="$D/lib"
+          java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/base.dex" -o "$D/original"
+          python3 "$E/patch_video.py" "$D/original" "$D/changed"
+          java -cp "$D/lib/*" org.jf.smali.Main assemble "$D/changed" -o "$D/changed.dex"
+          javac -cp "$D/lib/*" -d "$D" experiments/moa-r817-consent/MergeDex.java
+          java -cp "$D:$D/lib/*" MergeDex "$D/base.dex" "$D/changed.dex" "$D/merged.dex"
+          java -cp "$D:$D/lib/*" MergeDex "$D/merged.dex" "$D/helperdex/classes.dex" "$D/final.dex"
+          java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/final.dex" -o "$D/final-smali"
+          python3 - "$D" "$BASE" <<'PY'
+          import pathlib,sys,zipfile,hashlib,json,re
+          d=pathlib.Path(sys.argv[1]);base=pathlib.Path(sys.argv[2]);out=d/'out/MOA_R825_VIDEO_REPAIRED_UNSIGNED_NOT_INSTALLABLE.apk'
+          p=pathlib.Path('com/juhyeon/familyjournea/ai')
+          # Reassembled method labels and pool indexes can differ; verify exact changed call
+          # counts and preserve complete semantic content of all untouched classes.
+          before={str(x.relative_to(d/'original')) for x in (d/'original').rglob('*.smali')}
+          after={str(x.relative_to(d/'final-smali')) for x in (d/'final-smali').rglob('*.smali')}
+          assert after-before=={str(p/'MoaVideoFrame825.smali')} and not before-after
+          changed={str(p/(x+'.smali')) for x in ['MoaRelayMedia','MoaRelaySession','MoaRelayHost8']}
+          for x in before-changed:
+              assert (d/'original'/x).read_bytes()==(d/'final-smali'/x).read_bytes(),x
+          media=(d/'final-smali'/p/'MoaRelayMedia.smali').read_text()
+          assert media.count('MoaVideoFrame825;->frame(')==1
+          assert media.count('MoaVideoFrame825;->metadata(')==3
+          assert media.count('MoaVideoFrame825;->setSource(')==1
+          assert 'VIDEO_FRAMES_UNAVAILABLE' in media
+          assert media.count('->check(Ljava/lang/String;Ljava/lang/String;)V')==5
+          assert media.count('->digest(Landroid/net/Uri;)Ljava/lang/String;')==2
+          assert media.count('->decodeBitmap(')==1
+          # Original photo decode and encoder are not altered, verify method text.
+          orig=(d/'original'/p/'MoaRelayMedia.smali').read_text()
+          def method(s,n):
+              return re.search(r'(?m)^\.method [^\n]*\b'+re.escape(n)+r'\([^\n]*\n[\s\S]*?^\.end method',s).group()
+          for n in ['check','digest','encode','lambda$read$0']:
+              assert method(orig,n)==method(media,n),n
+          with zipfile.ZipFile(base) as a,zipfile.ZipFile(out,'w') as b:
+              for info in a.infolist():
+                  b.writestr(info,(d/'final.dex').read_bytes() if info.filename=='classes27.dex' else a.read(info.filename))
+          with zipfile.ZipFile(base) as a,zipfile.ZipFile(out) as b:
+              assert b.testzip() is None
+              assert a.namelist()==b.namelist()
+              diff=[n for n in a.namelist() if a.read(n)!=b.read(n)]
+              assert diff==['classes27.dex'],diff
+          result={'version':825,'signed':False,'physicalVerified':False,'baseSha256':hashlib.sha256(base.read_bytes()).hexdigest(),'sha256':hashlib.sha256(out.read_bytes()).hexdigest(),'bytes':out.stat().st_size,'changedEntries':diff,'untouchedDexClasses':len(before-changed),'newClasses':list(after-before),'photoMethodsIdentical':True,'scopeHashChecksPreserved':True}
+          (d/'out/verification.json').write_text(json.dumps(result,indent=2))
+          print('R825_VIDEO_PATCH_APK_PASS',json.dumps(result))
+          PY
+          "$BT/aapt2" dump badging "$D/out/MOA_R825_VIDEO_REPAIRED_UNSIGNED_NOT_INSTALLABLE.apk" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='825'"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: R825_VIDEO_REPAIR_UNSIGNED_NOT_INSTALLABLE
+          path: /tmp/moa-r825-repair/out
+          if-no-files-found: error
