@@ -19,10 +19,11 @@ public class Relay821Test {
   public JSONObject call(String p,String m,JSONObject a){calls++;return new JSONObject().put("status","empty");}
  }
  static class H {
-  A a=new A();MoaRelaySocket socket=new MoaRelaySocket();
+  A a;MoaRelaySocket socket=new MoaRelaySocket();
   List<String> statuses=Collections.synchronizedList(new ArrayList<>());
-  MoaRelaySession s=new MoaRelaySession(a,statuses::add);
-  H(){MoaRelaySocket.next=socket;s.start("test",new MoaRelayCredential());}
+  MoaRelaySession s;
+  H(){this(new A());}
+  H(A a){this.a=a;s=new MoaRelaySession(a,statuses::add);MoaRelaySocket.next=socket;s.start("test",new MoaRelayCredential());}
   void send(JSONObject q){socket.in.offer(q.toString());}
   JSONObject take()throws Exception{JSONObject o=socket.out.poll(2,TimeUnit.SECONDS);if(o==null)throw new AssertionError("no output");return o;}
   void await(String code)throws Exception{for(int i=0;i<200;i++){if(statuses.contains(code))return;Thread.sleep(10);}throw new AssertionError("missing "+code+" "+statuses);}
@@ -30,6 +31,17 @@ public class Relay821Test {
   void ack()throws Exception{send(stat("AUTORUN_CONSENT_SAVED",""));JSONObject o=take();check(o.getString("type").equals("learningPending")&&o.getInt("pending")==5&&o.getString("epoch").equals("42"),"actual pending count");}
   void rpc()throws Exception{send(m("rpc").put("id","00000000-0000-0000-0000-000000000001").put("provider","claude").put("method","claimLearningJob").put("args",new JSONObject()));check(take().getJSONObject("result").getString("status").equals("empty"),"RPC remains connected");}
   void end()throws Exception{s.close();await("SESSION_STOPPED");}
+ }
+ static class SemiA extends A {
+  public boolean allows(String p){return on&&"chatgpt".equals(p);}
+  public boolean allowsAutorun(){return false;}
+  public String semiWindow825(){return NEW;}
+  public String semiProvider825(){return "chatgpt";}
+  public long semiRemaining825(){return 60000L;}
+ }
+ static void semiHandshake(H h,boolean supported)throws Exception{
+  h.send(m("helloRequired"));check(h.take().getJSONArray("features").toString().contains("semi1"),"semi1 advertised");
+  JSONObject a=m("helloAccepted");if(supported)a.put("features",new JSONArray().put("semi1"));h.send(a);
  }
  public static void main(String[] args)throws Exception{
   H h=new H();h.hello();h.send(stat("AUTORUN_RUN_ENDED",OLD));h.await("AUTORUN_HISTORICAL_END_IGNORED");h.ack();h.send(stat("AUTORUN_FIRED",NEW));h.await("AUTORUN_FIRED");h.send(stat("AUTORUN_RUN_ENDED",OLD));h.rpc();
@@ -46,6 +58,9 @@ public class Relay821Test {
   check(h.take().getJSONObject("result").getString("code").equals("CONSENT_REQUIRED_ACK")&&h.a.calls==0,"new session requires first consent ACK");h.end();
   for(int c:new int[]{1000,1008,1009,1011}){byte[] b={(byte)(c>>8),(byte)c};check(MoaRelaySession.failure(MoaRelaySession.closeFailure819(b)).equals("FAIL_WS_CLOSE_"+c),"exact WS close "+c);}
   for(int c:new int[]{401,403,409,503})check(MoaRelaySession.failure(new java.io.IOException("HTTP_"+c)).equals("FAIL_HTTP_"+c),"exact HTTP "+c);
+  h=new H(new SemiA());semiHandshake(h,false);h.await("SESSION_STOPPED");check(h.a.calls==0,"unsupported server fails closed");
+  h=new H(new SemiA());semiHandshake(h,true);JSONObject c=h.take();check("chatgpt".equals(c.getString("provider")),"semi provider consent");h.send(stat("AUTORUN_CONSENT_OFF",""));h.await("SESSION_STOPPED");check(h.a.calls==0,"OFF is not consent");
+  h=new H(new SemiA());semiHandshake(h,true);h.take();h.send(stat("AUTORUN_CONSENT_SAVED",""));JSONObject w=h.take();check("semiWindowOpen".equals(w.getString("type"))&&NEW.equals(w.getString("windowId")),"explicit window after saved ACK");h.end();
   System.out.println("RELAY821_TEST_PASS "+n);
  }
 }
