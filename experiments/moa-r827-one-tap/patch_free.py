@@ -34,6 +34,10 @@ def patch_smali(src,out):
  assert '.registers 16' in a
  target='    :cond_4b\n    const-string v1, "relay"'
  insert='''    :cond_4b
+    const-string v0, "free827"
+    invoke-virtual {v3, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+    move-result v0
+    if-eqz v0, :free827_original
     iget-object v0, p0, Lcom/juhyeon/familyjournea/ai/MoaInline755;->web:Ljava/lang/ref/WeakReference;
     invoke-virtual {v0}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
     move-result-object v0
