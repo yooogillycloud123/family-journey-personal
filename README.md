@@ -19,3 +19,6 @@ Native verified UI channel uses HTTPS raw GitHub fixed branch, manifest schema 1
 
 ## R005 verified UI channel
 UI-only update, staged in 2cb64c44c23bf61d3d1d80d01f8a05aeb6c7d891 and CI 47102709923 passed. Publish manifest and payload atomically; device checks SHA-256 before applying. R004 native APK required. Not verified on physical Android yet.
+
+## SDK-only build fallback
+Direct javac/d8/aapt2/zipalign/apksigner build avoids Gradle Maven HTTP 429. Optional GitHub Actions Secrets MOA_VIDEO_KEYSTORE_B64, MOA_VIDEO_KEYSTORE_PASSWORD, MOA_VIDEO_KEY_ALIAS, MOA_VIDEO_KEY_PASSWORD permit stable owner signing; no credentials committed. Without all configured this produces a test certificate, not a permanent APK signing channel.
