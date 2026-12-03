@@ -1,3 +1,5 @@
+> **2026-12-03 최종 사용자 결정 — Sol 주력 운영 및 발전:** [MOA_AI_DEVELOPMENT_TIMELINE_SOL_FIRST_20261203.md](MOA_AI_DEVELOPMENT_TIMELINE_SOL_FIRST_20261203.md)를 먼저 읽는다. 기존 Sol이 주력이며 다음 개발은 사용자가 요청하는 Sol 개선을 우선한다. 기존 ChatGPT Free/MAX 및 Claude 추가 개발 우선순위는 역사적 결정으로 보존하고 현재 강제하지 않는다. Claude 유료 무인 R821/R823 실기기 2회 성공, ChatGPT 반자동 R827 영상 2건 저장 성공, R829 파일 가져오기/미처리 전체 베타 공개 완료(CI 47088844068, EXACT_PUBLIC_URL_AND_APK_VERIFIED 829). R827 사용자 골든 및 R791 역사 골든 불변, R830 exact R827 복구 별도. R829 새 기능 실기기, 무료 계정 및 GPT 무인은 아직 미검증. 보조 엔진 소스·서버·설정·원본 증거를 삭제하지 말고, 추가 실험·자동 엔진 전환·인증/한도 변경은 사용자 새 요청 전 보류. 이 머리말이 아래 과거 개발 우선순위에 우선한다. 이번 문서 수정은 실제 기기/서버 운영 설정 변경이 아니다. 다음 채팅은 기존 Sol 구조와 최신 원본 및 사용자 새 요청에서 재개한다.
+
 > **최상위 재개 지침 (2026-11-28, 사용자 재확인):** [MOA_FINAL_READ_FIRST_EXECUTION_MAX_GATE_20261128.md](MOA_FINAL_READ_FIRST_EXECUTION_MAX_GATE_20261128.md)를 반드시 먼저 읽는다. 실제 일반 프로젝트 채팅의 최고 사고 수준·무인 실행·개발 사용량 미차감 조건을 동시에 충족하는 공식 실행 경로 검증(P0)이 최우선이다. 과거 Instant/Work/Plugin Creator 우선 지시 중 충돌하는 부분은 폐기한다. R795 실기기 조회 성공 및 기존 저장/전달 시험은 재사용하고, R791 Golden/R796 recovery 보존. 현재 P0 미확립; 증거 없는 추가 APK 및 반복 시험 금지.
 
 # MOA AppFunctions 영구 개발 원장 — 2026-11-28
