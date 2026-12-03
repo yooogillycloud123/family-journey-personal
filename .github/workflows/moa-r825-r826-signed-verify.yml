@@ -1,0 +1,47 @@
+name: MOA R825 R826 exact signed pair verification
+on:
+  push:
+    branches: [lab/moa-r825-r826-signed-verify-20261203]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: R825_VIDEO_REPAIR_UNSIGNED_NOT_INSTALLABLE
+          run-id: 47065113022
+          github-token: ${{ github.token }}
+          path: /tmp/moa-unsigned
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R791_R792_ORIGINAL_SIGNED_VERIFIED
+          run-id: 46139204510
+          github-token: ${{ github.token }}
+          path: /tmp/moa-golden
+      - name: Exact reconstruction and independent Android signer verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          E=experiments/moa-r825-video-repair
+          python3 "$E/reconstruct_signed.py" "$E/public-signature-deltas.json" /tmp/moa-unsigned/MOA_R825_VIDEO_REPAIRED_UNSIGNED_NOT_INSTALLABLE.apk /tmp/moa-golden/MOA_R791_ORIGINAL_SIGNED.apk /tmp/moa-signed
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          for V in 825 826; do
+            APK=$(find /tmp/moa-signed -name "MOA_R${V}_*.apk")
+            test -n "$APK"
+            "$BT/apksigner" verify --verbose --print-certs "$APK" | tee "/tmp/moa-signed/cert-$V.txt"
+            grep -F "Verified using v2 scheme (APK Signature Scheme v2): true" "/tmp/moa-signed/cert-$V.txt"
+            grep -iF "Signer #1 certificate SHA-256 digest: 5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15" "/tmp/moa-signed/cert-$V.txt"
+            "$BT/zipalign" -c -P 16 4 "$APK"
+            "$BT/aapt2" dump badging "$APK" | tee "/tmp/moa-signed/badging-$V.txt"
+            grep -F "package: name='com.juhyeon.familyjournea' versionCode='$V'" "/tmp/moa-signed/badging-$V.txt"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R825_R826_ORIGINAL_SIGNED_VERIFIED
+          path: /tmp/moa-signed
+          if-no-files-found: error
