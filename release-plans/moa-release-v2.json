@@ -1,30 +1,30 @@
 {
-  "publish": true,
+  "publish": false,
   "artifact": {
-    "run_id": 47217479805,
-    "id": 15779603004,
-    "name": "MOA_R835_R836_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "7c438690554bd8f2bfb95cce2d408cad9ca65290"
+    "run_id": 47263695724,
+    "id": 15807958192,
+    "name": "MOA_R837_R838_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "7a20e73da0599022533d940c9dd50fc14e124958"
   },
   "candidate": {
-    "version": 835,
-    "file": "MOA_R835_GALLERY_FIRST_BETA.apk",
+    "version": 837,
+    "file": "MOA_R837_GALLERY_ISOLATED_BETA.apk",
     "bytes": 11266525,
-    "sha256": "1ea32e34071a8645e950e416a18cfa1944027da440c0c7a71a7705991ee5c972"
+    "sha256": "13bc65dbaeaed485f8d1881fcf9aa14e4a6d81da6cede76045c3055c01963993"
   },
   "recovery": {
-    "version": 836,
-    "file": "MOA_R836_EXACT_R827_RECOVERY.apk",
+    "version": 838,
+    "file": "MOA_R838_EXACT_R827_RECOVERY.apk",
     "bytes": 11205085,
-    "sha256": "dcaaabcb00393df6267d8adc0e206fec860d6676b7a4232feac4ec2143524b95"
+    "sha256": "b4f36856164de0e63f07e71686e22fad35cba8038273eb8e8aa241b8e98fe9ab"
   },
   "previous": {
-    "version": 833,
-    "sha256": "a57ebd9f69cff74cd6ac167acbcfc2369169b54f26698943e7280bb634b482ec"
+    "version": 835,
+    "sha256": "1ea32e34071a8645e950e416a18cfa1944027da440c0c7a71a7705991ee5c972"
   },
   "recovery_base": {
     "version": 827,
     "sha256": "4859e31ce376ad688e9c9d27f91478d5264f986a533c381b2eb169792e564884"
   },
-  "notes": "R835 갤러리 중심 Life English 베타: 기존 일기 과잉 패널 제거, 실제 갤러리 회화 문장 설명·촬영정보 자동 조회, Sol 장면 중심 셀프 통역 지침, 문장별 YouGlish·전체 화면·광고 영역 숨기기, 위치 추가 대기 제한. 기존 카드/7과목 보존. 실기기 광고·속도·발화 품질 및 자유 AI 회화 미검증. R836 exact R827 복구 별도."
+  "notes": "R837 갤러리 안정화 Life English 베타: 원본 메서드 실행 보존 및 학습 기능 호출 분리, 촬영정보 비동기 예외 보호, 셀프 통역·회화 문장 설명·문장별 YouGlish 복원. 기존 학습카드와 7과목 보존. 에뮬레이터 실행/ART 검사 통과, 실기기 갤러리 및 광고/발화 품질 미검증. R838 exact R827 복구 별도."
 }
