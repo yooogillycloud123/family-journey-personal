@@ -1,30 +1,30 @@
 {
-  "publish": true,
+  "publish": false,
   "artifact": {
-    "run_id": 47263695724,
-    "id": 15807958192,
-    "name": "MOA_R837_R838_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "7a20e73da0599022533d940c9dd50fc14e124958"
+    "run_id": 47296615570,
+    "id": 15822057770,
+    "name": "MOA_R839_R840_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "b3267c533dd8a35330028871f3776834eba74ff8"
   },
   "candidate": {
-    "version": 837,
-    "file": "MOA_R837_GALLERY_ISOLATED_BETA.apk",
-    "bytes": 11266525,
-    "sha256": "13bc65dbaeaed485f8d1881fcf9aa14e4a6d81da6cede76045c3055c01963993"
+    "version": 839,
+    "file": "MOA_R839_GALLERY_CHUNKS_BETA.apk",
+    "bytes": 11274717,
+    "sha256": "c9af4462ff5bc7a506cca6b30cbbd63d2361864edfd83cc66985d354645fce20"
   },
   "recovery": {
-    "version": 838,
-    "file": "MOA_R838_EXACT_R827_RECOVERY.apk",
+    "version": 840,
+    "file": "MOA_R840_EXACT_R827_RECOVERY.apk",
     "bytes": 11205085,
-    "sha256": "b4f36856164de0e63f07e71686e22fad35cba8038273eb8e8aa241b8e98fe9ab"
+    "sha256": "00e779d88cd0271005465260815bd71352a11a145a755a3b39dda7c748d8df6d"
   },
   "previous": {
-    "version": 835,
-    "sha256": "1ea32e34071a8645e950e416a18cfa1944027da440c0c7a71a7705991ee5c972"
+    "version": 837,
+    "sha256": "13bc65dbaeaed485f8d1881fcf9aa14e4a6d81da6cede76045c3055c01963993"
   },
   "recovery_base": {
     "version": 827,
     "sha256": "4859e31ce376ad688e9c9d27f91478d5264f986a533c381b2eb169792e564884"
   },
-  "notes": "R837 갤러리 안정화 Life English 베타: 원본 메서드 실행 보존 및 학습 기능 호출 분리, 촬영정보 비동기 예외 보호, 셀프 통역·회화 문장 설명·문장별 YouGlish 복원. 기존 학습카드와 7과목 보존. 에뮬레이터 실행/ART 검사 통과, 실기기 갤러리 및 광고/발화 품질 미검증. R838 exact R827 복구 별도."
+  "notes": "R839 갤러리 학습 개선 베타: 축소 도구막대에서도 기존 책 아이콘 유지 시도, 원어민 영상 1~5단어 구절 선택 및 편집 검증, Sol 이야기와 회화 프롬프트의 실생활 표현·핵심 덩어리·변형·회상 강화. 기존 자료/7과목 보존, 기기 UI·YouGlish 실제 검색 결과·Sol 생성 품질 미검증. R840 exact R827 복구 별도."
 }
