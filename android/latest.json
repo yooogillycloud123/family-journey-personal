@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 845,
-  "bytes": 11319773,
-  "sha256": "465d43b5704891eaea6e3f4ad91ae64086369421c8bfbd3a1bf90b04dc7774cc",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r845.apk",
+  "versionCode": 847,
+  "bytes": 36166333,
+  "sha256": "c8ae7826b727b0220751816724c246ae487f134a330c3074820efa8dde8936f1",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r847.apk",
   "published": true,
-  "notes": "R845 최신 미디어 메모 우선 Sol 생성, 백그라운드 후속 예약 안정화, 선택형 고품질 Android 영어 음성, YouTube 직접 검색/사용 허가 자막 시간대 로컬 검색. 실제 잠금 상태 Sol 실행·음질·외부 영상 결과 미검증. R846 exact R827 복구 별도."
+  "notes": "R847 모아 자체 원어민 발화 검색: 제작자 공개 CC BY-NC 자막 1397개 영상/233266구간, 실제 표현 검색·공식 YouTube 구간 재생·자막 강조·이전/다음/반복/연속 재생, YouGlish 별도 선택. 실제 자막 검색 및 모의 플레이어 테스트 통과, 실기기 실제 영상 재생과 추가 자료 자동 확장은 미검증/미완성. R848 exact R827 복구 별도."
 }
