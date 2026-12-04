@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 835,
+  "versionCode": 837,
   "bytes": 11266525,
-  "sha256": "1ea32e34071a8645e950e416a18cfa1944027da440c0c7a71a7705991ee5c972",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r835.apk",
+  "sha256": "13bc65dbaeaed485f8d1881fcf9aa14e4a6d81da6cede76045c3055c01963993",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r837.apk",
   "published": true,
-  "notes": "R835 갤러리 중심 Life English 베타: 기존 일기 과잉 패널 제거, 실제 갤러리 회화 문장 설명·촬영정보 자동 조회, Sol 장면 중심 셀프 통역 지침, 문장별 YouGlish·전체 화면·광고 영역 숨기기, 위치 추가 대기 제한. 기존 카드/7과목 보존. 실기기 광고·속도·발화 품질 및 자유 AI 회화 미검증. R836 exact R827 복구 별도."
+  "notes": "R837 갤러리 안정화 Life English 베타: 원본 메서드 실행 보존 및 학습 기능 호출 분리, 촬영정보 비동기 예외 보호, 셀프 통역·회화 문장 설명·문장별 YouGlish 복원. 기존 학습카드와 7과목 보존. 에뮬레이터 실행/ART 검사 통과, 실기기 갤러리 및 광고/발화 품질 미검증. R838 exact R827 복구 별도."
 }
