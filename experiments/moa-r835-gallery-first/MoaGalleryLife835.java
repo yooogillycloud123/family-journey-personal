@@ -145,17 +145,41 @@ public final class MoaGalleryLife835 {
   }catch(Exception ignored){}
  }
  private static void choose(Object gallery,Activity a,String english,String current){
-  BreakIterator it=BreakIterator.getSentenceInstance(Locale.US);it.setText(english);ArrayList<String> phrases=new ArrayList<>();
-  for(int start=it.first(),end=it.next();end!=BreakIterator.DONE&&phrases.size()<12;start=end,end=it.next()){String s=english.substring(start,end).trim();if(!s.isEmpty()&&s.length()<=180)phrases.add(s);}
-  if(phrases.isEmpty()){String s=english.trim();int end=Math.min(180,s.length());if(end<s.length()){int space=s.lastIndexOf(' ',end);if(space>0)end=space;}phrases.add(s.substring(0,end));}
-  if(phrases.size()==1){confirmPhrase(gallery,a,phrases.get(0),current);return;}
-  new AlertDialog.Builder(a).setTitle("듣고 싶은 영어 문장").setItems(phrases.toArray(new String[0]),(d,i)->confirmPhrase(gallery,a,phrases.get(i),current)).setNegativeButton("취소",null).show();
+  ArrayList<String> phrases=MoaChunks839.select(english);
+  if(phrases.isEmpty())return;
+  new AlertDialog.Builder(a).setTitle("듣고 싶은 짧은 표현").setItems(phrases.toArray(new String[0]),(d,i)->confirmPhrase(gallery,a,phrases.get(i),current)).setNegativeButton("취소",null).show();
  }
  private static void confirmPhrase(Object gallery,Activity a,String phrase,String current){
-  EditText field=new EditText(a);field.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(180)});field.setText(phrase);field.setTextSize(16);field.setSingleLine(false);field.setSelectAllOnFocus(true);
-  new AlertDialog.Builder(a).setTitle("원어민 영상 검색").setMessage("선택한 영어 표현만 YouGlish에 전달합니다. 이름이나 개인 정보가 있으면 지워 주세요.").setView(field).setNegativeButton("취소",null).setPositiveButton("검색",(d,i)->{
-   try{String query=field.getText().toString().trim();if(query.isEmpty()||!current.equals(get(gallery,"media"))||!Boolean.TRUE.equals(get(gallery,"opened")))return;Method m=gallery.getClass().getDeclaredMethod("example",String.class);m.setAccessible(true);m.invoke(gallery,query);}catch(Exception ignored){}
-  }).show();
+  EditText field=new EditText(a);field.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(70)});field.setText(phrase);field.setTextSize(16);field.setSingleLine(true);field.setSelectAllOnFocus(true);
+  AlertDialog dialog=new AlertDialog.Builder(a).setTitle("원어민 표현 검색").setMessage("1~5단어의 짧은 표현을 추천합니다. 이름 등 개인정보는 제외해 주세요. 검색 결과가 없으면 더 짧은 표현을 시도하세요.").setView(field).setNegativeButton("취소",null).setPositiveButton("검색",null).create();
+  dialog.setOnShowListener(d->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+   try{String query=field.getText().toString().trim();if(!MoaChunks839.valid(query)){field.setError("영어 표현 1~5단어를 입력하세요.");return;}if(!current.equals(get(gallery,"media"))||!Boolean.TRUE.equals(get(gallery,"opened"))){dialog.dismiss();return;}Method m=gallery.getClass().getDeclaredMethod("example",String.class);m.setAccessible(true);dialog.dismiss();m.invoke(gallery,query);}catch(Exception ignored){}
+  }));dialog.show();
+ }
+ /** Existing study glyph, same semantic tag; support compact action deck as well as full deck. */
+ public static void retainEntry(Object gallery){
+  try{
+   Activity a=(Activity)get(gallery,"a");android.widget.FrameLayout host=(android.widget.FrameLayout)get(gallery,"host");
+   if(a==null||host==null||a.isFinishing()||a.isDestroyed()||!host.isShown())return;
+   View found=host.findViewWithTag("moa.gallery.action.deck.r443");
+   if(!(found instanceof android.widget.FrameLayout))return;
+   android.widget.FrameLayout deck=(android.widget.FrameLayout)found;
+   if(deck.getChildCount()!=1||!(deck.getChildAt(0) instanceof LinearLayout))return;
+   LinearLayout bar=(LinearLayout)deck.getChildAt(0);
+   if(bar.getOrientation()!=LinearLayout.HORIZONTAL)return;
+   View existing=bar.findViewWithTag("moa.gallery.study.r773");
+   if(existing!=null){existing.setVisibility(View.VISIBLE);return;}
+   int n=bar.getChildCount();if(n<4||n>8)return;
+   int h=0;for(int i=0;i<n;i++){View v=bar.getChildAt(i);if(!(v.getLayoutParams() instanceof LinearLayout.LayoutParams))return;LinearLayout.LayoutParams p=(LinearLayout.LayoutParams)v.getLayoutParams();if(p.width!=0||p.weight<=0)return;if(i==0)h=p.height;}
+   Field entry=gallery.getClass().getDeclaredField("entry");entry.setAccessible(true);View previous=(View)entry.get(gallery);
+   if(previous!=null&&previous.getParent() instanceof ViewGroup)((ViewGroup)previous.getParent()).removeView(previous);
+   LinearLayout book=new LinearLayout(a);book.setGravity(android.view.Gravity.CENTER);book.setTag("moa.gallery.study.r773");book.setContentDescription("AI 배움 · 현재 사진 영상 학습");book.setClickable(true);book.setFocusable(true);
+   Class<?> glyphClass=Class.forName(gallery.getClass().getName()+"$StudyGlyph");java.lang.reflect.Constructor<?> ctor=glyphClass.getDeclaredConstructor(gallery.getClass());ctor.setAccessible(true);View glyph=(View)ctor.newInstance(gallery);glyph.setClickable(false);glyph.setFocusable(false);glyph.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+   int dp=Math.round(21*a.getResources().getDisplayMetrics().density);book.addView(glyph,new LinearLayout.LayoutParams(dp,dp));
+   book.setOnClickListener(v->{try{Method m=gallery.getClass().getDeclaredMethod(Boolean.TRUE.equals(get(gallery,"opened"))?"closeSheet":"openSheet");m.setAccessible(true);m.invoke(gallery);}catch(Exception ignored){}});
+   // Do not modify existing action objects, relative order, weights, saved profile or listeners.
+   bar.addView(book,n-1,new LinearLayout.LayoutParams(0,h,1f));entry.set(gallery,book);
+  }catch(Exception|LinkageError e){android.util.Log.w("MOA839","Optional compact study entry unavailable",e);}
  }
  public static void cleanDialogue(Object gallery){try{LinearLayout body=(LinearLayout)get(gallery,"body");if(body==null||!hasVideo(body))return;removeOld(body);}catch(Exception ignored){}}
  private static boolean hasVideo(View v){if("moa835-context-video".equals(v.getTag()))return true;if(v instanceof ViewGroup){ViewGroup g=(ViewGroup)v;for(int i=0;i<g.getChildCount();i++)if(hasVideo(g.getChildAt(i)))return true;}return false;}
