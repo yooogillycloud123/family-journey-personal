@@ -7,7 +7,7 @@ public final class MoaPatterns843 {
   public final String type,query,meaning,example,ko,variation,variationKo; final String[] forms;
   Rule(String t,String q,String m,String e,String k,String v,String vk,String aliases){type=t;query=q;meaning=m;example=e;ko=k;variation=v;variationKo=vk;forms=(q+"|"+aliases).split("\\|");}
  }
- public static final class Hit { public final int start,end; public final Rule rule; Hit(int s,int e,Rule r){start=s;end=e;rule=r;} }
+ public static final class Hit { public final int start,end; public final Rule rule; public final String query; Hit(int s,int e,Rule r,String q){start=s;end=e;rule=r;query=q;} }
  private static final ArrayList<Rule> RULES=new ArrayList<>();
  private static void r(String t,String q,String m,String e,String k,String v,String vk,String a){RULES.add(new Rule(t,q,m,e,k,v,vk,a));}
  static {
@@ -17,7 +17,7 @@ public final class MoaPatterns843 {
   r("조동사 · 권유","would you like","Would you like + 명사/to 동사: 정중한 권유.","Would you like some water?","물 좀 마실래?","Would you like to sit down?","앉을래?","");
   r("조동사 · 조언","you should","should + 동사원형: 조언이나 기대.","You should take a break.","좀 쉬는 게 좋겠어.","You shouldn't rush.","서두르지 않는 게 좋아.","you shouldn't|we should|we shouldn't");
   r("조동사 · 의무","have to","have to + 동사원형: 필요/의무. don't have to는 하지 않아도 된다.","I have to go.","나 가야 해.","You don't have to wait.","기다리지 않아도 돼.","has to|had to|don't have to|doesn't have to");
-  r("조동사 · 가능성","might be","might + 동사원형: 확실하지 않은 가능성.","It might be cold.","추울 수도 있어.","It might not be open.","열려 있지 않을 수도 있어.","might not be|could be");
+  r("조동사 · 가능성","might be","might + 동사원형: 확실하지 않은 가능성.","It might be cold.","추울 수도 있어.","It might not be open.","열려 있지 않을 수도 있어.","might not be");
   r("조동사 · 미래","I'll be","will + 동사원형: 미래/결정. I'll은 I will의 축약.","I'll be right back.","곧 돌아올게.","Will you be there?","거기 있을 거야?","i will be");
   r("시제 · 계획","I'm going to","be going to + 동사원형: 계획. 장소로 이동할 때와 구분.","I'm going to call her.","전화할 거야.","Are you going to stay?","머물 거야?","i am going to|we're going to|she's going to");
   r("시제 · 현재완료","I've been","have + 과거분사: 이전부터 현재까지 연결.","I've been busy lately.","요즘 계속 바빴어.","Have you been here before?","전에 여기 와 봤어?","i have been|we've been|she's been");
@@ -72,13 +72,25 @@ public final class MoaPatterns843 {
   r("전치사 · 위치","on my lap","무릎 위에.","Sit on my lap.","내 무릎에 앉아.","She's sitting on my lap.","내 무릎에 앉아 있어.","on her lap|on his lap|on their lap");
   r("전치사 · 시간","in the morning","in + 시간대: 아침에.","I go out in the morning.","아침에 나가.","I go out at night.","밤에 나가.","in the afternoon|in the evening");
   r("전치사 · 시간","at night","at night: 밤에.","I don't drive at night.","밤에 운전 안 해.","I drive in the morning.","아침에 운전해.","");
-  r("전치사 · 시간","on time","정시에. in time은 늦기 전에.","We arrived on time.","제시간에 도착했어.","We got there in time.","늦기 전에 도착했어.","in time");
+  r("전치사 · 시간","on time","정시에. in time은 늦기 전에.","We arrived on time.","제시간에 도착했어.","We got there in time.","늦기 전에 도착했어.","");
+  r("전치사 · 시간","in time","늦기 전에, 필요한 시간 안에.","We got there in time.","늦기 전에 도착했어.","We arrived on time.","정시에 도착했어.","");
   r("전치사 · 수단","by car","by + 교통수단: ~을 타고/이용해.","We went by car.","차로 갔어.","We went by bus.","버스로 갔어.","by bus|by train");
-  r("전치사 · 탑승","on the bus","버스 안에/탑승한 상태.","I'm on the bus.","버스 타고 있어.","I'm in the car.","차 안에 있어.","on the train|in the car");
+  r("전치사 · 탑승","on the bus","버스 안에/탑승한 상태.","I'm on the bus.","버스 타고 있어.","I'm in the car.","차 안에 있어.","on the train");
+  r("전치사 · 탑승","in the car","차 내부에 있는 상태. by car는 이동 수단.","I left it in the car.","차 안에 두고 왔어.","I went by car.","차로 갔어.","");
   r("수량 표현","a lot of","많은 + 명사.","There are a lot of toys.","장난감이 많아.","There aren't many toys.","장난감이 많지 않아.","lots of");
   r("수량 표현","a bit of","조금의 + 주로 불가산 명사.","I need a bit of time.","시간이 조금 필요해.","I need a little more time.","시간이 조금 더 필요해.","a little bit of");
   r("회화 · 완곡","kind of","약간, 어느 정도. 구어에서 완곡하게 표현.","I'm kind of tired.","좀 피곤해.","I'm a little tired.","조금 피곤해.","sort of");
   r("현재 · 존재","there is","There is + 단수/불가산; there are + 복수.","There is a box here.","여기 상자가 하나 있어.","There are two boxes here.","여기 상자가 두 개 있어.","there's|there are");
+  r("조동사 · 의견","I'd say","I would say의 축약: 조심스럽게 의견이나 추정을 말함.","I'd say it's ready.","준비된 것 같아.","What would you say?","넌 뭐라고 말하겠어?","i would say");
+  r("조동사 · 가능성","could be","could + 동사원형: 가능성이나 가정.","It could be a toy.","장난감일 수도 있어.","It might be a toy.","장난감일지도 몰라.","");
+  r("동작 · 방향","reach for","reach for + 대상: 손을 뻗어 잡으려 하다.","She's reaching for a toy.","장난감에 손을 뻗고 있어.","He reached for his cup.","컵을 잡으려고 손을 뻗었어.","reaching for|reached for");
+  r("동작 · 방향","reach toward","reach toward + 대상: ~쪽으로 손을 뻗다.","Reach toward the table.","탁자 쪽으로 손을 뻗어.","She reached toward the box.","상자 쪽으로 손을 뻗었어.","reaching toward|reaches toward|reached toward");
+  r("문장 · 대조","the other","둘 중 나머지 하나를 가리킴. one ... the other.","One is red; the other is blue.","하나는 빨갛고 다른 하나는 파래.","One is open; the other is closed.","하나는 열려 있고 다른 하나는 닫혀 있어.","");
+  r("전치사 · 위치","in the room","공간 안에. at은 지점/장소, on은 표면.","She's in the room.","방 안에 있어.","She's at the door.","문 앞에 있어.","");
+  r("전치사 · 방향","out of","~ 밖으로, ~에서 벗어나.","Take it out of the box.","상자에서 꺼내.","Put it back in the box.","상자 안에 다시 넣어.","");
+  r("전치사 · 위치","at the door","문이라는 지점에.","Someone is at the door.","문 앞에 누군가 있어.","Someone is in the room.","방 안에 누군가 있어.","");
+  r("시제 · 현재진행","is leaning","be + -ing: 지금 진행 중인 동작. was/were는 과거 진행.","She is leaning forward.","앞으로 몸을 숙이고 있어.","She was leaning forward.","앞으로 몸을 숙이고 있었어.","are leaning|am leaning|was leaning|were leaning");
+  r("시제 · 현재진행","is looking","be + -ing: 지금 보고 있는 동작.","She is looking at the box.","상자를 보고 있어.","She was looking at the box.","상자를 보고 있었어.","are looking|am looking|was looking|were looking");
   r("시제 · 현재진행","is holding","be + -ing: 지금 진행 중인 동작.","She is holding a cup.","컵을 들고 있어.","She held a cup.","컵을 들었어.","are holding|am holding|was holding|were holding");
   r("시제 · 현재진행","is sitting","be + -ing: 진행 중인 행동/자세.","She is sitting on the floor.","바닥에 앉아 있어.","She was sitting on the floor.","바닥에 앉아 있었어.","are sitting|am sitting|was sitting|were sitting");
  }
@@ -89,7 +101,7 @@ public final class MoaPatterns843 {
   for(Rule rule:RULES)for(String f:rule.forms){
    if(f.isEmpty())continue;
    Matcher m=Pattern.compile("(?<![a-z'])"+Pattern.quote(norm(f))+"(?![a-z'])").matcher(n);
-   while(m.find())all.add(new Hit(m.start(),m.end(),rule));
+   while(m.find())all.add(new Hit(m.start(),m.end(),rule,f));
   }
   all.sort(Comparator.comparingInt((Hit h)->h.start).thenComparingInt(h->-(h.end-h.start)));
   ArrayList<Hit> result=new ArrayList<>();int end=-1;
@@ -101,5 +113,5 @@ public final class MoaPatterns843 {
   for(Hit h:matches(text))if(seen.add(h.rule.query)){a.add(h.rule);if(a.size()>=max)break;}
   return a;
  }
- public static boolean safeQuery(String q){if(q==null)return false;String n=norm(q.trim());for(Rule r:RULES)if(norm(r.query).equals(n))return true;return false;}
+ public static boolean safeQuery(String q){if(q==null)return false;String n=norm(q.trim());for(Rule r:RULES)for(String f:r.forms)if(!f.isEmpty()&&norm(f).equals(n))return true;return false;}
 }
