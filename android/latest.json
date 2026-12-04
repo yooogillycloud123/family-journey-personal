@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 839,
-  "bytes": 11274717,
-  "sha256": "c9af4462ff5bc7a506cca6b30cbbd63d2361864edfd83cc66985d354645fce20",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r839.apk",
+  "versionCode": 841,
+  "bytes": 11278813,
+  "sha256": "09431981e972e5fca1540e1971f99f50609cf792bf967b0f5042e84ced134f26",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r841.apk",
   "published": true,
-  "notes": "R839 갤러리 학습 개선 베타: 축소 도구막대에서도 기존 책 아이콘 유지 시도, 원어민 영상 1~5단어 구절 선택 및 편집 검증, Sol 이야기와 회화 프롬프트의 실생활 표현·핵심 덩어리·변형·회상 강화. 기존 자료/7과목 보존, 기기 UI·YouGlish 실제 검색 결과·Sol 생성 품질 미검증. R840 exact R827 복구 별도."
+  "notes": "R841 YouGlish 집중 화면 개선 베타: R839 기능 보존, Fluently 홍보 영역의 선택적 숨김 및 동적 갱신 감지, OFF 복원, 별도 팝업 제한과 전체 화면 여백 축소. 영상 광고/광고성 영상은 유지. 모의 DOM·ART·기존 카드 회귀 검사 통과, 실제 사이트 DOM 및 실기기 미검증. R842 exact R827 복구 별도."
 }
