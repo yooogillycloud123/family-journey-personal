@@ -95,22 +95,33 @@ public final class MoaPatterns843 {
   r("시제 · 현재진행","is sitting","be + -ing: 진행 중인 행동/자세.","She is sitting on the floor.","바닥에 앉아 있어.","She was sitting on the floor.","바닥에 앉아 있었어.","are sitting|am sitting|was sitting|were sitting");
  }
  private static String norm(String s){return s.replace('’','\'').toLowerCase(Locale.US);}
- public static List<Hit> matches(String text){
+ private static List<Hit> raw(String text){
   if(text==null||text.isEmpty())return Collections.emptyList();
   String n=norm(text);ArrayList<Hit> all=new ArrayList<>();
   for(Rule rule:RULES)for(String f:rule.forms){
    if(f.isEmpty())continue;
    Matcher m=Pattern.compile("(?<![a-z'])"+Pattern.quote(norm(f))+"(?![a-z'])").matcher(n);
-   while(m.find())all.add(new Hit(m.start(),m.end(),rule,f));
+   while(m.find()){
+    if(rule.query.equals("I'm going to")){
+     String tail=n.substring(m.end()).trim();
+     if(!tail.matches("(?s)^(?:go|come|call|take|make|get|have|do|be|see|look|try|help|stay|leave|eat|drink|sleep|buy|play|watch|read|put|open|close|meet|visit|work|ask|tell|give|find|drive|walk|run|wait|pick|start|stop|clean|cook|learn|study|travel|change|send|talk|write|say|use|need|want|move|sit|stand|hold|bring|turn)\\b.*"))continue;
+    }
+    all.add(new Hit(m.start(),m.end(),rule,f));
+   }
   }
-  all.sort(Comparator.comparingInt((Hit h)->h.start).thenComparingInt(h->-(h.end-h.start)));
-  ArrayList<Hit> result=new ArrayList<>();int end=-1;
-  for(Hit h:all){if(h.start<end)continue;result.add(h);end=h.end;if(result.size()==48)break;}
-  return result;
+  return all;
+ }
+ private static int priority(Hit h){String t=h.rule.type;return t.startsWith("구동사")||t.startsWith("동작")||t.startsWith("생활 표현")?3:t.startsWith("시제 · 현재진행")?1:2;}
+ public static List<Hit> matches(String text){
+  ArrayList<Hit> all=new ArrayList<>(raw(text)),result=new ArrayList<>();
+  all.sort(Comparator.comparingInt((Hit h)->-priority(h)).thenComparingInt(h->-(h.end-h.start)).thenComparingInt(h->h.start));
+  for(Hit h:all){boolean clash=false;for(Hit x:result)if(h.start<x.end&&h.end>x.start){clash=true;break;}if(!clash)result.add(h);if(result.size()==48)break;}
+  result.sort(Comparator.comparingInt(h->h.start));return result;
  }
  public static ArrayList<Rule> relevant(String text,int max){
   ArrayList<Rule> a=new ArrayList<>();HashSet<String> seen=new HashSet<>();
-  for(Hit h:matches(text))if(seen.add(h.rule.query)){a.add(h.rule);if(a.size()>=max)break;}
+  ArrayList<Hit> all=new ArrayList<>(raw(text));all.sort(Comparator.comparingInt((Hit h)->h.start).thenComparingInt(h->-(h.end-h.start)));
+  for(Hit h:all)if(seen.add(h.rule.query)){a.add(h.rule);if(a.size()>=max)break;}
   return a;
  }
  public static boolean safeQuery(String q){if(q==null)return false;String n=norm(q.trim());for(Rule r:RULES)for(String f:r.forms)if(!f.isEmpty()&&norm(f).equals(n))return true;return false;}
