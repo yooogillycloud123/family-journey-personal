@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 841,
-  "bytes": 11278813,
-  "sha256": "09431981e972e5fca1540e1971f99f50609cf792bf967b0f5042e84ced134f26",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r841.apk",
+  "versionCode": 843,
+  "bytes": 11303389,
+  "sha256": "11b4abb0981cdafff0f7554be0467c92ecc31f62195196e916f76693ed08b7d4",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r843.apk",
   "published": true,
-  "notes": "R841 YouGlish 집중 화면 개선 베타: R839 기능 보존, Fluently 홍보 영역의 선택적 숨김 및 동적 갱신 감지, OFF 복원, 별도 팝업 제한과 전체 화면 여백 축소. 영상 광고/광고성 영상은 유지. 모의 DOM·ART·기존 카드 회귀 검사 통과, 실제 사이트 DOM 및 실기기 미검증. R842 exact R827 복구 별도."
+  "notes": "R843 원문 연속 표현 선택·즉시 YouGlish 검색, 검토된 회화 구절 중심, 표현별 한국어 문법/변형 회상 연습, R841 집중 화면 보존. 실제 검색 빈도 순위·실기기 UI 및 완전한 문법 커리큘럼은 미검증. R844 exact R827 복구 별도."
 }
