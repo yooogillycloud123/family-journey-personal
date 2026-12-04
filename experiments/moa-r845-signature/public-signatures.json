@@ -1,0 +1,26 @@
+{
+  "845": {
+    "baseSha256": "5108f86d122bc11cb8dba48a4717df55f32edff12e279786db9ee12f30425c2b",
+    "alignedSha256": "37fa30f5a025461a022f2fa0876cce92c60e5ad44725bb9032eaa638981b3511",
+    "signed": {
+      "sha256": "465d43b5704891eaea6e3f4ad91ae64086369421c8bfbd3a1bf90b04dc7774cc",
+      "bytes": 11319773,
+      "filename": "MOA_R845_MEMO_VOICE_BACKGROUND_BETA.apk",
+      "payloadDiff": []
+    },
+    "signature": "MLo02BKGpezfts++b/0g6VJSEksouCFm/20amzesxeCjwqeL8n0DiYYNtfU6n0j7VrQPQBEMjP0VOFlwjaoxqr4nTLRnwPXUcyCKV6Wk7DI0tRRyVUDqGxxHDPaG2uXKoHFracQkmkH3mJ7JkFHOp/nVQ+H3qAJ7iC9hBcL28pJj+J2ImTwnbLHW31V9nhIIuIDefqROOAPt1RGOo9J/LACV+3pxsXrFRGI+KJKgxcopy8M+6OLowWMRjJ1gJ5yeensdTaiQt0rmUNhmGZVMRiNtvPs7GWHTdSDpNmQx2hlBrDbY5QS/+scGIfKnx3WWLB+YfuytlSOb8CHCdvTrThsMOB2IkN9jAtt67VM506s1O89Dd0VSzK2/4+IoE+ZuQv4nl2F1ir6DZ9kwss2/TLkJR/LDomFjD+CYP2XxV5yAcooZWs/y98zFihn2F6diSQShr7kUtewHfHo/uIu1nif9kXRcmxkhBmR6RjvcuhxOlQiVXiHufRPhFNbas7sc",
+    "digest": "db656de24b83c9f7b1875851667790a980f07bb8ff1b0b59060870ba0271bf0c"
+  },
+  "846": {
+    "baseSha256": "91068b5f2ad9c0b7e9201118f77bd7d3b53e262adf5001a2b743dba575a0cd31",
+    "alignedSha256": "b7858dfb7fd12bcff4b11f0f5808250fbbd03fcd342b47bd272608abb4b3ba58",
+    "signed": {
+      "sha256": "31e2f16ce3953104126c15405817c68145214dc3346adc2fb8c1bf124d0541b1",
+      "bytes": 11205085,
+      "filename": "MOA_R846_EXACT_R827_RECOVERY.apk",
+      "payloadDiff": []
+    },
+    "signature": "HHO8NGCk4ydk8HnJn+QhNJKYyASPln6py1CvORwrDIJoB1ZCKSYFGTXmzducDC1mXf9jTzPi/ZiUN5ZauTutkqZrqlaUrRj2uPZWd04cb1xrGPOqwituH8Quk5iLn9qm3yP0f9DNgFgyWSNnQwAgHtGbDJPebxPL5KXCUfAl0Y5asgcc5n/FXJGqhg18ExtOn4RunRkznspsRcbZKcpqxOVIJmOoL60zlSOdkedYkLtk3vv5cxhewWlMWE2B2Q7m+x+I9CyyurC8cW5jDPQPUMeJmxzqhd6yqOg9KEYdcQeh1KjaykRaVo9Y2t7zgEFEXr4ZY1au/pFzQtcOd+TpsJGn/mtT7ja0YJyGtm764F/ghsyYB2XUE4rXBXCWCxoOjF095hDg6/Dj9u4ZxTxdf29ssg0K4a61i6igZY8zu4K5ZsjLaxq0oUhp9vTjqucLq+pYdT0hkX64t+1XK3cLlmlRFuvMQR0SvELXg1wi+9y0wP6muPjLdUpB1ZnVJut1",
+    "digest": "180a7351abfbf87f35a6c9a1d7bd8d95c90d2a0eaa3898b28185217c81f38e96"
+  }
+}
