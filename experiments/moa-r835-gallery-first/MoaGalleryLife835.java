@@ -95,7 +95,7 @@ public final class MoaGalleryLife835 {
    Activity a=(Activity)get(gallery,"a");JSONObject card=(JSONObject)get(gallery,"card");String media=(String)get(gallery,"media"),day=(String)get(gallery,"day");int epoch=(Integer)get(gallery,"epoch");
    if(card==null||a==null||!Boolean.TRUE.equals(get(gallery,"opened")))return;
    // Original render has already completed in its own frame.
-   try{IO.execute(()->{Meta m=readCached(a,media);if(m==null)return;MAIN.post(()->{
+   try{IO.execute(()->{try{Meta m=readCached(a,media);if(m==null)return;MAIN.post(()->{
     try{
      if(a.isFinishing()||a.isDestroyed()||!Boolean.TRUE.equals(get(gallery,"opened"))||get(gallery,"card")!=card||!media.equals(get(gallery,"media"))||!day.equals(get(gallery,"day"))||epoch!=(Integer)get(gallery,"epoch"))return;
      JSONArray q=card.optJSONArray("dialogue");int before=q==null?0:q.length();addQuestion(card,m,media.startsWith("v"));int after=q==null?0:q.length();
@@ -105,8 +105,8 @@ public final class MoaGalleryLife835 {
        LinearLayout row=(LinearLayout)body.getChildAt(0);if(row.getChildCount()>1&&row.getChildAt(1) instanceof TextView){TextView counter=(TextView)row.getChildAt(1);if(counter.getText().toString().equals((index+1)+" / "+before))counter.setText((index+1)+" / "+after);}
       }
      }
-    }catch(Exception ignored){}
-   });});}catch(RejectedExecutionException ignored){}
+    }catch(Exception|LinkageError ignored){}
+   });}catch(Exception|LinkageError e){android.util.Log.w("MOA837","Optional background metadata unavailable",e);}});}catch(RejectedExecutionException ignored){}
 
   }catch(Exception e){android.util.Log.w("MOA837", "Optional metadata unavailable", e);}
  }
