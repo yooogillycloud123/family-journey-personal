@@ -1,0 +1,48 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><style>
+:root{color-scheme:light;font-family:system-ui,sans-serif;color:#203c30;background:white}*{box-sizing:border-box}body{margin:0;padding:10px}h1{font-size:22px;margin:0 0 4px}p{margin:8px 0}small{color:#53675e}#playerBox{width:100%;min-height:220px;aspect-ratio:16/9;background:#121212;margin:12px 0}#playerBox iframe{width:100%;height:100%;min-height:220px}button{font:inherit;color:#244d36;background:#f0f5f1;border:1px solid #cbd9d0;border-radius:9px;padding:10px;min-height:44px}button:disabled{opacity:.4}#controls{display:flex;gap:6px;flex-wrap:wrap}#controls button{flex:1}#caption{color:#17251e;font-size:21px;line-height:1.6;padding:12px;background:#f3f6f2;border-radius:10px;white-space:pre-wrap}mark{background:#ffe568;color:#17251e;border-radius:3px}#meta,#state{font-size:13px;color:#53675e}#source{margin-top:16px;padding-top:10px;border-top:1px solid #ddd;font-size:12px;line-height:1.5}a{color:#245e46}#empty{display:none;padding:12px;background:#f1f5f2}
+</style></head><body><h1 id="query"></h1><div id="count"></div><div id="empty">이 표현은 현재 모아의 자막 자료에서 발견되지 않았습니다. 상단 YouGlish에서 더 넓은 자료를 검색할 수 있습니다.</div><section id="lesson"><div id="playerBox"><div id="player"></div></div><div id="controls"><button id="prev" disabled>이전</button><button id="repeat" disabled>다시 듣기</button><button id="play" disabled>재생</button><button id="next" disabled>다음</button></div><p><label><input type="checkbox" id="auto" checked> 발화 구간 종료 후 다음 사례 연속 재생</label></p><div id="state" role="status"></div><p id="caption"></p><p id="meta"></p><a id="original" href="#">YouTube 원본에서 보기</a></section><div id="source"></div>
+<script>
+"use strict";
+const DATA=/*MOA_DATA847*/null;
+const $=id=>document.getElementById(id);
+const rows=DATA.results;let pos=0,player=null,ready=false,started=false;
+function normalized(s){return s.toLowerCase().replace(/’/g,"'")}
+function highlight(text,query){
+ const tokens=normalized(query).match(/[a-z0-9']+/g)||[];
+ const re=new RegExp("(^|[^a-z0-9'])("+tokens.map(t=>t.replace(/'/g,"['’]")).join("[^a-z0-9'’]+")+")(?![a-z0-9'’])","gi");
+ let end=0;const target=$("caption");target.replaceChildren();
+ for(const m of text.matchAll(re)){
+  const a=m.index+m[1].length,b=a+m[2].length;
+  target.append(document.createTextNode(text.slice(end,a)));const mark=document.createElement("mark");mark.textContent=text.slice(a,b);target.append(mark);end=b;
+ }
+ target.append(document.createTextNode(text.slice(end)));
+}
+function timestamp(ms){return Math.floor(ms/60000)+":"+String(Math.floor(ms/1000)%60).padStart(2,"0")}
+function display(){
+ const r=rows[pos];if(!r)return;
+ $("count").textContent=(pos+1)+" / "+rows.length+" · 전체 일치 "+DATA.count+"개 · "+DATA.videoCount+"개 영상";
+ highlight(r.caption,DATA.query);
+ $("meta").textContent=r.title+" · "+timestamp(r.start)+"–"+timestamp(r.end);
+ $("original").href="https://www.youtube.com/watch?v="+r.id+"&t="+Math.floor(r.start/1000)+"s";
+ $("prev").disabled=!ready||pos===0;$("next").disabled=!ready||pos===rows.length-1;$("repeat").disabled=!ready;$("play").disabled=!ready;
+}
+function clip(r){return {videoId:r.id,startSeconds:Math.max(0,r.start/1000-.4),endSeconds:r.end/1000+.3}}
+function begin(){if(!ready||!rows[pos])return;started=true;$("state").textContent="발화 구간 재생 요청";player.loadVideoById(clip(rows[pos]));display()}
+function move(n){if(n<0||n>=rows.length||!ready)return;pos=n;begin()}
+$("query").textContent=DATA.query;
+$("source").textContent=DATA.source+" · 자료 "+DATA.corpusVideos+"개 영상, "+DATA.corpusCues+"개 자막 구간. 시간은 자막 구간 기준이며 실제 단어 시작 시점과 다를 수 있습니다. 검색 결과는 한 번에 최대 300개를 제공합니다.";
+const lic=document.createElement("a");lic.href="https://creativecommons.org/licenses/by-nc/4.0/";lic.textContent=" · 라이선스";$("source").append(lic);
+if(!rows.length){$("lesson").hidden=true;$("empty").style.display="block";$("count").textContent="검색 결과 0개"}
+else{
+ display();$("state").textContent="공식 YouTube 플레이어 연결 중";
+ $("prev").onclick=()=>move(pos-1);$("next").onclick=()=>move(pos+1);$("repeat").onclick=begin;
+ $("play").onclick=()=>{if(!ready)return;if(!started){begin();return}if(player.getPlayerState()===1)player.pauseVideo();else if(player.getPlayerState()===0)begin();else player.playVideo()};
+ window.onYouTubeIframeAPIReady=()=>{player=new YT.Player("player",{width:"100%",height:"100%",playerVars:{playsinline:1,controls:1,origin:location.origin},events:{
+ onReady:()=>{ready=true;player.cueVideoById(clip(rows[pos]));$("state").textContent="재생을 눌러 시작하세요.";display()},
+ onStateChange:e=>{if(e.data===1){started=true;$("play").textContent="일시정지";$("state").textContent="재생 중"}else if(e.data===2){$("play").textContent="재생";$("state").textContent="일시정지"}else if(e.data===0&&started){$("play").textContent="재생";if($("auto").checked&&pos+1<rows.length)move(pos+1);else $("state").textContent="발화 구간 재생 완료"}},
+ onAutoplayBlocked:()=>{$("state").textContent="자동 재생이 제한되었습니다. 재생 버튼을 누르세요.";$("play").textContent="재생"},
+ onError:e=>{$("state").textContent="이 영상의 삽입 재생을 사용할 수 없습니다 ("+e.data+"). 다음 사례 또는 원본에서 보기를 선택하세요.";$("play").textContent="재생"}
+ }})};
+ const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=()=>{$("state").textContent="플레이어 연결 실패 · 원본에서 보기 가능"};document.head.append(s);
+}
+</script></body></html>
