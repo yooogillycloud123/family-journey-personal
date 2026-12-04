@@ -89,12 +89,12 @@ public final class MoaGalleryLife835 {
   }catch(Exception ignored){}
  }
  /** Called instead of the gallery's final load render, preserving the existing sheet and media identity. */
- public static void loaded(Object gallery){
+ public static void afterRender(Object gallery){
   try{
    if(gallery==null||!gallery.getClass().getName().equals("com.juhyeon.familyjournea.ai.MoaGalleryStudy769")){return;}
    Activity a=(Activity)get(gallery,"a");JSONObject card=(JSONObject)get(gallery,"card");String media=(String)get(gallery,"media"),day=(String)get(gallery,"day");int epoch=(Integer)get(gallery,"epoch");
-   if(card==null||a==null||!Boolean.TRUE.equals(get(gallery,"opened"))){render(gallery);return;}
-   render(gallery); // First show the existing card, without waiting for MediaStore/EXIF.
+   if(card==null||a==null||!Boolean.TRUE.equals(get(gallery,"opened")))return;
+   // Original render has already completed in its own frame.
    try{IO.execute(()->{Meta m=readCached(a,media);if(m==null)return;MAIN.post(()->{
     try{
      if(a.isFinishing()||a.isDestroyed()||!Boolean.TRUE.equals(get(gallery,"opened"))||get(gallery,"card")!=card||!media.equals(get(gallery,"media"))||!day.equals(get(gallery,"day"))||epoch!=(Integer)get(gallery,"epoch"))return;
@@ -108,7 +108,7 @@ public final class MoaGalleryLife835 {
     }catch(Exception ignored){}
    });});}catch(RejectedExecutionException ignored){}
 
-  }catch(Exception e){render(gallery);}
+  }catch(Exception e){android.util.Log.w("MOA837", "Optional metadata unavailable", e);}
  }
  private static JSONObject pair(String en,String ko)throws Exception{return new JSONObject().put("en",en).put("ko",ko);}
  private static void addQuestion(JSONObject card,Meta m,boolean video)throws Exception{
