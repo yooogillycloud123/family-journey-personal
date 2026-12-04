@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 837,
-  "bytes": 11266525,
-  "sha256": "13bc65dbaeaed485f8d1881fcf9aa14e4a6d81da6cede76045c3055c01963993",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r837.apk",
+  "versionCode": 839,
+  "bytes": 11274717,
+  "sha256": "c9af4462ff5bc7a506cca6b30cbbd63d2361864edfd83cc66985d354645fce20",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r839.apk",
   "published": true,
-  "notes": "R837 갤러리 안정화 Life English 베타: 원본 메서드 실행 보존 및 학습 기능 호출 분리, 촬영정보 비동기 예외 보호, 셀프 통역·회화 문장 설명·문장별 YouGlish 복원. 기존 학습카드와 7과목 보존. 에뮬레이터 실행/ART 검사 통과, 실기기 갤러리 및 광고/발화 품질 미검증. R838 exact R827 복구 별도."
+  "notes": "R839 갤러리 학습 개선 베타: 축소 도구막대에서도 기존 책 아이콘 유지 시도, 원어민 영상 1~5단어 구절 선택 및 편집 검증, Sol 이야기와 회화 프롬프트의 실생활 표현·핵심 덩어리·변형·회상 강화. 기존 자료/7과목 보존, 기기 UI·YouGlish 실제 검색 결과·Sol 생성 품질 미검증. R840 exact R827 복구 별도."
 }
