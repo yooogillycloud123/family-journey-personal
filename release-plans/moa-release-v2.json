@@ -1,30 +1,30 @@
 {
-  "publish": true,
+  "publish": false,
   "artifact": {
-    "run_id": 47299500350,
-    "id": 15822443193,
-    "name": "MOA_R841_R842_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "730a8d4f4fec06e7e4df6617cad6cdea05738aaa"
+    "run_id": 47304529124,
+    "id": 15825342741,
+    "name": "MOA_R843_R844_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "d55aeb996b01f4bb340b00f5788698413f33dfc7"
   },
   "candidate": {
-    "version": 841,
-    "file": "MOA_R841_YOUGLISH_FOCUS_BETA.apk",
-    "bytes": 11278813,
-    "sha256": "09431981e972e5fca1540e1971f99f50609cf792bf967b0f5042e84ced134f26"
+    "version": 843,
+    "file": "MOA_R843_INLINE_PATTERNS_BETA.apk",
+    "bytes": 11303389,
+    "sha256": "11b4abb0981cdafff0f7554be0467c92ecc31f62195196e916f76693ed08b7d4"
   },
   "recovery": {
-    "version": 842,
-    "file": "MOA_R842_EXACT_R827_RECOVERY.apk",
+    "version": 844,
+    "file": "MOA_R844_EXACT_R827_RECOVERY.apk",
     "bytes": 11205085,
-    "sha256": "0c314eea736960beee18175cbf86ec13a3fb2e67d88c764e437fcb1d2c3ee0b8"
+    "sha256": "be11566c2d9a532e4c4d4d3bce8eaaffc8d5ab3ffe75fb7e2563f4e89e05b688"
   },
   "previous": {
-    "version": 839,
-    "sha256": "c9af4462ff5bc7a506cca6b30cbbd63d2361864edfd83cc66985d354645fce20"
+    "version": 841,
+    "sha256": "09431981e972e5fca1540e1971f99f50609cf792bf967b0f5042e84ced134f26"
   },
   "recovery_base": {
     "version": 827,
     "sha256": "4859e31ce376ad688e9c9d27f91478d5264f986a533c381b2eb169792e564884"
   },
-  "notes": "R841 YouGlish 집중 화면 개선 베타: R839 기능 보존, Fluently 홍보 영역의 선택적 숨김 및 동적 갱신 감지, OFF 복원, 별도 팝업 제한과 전체 화면 여백 축소. 영상 광고/광고성 영상은 유지. 모의 DOM·ART·기존 카드 회귀 검사 통과, 실제 사이트 DOM 및 실기기 미검증. R842 exact R827 복구 별도."
+  "notes": "R843 원문 연속 표현 선택·즉시 YouGlish 검색, 검토된 회화 구절 중심, 표현별 한국어 문법/변형 회상 연습, R841 집중 화면 보존. 실제 검색 빈도 순위·실기기 UI 및 완전한 문법 커리큘럼은 미검증. R844 exact R827 복구 별도."
 }
