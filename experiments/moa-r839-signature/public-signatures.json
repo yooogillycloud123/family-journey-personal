@@ -1,0 +1,26 @@
+{
+  "839": {
+    "baseSha256": "36821b3eb973359a176cba6a9d44468defd20a81e05409281522ce458a6e53d8",
+    "alignedSha256": "56062c2c6c27bfad534306a6b82aea932042ae6f1e325f94803f9f07d08a2d76",
+    "signed": {
+      "sha256": "c9af4462ff5bc7a506cca6b30cbbd63d2361864edfd83cc66985d354645fce20",
+      "bytes": 11274717,
+      "filename": "MOA_R839_GALLERY_CHUNKS_BETA.apk",
+      "payloadDiff": []
+    },
+    "signature": "FGiNnXm+Xtto7M7duev7OpWW20HyqU+rfgXkculADiWX3Kvwl1NlxPsLFUXadAgzHI5c3iJSFUzs9acLJLwDTS4MUUELw1mqv9EPRaqYoNE+tS7fjWwcnakwiuHlwXYApWRwMnsv60kdb9YAEcEgfWOc1rVOzZB3TbNnb4wtTrf4bKpgd5nD7PpUuR4keIoIRQaXPZ+NINZlAFcFWukX6lmYzb86MZN3aU049XS78XSvsZEddXPKrun2nNR/EINoK2lwJ0eBQDMvjaeQRmGLT14oRGlNyb/vA1lG50MhPG5esiEBl6+zMzhjo2XbJgxDiU9kLvLm353kMO9eLkqsHR5Wn0eP0bKSMr+96+jcSd/C8a3vP8MLkkqgNT5umM8dOVWLErAexJYfF0WFJV9pPX3l4M887zS7HPcfUykhAJCEP/ubY0GFPAqrkakbNw5LUKXpqCNuvoD05KibCySa0+GZkPJHX6/xvOiTAInFzxF5y1+P1YCx4VUIIvH96fBB",
+    "digest": "d74cbebe4ddafc9b371292c3f69c47c75a2c5c60ee4104659c789d6ebc920260"
+  },
+  "840": {
+    "baseSha256": "18020568d9bf72d9e7954abb802bcdb4905a0c94b8e08f858985d7f2b7120ef2",
+    "alignedSha256": "ae5b03b734eeed52edfe635e877e1433e8565be42615a3ebe6bd207c11339d17",
+    "signed": {
+      "sha256": "00e779d88cd0271005465260815bd71352a11a145a755a3b39dda7c748d8df6d",
+      "bytes": 11205085,
+      "filename": "MOA_R840_EXACT_R827_RECOVERY.apk",
+      "payloadDiff": []
+    },
+    "signature": "enppUXA6MDpoFRwE/+N8RCzT1N1kapI0zSjGSExnKaYIwdYmzGVvVmkgXCkBTG8aIu5Tcx50NrtPKyXj4fTrI97aaZKhZChOmzm0crSLVUsWtGPCtQ4KzLVGMLGX9x0B9LqZUbSVe0WAby6hy1DWEC3P+auo30Yp89+Rq4hmuY5Hs/1d7d7RKCkLDSSctVOSl3i9DrKSdQFPxbY9IE07leMUJ/q7uqfXjVoEcnLXCXLa0nCBAFdmP2JiT0I/2IPe0pcw2W6coAkEIgKQLUxBNkr0UiNbs9zp1rY1Hwy34ORfvVyeqvrCnECYIy0xFAT4vi2cbvc3XbxmmuJ6FZ1OwH2SlkZ6aTa7vPfI2D61YoYDn1Pxm8zLHABFyQrNfrpUBmENQ9lQDU1L81GLnroDLiiZHU30CLYpe+wSoW4LGybVhq2I3v7JJDjKaqaaQHIqaoAiAjWjdyCTYFpKc0eMesj7E99D+J7HkEYqrGBVHx4jbw7QWgojc7sezIWjSPJx",
+    "digest": "bd364919ce53ba0d972858a79ad2edef024630159227a08c9132016cebfccb1a"
+  }
+}
