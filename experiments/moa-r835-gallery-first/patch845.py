@@ -29,6 +29,10 @@ def web(s):
  s=one(s,"note=[typeof row.body==='string'?row.body:'',notes.get(id)||''].filter(Boolean).join('\\n').slice(0,12000)",
  "note=[(notes.get(id)||'').trim()?'[Current media note - PRIMARY]\\n'+notes.get(id).trim():'',typeof row.body==='string'&&row.body.trim()?'[General diary context - SECONDARY]\\n'+row.body.trim():''].filter(Boolean).join('\\n').slice(0,12000)")
  s=one(s,"note:String(q.note||fresh.note||'').slice(0,12000)","note:String(fresh.note||'').slice(0,12000)")
+ # Manual foreground generation also resolves the exact committed current-media note.
+ s=one(s,"const gen=button('현재 미디어로 카드 만들기',()=>{","const gen=button('현재 미디어로 카드 만들기',async()=>{")
+ s=one(s,"request('generate',{media:now.id,day:now.day,note:String(now.note||'').slice(0,12000),model:state.model,remote:false,subject:subject.value,place:place.value.trim().slice(0,100)})",
+ "let note845=String(now.note||'');try{if(typeof window.MoaStudyCurated783==='function'){const fresh845=normalize783(await window.MoaStudyCurated783(now.day)).get(now.day+'|'+now.id);if(fresh845)note845=fresh845.note}}catch(e){status('저장된 메모 확인 실패 · 다시 시도해 주세요.');return}const active845=source();if(!active845||active845.day!==now.day||active845.id!==now.id||state.job)return;request('generate',{media:now.id,day:now.day,note:note845.slice(0,12000),model:state.model,remote:false,subject:subject.value,place:place.value.trim().slice(0,100)})")
  # Shorten only idle reconciliation, NOT auth/quota/source retry/cooldown.
  s=one(s,"return t&&t.done<t.total?1800000:900000; // bounded no-AI reconciliation catches later committed media","return t&&t.done<t.total?1800000:300000; // bounded idle reconciliation; OS may defer")
  return s
@@ -40,7 +44,10 @@ def edit(root):
   pat=r'(?m)^(\s*)invoke-virtual(?:/range)? \{([^}]+)\}, Landroid/os/Handler;->postDelayed\(Ljava/lang/Runnable;J\)Z$'
   ms=list(re.finditer(pat,m));assert len(ms)==1,('SOL finish delayed',len(ms))
   a=ms[0];regs=a.group(2).split(', ')
+  if len(regs)==1 and ' .. ' in regs[0]:
+   lo,hi=regs[0].split(' .. ');assert lo[0]==hi[0] and int(hi[1:])-int(lo[1:])==3,regs;regs=[lo[0]+str(int(lo[1:])+i) for i in range(4)]
   assert len(regs)==4,regs
+  assert not re.match(r'\s*move-result',m[a.end():])
   return m[:a.start()]+a.group(1)+'invoke-interface {'+regs[1]+'}, Ljava/lang/Runnable;->run()V'+m[a.end():]
  p.write_text(method(p.read_text(),'finish(JLjava/lang/String;)V',finish))
  p=root/'com/juhyeon/familyjournea/ai/MoaSpeech761.smali'
