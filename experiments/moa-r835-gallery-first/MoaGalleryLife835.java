@@ -190,6 +190,7 @@ public final class MoaGalleryLife835 {
  private static final String CLEAR="(function(){if(location.protocol==='https:'&&location.hostname==='youglish.com'){var e=document.getElementById('moa-study-focus-835');if(e)e.remove();}})()";
  public static void openFocus(Activity a,String phrase){
   if(a==null||a.isFinishing()||a.isDestroyed()||phrase==null||phrase.trim().isEmpty()||phrase.length()>500)return;
+  if(!MoaChunks839.valid(phrase)){ArrayList<String> chunks=MoaChunks839.select(phrase);if(chunks.isEmpty()){android.widget.Toast.makeText(a,"영어 표현 1~5단어를 선택해 주세요.",android.widget.Toast.LENGTH_SHORT).show();return;}new AlertDialog.Builder(a).setTitle("듣고 싶은 짧은 표현").setItems(chunks.toArray(new String[0]),(d,i)->new AlertDialog.Builder(a).setTitle("원어민 영상 검색").setMessage(chunks.get(i)+" · 선택한 표현만 전송합니다. 개인정보가 있으면 취소하세요.").setNegativeButton("취소",null).setPositiveButton("검색",(dd,j)->openFocus(a,chunks.get(i))).show()).setNegativeButton("취소",null).show();return;}
   Uri url=new Uri.Builder().scheme("https").authority("youglish.com").appendPath("pronounce").appendPath(phrase.trim()).appendPath("english").build();if(!official(url))return;
   Dialog dialog=new Dialog(a);LinearLayout box=new LinearLayout(a);box.setOrientation(1);box.setBackgroundColor(0xffffffff);
   LinearLayout bar=new LinearLayout(a);bar.setGravity(android.view.Gravity.CENTER_VERTICAL);TextView title=new TextView(a);title.setText("원어민 영상");title.setTextColor(0xff244d36);title.setTextSize(16);bar.addView(title,new LinearLayout.LayoutParams(0,-2,1));
