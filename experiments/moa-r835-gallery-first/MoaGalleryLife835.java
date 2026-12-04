@@ -141,7 +141,7 @@ public final class MoaGalleryLife835 {
    if(a==null||a.isFinishing()||a.isDestroyed())return;
    TextView b=new TextView(a);b.setText("▷ 원어민 표현");b.setTextSize(12);b.setTextColor(0xff245b46);b.setGravity(android.view.Gravity.END|android.view.Gravity.CENTER_VERTICAL);int dp=Math.round(8*a.getResources().getDisplayMetrics().density);b.setPadding(dp,dp,dp,dp);b.setMinHeight(dp*3);b.setTag("moa835-context-video");b.setClickable(true);b.setFocusable(true);
    b.setOnClickListener(v->{try{if(!current.equals(get(gallery,"media"))||!Boolean.TRUE.equals(get(gallery,"opened")))return;choose(gallery,a,en,current);}catch(Exception ignored){}});
-   target.addView(b,new LinearLayout.LayoutParams(-1,-2));grammar(target,a,en);
+   LinearLayout actions=new LinearLayout(a);actions.setGravity(android.view.Gravity.END|android.view.Gravity.CENTER_VERTICAL);actions.addView(b,new LinearLayout.LayoutParams(0,-2,1));TextView voice=new TextView(a);voice.setText("음성 설정");voice.setTextSize(12);voice.setTextColor(0xff245b46);voice.setPadding(dp,dp,dp,dp);voice.setMinHeight(dp*3);voice.setGravity(android.view.Gravity.CENTER);voice.setClickable(true);voice.setFocusable(true);voice.setOnClickListener(v->{try{Method stop=gallery.getClass().getDeclaredMethod("stopSpeech");stop.setAccessible(true);stop.invoke(gallery);}catch(Exception ignored){}MoaVoice845.configure(a);});actions.addView(voice,new LinearLayout.LayoutParams(-2,-2));target.addView(actions,new LinearLayout.LayoutParams(-1,-2));grammar(target,a,en);
   }catch(Exception ignored){}
  }
  private static void directSearch(Object gallery,Activity a,String phrase,String current){
@@ -235,6 +235,8 @@ public final class MoaGalleryLife835 {
   LinearLayout bar=new LinearLayout(a);bar.setGravity(android.view.Gravity.CENTER_VERTICAL);TextView title=new TextView(a);title.setText("원어민 영상");title.setTextColor(0xff244d36);title.setTextSize(16);bar.addView(title,new LinearLayout.LayoutParams(0,-2,1));
   Button close=new Button(a);close.setText("닫기");close.setOnClickListener(v->dialog.dismiss());bar.addView(close);box.addView(bar);
   LinearLayout actions=new LinearLayout(a);Button filter=new Button(a);filter.setText("학습 집중 ON");Button browser=new Button(a);browser.setText("브라우저");actions.addView(filter,new LinearLayout.LayoutParams(0,-2,1));actions.addView(browser,new LinearLayout.LayoutParams(0,-2,1));box.addView(actions);
+  LinearLayout alternatives=new LinearLayout(a);Button yt=new Button(a);yt.setText("YouTube 검색");Button local=new Button(a);local.setText("내 자막 검색");alternatives.addView(yt,new LinearLayout.LayoutParams(0,-2,1));alternatives.addView(local,new LinearLayout.LayoutParams(0,-2,1));box.addView(alternatives);
+  yt.setOnClickListener(v->MoaVideoLibrary845.youtube(a,phrase.trim()));local.setOnClickListener(v->MoaVideoLibrary845.search(a,phrase.trim()));
   TextView status=new TextView(a);status.setText("페이지 홍보 영역만 숨김 · 영상 광고/광고성 영상은 그대로");status.setTextSize(11);box.addView(status);
   WebView w=new WebView(a);WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setJavaScriptCanOpenWindowsAutomatically(false);s.setSupportMultipleWindows(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setMediaPlaybackRequiresUserGesture(true);s.setBuiltInZoomControls(true);s.setDisplayZoomControls(false);
   final boolean[] enabled={true};
@@ -244,7 +246,7 @@ public final class MoaGalleryLife835 {
    @Override public boolean onCreateWindow(WebView view,boolean isDialog,boolean isUserGesture,android.os.Message resultMsg){return false;}
   });w.setWebViewClient(new WebViewClient(){
    @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){Uri u=r.getUrl();return !"https".equalsIgnoreCase(u.getScheme())||(r.isForMainFrame()&&!official(u));}
-   @Override public void onPageFinished(WebView v,String u){if(enabled[0]&&u!=null&&official(Uri.parse(u)))v.evaluateJavascript(FOCUS,null);}
+   @Override public void onPageFinished(WebView v,String u){if(u==null||!official(Uri.parse(u)))return;if(enabled[0])v.evaluateJavascript(FOCUS,null);v.evaluateJavascript("(function(){return !!document.body&&/daily search quota has exceeded|daily search quota.*exceeded/i.test(document.body.innerText);})()",result->{if("true".equals(result)&&dialog.isShowing())status.setText("YouGlish 일일 검색 제한 · YouTube 또는 내 자막 검색을 사용하세요. 자동 재시도하지 않습니다.");});}
    @Override public void onReceivedError(WebView v,WebResourceRequest r,WebResourceError e){if(r.isForMainFrame())status.setText("페이지 로딩 실패 · 브라우저에서 열 수 있습니다.");}
   });
   box.addView(w,new LinearLayout.LayoutParams(-1,0,1));dialog.setContentView(box);dialog.setOnDismissListener(d->{w.stopLoading();w.loadUrl("about:blank");box.removeView(w);w.destroy();});dialog.show();if(dialog.getWindow()!=null){dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xffffffff));dialog.getWindow().getDecorView().setPadding(0,0,0,0);dialog.getWindow().setLayout(-1,-1);}w.loadUrl(url.toString());
