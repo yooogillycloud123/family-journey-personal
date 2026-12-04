@@ -1,30 +1,30 @@
 {
-  "publish": true,
+  "publish": false,
   "artifact": {
-    "run_id": 47320800139,
-    "id": 15833451222,
-    "name": "MOA_R845_R846_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "910aa432de155fc0c0179b68db6c37dc08183622"
+    "run_id": 47326799481,
+    "id": 15835154629,
+    "name": "MOA_R847_R848_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "6bd03aca900184afa1e5c77a0633d52339783763"
   },
   "candidate": {
-    "version": 845,
-    "file": "MOA_R845_MEMO_VOICE_BACKGROUND_BETA.apk",
-    "bytes": 11319773,
-    "sha256": "465d43b5704891eaea6e3f4ad91ae64086369421c8bfbd3a1bf90b04dc7774cc"
+    "version": 847,
+    "file": "MOA_R847_NATIVE_UTTERANCE_BETA.apk",
+    "bytes": 36166333,
+    "sha256": "c8ae7826b727b0220751816724c246ae487f134a330c3074820efa8dde8936f1"
   },
   "recovery": {
-    "version": 846,
-    "file": "MOA_R846_EXACT_R827_RECOVERY.apk",
+    "version": 848,
+    "file": "MOA_R848_EXACT_R827_RECOVERY.apk",
     "bytes": 11205085,
-    "sha256": "31e2f16ce3953104126c15405817c68145214dc3346adc2fb8c1bf124d0541b1"
+    "sha256": "7fa3bd6baa9c1e7a6abc7fc61f7b2490a134332688fb12c469ab623706407d3d"
   },
   "previous": {
-    "version": 843,
-    "sha256": "11b4abb0981cdafff0f7554be0467c92ecc31f62195196e916f76693ed08b7d4"
+    "version": 845,
+    "sha256": "465d43b5704891eaea6e3f4ad91ae64086369421c8bfbd3a1bf90b04dc7774cc"
   },
   "recovery_base": {
     "version": 827,
     "sha256": "4859e31ce376ad688e9c9d27f91478d5264f986a533c381b2eb169792e564884"
   },
-  "notes": "R845 최신 미디어 메모 우선 Sol 생성, 백그라운드 후속 예약 안정화, 선택형 고품질 Android 영어 음성, YouTube 직접 검색/사용 허가 자막 시간대 로컬 검색. 실제 잠금 상태 Sol 실행·음질·외부 영상 결과 미검증. R846 exact R827 복구 별도."
+  "notes": "R847 모아 자체 원어민 발화 검색: 제작자 공개 CC BY-NC 자막 1397개 영상/233266구간, 실제 표현 검색·공식 YouTube 구간 재생·자막 강조·이전/다음/반복/연속 재생, YouGlish 별도 선택. 실제 자막 검색 및 모의 플레이어 테스트 통과, 실기기 실제 영상 재생과 추가 자료 자동 확장은 미검증/미완성. R848 exact R827 복구 별도."
 }
