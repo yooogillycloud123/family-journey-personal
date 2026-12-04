@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 843,
-  "bytes": 11303389,
-  "sha256": "11b4abb0981cdafff0f7554be0467c92ecc31f62195196e916f76693ed08b7d4",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r843.apk",
+  "versionCode": 845,
+  "bytes": 11319773,
+  "sha256": "465d43b5704891eaea6e3f4ad91ae64086369421c8bfbd3a1bf90b04dc7774cc",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r845.apk",
   "published": true,
-  "notes": "R843 원문 연속 표현 선택·즉시 YouGlish 검색, 검토된 회화 구절 중심, 표현별 한국어 문법/변형 회상 연습, R841 집중 화면 보존. 실제 검색 빈도 순위·실기기 UI 및 완전한 문법 커리큘럼은 미검증. R844 exact R827 복구 별도."
+  "notes": "R845 최신 미디어 메모 우선 Sol 생성, 백그라운드 후속 예약 안정화, 선택형 고품질 Android 영어 음성, YouTube 직접 검색/사용 허가 자막 시간대 로컬 검색. 실제 잠금 상태 Sol 실행·음질·외부 영상 결과 미검증. R846 exact R827 복구 별도."
 }
