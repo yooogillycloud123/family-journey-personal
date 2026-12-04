@@ -1,0 +1,26 @@
+{
+  "837": {
+    "baseSha256": "b1d6376e45dda44bcb95c470f9583d5958b253c95ebfb89b982dc060a43a639a",
+    "alignedSha256": "f16ffa7b465a136a4dd933bd7bc6127e5dfab44da0d858de70b5ad5af79cf523",
+    "signed": {
+      "sha256": "13bc65dbaeaed485f8d1881fcf9aa14e4a6d81da6cede76045c3055c01963993",
+      "bytes": 11266525,
+      "filename": "MOA_R837_GALLERY_ISOLATED_BETA.apk",
+      "payloadDiff": []
+    },
+    "signature": "GxRts4OApIC6hUqL7DYEPeiSvqF9lZAhgMbR8Sl2KUZt0YQWq/awivGoqO4fZbTQuhCR6N7n17edjtlqoJkK/Fgr5HQis9FCtFjBtCvbq9feoys/1ZbpqZJDNVU4aXsRsArCv147y1V/uS7Nb9IHXWCWTp6gj2tlR4oWZjL6H8qBxmIe2nZ/qF/PwbcK9m4GYuGlTQ5O02wsz6BWMpjpv74Fs7rBoaslxyQNGnvfMoA413IXUXIBhEmvKw6AQ8WKtjgPKqwlCigKs5HL9LwaG+11jBJbDqeezkTrY8klA4r7G+EeDKH/nCTk6D/da/7y163gBVsJP+AvO71DAY6ZFQLojWeb9d2+Xx3g22O0s4vPY4fGKNe6nIepBI911u9tOo+hmSCiOk/nr0aZq98WEcyQk64yeWPjD0usCpn4wCnpGW0anll9Fdy6+heaMydZt1IgTna4DNV64GKeSDJ6g7ZkHLkAsPUjWzjo+Q5uHXXpdpHo99agE3eLeIxWbIgO",
+    "digest": "69d4231e88c77addaac92df26df2464af6d4aa4ead9c5c270671375ddba3ee34"
+  },
+  "838": {
+    "baseSha256": "7bafaaca9cd80daead17340470f066412369218f9459642cc6ccc3352ec43f58",
+    "alignedSha256": "33a41c2bc06ba68a6896e6aab8f147e7ea1dd27591e4964765b1f2ed19792329",
+    "signed": {
+      "sha256": "b4f36856164de0e63f07e71686e22fad35cba8038273eb8e8aa241b8e98fe9ab",
+      "bytes": 11205085,
+      "filename": "MOA_R838_EXACT_R827_RECOVERY.apk",
+      "payloadDiff": []
+    },
+    "signature": "CVFb8kN2SdUo2RvbzG+Vymb4eff3mU7z/N+0XzT6d0CohA2Bu/l9hYxAM7RlPF7aIT8piObgQSvz1OHoZCj9jP6cYGpGwtzjh+Z6DcxjaZ1KbTfSDb7u/AyBd1b8FDpNZ7q+akIHtIADh+yWfF5mDoOrCACIvSqA/Zo/xn6EwTc7bWhCVjE845I8nijQ5R2lqZHkmJXZR75vZj8fV+TkU1Mc/gMn0BNKBXXlSmnX84mzHduQWLZc4NPZbXfB91xKF1do/O2Tu14dz7FkJFwxne3mLSm1zXPxp3ZPxTbGZAEzBK0RDUMTEp6+RiZt+oGhTXLt/dOA+f89enzIKVwNGW0hS9ynukEH2X0USlKOpDqBvmO12AEVK/Upze2dzbIzMOsC/vZ/ctj+ZDbwC+aGGx9MaxqrHGekdXLWtWuUH6C67lx1CNMt9Ns2kYHtfiE41ZWQg4xCZvsp4E9mzljUCZO3cWuEPJRJAkuTus1zNmZkLE40vrqG745FBeALY/Yk",
+    "digest": "345a21d277da251d23df22ca88ce2ed1658d5419cbd297750938f7db75db4d3d"
+  }
+}
