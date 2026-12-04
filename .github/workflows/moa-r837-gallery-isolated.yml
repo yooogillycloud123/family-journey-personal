@@ -82,28 +82,14 @@ jobs:
           assert set(changed)=={'com/juhyeon/familyjournea/ai/MoaGalleryStudy769.smali','com/juhyeon/familyjournea/ai/MoaInline755.smali','com/juhyeon/familyjournea/ai/MoaStudyWeb769.smali'},changed
           assert b.keys()-a.keys() and all('MoaGalleryLife835' in k for k in b.keys()-a.keys())
           import re
+          n=0
           for k in changed:
             x=a[k].read_text(); y=b[k].read_text()
-            for m in re.finditer(r'(?m)^\.method [^\n]*?(\w+)Original837(\([^\n]+)\n[\s\S]*?^\.end method
-          PY
-          python3 "$E/patch837.py" apk "$A" "$D/out/MOA_R837_GALLERY_FIRST_UNSIGNED_NOT_INSTALLABLE.apk" "$D/final.dex"
-          python3 "$E/patch837.py" recovery "$G" "$D/out/MOA_R838_EXACT_R827_RECOVERY_UNSIGNED_NOT_INSTALLABLE.apk"
-          unzip -p "$D/out/MOA_R837_GALLERY_FIRST_UNSIGNED_NOT_INSTALLABLE.apk" assets/web/moa-r755-inline-ai.js >"$D/ai.js"
-          node --check "$D/ai.js"
-          "$BT/aapt2" dump badging "$D/out/MOA_R837_GALLERY_FIRST_UNSIGNED_NOT_INSTALLABLE.apk" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='837'"
-          "$BT/aapt2" dump badging "$D/out/MOA_R838_EXACT_R827_RECOVERY_UNSIGNED_NOT_INSTALLABLE.apk" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='838'"
-          sha256sum "$D/out/"*.apk
-          python -m pip install playwright --timeout 15 --retries 1
-          CHROME_BIN="$(which google-chrome || which chromium)" python experiments/moa-r829-free-file-batch/qa_all829.py "$D/out/MOA_R837_GALLERY_FIRST_UNSIGNED_NOT_INSTALLABLE.apk"
-          python "$E/qa835.py" "$D/out/MOA_R837_GALLERY_FIRST_UNSIGNED_NOT_INSTALLABLE.apk"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: MOA_R837_R838_GALLERY_FIRST_UNSIGNED
-          path: /tmp/r837/out
-          if-no-files-found: error
-,y):
+            for m in re.finditer(r'(?m)^\.method [^\n]*?(\w+)Original837(\([^\n]+)\n[\s\S]*?^\.end method$',y):
               orig=m.group().replace(m.group(1)+'Original837(',m.group(1)+'(',1)
               assert orig in x,('original body changed',k,m.group(1))
+              n+=1
+          assert n==5,n
           print('R837_PROTECTED_DEX_CLASSES_PASS',len(a)-len(changed))
           PY
           python3 "$E/patch837.py" apk "$A" "$D/out/MOA_R837_GALLERY_FIRST_UNSIGNED_NOT_INSTALLABLE.apk" "$D/final.dex"
