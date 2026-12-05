@@ -6,3 +6,5 @@ Build/ART 47491614040 SUCCESS, build 145585423297, ART 145585619885, unsigned ar
 Favorites use existing R853 footer ☆/★ 저장 -> 학습 모음 -> 즐겨찾기; other modes 전체 학습자료/내 기록 번역만; kinds 카드/단어 빈도/패턴 빈도/문장 빈도. Existing settings shelf source retained, actual visibility and device-to-device sync unverified. No AA changes, R827 Golden unchanged.
 
 V2 dry-run 47492035412 SUCCESS. Production plan f8926d8c1b88bfa92913d76273353054bdbe695d, run 47492125980 initiated. Exact full public APK verification pending at observation. Do not rebuild; check existing run and manifest before claim.
+
+Production run 47492125980 SUCCESS, publish job 145587232655: EXACT_PUBLIC_URL_AND_APK_VERIFIED 855 at 2026-12-05T07:05:36Z; CHANNEL_PUBLISHED_AND_EXTERNALLY_VERIFIED 855 dbf5d37c39a111d5ec8153515feef70f455c798e at 07:05:39Z. Active manifest 855 published true, 43907773 bytes SHA 8e2b6672411e97d0309a174615f668c0cb2e5d8b08a9474f0d88344861bb5586. Physical toolbar and favorite flow pending. Next candidate >=857, recovery >=858. No AA changes.
