@@ -1,10 +1,10 @@
 {
   "package": "com.insight.knowledge",
-  "versionCode": 160,
-  "versionName": "0.7.0-R160",
-  "apk": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/insight-releases/insight/INSIGHT_R160_Android.apk",
-  "sha256Base64": "prFkGnVnYgoMa2GseKTExAzKUzi3RttfbtSqHlg8GgM=",
-  "sha256": "a6b1641a7567620a0c6b61ac78a4c4c40cca5338b746db5f6ed4aa1e583c1a03",
-  "size": 27688,
-  "notes": "R160: built-in release channel, collection diagnostics, rolling 24-hour learning view, same app signing certificate."
+  "versionCode": 161,
+  "versionName": "0.7.1-R161",
+  "apk": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/insight-releases/insight/INSIGHT_R161_Android.apk",
+  "sha256Base64": "YOlqxb9x5nQlgqs5iyZaIiNv/24tHd3AXTasczJJuvk=",
+  "sha256": "60e96ac5bf71e6742582ab398b265a22236fff6e2d1dddc05d36ac733249baf9",
+  "size": 27834,
+  "notes": "R161: 수집 장애 및 복구 기록, 기존 자료 보존, 종합 보고서 갱신 상태 개선."
 }
