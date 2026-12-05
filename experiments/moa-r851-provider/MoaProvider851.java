@@ -33,7 +33,7 @@ public final class MoaProvider851 {
   String h=u.getHost();return yg(u)||cs(u)||"accounts.google.com".equals(h)||"subscribe.youglish.com".equals(h)||"www.youtube.com".equals(h)||"youtu.be".equals(h)||"policies.google.com".equals(h);
  }
  private static String url(String provider,String q){
-  if("caption".equals(provider))return new Uri.Builder().scheme("https").authority("captionsearch.app").appendPath("search").appendPath("").appendQueryParameter("q",q).build().toString();
+  if("caption".equals(provider))return new Uri.Builder().scheme("https").authority("captionsearch.app").path("/search/").appendQueryParameter("q",q).build().toString();
   return new Uri.Builder().scheme("https").authority("youglish.com").appendPath("pronounce").appendPath(q).appendPath("english").build().toString();
  }
  private static Button button(Activity a,String t){Button b=new Button(a);b.setText(t);b.setAllCaps(false);b.setTextSize(12);b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(6,0,6,0);return b;}
@@ -41,6 +41,10 @@ public final class MoaProvider851 {
   final Activity a;final String query,focusScript,clearScript;final Dialog dialog;final LinearLayout root;final WebView web;final TextView status,heading;final Button y,c,f;
   final SharedPreferences prefs;String provider="",pageQuery;boolean closed=false,focus=true,detecting=false,rendererGone=false;
   int generation=0;
+  final Application.ActivityLifecycleCallbacks lifecycle=new Application.ActivityLifecycleCallbacks(){
+   public void onActivityCreated(Activity x,Bundle b){} public void onActivityStarted(Activity x){} public void onActivityResumed(Activity x){} public void onActivityPaused(Activity x){} public void onActivityStopped(Activity x){} public void onActivitySaveInstanceState(Activity x,Bundle b){}
+   public void onActivityDestroyed(Activity x){if(x==a&&!closed)dialog.dismiss();}
+  };
   final Runnable monitor=new Runnable(){public void run(){
    if(closed||!dialog.isShowing()||a.isDestroyed()||!"youglish".equals(provider))return;
    checkQuota();MAIN.postDelayed(this,2200);
@@ -77,7 +81,7 @@ public final class MoaProvider851 {
      if("youglish".equals(provider)&&yg(uri)){
       java.util.List<String> parts=uri.getPathSegments();
       if(parts.size()>=3&&"pronounce".equals(parts.get(0))&&"english".equalsIgnoreCase(parts.get(2))&&MoaChunks839.valid(parts.get(1)))pageQuery=parts.get(1);
-      if(focus)v.evaluateJavascript(focusScript,null);checkQuota();
+      checkQuota();if(focus)v.evaluateJavascript(focusScript,null);
      }
     }
     @Override public void onReceivedHttpError(WebView v,WebResourceRequest r,WebResourceResponse response){
@@ -86,14 +90,14 @@ public final class MoaProvider851 {
     @Override public void onReceivedError(WebView v,WebResourceRequest r,WebResourceError e){if(!closed&&r.isForMainFrame())status.setText("연결 실패 · 다른 검색 엔진이나 브라우저를 선택하세요.");}
     @Override public boolean onRenderProcessGone(WebView v,RenderProcessGoneDetail detail){rendererGone=true;dialog.dismiss();return true;}
    });
-   dialog.setOnDismissListener(d->{closed=true;generation++;MAIN.removeCallbacks(monitor);if(active==this)active=null;
+   dialog.setOnDismissListener(d->{closed=true;generation++;MAIN.removeCallbacks(monitor);a.getApplication().unregisterActivityLifecycleCallbacks(lifecycle);if(active==this)active=null;
     try{root.removeView(web);if(!rendererGone){web.stopLoading();web.loadUrl("about:blank");}web.destroy();}catch(Exception ignored){}
     try{CookieManager.getInstance().flush();}catch(Exception ignored){}
    });
   }
   void launch(Uri uri){try{a.startActivity(new Intent(Intent.ACTION_VIEW,uri).addCategory(Intent.CATEGORY_BROWSABLE));}catch(Exception e){status.setText("브라우저를 열 수 없습니다.");}}
   void show(boolean explicitYG){
-   dialog.show();if(dialog.getWindow()!=null){dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xffffffff));dialog.getWindow().getDecorView().setPadding(0,0,0,0);dialog.getWindow().setLayout(-1,-1);}
+   dialog.show();a.getApplication().registerActivityLifecycleCallbacks(lifecycle);if(dialog.getWindow()!=null){dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xffffffff));dialog.getWindow().getDecorView().setPadding(0,0,0,0);dialog.getWindow().setLayout(-1,-1);}
    // Explicit YouGlish choice remains possible, but automatic routing respects the hold.
    switchTo(explicitYG?"youglish":MoaProviderPolicy851.preferred(System.currentTimeMillis(),prefs.getLong(HOLD,0)),false);
   }
