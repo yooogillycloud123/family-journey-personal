@@ -1,0 +1,26 @@
+{
+  "853": {
+    "baseSha256": "432ad4600a99e20289087516699909f6bc58fd35794c525a9b4a670c42722842",
+    "alignedSha256": "451abd39613e17c27f5b0be0603542fad073d20927fb1faa0516d3dd255697aa",
+    "signed": {
+      "sha256": "ca9286f05a25b1b1d296c2948ea046daf419f1dfafa4c31ee5fc0b67c38e7605",
+      "bytes": 43903677,
+      "filename": "MOA_R853_LIFE_SHELF_BETA.apk",
+      "payloadDiff": []
+    },
+    "signature": "PGEiuvT/T249HIVSNZVk+xIgdTMZI1mX2PNuHM/GQz7lchNWjRQdbKozbtVzEx8peCIGJn+YyckQl41qV3vrw28QIOHpKBwRKW+tUrULxwka3nkxGSVhBK7j8oLG3tOv3HbDUCipmCN8a+EX+/I34QAJiss8BCPd1VtWkFvHdNb9HyzKc9+WKLvk9ZAiy4XKQjUatrY8mo9sno89UYGe0pmZvoYTQwmSv3mODOQr5PjZOHBbIjYuf5/htVz8L2POvB6iipd03FnvX4fRaOAmVtMKCtHiWLLrX+sVa4QXroh2V8pbP8wBYjkgI7F2agSwgf58/rinccxbBT1/B7HWkT+w9SRB0BL+IUucq89fgepDs/eX6213QttMaRrJK33pqU08ZmgIzaZZNnCk4ef0fw+0elg9OMgYvwml52DERg3vn2ohsxu6nmHIzOwhd65G7rzE26Tc2Yjiu9lzu6rBKy/9mTHiMCnGVGo4QMB/2YIRxVUyXAyVR9T/ZGtlRNSv",
+    "digest": "3ef04489aff54fb6c98773b7d1bd5cd98890fa4ce99617555c48616bee250368"
+  },
+  "854": {
+    "baseSha256": "128a406358987221448a9376f0d34301caf5fb4b33e8617d41eed3246da76485",
+    "alignedSha256": "91b3e3254d7f8a5d5cee2d1f2491c2a3aa97786a751c0f75b9d3f71d9e89321f",
+    "signed": {
+      "sha256": "8aa544c24b3ce90e89012fbd7e9120f78ff4b9af5b25a9a48d2a7457d7bdb269",
+      "bytes": 11205085,
+      "filename": "MOA_R854_EXACT_R827_RECOVERY.apk",
+      "payloadDiff": []
+    },
+    "signature": "ogOmEH+plX/ZYThEFCqY8ZQp+FhGobJNd0Tl7QZugKmx0kYeB9VcFwvxTy3iUMs3azhFlH9ObaGwyf5RFV0Jg8f19tkPSF70Dz2nAtYBM+pNfOY6ynghfAEMl7jobxziYTTbaohA7IZpMY+K6fJqLKj8AVxd12D8uxUnre6s7HYdxbN6YQFWbMj5e3oq4Wwtb7QdArQv5azfCsXLYksMGweQkI6wk19tcWJnFH5wyg5jYy0P6PehobBEKsgeocaUP0RM08FMDrD45M+Z8p5Blr5e0EwT/ssALwzeaqtNXgI7PdUKUF6yEaQerncuFougss28QvVNWifuLnnxsfQixAPM4ULFQOWH6c840FCcqsnHmmH0RAg9SOIO0y6VIT4VEtGuOIr3rE2DUZ1+ZFzROn7OZfXh6SqcIt5P1z0lKPYKg7b5ZEm/v/kS7TlHF15GIHIVKHQ0yLsrbmjH2aDtpweQIQrQ2Jknj9Vr3Y9pAGEtLNPo8CQlAVTSQaNSSioI",
+    "digest": "b498a0e23020de4f7e58cbc854bdf583948ce54a72ddb7b2dc6a311993ee8784"
+  }
+}
