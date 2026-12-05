@@ -1,0 +1,84 @@
+name: Family Strategy isolated Android build
+on:
+  push:
+    branches: [family-strategy-app]
+    paths: ['family-strategy/**', '.github/workflows/family-strategy-build.yml']
+permissions:
+  contents: write
+concurrency:
+  group: family-strategy-build
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and build
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd family-strategy
+          mkdir -p out/classes out/assets out/dex
+          cp index.html out/assets/
+          python3 - <<'PY'
+          import re,pathlib
+          h=pathlib.Path('index.html').read_text()
+          assert 'const PERSONAL=false' in h
+          assert '"incomeEarly":690' not in h
+          pathlib.Path('out/test.js').write_text(re.search(r'<script>(.*)</script>',h,re.S).group(1))
+          PY
+          node --check out/test.js
+          SDK="$ANDROID_HOME"
+          PLAT=$(find "$SDK/platforms" -name android.jar | sort -V | tail -1)
+          BT=$(find "$SDK/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          test -f "$PLAT"
+          "$BT/aapt2" link -I "$PLAT" --manifest AndroidManifest.xml -A out/assets -o out/unsigned.apk
+          javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$PLAT" -d out/classes MainActivity.java
+          "$BT/d8" --lib "$PLAT" --min-api 26 --output out/dex $(find out/classes -name '*.class')
+          (cd out/dex && zip -q ../unsigned.apk classes.dex)
+          "$BT/zipalign" -p -f 4 out/unsigned.apk out/aligned.apk
+          keytool -genkeypair -keystore "$RUNNER_TEMP/family-initial.jks" -storepass temporarybuild -keypass temporarybuild -alias family -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Family Strategy Initial Build'
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/family-initial.jks" --ks-pass pass:temporarybuild --key-pass pass:temporarybuild --out out/Family_Strategy_R002.apk out/aligned.apk
+          "$BT/apksigner" verify --verbose --print-certs out/Family_Strategy_R002.apk
+          "$BT/aapt" dump badging out/Family_Strategy_R002.apk | head -8
+          unzip -t out/Family_Strategy_R002.apk
+          sha256sum out/Family_Strategy_R002.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Family_Strategy_R002
+          path: family-strategy/out/Family_Strategy_R002.apk
+      - name: Publish independent initial channel
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$PWD"
+          TMP=$(mktemp -d)
+          git config user.name "family-strategy-ci"
+          git config user.email "actions@users.noreply.github.com"
+          if git ls-remote --exit-code origin refs/heads/family-strategy-channel >/dev/null 2>&1; then
+            echo "Channel exists; refuse replacement of initial APK"; exit 1
+          fi
+          cp family-strategy/index.html "$TMP/app.html"
+          cp family-strategy/rules.json "$TMP/rules.json"
+          cp family-strategy/out/Family_Strategy_R002.apk "$TMP/Family_Strategy_R002.apk"
+          python3 - "$TMP" <<'PY'
+          import pathlib,hashlib,json,sys
+          p=pathlib.Path(sys.argv[1]); b=(p/'app.html').read_bytes(); a=(p/'Family_Strategy_R002.apk').read_bytes()
+          (p/'version.json').write_text(json.dumps(dict(versionCode=2,bytes=len(b),sha256=hashlib.sha256(b).hexdigest(),apkBytes=len(a),apkSha256=hashlib.sha256(a).hexdigest(),published=True)))
+          PY
+          cd "$TMP"
+          git init -b family-strategy-channel
+          git config user.name "family-strategy-ci"
+          git config user.email "actions@users.noreply.github.com"
+          git add .
+          git commit -m 'Family Strategy R002 initial release'
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/family-strategy-channel
+          BASE="https://raw.githubusercontent.com/${{ github.repository }}/family-strategy-channel"
+          for i in 1 2 3 4 5; do
+            if curl -fsSL "$BASE/version.json" -o "$TMP/check.json" && cmp "$TMP/version.json" "$TMP/check.json"; then break; fi
+            sleep 8
+          done
+          cmp "$TMP/version.json" "$TMP/check.json"
+          curl -fsSL "$BASE/app.html" -o "$TMP/check.html"; cmp "$TMP/app.html" "$TMP/check.html"
+          curl -fsSL "$BASE/Family_Strategy_R002.apk" -o "$TMP/check.apk"; cmp "$TMP/Family_Strategy_R002.apk" "$TMP/check.apk"
+          echo EXACT_FAMILY_CHANNEL_AND_APK_VERIFIED
