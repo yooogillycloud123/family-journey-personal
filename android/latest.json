@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 847,
-  "bytes": 36166333,
-  "sha256": "c8ae7826b727b0220751816724c246ae487f134a330c3074820efa8dde8936f1",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r847.apk",
+  "versionCode": 849,
+  "bytes": 43870909,
+  "sha256": "6deb94900d711a2a77c58b4786c6ff26eb80f7703ddc20a32205c4d88a97e384",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r849.apk",
   "published": true,
-  "notes": "R847 모아 자체 원어민 발화 검색: 제작자 공개 CC BY-NC 자막 1397개 영상/233266구간, 실제 표현 검색·공식 YouTube 구간 재생·자막 강조·이전/다음/반복/연속 재생, YouGlish 별도 선택. 실제 자막 검색 및 모의 플레이어 테스트 통과, 실기기 실제 영상 재생과 추가 자료 자동 확장은 미검증/미완성. R848 exact R827 복구 별도."
+  "notes": "R849 모아 발화 검색: 검토된 제작자 자막 2개 출처, 1540개 영상/293230구간, 별도 주간 자막 데이터 갱신 채널, 5초 되감기·반복·재생속도, 3000개 사례 연속 선택. 실제 자막 검색/모의 재생 검사 통과, 실기기 영상·데이터 갱신 미검증, 전체 YouTube 인덱싱 아님. R850 exact R827 복구 별도."
 }
