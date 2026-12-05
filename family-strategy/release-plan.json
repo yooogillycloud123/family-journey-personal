@@ -1,0 +1,10 @@
+{
+  "sourceSha": "456232b63752b34e94c59d7dbc685acf3aaabcb4",
+  "signedSha": "17021838aba6cb5f1d51787951976b3fa04bf960",
+  "nativeVersion": 2,
+  "expectedPreviousNative": 0,
+  "bytes": 32393,
+  "sha256": "92616afbeaa193ecdc3d026939ce5803e3cd761203116a04874ef1eac7ce00a2",
+  "signer": "51cdec694110d3a890ccdaebfccf16278ebfaff28b929a05e4e6874ba857075b",
+  "publish": false
+}
