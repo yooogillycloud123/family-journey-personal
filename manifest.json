@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "sha256": "8211d97f56d7693f33fc96542d7e40c7bda329dd93d060bea8820f75ae7cb20d",
+  "bytes": 124030976,
+  "videos": 1540,
+  "cues": 293230,
+  "source": "Samuel & Audrey Media Network — Samuel & Audrey and Nomadic Samuel English transcript corpora, CC BY-NC 4.0. Adapted into a searchable timed index; source captions may contain errors. Personal noncommercial use. Sources: https://doi.org/10.5281/zenodo.18665704 and https://doi.org/10.5281/zenodo.18665640.",
+  "sources": [
+    {
+      "repo": "samuelandaudreymedianetwork/samuel-and-audrey-youtube-transcripts-en",
+      "revision": "a84ca0e1fbf0904418e581c7fa797c23e895e780",
+      "source_sha256": "5815f9b85194cc5d6d628310d3b7dd13a41c05ebc90d21a3c95020bc615be3e6",
+      "doi": "10.5281/zenodo.18665704",
+      "videos": 1397,
+      "cues": 233266
+    },
+    {
+      "repo": "samuelandaudreymedianetwork/nomadic-samuel-youtube-transcripts-corpus",
+      "revision": "a502fccaecf0eda03a60e5127d2ddb60c5a89959",
+      "source_sha256": "b572c014b4e8827a345120d16954214e8e0f77b3a4ad33bb6fd327ed7aabd9d6",
+      "doi": "10.5281/zenodo.18665640",
+      "videos": 143,
+      "cues": 59964
+    }
+  ],
+  "license": "CC BY-NC 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+  "gzip_sha256": "28df5d08880acbe22e3927f6f8dd11a6a90b01e8849543ad7c921319f03135cb",
+  "gzip_bytes": 32532867
+}
