@@ -1,0 +1,26 @@
+{
+  "849": {
+    "baseSha256": "15e96f7c7a05edf87ab8fa8fae12e5b11c572f3f0a58e421a435786ea7cbca14",
+    "alignedSha256": "55f58ce309ea1d5cdce753291d546866815fa2249c37e43c633bdacf4cc80fd3",
+    "signed": {
+      "sha256": "6deb94900d711a2a77c58b4786c6ff26eb80f7703ddc20a32205c4d88a97e384",
+      "bytes": 43870909,
+      "filename": "MOA_R849_CORPUS_GROWTH_BETA.apk",
+      "payloadDiff": []
+    },
+    "signature": "WFboLk8n9DI/eJEvW+1xOgUAvN9kH5cQg61fj9y7/Q53fk7e5lh/RkG1+F0Qck3mA65gyjdyeTZf9/H+6IbQUylnaSxNYlDteui7g22SFj453COYfuyioc+g2tw2gpn9uPkHIHIJ4kZMrCb5HNcnPfJiIsNkdqmZctENtACIEsR5Wd6sFo5KwqJoeZuyUja5jps8sR+4y9gK2iYOpV5dg9iNQvrNRzM9R2PKp9FhI4L94ayugvi6AAH+zkUA6T/WpP9c9JMlmyAymGPNUTLk+OeO1YTKrEp83k6oWyiyv/YB3HBRw2PmXy0buCr+v6kUgQItLnOA2qRm8jcxM8U4APN/Z6CRBn35W9rHaFSE2Wz1iIa9wzLlih9WRhIQhAFuZzRkCR4/6Js+3oeEFXJ2O9hOOW/Ugv4G5yK8byvytwB3LBf1uV/AXUgY40UTai3mRUFL/RJf/i71ixSTnyZsqTabiS9BG/hVFiOCpiPypBVjO1a5aOpx9gYHiCTcCZZC",
+    "digest": "1a31b4e1a587682c5925fad575e7f5a1544cdef72f923ae3f132b2422b3652c3"
+  },
+  "850": {
+    "baseSha256": "32e5de25fd30ac77443d0e0a775a9339894cf64e12d319bc7cec479c93816ea0",
+    "alignedSha256": "11ee2f6bb77efad345a45b386466ba200831a8d1ea9028a0ba77690adfa56093",
+    "signed": {
+      "sha256": "6bc82f75c6592ec5153403e09d21c87777aaf294d2967a93ff551d317ff46e1b",
+      "bytes": 11205085,
+      "filename": "MOA_R850_EXACT_R827_RECOVERY.apk",
+      "payloadDiff": []
+    },
+    "signature": "oVIROv6dIkdGGfacDd6qnEY+ebiKMLZ1cloDEDTdVRNnEixGxlExDNlSMWVkNNCqkL4k1lpRREoWFksvLdM8OwHF/+YFU/jW94Dp4MQHLXeNJAinwczGZJmitr01NZvm3ku80rSRD8ugYnXaDex0GSGmXG7HlMB9ohtI921UjTNjKzXyvNckc4eEpvYCcwsnSMIKs+0uXnVMvhUu+a7/Gkr7tbm01nEJqzXwZ33V+ruUUPqaL5f1RoY3l8ytkTr3NjDESQNUnPH920dfmq+TKscmNF4qOjhAyZUMHLXepPclXQ0+w5hUDgDLoOAFTGW0j6nXkYb39byYdq9nro9F+2aez+XaHzllK17RmUWKUs3bJiqO4TL1E95gINZcg8oO2syeSBzaRzXJwZEAnW9iu94qqCvB3UEx82ceEVIXAVSruAp+xfh5+ODN5ssJYKrSjbDFV8x8EsFyNZ/A3o+yuXwlVywTY4nYOrPvwi2s29+Z6gpGmozrPgAEk8qQmD9G",
+    "digest": "77b141f43b8b2fe0820b7f4e21be13442f75af90c2076308b1674dfb3ba10c49"
+  }
+}
