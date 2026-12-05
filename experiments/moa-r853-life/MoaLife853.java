@@ -93,7 +93,7 @@ public final class MoaLife853 {
  }
  private static final class Shelf {
   final Activity a;final WebView w;final Dialog d;final LinearLayout root,content;final Spinner mode,type;final EditText search;final TextView status;
-  JSONObject data;int generation=0;boolean closed;MoaSpeech761 speech;
+  JSONObject data;int generation=0;boolean closed;Object speech;
   Shelf(Activity a,WebView w){
    this.a=a;this.w=w;d=new Dialog(a);root=new LinearLayout(a);root.setOrientation(1);root.setPadding(dp(a,10),dp(a,8),dp(a,10),dp(a,10));root.setBackgroundColor(Color.WHITE);
    LinearLayout top=new LinearLayout(a);TextView title=text(a,"나의 학습 모음",19);top.addView(title,new LinearLayout.LayoutParams(0,-2,1));top.addView(button(a,"닫기",()->d.dismiss()));root.addView(top);
@@ -103,7 +103,7 @@ public final class MoaLife853 {
    mode.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onItemSelected(AdapterView<?> p,View v,int pos,long id){reload();}public void onNothingSelected(AdapterView<?> p){}});
    type.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onItemSelected(AdapterView<?> p,View v,int pos,long id){draw();}public void onNothingSelected(AdapterView<?> p){}});
    search.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int b,int c){draw();}public void afterTextChanged(android.text.Editable e){}});
-   d.setOnDismissListener(x->{closed=true;generation++;if(speech!=null){speech.close();speech=null;}});
+   d.setOnDismissListener(x->{closed=true;generation++;if(speech!=null){closeVoice();speech=null;}});
   }
   Spinner spinner(String... values){Spinner s=new Spinner(a);ArrayAdapter<String> ad=new ArrayAdapter<>(a,android.R.layout.simple_spinner_item,values);ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);s.setAdapter(ad);return s;}
   void show(){if(w==null){toast(a,"학습 저장소 연결 없음");return;}d.show();if(d.getWindow()!=null){d.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.WHITE));d.getWindow().setLayout(-1,-1);}reload();}
@@ -137,16 +137,21 @@ public final class MoaLife853 {
      LinearLayout b=new LinearLayout(a);b.setOrientation(1);ScrollView sc=new ScrollView(a);sc.addView(b);
      String en=j.optString("story");b.addView(text(a,en,17));b.addView(text(a,j.optString("storyKo"),15));
      b.addView(button(a,"▶ 기기 음성으로 듣기",()->listen(en)));
+     b.addView(text(a,"독해",16));b.addView(text(a,j.optString("en")+"\n"+j.optString("ko"),15));
+     JSONArray dialogue=j.optJSONArray("dialogue");if(dialogue!=null){b.addView(text(a,"회화",16));for(int i=0;i<dialogue.length();i++){JSONObject xq=dialogue.optJSONObject(i);if(xq!=null)b.addView(text(a,xq.optString("question")+"\n"+xq.optString("questionKo")+"\n"+xq.optString("answer")+"\n"+xq.optString("answerKo")+"\n"+xq.optString("pattern"),14));}}
      JSONArray words=j.optJSONArray("words");if(words!=null)for(int i=0;i<words.length();i++){JSONObject word=words.optJSONObject(i);if(word!=null)b.addView(text(a,word.optString("en")+" · "+word.optString("ko")+"\n"+word.optString("example")+"\n"+word.optString("exampleKo"),14));}
+     JSONArray quizzes=j.optJSONArray("quiz");if(quizzes!=null){b.addView(text(a,"퀴즈",16));for(int i=0;i<quizzes.length();i++){JSONObject quiz=quizzes.optJSONObject(i);if(quiz==null)continue;b.addView(text(a,quiz.optString("question")+"\n"+quiz.optString("questionKo"),14));JSONArray ch=quiz.optJSONArray("choices");if(ch!=null){int correct=quiz.optInt("answer",-1);for(int k=0;k<ch.length();k++){final int choice=k;b.addView(button(a,ch.optString(k),()->toast(a,choice==correct?"정답입니다.":"다시 생각해 보세요.")));}}}}
      b.addView(button(a,"즐겨찾기 추가·해제",()->w.evaluateJavascript("window.MoaInline755&&window.MoaInline755.galleryFavorite853("+JSONObject.quote(day)+","+JSONObject.quote(id)+",'toggle')",result->{toast(a,"학습 모음 갱신");reload();})));
-     AlertDialog ad=new AlertDialog.Builder(a).setTitle(day+" · 학습자료").setView(sc).setNegativeButton("닫기",null).create();ad.setOnDismissListener(z->{if(speech!=null)speech.stop(null);});ad.show();
+     AlertDialog ad=new AlertDialog.Builder(a).setTitle(day+" · 학습자료").setView(sc).setNegativeButton("닫기",null).create();ad.setOnDismissListener(z->{stopVoice();});ad.show();
     }catch(Exception e){toast(a,"학습자료 읽기 실패");}
    });
   }
+  void stopVoice(){if(speech!=null)try{invoke(speech,"stop",new Class<?>[]{String.class},(Object)null);}catch(Exception ignored){}}
+  void closeVoice(){if(speech!=null)try{invoke(speech,"close",new Class<?>[0]);}catch(Exception ignored){}finally{speech=null;}}
   void listen(String en){if(en.trim().isEmpty())return;try{
-   if(speech!=null)speech.close();speech=new MoaSpeech761(a,e->{if("error".equals(e.optString("kind")))toast(a,e.optString("message"));});
+   closeVoice();Class<?> cls=Class.forName("com.juhyeon.familyjournea.ai.MoaSpeech761");Constructor<?> ctor=cls.getDeclaredConstructor(Activity.class,java.util.function.Consumer.class);ctor.setAccessible(true);java.util.function.Consumer<JSONObject> sink=e->{if("error".equals(e.optString("kind")))toast(a,e.optString("message"));};speech=ctor.newInstance(a,sink);
    JSONArray q=new JSONArray();for(int i=0;i<en.length();){int end=Math.min(en.length(),i+1800);if(end<en.length()&&Character.isHighSurrogate(en.charAt(end-1)))end--;q.put(new JSONObject().put("text",en.substring(i,end)).put("lang","en-US"));i=end;}
-   speech.start(UUID.randomUUID().toString(),q,1,1,0,0);
+   invoke(speech,"start",new Class<?>[]{String.class,JSONArray.class,double.class,int.class,int.class,int.class},UUID.randomUUID().toString(),q,1d,1,0,0);
   }catch(Exception e){toast(a,"기기 음성을 재생할 수 없습니다.");}}
  }
 }
