@@ -30,10 +30,12 @@ public final class MoaCorpus849 {
  private static boolean valid(JSONObject m,JSONObject base){
   try{
    if(m.getInt("schema")!=1||!m.getString("sha256").matches("[a-f0-9]{64}")||!m.getString("gzip_sha256").matches("[a-f0-9]{64}")||m.getLong("bytes")<=0||m.getLong("bytes")>MAX||m.getLong("gzip_bytes")<=0||m.getLong("gzip_bytes")>MAX_GZIP||m.getInt("videos")<base.getInt("videos")||m.getInt("cues")<base.getInt("cues")||!"CC BY-NC 4.0".equals(m.getString("license")))return false;
-   JSONArray sources=m.getJSONArray("sources");if(sources.length()!=2)return false;
-   Set<String> expected=new HashSet<>(Arrays.asList("samuelandaudreymedianetwork/samuel-and-audrey-youtube-transcripts-en","samuelandaudreymedianetwork/nomadic-samuel-youtube-transcripts-corpus"));
-   for(int i=0;i<sources.length();i++){JSONObject s=sources.getJSONObject(i);if(!expected.remove(s.getString("repo"))||!s.getString("revision").matches("[a-f0-9]{40}")||!s.getString("source_sha256").matches("[a-f0-9]{64}"))return false;}
-   return expected.isEmpty();
+   JSONArray sources=m.getJSONArray("sources");if(sources.length()<2||sources.length()>64)return false;
+   Set<String> have=new HashSet<>();
+   for(int i=0;i<sources.length();i++){JSONObject src=sources.getJSONObject(i);String repo=src.getString("repo");
+    if(!repo.matches("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")||!have.add(repo)||!src.getString("revision").matches("[a-f0-9]{40}")||!src.getString("source_sha256").matches("[a-f0-9]{64}")||!src.getString("doi").matches("10\\.[0-9]{4,9}/[A-Za-z0-9./_-]+"))return false;}
+   JSONArray prior=base.getJSONArray("sources");for(int i=0;i<prior.length();i++)if(!have.contains(prior.getJSONObject(i).getString("repo")))return false;
+   return true;
   }catch(Exception e){return false;}
  }
  private static boolean unmetered(Context ctx){
@@ -80,7 +82,8 @@ public final class MoaCorpus849 {
     if(!tmp.renameTo(db)&&!db.isFile())throw new IOException("index rename");
     File pending=new File(d,"manifest.tmp");try(FileOutputStream out=new FileOutputStream(pending)){out.write(m.toString().getBytes("UTF-8"));out.getFD().sync();}
     if(!pending.renameTo(new File(d,"manifest.json")))throw new IOException("catalog commit");
-    // Keep previous downloaded DB until next process restart; no deletion of active cursor files.
+    // Keep current and previous pack; prune older files only after verified manifest commit.
+    String prior=old.getString("sha256");File[] fs=d.listFiles();if(fs!=null)for(File f:fs)if(f.getName().matches("[a-f0-9]{64}\\.sqlite")&&!f.equals(db)&&!f.getName().equals(prior+".sqlite"))f.delete();
    }
   }finally{tmp.delete();gz.delete();}
  }
