@@ -8,7 +8,8 @@ with zipfile.ZipFile(sys.argv[1]) as z,tempfile.TemporaryDirectory() as tmp:
  assert hashlib.sha256(path.read_bytes()).hexdigest()==meta["sha256"]
  assert path.stat().st_size==meta["bytes"]
  c=sqlite3.connect(path);assert c.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
- assert meta["videos"]>=1200 and meta["cues"]>=200000
+ assert meta["videos"]>=1397 and meta["cues"]>=233266 and len(meta["sources"])==2
+ assert sum(x["videos"] for x in meta["sources"])>=1500
  def norm(t):return re.sub(r"[^a-z0-9']+"," ",t.lower().replace("’","'")).strip()
  def has(t,q):return " "+q+" " in " "+norm(t)+" "
  def search(q):
@@ -29,7 +30,7 @@ with zipfile.ZipFile(sys.argv[1]) as z,tempfile.TemporaryDirectory() as tmp:
  with sync_playwright() as p:
   browser=p.chromium.launch(executable_path=os.environ.get("CHROME_BIN"),args=["--no-sandbox"])
   page=browser.new_page();errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
-  fake="""window.calls=[];window.YT={Player:class{constructor(id,o){window.events=o.events;setTimeout(()=>o.events.onReady(),0)}cueVideoById(x){calls.push(['cue',x])}loadVideoById(x){calls.push(['load',x])}getPlayerState(){return 2}playVideo(){calls.push(['play'])}pauseVideo(){calls.push(['pause'])}}};window.onYouTubeIframeAPIReady();"""
+  fake="""window.calls=[];window.YT={Player:class{constructor(id,o){window.events=o.events;setTimeout(()=>o.events.onReady(),0)}cueVideoById(x){calls.push(['cue',x])}loadVideoById(x){calls.push(['load',x])}getAvailablePlaybackRates(){return [0.75,1,1.25]}setPlaybackRate(x){calls.push(["speed",x])}getPlayerState(){return 2}playVideo(){calls.push(['play'])}pauseVideo(){calls.push(['pause'])}}};window.onYouTubeIframeAPIReady();"""
   page.route("https://www.youtube.com/iframe_api",lambda r:r.fulfill(status=200,content_type="application/javascript",body=fake))
   page.route("https://com.juhyeon.familyjournea/",lambda r:r.fulfill(status=200,content_type="text/html",body=html))
   page.goto("https://com.juhyeon.familyjournea/");page.wait_for_function("window.calls&&calls.length===1")
@@ -38,13 +39,16 @@ with zipfile.ZipFile(sys.argv[1]) as z,tempfile.TemporaryDirectory() as tmp:
   page.click("#play");assert page.evaluate("calls.at(-1)[1].videoId")==rows[0]["id"]
   assert page.evaluate("calls.at(-1)[1].startSeconds") == max(0,rows[0]["start"]/1000-.4)
   assert page.evaluate("calls.at(-1)[1].endSeconds")==rows[0]["end"]/1000+.3
-  page.evaluate("events.onStateChange({data:0})");assert page.locator("#caption").inner_text()==rows[1]["caption"]
+  page.evaluate("events.onStateChange({data:1});events.onStateChange({data:0})");assert page.locator("#caption").inner_text()==rows[1]["caption"]
   page.click("#repeat");assert page.evaluate("calls.at(-1)[1].videoId")==rows[1]["id"]
+  page.click("#rewind");assert page.evaluate("calls.at(-1)[1].startSeconds")==max(0,rows[1]["start"]/1000-5.4)
+  page.check("#loop");page.evaluate("events.onStateChange({data:1});events.onStateChange({data:0})");assert page.locator("#caption").inner_text()==rows[1]["caption"]
+  page.uncheck("#loop")
   page.click("#prev");assert page.locator("#caption").inner_text()==rows[0]["caption"]
-  page.uncheck("#auto");page.evaluate("events.onStateChange({data:0})");assert page.locator("#caption").inner_text()==rows[0]["caption"]
+  page.uncheck("#auto");page.evaluate("events.onStateChange({data:1});events.onStateChange({data:0})");assert page.locator("#caption").inner_text()==rows[0]["caption"]
   page.click("#next");assert page.locator("#caption").inner_text()==rows[1]["caption"]
   page.evaluate("events.onError({data:153})");assert "153" in page.locator("#state").inner_text()
   page.evaluate("events.onAutoplayBlocked()");assert "자동 재생이 제한" in page.locator("#state").inner_text()
   assert not errors,errors
   browser.close()
-print("R847_REAL_CORPUS_SEARCH_AND_MOCK_PLAYER_SEQUENCE_PASS")
+print("R849_MULTI_SOURCE_SEARCH_REPEAT_REWIND_SPEED_MOCK_PASS")
