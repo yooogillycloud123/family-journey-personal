@@ -33,14 +33,15 @@ jobs:
           BT=$(find "$SDK/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
           test -f "$PLAT"
           "$BT/aapt2" link -I "$PLAT" --manifest AndroidManifest.xml -A out/assets -o out/unsigned.apk
-          javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$PLAT" -d out/classes MainActivity.java
+          javac -encoding UTF-8 -source 8 -target 8 -classpath "$PLAT" -d out/classes MainActivity.java
           "$BT/d8" --lib "$PLAT" --min-api 26 --output out/dex $(find out/classes -name '*.class')
           (cd out/dex && zip -q ../unsigned.apk classes.dex)
           "$BT/zipalign" -p -f 4 out/unsigned.apk out/aligned.apk
           keytool -genkeypair -keystore "$RUNNER_TEMP/family-initial.jks" -storepass temporarybuild -keypass temporarybuild -alias family -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Family Strategy Initial Build'
           "$BT/apksigner" sign --ks "$RUNNER_TEMP/family-initial.jks" --ks-pass pass:temporarybuild --key-pass pass:temporarybuild --out out/Family_Strategy_R002.apk out/aligned.apk
           "$BT/apksigner" verify --verbose --print-certs out/Family_Strategy_R002.apk
-          "$BT/aapt" dump badging out/Family_Strategy_R002.apk | head -8
+          "$BT/aapt" dump badging out/Family_Strategy_R002.apk > out/badging.txt
+          head -8 out/badging.txt
           unzip -t out/Family_Strategy_R002.apk
           sha256sum out/Family_Strategy_R002.apk
       - uses: actions/upload-artifact@v4
