@@ -20,7 +20,7 @@ public final class MoaUtterance847 {
  private static final String ASSET="moa-utterance847";
  private static final String ORIGIN="https://com.juhyeon.familyjournea/";
  private static final Object INSTALL=new Object();
- private static final int LIMIT=300;
+ private static final int LIMIT=3000;
  private static String read(InputStream raw,int max)throws Exception{
   try(InputStream in=raw;ByteArrayOutputStream out=new ByteArrayOutputStream()){
    byte[] b=new byte[16384];int n;
@@ -34,7 +34,7 @@ public final class MoaUtterance847 {
  private static File ensure(Context ctx,JSONObject meta)throws Exception{
   synchronized(INSTALL){
    String sha=meta.getString("sha256");long bytes=meta.getLong("bytes");
-   if(!sha.matches("[a-f0-9]{64}")||bytes<=0||bytes>160000000L)throw new IOException("index metadata");
+   if(!sha.matches("[a-f0-9]{64}")||bytes<=0||bytes>240000000L)throw new IOException("index metadata");
    File dir=new File(ctx.getNoBackupFilesDir(),"moa-utterance847");if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("index directory");
    File db=new File(dir,sha+".sqlite"),tmp=new File(dir,sha+".tmp");
    if(db.isFile()&&db.length()==bytes)return db;
@@ -50,7 +50,8 @@ public final class MoaUtterance847 {
  }
  private static JSONObject search(Context ctx,String phrase,AtomicBoolean closed)throws Exception{
   JSONObject meta=new JSONObject(read(ctx.getAssets().open(ASSET+".json"),16000));
-  File db=ensure(ctx,meta);String q=norm(phrase);if(q.isEmpty())throw new IOException("empty phrase");
+  JSONObject base=meta;meta=MoaCorpus849.active(ctx,base);MoaCorpus849.check(ctx,base);
+  File db=meta==base?ensure(ctx,base):MoaCorpus849.file(ctx,meta);String q=norm(phrase);if(q.isEmpty())throw new IOException("empty phrase");
   LinkedHashMap<String,JSONObject> diverse=new LinkedHashMap<>();ArrayList<JSONObject> extra=new ArrayList<>();
   int count=0;String lastVideo="";long lastStart=-1;HashSet<String> videos=new HashSet<>();
   try(SQLiteDatabase sql=SQLiteDatabase.openDatabase(db.getAbsolutePath(),null,SQLiteDatabase.OPEN_READONLY|SQLiteDatabase.NO_LOCALIZED_COLLATORS);
@@ -73,7 +74,7 @@ public final class MoaUtterance847 {
  }
  private static Button button(Activity a,String text){Button b=new Button(a);b.setText(text);b.setAllCaps(false);return b;}
  private static void external(Activity a,String url){
-  try{Uri u=Uri.parse(url);String h=u.getHost();if(!"https".equals(u.getScheme())||!("www.youtube.com".equals(h)||"youtube.com".equals(h)||"youtu.be".equals(h)||"doi.org".equals(h)||"creativecommons.org".equals(h)))return;
+  try{Uri u=Uri.parse(url);String h=u.getHost();if(!"https".equals(u.getScheme())||!("www.youtube.com".equals(h)||"youtube.com".equals(h)||"youtu.be".equals(h)||"doi.org".equals(h)||"creativecommons.org".equals(h)||"www.youtube.com".equals(h)||"policies.google.com".equals(h)))return;
    a.startActivity(new Intent(Intent.ACTION_VIEW,u).addCategory(Intent.CATEGORY_BROWSABLE));
   }catch(Exception ignored){}
  }
@@ -103,7 +104,7 @@ public final class MoaUtterance847 {
     String template=read(ctx.getAssets().open(ASSET+".html"),100000);
     String payload=data.toString().replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026").replace("\u2028","\\u2028").replace("\u2029","\\u2029");
     String html=template.replace("/*MOA_DATA847*/null",payload);
-    a.runOnUiThread(()->{if(closed.get()||a.isFinishing()||a.isDestroyed())return;status.setVisibility(View.GONE);w.loadDataWithBaseURL(ORIGIN,html,"text/html","UTF-8",null);});
+    a.runOnUiThread(()->{if(closed.get()||a.isFinishing()||a.isDestroyed())return;status.setVisibility(View.GONE);w.loadDataWithBaseURL("https://"+a.getPackageName()+"/",html,"text/html","UTF-8",null);});
    }catch(Exception|LinkageError e){a.runOnUiThread(()->{if(!closed.get())status.setText("모아 발화 검색을 준비하지 못했습니다. YouGlish를 선택하거나 다시 시도하세요.");});}
   },"MOA-utterance847").start();
  }
