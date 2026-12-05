@@ -30,7 +30,7 @@ public final class MoaProvider851 {
   if(s!=null)s.dispose();
   current=new Session(a,query,focus,clear);
   current.show();
-  if(MoaProviderPolicy851.blocked(today(),prefs(a).getString("quotaDay",""),explicit))current.limited(false);
+  if(MoaProviderPolicy851.blocked(today(),prefs(a).getString("quotaDay",""),explicit)){Session selected=current;selected.h.postDelayed(()->{if(current==selected&&!selected.dead)selected.limited(false);},250);}
   else current.load();
  }
  private static boolean mute(WebView w,boolean value){
@@ -45,6 +45,7 @@ public final class MoaProvider851 {
   WebView w;boolean dead,loading,failed,limited,shownFallback,enabled=true;int generation;
   Session(Activity a,String q,String f,String c){
    this.a=a;query=q;focus=f;clear=c;d=new Dialog(a);root=new LinearLayout(a);root.setOrientation(1);root.setBackgroundColor(0xffffffff);
+   status=new TextView(a);status.setTextSize(12);status.setPadding(12,8,12,8);status.setText("선택한 영어 표현만 외부 검색에 전달합니다.");
    LinearLayout bar=new LinearLayout(a);bar.setGravity(Gravity.CENTER_VERTICAL);TextView title=new TextView(a);title.setText(q);title.setTextColor(0xff244d36);title.setTextSize(16);title.setPadding(12,0,0,0);bar.addView(title,new LinearLayout.LayoutParams(0,-2,1));
    Button close=button(a,"닫기");close.setOnClickListener(v->park());bar.addView(close);root.addView(bar);
    LinearLayout providers=new LinearLayout(a);retry=button(a,"YouGlish");Button free=button(a,"무료 발화 검색"),local=button(a,"모아 검색");
@@ -57,9 +58,9 @@ public final class MoaProvider851 {
    filter.setOnClickListener(v->{enabled=!enabled;filter.setText(enabled?"학습 집중 ON":"학습 집중 OFF");if(w!=null&&MoaProviderPolicy851.official(w.getUrl()))w.evaluateJavascript(enabled?focus:clear,null);});
    browser.setOnClickListener(v->{try{Uri u=searchUri();a.startActivity(new Intent(Intent.ACTION_VIEW,u).addCategory(Intent.CATEGORY_BROWSABLE));dispose();}catch(Exception e){status.setText("브라우저를 열 수 없습니다.");}});
    end.setOnClickListener(v->dispose());
-   status=new TextView(a);status.setTextSize(12);status.setPadding(12,8,12,8);status.setText("선택한 영어 표현만 외부 검색에 전달합니다.");root.addView(status);
-   d.setContentView(root);d.setOnCancelListener(x->park());d.setOnDismissListener(x->{if(!dead)dispose();});
-   d.setCancelable(true);d.setCanceledOnTouchOutside(false);
+   root.addView(status);
+   d.setContentView(root);d.setOnKeyListener((dialog,key,event)->{if(key==KeyEvent.KEYCODE_BACK){if(event.getAction()==KeyEvent.ACTION_UP)park();return true;}return false;});d.setOnDismissListener(x->{if(!dead)dispose();});
+   d.setCancelable(false);d.setCanceledOnTouchOutside(false);
    a.getApplication().registerActivityLifecycleCallbacks(this);
   }
   Uri searchUri(){return new Uri.Builder().scheme("https").authority("youglish.com").appendPath("pronounce").appendPath(query).appendPath("english").build();}
@@ -87,7 +88,7 @@ public final class MoaProvider851 {
    if(dead)return;
    if(observed)prefs(a).edit().putString("quotaDay",today()).apply();
    loading=false;failed=true;limited=true;discard();retry.setText("YouGlish 다시 확인");status.setText("YouGlish 검색 제한 · 무료 발화 검색에서 이어서 학습하세요. 자동 재검색 없음.");
-   if(!shownFallback&&d.isShowing()){
+   if(!shownFallback&&d.isShowing()&&d.getWindow()!=null&&d.getWindow().getDecorView().hasWindowFocus()){
     shownFallback=true;
     // The user already selected this search phrase and requested fallback.
     caption(a,query);
@@ -110,9 +111,9 @@ public final class MoaProvider851 {
      status.setText("YouGlish · 페이지 내 반복 / 다음 사례 사용");
      probe(view,token,0);
     }
-    @Override public void onReceivedHttpError(WebView v,WebResourceRequest r,WebResourceResponse response){if(v!=w||!r.isForMainFrame())return;if(response.getStatusCode()==429)limited(true);else if(response.getStatusCode()>=400)error("YouGlish HTTP "+response.getStatusCode());}
+    @Override public void onReceivedHttpError(WebView v,WebResourceRequest r,WebResourceResponse response){if(v!=w||!r.isForMainFrame())return;if(response.getStatusCode()==429)h.post(()->{if(v==w&&!dead)limited(true);});else if(response.getStatusCode()>=400)error("YouGlish HTTP "+response.getStatusCode());}
     @Override public void onReceivedError(WebView v,WebResourceRequest r,WebResourceError e){if(v==w&&r.isForMainFrame())error("YouGlish 연결 실패");}
-    @Override public boolean onRenderProcessGone(WebView v,RenderProcessGoneDetail detail){if(v==w){discard();error("YouGlish 화면이 종료되었습니다");}return true;}
+    @Override public boolean onRenderProcessGone(WebView v,RenderProcessGoneDetail detail){if(v==w){h.post(()->{if(v==w&&!dead){discard();error("YouGlish 화면이 종료되었습니다");}});}return true;}
    });
    root.addView(w,new LinearLayout.LayoutParams(-1,0,1));w.loadUrl(searchUri().toString());
   }
@@ -126,9 +127,9 @@ public final class MoaProvider851 {
   }
   @Override public void onActivityCreated(Activity x,Bundle b){}
   @Override public void onActivityStarted(Activity x){}
-  @Override public void onActivityResumed(Activity x){}
+  @Override public void onActivityResumed(Activity x){if(x==a&&w!=null&&d.isShowing()){w.onResume();mute(w,false);}}
   @Override public void onActivityPaused(Activity x){if(x==a&&w!=null){mute(w,true);w.onPause();}}
-  @Override public void onActivityStopped(Activity x){if(x==a)dispose();}
+  @Override public void onActivityStopped(Activity x){if(x==a&&w!=null)dispose();}
   @Override public void onActivitySaveInstanceState(Activity x,Bundle b){}
   @Override public void onActivityDestroyed(Activity x){if(x==a)dispose();}
  }
