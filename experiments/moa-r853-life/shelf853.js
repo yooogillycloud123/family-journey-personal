@@ -80,3 +80,16 @@ function shelfUI853(){
  async function reload(){const token=++seq;body.textContent='학습 모음 불러오는 중';try{const a=await galleryShelf853(sel.value);if(token===seq&&d.isConnected){data=a;draw()}}catch{if(token===seq)body.textContent='학습 저장소를 읽지 못했습니다.'}}
  sel.onchange=reload;kind.onchange=draw;search.oninput=draw;d.addEventListener('close',()=>{seq++;d.remove()},{once:true});d.showModal();void reload();
 }
+
+let studyOpen853=null;
+function requestStudyOpen853(day,id){if(!/^\d{4}-\d{2}-\d{2}\|v?\d{1,18}$/.test(day+'|'+id))return false;studyOpen853={key:day+'|'+id,at:Date.now()};return true}
+function takeStudyOpen853(day,id){const x=studyOpen853;if(!x)return false;if(Date.now()-x.at>15000){studyOpen853=null;return false}if(x.key!==day+'|'+id)return false;studyOpen853=null;return true}
+let nativeShelf853=null;
+function galleryShelfNative853(mode,token){
+ if(typeof token!=='string'||token.length>80)return {error:true};
+ if(!nativeShelf853||nativeShelf853.token!==token){
+  const job={token,result:null};nativeShelf853=job;
+  void galleryShelf853(mode).then(data=>{if(nativeShelf853!==job)return;job.result={...data,items:data.items.map(({key,day,id,summary,saved})=>({key,day,id,summary,saved}))}}).catch(()=>{job.result={error:true}});
+ }
+ return nativeShelf853.result;
+}
