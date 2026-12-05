@@ -27,7 +27,7 @@ function patternRows853(t){
 function ownRecord853(story){const s=String(story||'');const m=/^\s*\[My record\]\s*([\s\S]*?)(?=\n\s*\[(?:This scene|Everyday practice)\]|$)/i.exec(s);return m?m[1].trim():''}
 function cardText853(x){return [x.story,x.en,...conversations(x).flatMap(q=>[q.question,q.answer,...(q.alternatives||[]).map(a=>a.en)])].filter(Boolean).join('\n').replace(/’/g,"'")}
 function collectShelf853(rows,mode,favorites,limit=100){
- const words=new Map(),patterns=new Map(),sentences=new Map(),items=[];let cardCount=0,recordCount=0;
+ const words=new Map(),patterns=new Map(),sentences=new Map(),items=[],daySentences=new Set();let cardCount=0,recordCount=0;
  function bump(map,k,label,n,key,ko=''){
   if(!k||!n)return;let r=map.get(k);if(!r){r={label,ko,n:0,cards:0,last:'',key};map.set(k,r)}r.n+=n;if(r.last!==key){r.cards++;r.last=key}
  }
@@ -35,9 +35,20 @@ function collectShelf853(rows,mode,favorites,limit=100){
   if(!/^\d{4}-\d{2}-\d{2}\|v?\d{1,18}$/.test(key)||!validLesson(x)||(mode==='favorites'&&!favorites.has(key)))continue;
   const own=ownRecord853(x.story);if(mode==='my-record'&&!own)continue;
   cardCount++;if(own)recordCount++;
-  const text=mode==='my-record'?own.replace(/’/g,"'"):cardText853(x);
-  if(mode!=='my-record')for(const w of x.words){const k=String(w.en||'').trim().toLowerCase().replace(/’/g,"'").replace(/\s+/g,' ');if(k)bump(words,k,w.en,1,key,w.ko)}
-  else for(const m of text.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g)||[])bump(words,m,m,1,key);
+  let text=(mode==='my-record'?own.replace(/’/g,"'"):cardText853(x)).replace(/^\s*\[(?:My record|This scene|Everyday practice)\]\s*$/gmi,'').replace(/^\s*(?:Day record|Media record):\s*/gmi,'');
+  if(mode==='my-record'){
+   // A day-level diary can appear on several cards. Count identical normalized
+   // sentences once per day rather than pretending each copy is a new utterance.
+   text=text.split(/(?<=[.!?])\s+|\n+/).filter(v=>{const n=v.trim().toLowerCase().replace(/[.!?]+$/,'').replace(/\s+/g,' ');if(!n)return false;const d=key.split('|')[0]+'|'+n;if(daySentences.has(d))return false;daySentences.add(d);return true}).join('\n');
+  }
+  const vocab=new Map(x.words.map(w=>[String(w.en||'').trim().toLowerCase().replace(/’/g,"'").replace(/\s+/g,' '),w]));
+  const tokens=text.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g)||[];
+  const byWord=new Map();for(const token of tokens)byWord.set(token,(byWord.get(token)||0)+1);
+  for(const [token,n] of byWord)bump(words,token,token,n,key,vocab.get(token)?.ko||'');
+  if(mode!=='my-record'){
+   const joined=' '+tokens.join(' ')+' ';
+   for(const [k,w] of vocab){if(!/^[a-z]+(?:'[a-z]+)?(?: [a-z]+(?:'[a-z]+)?)+$/.test(k))continue;let n=0,at=0;while((at=joined.indexOf(' '+k+' ',at))>=0){n++;at+=k.length+1}if(n)bump(words,k,w.en,n,key,w.ko)}
+  }
   for(const p of patternRows853(text))bump(patterns,p.label,p.label,p.n,key);
   for(const s of text.split(/(?<=[.!?])\s+|\n+/).map(s=>s.trim()).filter(s=>s.length>=5&&s.length<=300&&!/^\[.+\]$/.test(s))){const k=s.toLowerCase().replace(/[.!?]+$/,'').replace(/\s+/g,' ');bump(sentences,k,s,1,key)}
   if(items.length<limit){const [day,id]=key.split('|');items.push({key,day,id,saved:favorites.has(key),summary:String(x.summary||'').slice(0,220),story:String(x.story||'').slice(0,6000),storyKo:String(x.storyKo||'').slice(0,6000),words:x.words.map(w=>({en:w.en,ko:w.ko,example:w.example,exampleKo:w.exampleKo||''}))})}
@@ -75,7 +86,7 @@ function shelfUI853(){
     const row=el('div','','ma755-word');row.append(el('strong',r.label+(r.ko?' · '+r.ko:'')),el('p',r.cards+'개 카드 · '+r.n+'회'));body.append(row);
    }
   }
-  if(body.childElementCount<=2)body.append(el('p','표시할 항목이 없습니다.'));
+  if((mode==='items'?!data.items.some(x=>!q||(x.summary+' '+x.story+' '+x.storyKo).toLowerCase().includes(q)):!data[mode].some(x=>!q||(x.label+' '+x.ko).toLowerCase().includes(q))))body.append(el('p','표시할 항목이 없습니다.'));
  }
  async function reload(){const token=++seq;body.textContent='학습 모음 불러오는 중';try{const a=await galleryShelf853(sel.value);if(token===seq&&d.isConnected){data=a;draw()}}catch{if(token===seq)body.textContent='학습 저장소를 읽지 못했습니다.'}}
  sel.onchange=reload;kind.onchange=draw;search.oninput=draw;d.addEventListener('close',()=>{seq++;d.remove()},{once:true});d.showModal();void reload();
