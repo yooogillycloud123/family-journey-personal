@@ -6,5 +6,5 @@
   "bytes": 32393,
   "sha256": "92616afbeaa193ecdc3d026939ce5803e3cd761203116a04874ef1eac7ce00a2",
   "signer": "51cdec694110d3a890ccdaebfccf16278ebfaff28b929a05e4e6874ba857075b",
-  "publish": false
+  "publish": true
 }
