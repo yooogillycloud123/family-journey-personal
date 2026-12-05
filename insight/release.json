@@ -1,0 +1,10 @@
+{
+  "package": "com.insight.knowledge",
+  "versionCode": 160,
+  "versionName": "0.7.0-R160",
+  "apk": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/insight-releases/insight/INSIGHT_R160_Android.apk",
+  "sha256Base64": "prFkGnVnYgoMa2GseKTExAzKUzi3RttfbtSqHlg8GgM=",
+  "sha256": "a6b1641a7567620a0c6b61ac78a4c4c40cca5338b746db5f6ed4aa1e583c1a03",
+  "size": 27688,
+  "notes": "R160: built-in release channel, collection diagnostics, rolling 24-hour learning view, same app signing certificate."
+}
