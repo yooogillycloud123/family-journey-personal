@@ -1,12 +1,11 @@
 package com.familystrategy.plan;
-import android.app.*;import android.os.*;import android.content.*;import android.net.Uri;import android.webkit.*;import android.view.*;import org.json.*;import java.io.*;import java.net.*;import java.security.*;import java.nio.charset.StandardCharsets;
+import android.app.*;import android.widget.Toast;import android.os.*;import android.content.*;import android.net.Uri;import android.webkit.*;import android.view.*;import org.json.*;import java.io.*;import java.net.*;import java.security.*;import java.nio.charset.StandardCharsets;
 public class MainActivity extends Activity {
  static final String BASE="https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/family-strategy-channel/";
  static final String ORIGIN="https://family.local/index.html";
- WebView web; ValueCallback<Uri[]> chooser; byte[] pending,export; int pendingVersion; String exportMime; File active,previous; boolean bootOk; Handler h=new Handler();
+ WebView web; ValueCallback<Uri[]> chooser; volatile byte[] pending; byte[] export; volatile int pendingVersion; String exportMime; File active,previous; volatile boolean bootOk; Handler h=new Handler();
  byte[] read(InputStream in,int max)throws Exception{try(InputStream x=in;ByteArrayOutputStream b=new ByteArrayOutputStream()){byte[] z=new byte[8192];int n;while((n=x.read(z))!=-1){if(b.size()+n>max)throw new IOException("파일 크기 제한");b.write(z,0,n);}return b.toByteArray();}}
- byte[] remote(String name,int max)throws Exception{HttpsURLConnectionSafe dummy=null; URL u=new URL(BASE+name+"?t="+System.currentTimeMillis()); HttpURLConnection c=(HttpURLConnection)u.openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(12000);c.setReadTimeout(15000);c.setUseCaches(false);c.setRequestProperty("Cache-Control","no-cache");try{if(c.getResponseCode()!=200)throw new IOException("HTTP "+c.getResponseCode());return read(c.getInputStream(),max);}finally{c.disconnect();}}
- static class HttpsURLConnectionSafe {}
+ byte[] remote(String name,int max)throws Exception{URL u=new URL(BASE+name+"?t="+System.currentTimeMillis()); HttpURLConnection c=(HttpURLConnection)u.openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(12000);c.setReadTimeout(15000);c.setUseCaches(false);c.setRequestProperty("Cache-Control","no-cache");try{if(c.getResponseCode()!=200)throw new IOException("HTTP "+c.getResponseCode());return read(c.getInputStream(),max);}finally{c.disconnect();}}
  String hash(byte[] b)throws Exception{StringBuilder s=new StringBuilder();for(byte q:MessageDigest.getInstance("SHA-256").digest(b))s.append(String.format("%02x",q&255));return s.toString();}
  int version(){return getPreferences(0).getInt("appVersion",2);}
  void js(String s){runOnUiThread(()->web.evaluateJavascript(s,null));}
