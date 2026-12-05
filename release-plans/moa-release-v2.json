@@ -1,30 +1,30 @@
 {
-  "publish": true,
+  "publish": false,
   "artifact": {
-    "run_id": 47326799481,
-    "id": 15835154629,
-    "name": "MOA_R847_R848_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "6bd03aca900184afa1e5c77a0633d52339783763"
+    "run_id": 47468291786,
+    "id": 15910950342,
+    "name": "MOA_R849_R850_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "142926b08f19ac33181b478d749cb34a73017e4b"
   },
   "candidate": {
-    "version": 847,
-    "file": "MOA_R847_NATIVE_UTTERANCE_BETA.apk",
-    "bytes": 36166333,
-    "sha256": "c8ae7826b727b0220751816724c246ae487f134a330c3074820efa8dde8936f1"
+    "version": 849,
+    "file": "MOA_R849_CORPUS_GROWTH_BETA.apk",
+    "bytes": 43870909,
+    "sha256": "6deb94900d711a2a77c58b4786c6ff26eb80f7703ddc20a32205c4d88a97e384"
   },
   "recovery": {
-    "version": 848,
-    "file": "MOA_R848_EXACT_R827_RECOVERY.apk",
+    "version": 850,
+    "file": "MOA_R850_EXACT_R827_RECOVERY.apk",
     "bytes": 11205085,
-    "sha256": "7fa3bd6baa9c1e7a6abc7fc61f7b2490a134332688fb12c469ab623706407d3d"
+    "sha256": "6bc82f75c6592ec5153403e09d21c87777aaf294d2967a93ff551d317ff46e1b"
   },
   "previous": {
-    "version": 845,
-    "sha256": "465d43b5704891eaea6e3f4ad91ae64086369421c8bfbd3a1bf90b04dc7774cc"
+    "version": 847,
+    "sha256": "c8ae7826b727b0220751816724c246ae487f134a330c3074820efa8dde8936f1"
   },
   "recovery_base": {
     "version": 827,
     "sha256": "4859e31ce376ad688e9c9d27f91478d5264f986a533c381b2eb169792e564884"
   },
-  "notes": "R847 모아 자체 원어민 발화 검색: 제작자 공개 CC BY-NC 자막 1397개 영상/233266구간, 실제 표현 검색·공식 YouTube 구간 재생·자막 강조·이전/다음/반복/연속 재생, YouGlish 별도 선택. 실제 자막 검색 및 모의 플레이어 테스트 통과, 실기기 실제 영상 재생과 추가 자료 자동 확장은 미검증/미완성. R848 exact R827 복구 별도."
+  "notes": "R849 모아 발화 검색: 검토된 제작자 자막 2개 출처, 1540개 영상/293230구간, 별도 주간 자막 데이터 갱신 채널, 5초 되감기·반복·재생속도, 3000개 사례 연속 선택. 실제 자막 검색/모의 재생 검사 통과, 실기기 영상·데이터 갱신 미검증, 전체 YouTube 인덱싱 아님. R850 exact R827 복구 별도."
 }
