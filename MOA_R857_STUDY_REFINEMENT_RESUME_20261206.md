@@ -11,3 +11,6 @@
 - R858 exact R855 recovery (manifest only) 43907773 bytes SHA256 3cfb9202782e22e39220579e2ecfd78b41ff7c411f34839f36c03d2b6f23d5c2. Library libfile_cab9b04284cc819184221c540208c1d8.
 - Signed CI verification run 47629816496 head ce762a8557bc0f8878bff9fa7370ad804162c03f. V2 release only after verified SUCCESS + dry-run SUCCESS. Recovery base MUST be R855 (8e2b6672411e97d0309a174615f668c0cb2e5d8b08a9474f0d88344861bb5586).
 - Actual physical phone UI, native swipe reentry, cross-date favorite and provider response remain unverified. Do not equate ART/JS tests with physical QA. No family material uploaded. No other project modified.
+
+## Release evidence
+Signed CI 47629816496 SUCCESS, artifact 15979421158. V2 dry-run 47629962879 SUCCESS. Publish commit 881eb587baa565c8390ce2fffc4f6544e83ed8e3; production workflow 47630055425 initiated. Verify completion and actual public manifest/APK SHA before claiming published.
