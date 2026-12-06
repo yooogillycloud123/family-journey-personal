@@ -151,6 +151,12 @@ public final class MoaGalleryLife835 {
   }catch(Exception|LinkageError e){android.util.Log.w("MOA843","Direct phrase search unavailable",e);}
  }
  private static void choose(Object gallery,Activity a,String english,String current){
+  MoaRecommendView859.show(a,english,q->{try{
+    if(!MoaChunks839.valid(q)||a.isFinishing()||a.isDestroyed()||!current.equals(get(gallery,"media"))||!Boolean.TRUE.equals(get(gallery,"opened")))return;
+    Method m=gallery.getClass().getDeclaredMethod("example",String.class);m.setAccessible(true);m.invoke(gallery,q);
+  }catch(Exception e){android.util.Log.i("MOA859","context search unavailable");}},()->manualChoose(gallery,a,english,current));
+ }
+ private static void manualChoose(Object gallery,Activity a,String english,String current){
   // All original English words are selectable; the old reviewed patterns remain optional.
   final java.util.List<MoaPhrase857.Word> words=MoaPhrase857.words(english);
   final java.util.List<MoaPatterns843.Hit> hits=MoaPatterns843.matches(english);
@@ -195,8 +201,12 @@ public final class MoaGalleryLife835 {
   owner[0]=new AlertDialog.Builder(a).setTitle("원어민 표현 · 전체 원문").setView(root).setNegativeButton("닫기",null).create();owner[0].show();owner[0].getWindow().setLayout(-1,Math.min(a.getResources().getDisplayMetrics().heightPixels-dp*6,dp*94));owner[0].getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
  }
  private static void grammar(LinearLayout target,Activity a,String en){
-  java.util.ArrayList<MoaPatterns843.Rule> rs=MoaPatterns843.relevant(en,3);if(rs.isEmpty())return;
+  java.util.ArrayList<MoaPatterns843.Rule> rs=MoaPatterns843.relevant(en,12);java.util.List<MoaRecommend859.Hit> chunks=MoaRecommend859.recommend(en);if(rs.isEmpty()&&chunks.isEmpty())return;
   LinearLayout detail=new LinearLayout(a);detail.setOrientation(1);detail.setVisibility(View.GONE);
+  for(MoaRecommend859.Hit h:chunks){
+   if(h.priority<3)continue;
+   TextView chunk=new TextView(a);chunk.setText(h.query+" · "+h.type+"\n"+h.meaning+"\n원문: "+h.source);chunk.setTextColor(0xff245b46);chunk.setTextSize(14);chunk.setPadding(0,6,0,8);detail.addView(chunk);
+  }
   for(MoaPatterns843.Rule rule:rs){
    TextView label=new TextView(a);label.setText(rule.type+" · "+rule.query);label.setTextSize(14);label.setTextColor(0xff245b46);label.setTypeface(null,1);detail.addView(label);
    TextView meaning=new TextView(a);meaning.setText(rule.meaning+"\n"+rule.example+"\n"+rule.ko);meaning.setTextSize(13);meaning.setPadding(0,0,0,6);detail.addView(meaning);
