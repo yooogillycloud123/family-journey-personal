@@ -1,30 +1,30 @@
 {
-  "publish": true,
+  "publish": false,
   "artifact": {
-    "run_id": 47661938759,
-    "id": 15993141605,
-    "name": "MOA_R863_R864_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "c537e023210a0ae0ec9b26a2b563d78133102ada"
+    "run_id": 47717371172,
+    "id": 16015898287,
+    "name": "MOA_R865_R866_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "721d04fe19b7edd1e2bfcc6ff9c01894c60ad5df"
   },
   "candidate": {
-    "version": 863,
-    "file": "MOA_R863_LIFE_SPEECH_BETA.apk",
-    "bytes": 43952829,
-    "sha256": "683493c8f548782c61c0548cc3a1047d745c8a357813a72b940f5e89c40598c1"
+    "version": 865,
+    "file": "MOA_R865_LIFE_QUALITY_BETA.apk",
+    "bytes": 43961021,
+    "sha256": "17677fd3a8a430abc051e58f0a03a0816fcf1c5b1f0ba91314789c10bfca2185"
   },
   "recovery": {
-    "version": 864,
-    "file": "MOA_R864_EXACT_R855_RECOVERY.apk",
+    "version": 866,
+    "file": "MOA_R866_EXACT_R855_RECOVERY.apk",
     "bytes": 43907773,
-    "sha256": "7bbe291fa46ab5d05030dadfe9182261a37401071eb997f77c739ddf118bdb2b"
+    "sha256": "c3f741c676c1ddeb5df2675fc1cd2efce3d7e00d1347b2615b998a4328610bcb"
   },
   "previous": {
-    "version": 861,
-    "sha256": "80551769f84c0130d399c611ea6502a70f5823ca9340973408d9c8b2ea6f82c8"
+    "version": 863,
+    "sha256": "683493c8f548782c61c0548cc3a1047d745c8a357813a72b940f5e89c40598c1"
   },
   "recovery_base": {
     "version": 855,
     "sha256": "8e2b6672411e97d0309a174615f668c0cb2e5d8b08a9474f0d88344861bb5586"
   },
-  "notes": "R863 Life Learning 영어 통합 베타: 동사 중심 순차 정보 누적·의미 청킹·관계사·가주어·기본/경동사·전치사/구동사·관사·이미지 연상·실생활 말하기/듣기 지침을 Sol/ChatGPT 반자동 프롬프트에 통합. R863 학습 영역 표시와 즐찾 음성 동기화 수정 유지. 기존 카드/영어 탭/저장 스키마 보존. 실제 생성 품질과 기기 기능은 미검증. R864 exact R855 복구 별도."
+  "notes": "R865 통합 영어학습 품질 개선 베타: 기존 사진 관찰 유지, 피상적 묘사 제한 교체, 실제 질문·답변/질문하기 연습, 생성된 원문 기반 독해·생활영어·질문 해설을 기존 표현·문법 화면에 연결, 관련 자연·인간·문명·자본주의·수학 확장. 기존 저장 스키마·골든·음성 코드 유지. 실제 AI 생성 품질과 기기 기능 미검증. R866 exact R855 복구 별도."
 }
