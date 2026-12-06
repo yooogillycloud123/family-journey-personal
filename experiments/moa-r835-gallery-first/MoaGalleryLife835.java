@@ -150,6 +150,7 @@ public final class MoaGalleryLife835 {
    Method m=gallery.getClass().getDeclaredMethod("example",String.class);m.setAccessible(true);m.invoke(gallery,phrase);
   }catch(Exception|LinkageError e){android.util.Log.w("MOA843","Direct phrase search unavailable",e);}
  }
+ public static void searchRecommended859(Activity a,String q){if(MoaChunks839.valid(q))MoaProvider851.open(a,q,false,FOCUS,CLEAR);}
  private static void choose(Object gallery,Activity a,String english,String current){
   MoaRecommendView859.show(a,english,q->{try{
     if(!MoaChunks839.valid(q)||a.isFinishing()||a.isDestroyed()||!current.equals(get(gallery,"media"))||!Boolean.TRUE.equals(get(gallery,"opened")))return;
