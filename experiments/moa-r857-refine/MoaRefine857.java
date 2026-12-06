@@ -33,11 +33,11 @@ public final class MoaRefine857 {
  private static boolean valid(String day,String id){return day!=null&&id!=null&&day.matches("\\d{4}-\\d{2}-\\d{2}")&&id.matches("v?[0-9]{1,18}");}
  /** Move, rather than duplicate, the proven actions and callbacks into the original header. */
  public static void placeHeader(LinearLayout sheet,LinearLayout row,Activity a,TextView count,Button prev,Button next,Button star){
-  if(sheet.getChildCount()==0||!(sheet.getChildAt(0) instanceof LinearLayout))return;
+  if(sheet.getChildCount()==0||!(sheet.getChildAt(0) instanceof LinearLayout)){sheet.addView(row,0);return;}
   LinearLayout h=(LinearLayout)sheet.getChildAt(0);
-  if(h.getChildCount()!=4||!(h.getChildAt(0) instanceof TextView)||!(h.getChildAt(1) instanceof TextView))return;
-  TextView title=(TextView)h.getChildAt(0);if(!"AI 배움".contentEquals(title.getText()))return;
-  View shelf=row.getChildAt(row.getChildCount()-1);if(!(shelf instanceof Button))return;
+  if(h.getChildCount()!=4||!(h.getChildAt(0) instanceof TextView)||!(h.getChildAt(1) instanceof TextView)){sheet.addView(row,Math.min(1,sheet.getChildCount()));return;}
+  TextView title=(TextView)h.getChildAt(0);if(!"AI 배움".contentEquals(title.getText())){sheet.addView(row,1);return;}
+  View shelf=row.getChildAt(row.getChildCount()-1);if(!(shelf instanceof Button)){sheet.addView(row,1);return;}
   // At narrow widths the title and language controls remain accessible; compact
   // symbols have meaningful descriptions and retain the original listeners.
   title.setTextSize(15);title.setSingleLine(true);title.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -56,11 +56,11 @@ public final class MoaRefine857 {
  }
  private static void compact(Activity a,Button b,String label,String description){
   b.setText(label);b.setContentDescription(description);b.setTextSize(18);b.setAllCaps(false);b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(0,0,0,0);b.setElevation(0);b.setStateListAnimator(null);b.setGravity(Gravity.CENTER);b.setTextColor(0xff245b46);
-  GradientDrawable d=new GradientDrawable();d.setColor(0xffeef4ef);d.setCornerRadius(dp(a,7));b.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x22000000),d,null));b.setAlpha(b.isEnabled()?1f:.45f);
+  GradientDrawable d=new GradientDrawable();d.setColor(0xffeef4ef);d.setCornerRadius(dp(a,7));b.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x22000000),d,null));
  }
  /** Persist ONLY explicit user choices, not teardown/reset callbacks. */
- public static void saveFast(Activity a,Object actions){
-  try{if(!alive(a)||actions==null)return;boolean active=Boolean.TRUE.equals(get(actions,"fastSwipeEnabled"));a.getSharedPreferences(PREF,0).edit().putBoolean("enabled",active).apply();}catch(Exception ignored){}
+ public static void saveFast(Activity a,Object actions,boolean before){
+  try{if(!alive(a)||actions==null)return;boolean active=Boolean.TRUE.equals(get(actions,"fastSwipeEnabled"));if(before==active)return;a.getSharedPreferences(PREF,0).edit().putBoolean("enabled",active).apply();}catch(Exception ignored){}
  }
  /** Reattach the real original StageScrub engine when a new action deck is created. */
  public static void restoreFast(Activity a,Object actions){
@@ -88,31 +88,36 @@ public final class MoaRefine857 {
   return box;
  }
  /** Original native gallery (not text replica). Scope is a selected saved card from registered data. */
- public static boolean openSaved(Object study,WebView w,String day,String id,Runnable onOpened){
+ public static boolean openSaved(Object study,WebView w,String day,String id,java.util.function.BooleanSupplier active,Runnable onOpened){
   try{
    if(study==null||w==null||!valid(day,id)||w.getUrl()==null||!w.getUrl().startsWith("https://familyjourney.local/"))return false;
    Activity a=(Activity)get(study,"a");if(!alive(a))return false;
-   // Verify current original registration from the existing shelf scope before any navigation.
-   w.evaluateJavascript("window.MoaInline755&&window.MoaInline755.gallerySavedTarget857("+JSONObject.quote(day)+","+JSONObject.quote(id)+")",v->{
-    try{
-     if(!alive(a)||!"true".equals(v)){Toast.makeText(a,"등록된 원본을 찾을 수 없습니다.",Toast.LENGTH_SHORT).show();return;}
-     Object g=get(a,"unifiedGallery");if(g==null||!g.getClass().getName().equals("com.juhyeon.familyjourney.MoaNativeGallery"))throw new IllegalStateException();
-     if(Boolean.TRUE.equals(get(study,"opened"))&&day.equals(get(study,"day"))&&Boolean.TRUE.equals(get(g,"open"))&&get(study,"host")==get(g,"host")){
-      java.util.List<?> ids=(java.util.List<?>)get(g,"ids");int at=ids.indexOf(id);if(at>=0){call(study,"stopSpeech",new Class<?>[0]);call(g,"navigate",new Class<?>[]{int.class},at);onOpened.run();return;}
-     }
-     // Validate physical URI before changing the existing sheet.
-     long n=Long.parseLong(id.startsWith("v")?id.substring(1):id);
-     Uri uri=ContentUris.withAppendedId(id.startsWith("v")?MediaStore.Video.Media.EXTERNAL_CONTENT_URI:MediaStore.Images.Media.EXTERNAL_CONTENT_URI,n);
-     try(android.os.ParcelFileDescriptor fd=a.getContentResolver().openFileDescriptor(uri,"r")){if(fd==null)throw new java.io.IOException();}
-     // Opening an original saved item in a dedicated one-item native gallery
-     // avoids an unrelated day's playlist and selection mutation.
-     if(Boolean.TRUE.equals(get(study,"opened")))call(study,"closeSheet",new Class<?>[0]);
-     boolean ok=Boolean.TRUE.equals(call(g,"open",new Class<?>[]{String.class,int.class,String.class},new JSONArray().put(id).toString(),0,day));
-     if(!ok){Toast.makeText(a,"원본 갤러리를 열지 못했습니다.",Toast.LENGTH_SHORT).show();return;}
-     call(study,"arm",new Class<?>[]{String.class},day);JUMPS.put(study,new Jump(day,id));onOpened.run();
-    }catch(Exception|LinkageError e){Toast.makeText(a,"원본 학습 열기 실패",Toast.LENGTH_SHORT).show();}
-   });return true;
+   verifySaved(study,a,w,day,id,UUID.randomUUID().toString(),active,onOpened,0);return true;
   }catch(Exception e){return false;}
+ }
+ private static void verifySaved(Object study,Activity a,WebView w,String day,String id,String token,java.util.function.BooleanSupplier active,Runnable onOpened,int attempt){
+  if(!alive(a)||!active.getAsBoolean())return;
+  if(attempt>=30){Toast.makeText(a,"원본 학습 확인 시간 초과",Toast.LENGTH_SHORT).show();return;}
+  String url=w.getUrl();if(url==null||!url.startsWith("https://familyjourney.local/"))return;
+  w.evaluateJavascript("window.MoaInline755&&window.MoaInline755.gallerySavedTarget857("+JSONObject.quote(day)+","+JSONObject.quote(id)+","+JSONObject.quote(token)+")",v->{
+   if(!alive(a)||!active.getAsBoolean())return;
+   if("null".equals(v)){UI.postDelayed(()->verifySaved(study,a,w,day,id,token,active,onOpened,attempt+1),300);return;}
+   try{
+    if(!"true".equals(v)){Toast.makeText(a,"등록된 원본을 찾을 수 없습니다.",Toast.LENGTH_SHORT).show();return;}
+    Object g=get(a,"unifiedGallery");if(g==null||!g.getClass().getName().equals("com.juhyeon.familyjourney.MoaNativeGallery"))throw new IllegalStateException();
+    if(Boolean.TRUE.equals(get(study,"opened"))&&day.equals(get(study,"day"))&&Boolean.TRUE.equals(get(g,"open"))&&get(study,"host")==get(g,"host")){
+     java.util.List<?> ids=(java.util.List<?>)get(g,"ids");int at=ids.indexOf(id);if(at>=0){call(study,"stopSpeech",new Class<?>[0]);call(g,"navigate",new Class<?>[]{int.class},at);onOpened.run();return;}
+    }
+    long n=Long.parseLong(id.startsWith("v")?id.substring(1):id);
+    Uri uri=ContentUris.withAppendedId(id.startsWith("v")?MediaStore.Video.Media.EXTERNAL_CONTENT_URI:MediaStore.Images.Media.EXTERNAL_CONTENT_URI,n);
+    try(android.os.ParcelFileDescriptor fd=a.getContentResolver().openFileDescriptor(uri,"r")){if(fd==null)throw new java.io.IOException();}
+    if(Boolean.TRUE.equals(get(study,"opened")))call(study,"closeSheet",new Class<?>[0]);
+    boolean ok=Boolean.TRUE.equals(call(g,"open",new Class<?>[]{String.class,int.class,String.class},new JSONArray().put(id).toString(),0,day));
+    if(!ok){Toast.makeText(a,"원본 갤러리를 열지 못했습니다.",Toast.LENGTH_SHORT).show();return;}
+    w.evaluateJavascript("window.MoaInline755&&window.MoaInline755.gallerySavedActive857("+JSONObject.quote(day)+","+JSONObject.quote(id)+");window.__moaR857SavedViewer?.("+JSONObject.quote(day)+")",null);
+    call(study,"arm",new Class<?>[]{String.class},day);JUMPS.put(study,new Jump(day,id));onOpened.run();
+   }catch(Exception|LinkageError e){Toast.makeText(a,"원본 학습 열기 실패",Toast.LENGTH_SHORT).show();}
+  });
  }
  /** Only after a user-selected shelf jump; never automatic from photo calendar. */
  public static void afterAttach(Object study){
