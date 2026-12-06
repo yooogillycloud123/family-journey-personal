@@ -36,6 +36,41 @@ public final class MoaToolbar855 {
   dialog.setOnDismissListener(d->{stop(s);inner.removeView(content);content.setVisibility(View.GONE);if(parent.isAttachedToWindow()&&content.getParent()==null){parent.addView(content,Math.min(index,parent.getChildCount()),params);original.post(()->original.scrollTo(0,y));}});
   try{dialog.show();}catch(Exception e){inner.removeView(content);content.setVisibility(View.GONE);if(content.getParent()==null)parent.addView(content,Math.min(index,parent.getChildCount()),params);}
  }
+ private static java.util.List<MoaGuide865> guides(Object s,String tab)throws Exception{
+  java.util.ArrayList<MoaGuide865> out=new java.util.ArrayList<>();
+  org.json.JSONObject card=(org.json.JSONObject)f(s,"card");
+  if(card==null)return out;
+  org.json.JSONArray qs=card.optJSONArray("dialogue");if(qs==null)return out;
+  java.util.HashSet<String> seen=new java.util.HashSet<>();
+  for(int i=0;i<qs.length();i++){
+   org.json.JSONObject q=qs.optJSONObject(i);if(q==null)continue;
+   MoaGuide865 g=MoaGuide865.parse(q.optString("pattern"),card.optString("en"),card.optString("story"),q.optString("question"));
+   if(g!=null&&g.forTab(tab)&&seen.add(g.kind+"\n"+g.source))out.add(g);
+  }
+  return out;
+ }
+ private static void guidePopup(Object s,Activity a,String tab,View legacy,ScrollView original){
+  try{
+   if(a.isFinishing()||a.isDestroyed()||!Boolean.TRUE.equals(f(s,"opened"))||!tab.equals(f(s,"tab")))return;
+   stop(s);
+   java.util.List<MoaGuide865> gs=guides(s,tab);
+   if(gs.isEmpty()&&legacy!=null){popup(s,a,legacy,"표현·문법 · 기존 표현 사전",original);return;}
+   LinearLayout content=new LinearLayout(a);content.setOrientation(1);content.setPadding(dp(a,18),dp(a,12),dp(a,18),dp(a,14));
+   TextView intro=new TextView(a);intro.setTextColor(0xff245b46);intro.setTextSize(14);
+   intro.setText(gs.isEmpty()?"이 카드에는 문장별 생성 해설이 아직 없습니다. 기존 학습자료는 그대로 보존됩니다.":"현재 학습자료의 원문과 일치하는 AI 생성 해설 · 말하기 질문까지 함께 익히세요.");
+   content.addView(intro);
+   for(MoaGuide865 g:gs){
+    TextView title=new TextView(a);title.setTextSize(14);title.setTextColor(0xff245b46);title.setTypeface(null,1);title.setPadding(0,dp(a,16),0,dp(a,5));
+    title.setText("ASK".equals(g.kind)?"질문하기 · 실제 회화 패턴":"READ".equals(g.kind)?"독해 · 순차 의미 누적":"이야기 · 생활 표현");content.addView(title);
+    TextView src=new TextView(a);src.setText(g.source);src.setTextSize(17);src.setTextColor(0xff202b24);src.setTextIsSelectable(true);content.addView(src);
+    TextView exp=new TextView(a);exp.setText(g.explanation);exp.setTextSize(15);exp.setPadding(0,dp(a,7),0,dp(a,9));exp.setLineSpacing(dp(a,3),1.1f);content.addView(exp);
+   }
+   ScrollView reader=new ScrollView(a);reader.addView(content,new ScrollView.LayoutParams(-1,-2));
+   AlertDialog.Builder builder=new AlertDialog.Builder(a).setTitle("표현·문법 · 일상 영어").setView(reader).setPositiveButton("닫기",null);
+   if(legacy!=null)builder.setNeutralButton("기존 표현 사전",(d,w)->popup(s,a,legacy,"표현·문법 · 기존 표현 사전",original));
+   builder.show();
+  }catch(Exception e){android.util.Log.w("MOA865","Generated guide unavailable",e);if(legacy!=null)popup(s,a,legacy,"표현·문법 · 기존 표현 사전",original);}
+ }
  public static void apply(Object s){
   try{
    if(!Boolean.TRUE.equals(f(s,"opened"))||!"english".equals(f(s,"subject")))return;
@@ -53,7 +88,7 @@ public final class MoaToolbar855 {
    if(video==null||voice==null||video.getParent()!=voice.getParent()||!(video.getParent() instanceof View)||((View)video.getParent()).getParent()!=card)return;
    LinearLayout row=new LinearLayout(a);row.setTag("moa.toolbar855");row.setGravity(Gravity.CENTER_VERTICAL);
    if(translation!=null){final View v=translation;final String title=text(translate);add(row,label(a,title,()->popup(s,a,v,title,scroll)));translationRow.setVisibility(View.GONE);}
-   if(rules!=null){final View v=rules;add(row,label(a,"표현·문법",()->popup(s,a,v,"표현·문법",scroll)));grammar.setVisibility(View.GONE);}
+   {final View v=rules;add(row,label(a,"표현·문법",()->guidePopup(s,a,tab,v,scroll)));if(grammar!=null)grammar.setVisibility(View.GONE);}
    final View v=video,vo=voice;add(row,label(a,"원어민 표현",()->v.performClick()));add(row,label(a,"음성 설정",()->vo.performClick()));((View)video.getParent()).setVisibility(View.GONE);
    sheet.addView(row,sheet.indexOfChild(scroll),new LinearLayout.LayoutParams(-1,-2));
   }catch(Exception e){android.util.Log.i("MOA855","Study toolbar unavailable; original layout retained");}
