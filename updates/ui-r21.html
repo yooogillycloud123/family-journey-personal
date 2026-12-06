@@ -472,7 +472,7 @@ async function backgroundStart(choice,key,limit,profile,depth,selected,planJobs=
    }
    if(planJobs&&autoPlanRead()?.active&&!document.hidden)await waitRetry(1200,new AbortController().signal);
   }
-  if(!record.entries.length){cloudStatus('자동 접수 중지 · 새 접수 없음');return}
+  if(!record.entries.length){cloudStatus(budgetRemaining()===0?budgetMessage():'자동 접수 중지 · 새 접수 없음');return}
   cloudStatus('서버 접수 완료 '+record.entries.length+'개 · 이제 앱 종료 가능 · 결과 확인으로 회수');
  }finally{cloudBusy=false;cloudButtons()}
 }
@@ -481,7 +481,7 @@ async function backgroundCheck(record){
  try{
   for(const entry of [...record.entries]){
    if(!remoteId(entry.remote)){messages.push('접수 여부 미확인 영상 '+entry.id);autoStopPlan('접수 여부 미확인 · 자동 재접수 금지');continue}
-   let d;try{d=await cloudFetch('interactions/'+entry.remote,key,null,45000)}catch(e){entry.status='조회 실패';entry.checked=Date.now();entry.detail=String(e.message||'조회 실패').slice(0,300);cloudWrite(record);messages.push(e.message);if(e.http===429&&record.model==='gemini-3.8-flash'){budgetBlock();autoPollNext=nextPacificReset();break}if([401,402,403,404,429].includes(e.http)){autoStopPlan(e.message);autoBlockPoll(e.message);break}continue}
+   let d;try{d=await cloudFetch('interactions/'+entry.remote,key,null,45000)}catch(e){entry.status='조회 실패';entry.checked=Date.now();entry.detail=String(e.message||'조회 실패').slice(0,300);cloudWrite(record);messages.push(e.message);if(e.http===429&&record.model==='gemini-3.8-flash'){budgetBlock();localStorage.setItem('moa-video-bg38-poll-until-r21',String(nextPacificReset()));autoPollNext=nextPacificReset();break}if([401,402,403,404,429].includes(e.http)){autoStopPlan(e.message);autoBlockPoll(e.message);break}continue}
    entry.status=String(d.status||'상태 미확인');entry.checked=Date.now();entry.detail='';cloudWrite(record);
    if(d.status==='requires_action'){autoStopPlan('서버가 추가 입력을 요구함 · 해당 작업 상세 확인 또는 취소 필요');entry.detail='추가 입력 요청 · 자동 재접수하지 않음';cloudWrite(record);continue}
    const patch=backgroundOutcome(d,key);if(!patch)continue;
@@ -580,7 +580,7 @@ async function autoTick(){
  if(document.hidden||autoTickBusy||cloudBusy||batchRunning||controller||vaultBusy||autoEnabled)return;
  if(!$('key').value.trim()||!$('freeConfirmed').checked)return;
  const p=autoPlanRead(),job=cloudRead();
- if(Date.now()<autoPollNext||localStorage.getItem(autoPollBlockStore))return;
+ if(Date.now()<Math.max(autoPollNext,Number(localStorage.getItem('moa-video-bg38-poll-until-r21'))||0)||localStorage.getItem(autoPollBlockStore))return;
  if(!job&&!p?.active)return;
  if(job&&!p?.active&&!$('cloudAutoPoll').checked)return;
  autoTickBusy=true;autoPollNext=Date.now()+30000;
@@ -605,6 +605,7 @@ function paintFailures(){
  const root=$('failureRows');root.replaceChildren();for(const j of rows.slice(0,5)){const row=document.createElement('div');row.style.cssText='border-top:1px solid #dce1d8;padding:7px 0;overflow-wrap:anywhere;white-space:pre-wrap';row.textContent=failureReport(j);root.append(row)}
 }
 function autoInit(){
+ if(!localStorage.getItem(budgetStore)){batchAll().then(rows=>{if(!localStorage.getItem(budgetStore)&&rows.some(j=>j.failureKind==='quota'&&j.attempted&&pacificDay(j.attempted)===pacificDay())){budgetBlock();cloudButtons()}}).catch(()=>{})}
  $('dailyBlock').onclick=()=>{if(confirm('현재 태평양 시간 날짜의 신규 3.8 Flash 요청을 중지할까요? 기존 접수는 유지됩니다.')){budgetBlock();cloudButtons()}};
  $('rateLimitLink').onclick=()=>openLink('https://aistudio.google.com/rate-limit');$('usageLink').onclick=()=>openLink('https://aistudio.google.com/usage');$('copyDiagnostics').onclick=async()=>{try{await copyText(batchView.filter(j=>['error','unavailable'].includes(j.state)).map(failureReport).join('\n\n'));cloudStatus('보류 진단 정보 복사 완료')}catch(e){cloudStatus(e.message)}};
  $('failureOpen').onclick=()=>{$('batchList').open=true;$('batchFilter').value='error';batchPage=0;batchRefresh().then(()=> $('batchList').scrollIntoView({block:'start'})).catch(e=>cloudStatus(e.message))};
