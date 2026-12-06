@@ -1,30 +1,30 @@
 {
-  "publish": true,
+  "publish": false,
   "artifact": {
-    "run_id": 47629816496,
-    "id": 15979421158,
-    "name": "MOA_R857_R858_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "ce762a8557bc0f8878bff9fa7370ad804162c03f"
+    "run_id": 47644320718,
+    "id": 15985456443,
+    "name": "MOA_R859_R860_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "412cfdefe45f214379f6e534511a0bb5a0d31e01"
   },
   "candidate": {
-    "version": 857,
-    "file": "MOA_R857_STUDY_REFINEMENT_BETA.apk",
-    "bytes": 43928253,
-    "sha256": "29874b4dfcdd50abe3da270680c3197398fd0479541a0b68ad920006f272993e"
+    "version": 859,
+    "file": "MOA_R859_LEARNING_RELIABILITY_BETA.apk",
+    "bytes": 43952829,
+    "sha256": "ed31c76dbb7b2bf6e55846b4ee78c60fd5ac871e4671924ff8eed4c133e2f7cc"
   },
   "recovery": {
-    "version": 858,
-    "file": "MOA_R858_EXACT_R855_RECOVERY.apk",
+    "version": 860,
+    "file": "MOA_R860_EXACT_R855_RECOVERY.apk",
     "bytes": 43907773,
-    "sha256": "3cfb9202782e22e39220579e2ecfd78b41ff7c411f34839f36c03d2b6f23d5c2"
+    "sha256": "9adcfaddfe104efba64670134ff7a8b953e57d6f68a46d5ce472dc1af204d6e3"
   },
   "previous": {
-    "version": 855,
-    "sha256": "8e2b6672411e97d0309a174615f668c0cb2e5d8b08a9474f0d88344861bb5586"
+    "version": 857,
+    "sha256": "29874b4dfcdd50abe3da270680c3197398fd0479541a0b68ad920006f272993e"
   },
   "recovery_base": {
     "version": 855,
     "sha256": "8e2b6672411e97d0309a174615f668c0cb2e5d8b08a9474f0d88344861bb5586"
   },
-  "notes": "R857 학습 상단 컴팩트 이동/별/모음, 빠른 스와이프 상태 저장, 영문 전체 선택 1~5단어, 즐겨찾기 실제 미디어 썸네일 및 원본 학습 연결. R858 exact R855 골든 복구. 실기기 새 UI 검증 필요."
+  "notes": "R859 관성 스와이프 설정과 실제 StageScrub 연결 분리·재연결, 즐겨찾기 상단 재생/문법/표현 및 위치 지정 재생, 실생활 구동사·의미 덩어리 추천과 원터치 원어민 검색. 실제 기기 및 외부 검색 검증 필요. R860 exact R855 골든 복구 별도."
 }
