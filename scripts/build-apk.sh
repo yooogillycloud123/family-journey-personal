@@ -13,8 +13,8 @@ ET.register_namespace('android',ns)
 tree=ET.parse('app/src/main/AndroidManifest.xml')
 root=tree.getroot()
 root.set('package','com.moa.video')
-root.set('{'+ns+'}versionCode','4')
-root.set('{'+ns+'}versionName','0.4.0')
+root.set('{'+ns+'}versionCode','5')
+root.set('{'+ns+'}versionName','0.5.0')
 tree.write(sys.argv[1],encoding='utf-8',xml_declaration=True)
 PY
 javac --release 8 -classpath "$ANDROID" -d "$OUT/classes" $(find app/src/main/java -name '*.java' -print)
@@ -38,12 +38,12 @@ if [ -n "${MOA_VIDEO_KEYSTORE_B64:-}" ]; then
  printf '%s' "$MOA_VIDEO_KEYSTORE_B64" | base64 -d > "$OUT/signing.jks"
  chmod 600 "$OUT/signing.jks"
  trap 'rm -f "$OUT/signing.jks"' EXIT
- "$BT/apksigner" sign --ks "$OUT/signing.jks" --ks-key-alias "$MOA_VIDEO_KEY_ALIAS" --ks-pass env:MOA_VIDEO_KEYSTORE_PASSWORD --key-pass env:MOA_VIDEO_KEY_PASSWORD --out "$OUT/MOA-Video-MAX-R004.apk" "$OUT/aligned.apk"
+ "$BT/apksigner" sign --ks "$OUT/signing.jks" --ks-key-alias "$MOA_VIDEO_KEY_ALIAS" --ks-pass env:MOA_VIDEO_KEYSTORE_PASSWORD --key-pass env:MOA_VIDEO_KEY_PASSWORD --out "$OUT/MOA-Video-MAX-R013.apk" "$OUT/aligned.apk"
 else
  keytool -genkeypair -noprompt -keystore "$OUT/test.jks" -storepass android -keypass android -alias androiddebugkey -dname 'CN=Android Debug,O=Android,C=US' -keyalg RSA -keysize 2048 -validity 10000
- "$BT/apksigner" sign --ks "$OUT/test.jks" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out "$OUT/MOA-Video-MAX-R004.apk" "$OUT/aligned.apk"
+ "$BT/apksigner" sign --ks "$OUT/test.jks" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out "$OUT/MOA-Video-MAX-R013.apk" "$OUT/aligned.apk"
  rm -f "$OUT/test.jks"
 fi
-"$BT/apksigner" verify --verbose --print-certs "$OUT/MOA-Video-MAX-R004.apk"
-"$BT/aapt" dump badging "$OUT/MOA-Video-MAX-R004.apk"
-sha256sum "$OUT/MOA-Video-MAX-R004.apk"
+"$BT/apksigner" verify --verbose --print-certs "$OUT/MOA-Video-MAX-R013.apk"
+"$BT/aapt" dump badging "$OUT/MOA-Video-MAX-R013.apk"
+sha256sum "$OUT/MOA-Video-MAX-R013.apk"
