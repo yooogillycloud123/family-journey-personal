@@ -93,7 +93,7 @@ public final class MoaLife853 {
  }
  private static final class Shelf {
   final Activity a;final WebView w;final Object owner;final Dialog d;final LinearLayout root,content;final Spinner mode,type;final EditText search;final TextView status;
-  JSONObject data;int generation=0;boolean closed;Object speech;
+  JSONObject data;int generation=0,openSequence=0;boolean closed;Object speech;
   Shelf(Activity a,WebView w,Object owner){
    this.a=a;this.w=w;this.owner=owner;d=new Dialog(a);root=new LinearLayout(a);root.setOrientation(1);root.setPadding(dp(a,10),dp(a,8),dp(a,10),dp(a,10));root.setBackgroundColor(Color.WHITE);
    LinearLayout top=new LinearLayout(a);TextView title=text(a,"나의 학습 모음",19);top.addView(title,new LinearLayout.LayoutParams(0,-2,1));top.addView(button(a,"닫기",()->d.dismiss()));root.addView(top);
@@ -138,7 +138,8 @@ public final class MoaLife853 {
   }
   void openOriginal(String day,String id){
    if(closed||!day.matches("\\d{4}-\\d{2}-\\d{2}")||!id.matches("v?\\d{1,18}"))return;
-   if(MoaRefine857.openSaved(owner,w,day,id,()->{d.dismiss();}))return;
+   final int seq=++openSequence;
+   if(MoaRefine857.openSaved(owner,w,day,id,()->!closed&&seq==openSequence,()->{d.dismiss();}))return;
    toast(a,"원본 학습을 열 수 없습니다. 사진·영상 접근 권한을 확인해 주세요.");
   }
   void detail(String day,String id){
