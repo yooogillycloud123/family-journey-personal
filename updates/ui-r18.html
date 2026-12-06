@@ -271,7 +271,7 @@ async function vaultDelete(){if(autoPlanRead()?.active||cloudBusy||cloudRead()||
 function vaultDeadline(p){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('키 복원 응답 시간 초과')),10000)})]).finally(()=>clearTimeout(timer))}
 async function vaultRestore(){vaultSetBusy(true);try{if(nativeVaultAvailable()){const saved=JSON.parse(window.MoaNative.readNativeVault());if(saved.youtube&&saved.gemini){const v=vaultValidate(saved);$('ytKey').value=v.youtube;$('key').value=v.gemini;$('model').value=v.model;$('freeConfirmed').checked=v.free;vaultStatus('API 키 자동 복원 완료 · Android Keystore');return}}const rec=await vaultDeadline(vaultRead());if(!rec){vaultStatus('저장된 키 없음 · 두 키를 입력 후 저장하세요.');$('credentialsPanel').open=true;return}const v=await vaultDeadline(vaultDecrypt(rec));if(nativeVaultAvailable()){try{nativeVaultSave(v);await vaultErase()}catch{}}$('ytKey').value=v.youtube;$('key').value=v.gemini;$('model').value=v.model;$('freeConfirmed').checked=v.free;vaultStatus('YouTube · Gemini 키 자동 복원 완료 · 분석을 시작할 수 있습니다.')}catch(e){vaultStatus('키 자동 복원 실패 · 기존 저장값은 삭제하지 않았습니다. 직접 입력하거나 재시도하세요.');$('credentialsPanel').open=true;}finally{vaultSetBusy(false)}}
 async function vaultTest(){
- if(vaultBusy||batchRunning||controller||autoEnabled)throw Error('분석을 종료한 후 연결을 확인하세요.');
+ if(cloudBusy||cloudRead()||autoPlanRead()?.active||vaultBusy||batchRunning||controller||autoEnabled)throw Error('서버 작업 및 자동 분석을 종료한 후 연결을 확인하세요.');
  const v=vaultValidate(vaultInputs());vaultSetBusy(true);
  const check=async(url,headers)=>{const c=new AbortController(),timer=setTimeout(()=>c.abort(),15000);try{const r=await fetch(url,{headers,signal:c.signal,credentials:'omit',cache:'no-store'});if(r.body?.cancel)try{await r.body.cancel()}catch{}return r.ok?'연결 성공':'HTTP '+r.status+' · API 키/권한/할당량 확인'}catch{return '네트워크 연결 실패 또는 시간 초과'}finally{clearTimeout(timer)}};
  try{vaultStatus('API 연결 확인 중 · 영상 분석 요청은 하지 않습니다.');
@@ -296,7 +296,7 @@ async function fullBackup(copy=false){
 }
 async function fullRestore(file){
  if(!file)return;
- if(batchRunning||controller||vaultBusy||nativePolling||hasNativeBatch()&&window.MoaNative.nativeBatchActive())throw Error('분석을 종료한 뒤 복원하세요.');
+ if(cloudBusy||cloudRead()||autoPlanRead()?.active||batchRunning||controller||vaultBusy||nativePolling||hasNativeBatch()&&window.MoaNative.nativeBatchActive())throw Error('서버 작업 및 분석을 종료한 뒤 복원하세요.');
  if(file.size>80*1024*1024)throw Error('백업 파일 최대 80MB');
  const data=JSON.parse(await file.text());if(data.format!=='moa-video-full-v1'||!Array.isArray(data.jobs)||!Array.isArray(data.notes)||data.jobs.length>20000||data.notes.length>1000)throw Error('지원하지 않는 전체 백업 파일');
  const jobs=data.jobs.map(portableJob),notes=restoreNotes(JSON.stringify({format:'moa-video-notes-v1',notes:data.notes}),readNotes());
@@ -316,7 +316,7 @@ function releaseInit(){
  const report=e=>{$('fullBackupStatus').textContent=e.message||'백업 처리 실패'};
  $('fullBackup').onclick=()=>fullBackup().catch(report);
  $('fullBackupCopy').onclick=()=>fullBackup(true).catch(report);$('fullRestoreButton').onclick=()=>{const raw=$('fullRestoreText').value.trim();if(!raw){report(Error('백업 JSON을 붙여넣으세요.'));return}fullRestore({size:new Blob([raw]).size,text:async()=>raw}).catch(report)};
- const previous=$('update').onclick;$('update').onclick=async()=>{if(batchRunning||controller||vaultBusy||nativePolling||cloudBusy){updateNotice('분석 또는 저장 종료 후 업데이트하세요.');return}if($('ytKey').value.trim()&&$('key').value.trim()){try{await vaultPersistIfChanged()}catch(e){updateNotice('API 키 저장 실패 · 설정에서 키 저장 후 업데이트하거나 기본 화면 복구를 사용하세요.');return}}previous()};
+ const previous=$('update').onclick;$('update').onclick=async()=>{if(batchRunning||controller||vaultBusy||nativePolling||cloudBusy||autoTickBusy){updateNotice('분석 또는 저장 종료 후 업데이트하세요.');return}if($('ytKey').value.trim()&&$('key').value.trim()){try{await vaultPersistIfChanged()}catch(e){updateNotice('API 키 저장 실패 · 설정에서 키 저장 후 업데이트하거나 기본 화면 복구를 사용하세요.');return}}previous()};
 }
 
 const cloudStore='moa-video-cloud-job-r16-v1',cloudPilot='moa-video-cloud-pilot-r17-',cloudEngineStore='moa-video-cloud-engine-r17',cloudErrorStore='moa-video-cloud-error-r17';
@@ -422,7 +422,7 @@ function remoteId(v){return typeof v==='string'&&/^[A-Za-z0-9_-]{1,400}$/.test(v
 function backgroundPayload(model,url,prompt){return {...payload(url,prompt,model),background:true,store:true}}
 function backgroundOutcome(d){
  if(d.status==='completed'){const raw=extractOutput(d);if(/^MOA_SOURCE_FAILED[ \t]*\r?$/m.test(raw))return {state:'unavailable',error:'원본 접근 실패 보고'};try{return {state:'done',result:verifiedReply(raw),error:'',provenance:'Gemini Background 원본 접근 성공 보고 (독립 검증 필요)'}}catch(e){return {state:'error',error:e.message}}}
- if(['failed','cancelled','incomplete'].includes(d.status))return {state:'error',error:'서버 분석 '+d.status+' · '+sanitizeServerError(d)};
+ if(['failed','cancelled','canceled','incomplete','expired'].includes(d.status))return {state:'error',error:'서버 분석 '+d.status+' · '+sanitizeServerError(d)};
  return null
 }
 async function backgroundStart(choice,key,limit,profile,depth,selected,planJobs=null){
@@ -486,6 +486,8 @@ function autoPaint(){
  const job=cloudRead(),p=autoPlanRead(),block=localStorage.getItem(autoPollBlockStore);
  $('cloudAutoStart').disabled=cloudBusy||autoTickBusy||!!p?.active||batchRunning||vaultBusy||!!job&&job.kind!=='background';
  $('cloudAutoPause').disabled=!p?.active;
+ $('cloudAutoPoll').disabled=!!p?.active;
+ const lock=!!job||!!p?.active||cloudBusy||autoTickBusy||batchRunning||!!controller||vaultBusy;for(const id of ['key','ytKey','model','freeConfirmed','vaultSave','vaultDelete','vaultTest','models','collect','batchUrl'])$(id).disabled=lock;
  const now=Date.now(),entries=job?.kind==='background'?job.entries:job?[{id:job.ids.length+'개 영상',status:job.name?'서버 접수':'접수 미확인',submitted:job.created,remote:job.name}]:[];
  const confirmed=entries.filter(x=>x.remote).length;
  $('serverProgress').textContent=job?'서버 접수 '+confirmed+'건 · 확인 필요 '+(entries.length-confirmed)+'건 · 경과 '+taskAge(now-(job.created||now))+(now-(job.created||now)>900000?' · 장기 지연: 중복 접수하지 않음':''):'현재 서버 접수 없음';
@@ -497,18 +499,21 @@ function autoPaint(){
 async function autoStartPlan(){
  if(cloudBusy||autoTickBusy||batchRunning||controller||vaultBusy||autoEnabled)throw Error('진행 중인 작업 종료 후 시작하세요.');
  if(autoPlanRead()?.active)return;
+ cloudBusy=true;cloudButtons();try{
  const current=cloudRead();
  if(current&&current.kind!=='background')throw Error('기존 Batch 작업을 먼저 회수하세요.');
  if(current?.entries.some(x=>!remoteId(x.remote)))throw Error('접수 여부 미확인 작업을 먼저 확인하세요.');
  if(localStorage.getItem(cloudPilot+'bg38')!=='1')throw Error('Background 3.8 Flash 최초 1개 분석 성공 후 이용할 수 있습니다.');
  cloudKey();await vaultPersistIfChanged();await batchRefresh();
- if(cloudBusy||autoTickBusy||batchRunning||controller||vaultBusy||autoPlanRead()?.active)throw Error('다른 작업 진행 중');
+ if(autoTickBusy||batchRunning||controller||vaultBusy||autoPlanRead()?.active)throw Error('다른 작업 진행 중');
  const activeIds=new Set(current?.ids||[]),remaining=batchPlan(batchView,20000).map(j=>j.id).filter(id=>!activeIds.has(id));
  if(!remaining.length&&!current){$('cloudAutoStatus').textContent='처리할 미분석 영상 없음';return}
  if(!confirm('미분석 및 보류 영상 '+remaining.length+'개를 Gemini 3.8 Flash Background에 최대 5개씩 자동 접수합니다. 앱이 열려 있을 때 자동 조회·추가 접수하며, 닫으면 이미 접수된 작업만 서버에서 처리합니다. 무료 프로젝트 확인 및 전체 접수에 동의합니까?'))return;
  const p={active:true,scope:batchScope,remaining,profile:$('batchProfile').value,depth:$('level').value,selected:chosen(),failures:0,created:Date.now(),reason:''};
  if(!p.selected.length)throw Error('분석 항목을 선택하세요.');
- $('serverEngine').value='bg38';localStorage.setItem(cloudEngineStore,'bg38');serverInfo();autoPlanWrite(p);localStorage.removeItem(autoPollBlockStore);$('cloudAutoPoll').checked=true;localStorage.setItem(autoPollStore,'1');autoPollNext=0;cloudButtons();autoTick().catch(e=>rememberServerError(e.message));
+ $('serverEngine').value='bg38';localStorage.setItem(cloudEngineStore,'bg38');serverInfo();autoPlanWrite(p);localStorage.removeItem(autoPollBlockStore);$('cloudAutoPoll').checked=true;localStorage.setItem(autoPollStore,'1');autoPollNext=0;
+ }finally{cloudBusy=false;cloudButtons()}
+ autoTick().catch(e=>rememberServerError(e.message));
 }
 async function autoTick(){
  if(document.hidden||autoTickBusy||cloudBusy||batchRunning||controller||vaultBusy||autoEnabled)return;
@@ -523,12 +528,12 @@ async function autoTick(){
   if(!p?.active)return;
   if(p.scope!==batchScope){autoStopPlan('채널 변경 감지 · 다시 시작 필요');return}
   await batchRefresh();
-  const fresh=autoPlanRead();if(!fresh?.active||document.hidden)return;
+  const fresh=autoPlanRead();if(!fresh?.active||document.hidden||cloudRead()||cloudBusy||batchRunning||controller||vaultBusy||autoEnabled)return;
   const jobs=autoPlanJobs(batchView,fresh.remaining,5);
   if(!jobs.length){fresh.active=false;fresh.reason='이번 전체 자동 분석 종료 · 완료 및 보류 상태 확인';fresh.remaining=[];autoPlanWrite(fresh);return}
   await backgroundStart(serverChoice('bg38'),cloudKey(),jobs.length,fresh.profile,fresh.depth,fresh.selected,jobs);
  }catch(e){const msg=String(e.message||'자동 작업 오류');rememberServerError(msg);cloudStatus(msg);if(autoPlanRead()?.active)autoStopPlan(msg);if(/HTTP (401|403|404|429)\b/.test(msg))autoBlockPoll(msg)}
- finally{autoTickBusy=false;autoPollNext=Date.now()+30000;cloudButtons()}
+ finally{autoTickBusy=false;const j=cloudRead();autoPollNext=Date.now()+(j&&Date.now()-(j.created||Date.now())>900000?120000:30000);cloudButtons()}
 }
 function autoInit(){
  $('cloudAutoPoll').checked=localStorage.getItem(autoPollStore)!=='0';
@@ -537,7 +542,7 @@ function autoInit(){
  $('cloudAutoPause').onclick=()=>{autoStopPlan('사용자 중지 · 기존 서버 접수 유지');cloudButtons()};
  const oldCheck=$('cloudCheck').onclick;$('cloudCheck').onclick=()=>{localStorage.removeItem(autoPollBlockStore);autoPollNext=Date.now()+30000;oldCheck()};
  const oldCancel=$('cloudCancel').onclick;$('cloudCancel').onclick=()=>{autoStopPlan('사용자 취소 요청');oldCancel()};
- const tick=()=>{autoPaint();autoTick().catch(e=>rememberServerError(e.message))};
+ const tick=()=>{try{if(!document.hidden){autoPaint();autoTick().catch(e=>rememberServerError(e.message))}}catch(e){rememberServerError(e.message)}};
  setInterval(tick,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){autoPollNext=0;tick()}});
  tick();
 }
@@ -560,5 +565,5 @@ function layoutInit(){
 if(typeof document!=='undefined'){layoutInit();init();batchInit();vaultInit();releaseInit();cloudInit();autoInit();if(hasNativeBatch()){const notify=document.createElement('button');notify.textContent='백그라운드 알림 허용';notify.onclick=()=>window.MoaNative.requestBatchNotification();$('keyVault').append(notify);const poll=()=>nativeSync().catch(e=>batchMessage('결과 동기화 재시도 필요'));poll();setInterval(poll,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()})}}
 
 
-if(typeof module!=='undefined')module.exports={normalize,promptFor,extractOutput,seconds,payload,noteMatches,parseBlocks,studyCards,restoreNotes,comparisonPrompt,cleanAnswer,timelineTimes,visualSections,linkFrom,verifiedReply,autoPrompt,requestWithRetry,apiError,batchAddress,batchMerge,batchPrompt,batchResolve,batchMarkdown,vaultValidate,vaultEncrypt,vaultDecrypt,portableJob,mergePortableJob,requestDeadline,batchPlan,batchFailure,cloudBuild,cloudRows,cloudMapRows,cloudResult,cloudName,serverChoice,sanitizeServerError,backgroundPayload,backgroundOutcome,remoteId,autoPlanJobs,taskAge};
+if(typeof module!=='undefined')module.exports={normalize,promptFor,extractOutput,seconds,payload,noteMatches,parseBlocks,studyCards,restoreNotes,comparisonPrompt,cleanAnswer,timelineTimes,visualSections,linkFrom,verifiedReply,autoPrompt,requestWithRetry,apiError,batchAddress,batchMerge,batchPrompt,batchResolve,batchMarkdown,vaultValidate,vaultEncrypt,vaultDecrypt,portableJob,mergePortableJob,requestDeadline,batchPlan,batchFailure,cloudBuild,cloudRows,cloudMapRows,cloudResult,cloudName,serverChoice,sanitizeServerError,backgroundPayload,backgroundOutcome,remoteId,autoPlanJobs,taskAge,autoPlanRead,autoPlanWrite,autoTake,autoReturn,autoNoteResult,autoStopPlan,autoBlockPoll};
 </script></html>
