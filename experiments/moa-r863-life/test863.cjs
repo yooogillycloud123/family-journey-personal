@@ -1,0 +1,10 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');const s=fs.readFileSync(process.argv[2],'utf8');
+const start=s.indexOf('function visibleSubjects861('),end=s.indexOf('function languagePair773(',start);assert(start>=0&&end>start);
+const ctx={subjectCards:x=>x.subjects,subjectEn773:a=>a.en,discovery773:a=>a.discovery||[],SUBJECTS:{math:'수학',science:'과학',social:'사회',history:'역사',geography:'지리',korean:'국어'}};vm.createContext(ctx);vm.runInContext(s.slice(start,end),ctx);
+const ids=Object.keys(ctx.SUBJECTS);const old={subjects:ids.map(id=>({id,title:'old',en:{title:'old'},confidence:'general_knowledge'}))};
+ctx.old=old;ctx.fresh={subjects:ids.map(id=>({id,title:'[LL863] '+id,en:{title:id==='geography'?'MOA_NOT_APPLICABLE':'[LL863] '+id},confidence:id==='geography'?'needs_verification':'general_knowledge'}))};
+assert.equal(vm.runInContext('life863(old)',ctx),false);assert.equal(vm.runInContext('label863(old,"korean")',ctx),'국어');
+assert.equal(vm.runInContext('life863(fresh)',ctx),true);assert.equal(vm.runInContext('label863(fresh,"korean")',ctx),'자본주의');assert.equal(vm.runInContext('label863(fresh,"science")',ctx),'자연');
+assert.equal(vm.runInContext('projection863(fresh).length',ctx),5);assert.equal(vm.runInContext('projection863(fresh)[0].title',ctx),'math');assert.equal(vm.runInContext('fresh.subjects[0].title',ctx),'[LL863] math');
+assert(s.includes('function complete779(x){const rows=subjectCards(x);'));assert(s.includes('life863:life863(x),subjects:projection863(x)'));
+console.log('R863_LEGACY_AND_NEW_TAXONOMY_READONLY_PROJECTION_PASS');
