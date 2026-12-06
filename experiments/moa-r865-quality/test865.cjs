@@ -1,0 +1,13 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');const s=fs.readFileSync(process.argv[2],'utf8');
+const a=s.indexOf('const freeContract827=')+'const freeContract827='.length;
+const b=s.indexOf('\n',a);const c=JSON.parse(s.slice(a,b).replace(/;$/,''));
+assert(!c.coreInstruction.includes('3-5 clear factual sentences')&&!c.coreInstruction.includes('sparse scene stays brief'));
+for(const phrase of ['[R865:READ]','[R865:STORY]','[R865:ASK]','WH, yes/no','get/take/make','relative clauses','countability','particle trajectory','opportunity cost'])assert(c.coreInstruction.includes(phrase),phrase);
+assert.equal(c.cardSchema.properties.dialogue.items.properties.pattern.maxLength,500);
+const f=s.slice(s.indexOf('function guide865('),s.indexOf('function dialogueRender('));let ctx={};vm.createContext(ctx);vm.runInContext(f,ctx);
+const x={en:'A child appears to be held. Keeping a load close can reduce the turning force.',story:'Can you hold the baby for a minute?'},q={question:'Would you like me to take over?'};
+assert(ctx.guide865('[R865:READ]\nKeeping a load close can reduce the turning force.\n앞에서부터 의미를 누적해 이해합니다.',x,q));
+assert(ctx.guide865('[R865:ASK]\n'+q.question+'\n도움을 제안하는 질문입니다.',x,q));
+assert(!ctx.guide865('[R865:READ]\nNot in the source.\n충분한 한국어 해설입니다.',x,q));
+assert(!ctx.guide865('on the right',x,q));assert(s.includes('질문하기 · 한글 보고 영어로 말하기'));
+console.log('R865_PROMPT_SCHEMA_AND_ANCHORED_GUIDE_FIXTURES_PASS');
