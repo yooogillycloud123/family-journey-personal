@@ -1,30 +1,30 @@
 {
-  "publish": true,
+  "publish": false,
   "artifact": {
-    "run_id": 47491940455,
-    "id": 15921086505,
-    "name": "MOA_R855_R856_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "99023a9cb77c975192446fa76a4cf1e410a7ddd6"
+    "run_id": 47629816496,
+    "id": 15979421158,
+    "name": "MOA_R857_R858_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "ce762a8557bc0f8878bff9fa7370ad804162c03f"
   },
   "candidate": {
-    "version": 855,
-    "file": "MOA_R855_STUDY_TOOLBAR_BETA.apk",
-    "bytes": 43907773,
-    "sha256": "8e2b6672411e97d0309a174615f668c0cb2e5d8b08a9474f0d88344861bb5586"
+    "version": 857,
+    "file": "MOA_R857_STUDY_REFINEMENT_BETA.apk",
+    "bytes": 43928253,
+    "sha256": "29874b4dfcdd50abe3da270680c3197398fd0479541a0b68ad920006f272993e"
   },
   "recovery": {
-    "version": 856,
-    "file": "MOA_R856_EXACT_R827_RECOVERY.apk",
-    "bytes": 11205085,
-    "sha256": "51dfc3b039c0a328dc65aa74c039eaf4c68ee0d3146ee6c92881fe16aa8c06eb"
+    "version": 858,
+    "file": "MOA_R858_EXACT_R855_RECOVERY.apk",
+    "bytes": 43907773,
+    "sha256": "3cfb9202782e22e39220579e2ecfd78b41ff7c411f34839f36c03d2b6f23d5c2"
   },
   "previous": {
-    "version": 853,
-    "sha256": "ca9286f05a25b1b1d296c2948ea046daf419f1dfafa4c31ee5fc0b67c38e7605"
+    "version": 855,
+    "sha256": "8e2b6672411e97d0309a174615f668c0cb2e5d8b08a9474f0d88344861bb5586"
   },
   "recovery_base": {
-    "version": 827,
-    "sha256": "4859e31ce376ad688e9c9d27f91478d5264f986a533c381b2eb169792e564884"
+    "version": 855,
+    "sha256": "8e2b6672411e97d0309a174615f668c0cb2e5d8b08a9474f0d88344861bb5586"
   },
-  "notes": "R855 사진형 달력 AI 배움 추가 버튼 제거(R851 달력 원본 복원), 전체화면 갤러리 책 아이콘 유지, 이야기·독해 상단 고정 뜻/표현·문법/원어민/음성 기능, 뜻·문법 독립 읽기창 및 기존 스크롤 위치 복원. R853 학습 모음·즐겨찾기·이동·학습자료 보존. 실기기 새 UI 미검증; R856 exact R827 복구 별도."
+  "notes": "R857 학습 상단 컴팩트 이동/별/모음, 빠른 스와이프 상태 저장, 영문 전체 선택 1~5단어, 즐겨찾기 실제 미디어 썸네일 및 원본 학습 연결. R858 exact R855 골든 복구. 실기기 새 UI 검증 필요."
 }
