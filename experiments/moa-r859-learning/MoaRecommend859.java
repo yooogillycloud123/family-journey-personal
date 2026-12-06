@@ -15,7 +15,7 @@ public final class MoaRecommend859 {
  private static final List<Rule> RULES=new ArrayList<>();
  private static void r(String q,String k,String t,String regex){RULES.add(new Rule(q,k,t,4,regex));}
  static{
-  r("hold on to","~을 꽉 잡다 / 놓지 않다","구동사·전치사","hold(?:s|ing)? on to|held on to|hang(?:s|ing)? on to|hung on to");
+  r("hold on to","~을 꽉 잡다 / 놓지 않다","구동사·전치사","hold(?:s|ing)? on to|held on to");
   r("fall down","넘어지다","구동사","fall(?:s|ing)? down|fell down|fallen down");
   r("get up","일어나다","구동사","get(?:s|ting)? up|got up|gotten up");
   r("stand up","일어서다","구동사","stand(?:s|ing)? up|stood up");
@@ -29,7 +29,7 @@ public final class MoaRecommend859 {
   r("hold hands","손을 잡다","생활 표현","hold(?:s|ing)? hands|held hands");
   r("on their knees","무릎을 꿇은 상태로","자세·전치사","(?:down )?on (?:their|his|her|my|your|our) knees");
   r("get down","내려가다 / 몸을 낮추다","구동사","get(?:s|ting)? down|got down");
-  r("give me a hand","도와주다","생활 관용 표현","giv(?:e|es|ing) (?:me|him|her|us|them|you) a hand|gave (?:me|him|her|us|them|you) a hand|want a hand");
+  r("give me a hand","도와주다","생활 관용 표현","giv(?:e|es|ing) (?:me|him|her|us|them|you) a hand|gave (?:me|him|her|us|them|you) a hand" );
   r("give them some room","공간을 내주다","생활 표현","giv(?:e|es|ing) (?:me|him|her|us|them|you) (?:some )?room|gave (?:me|him|her|us|them|you) (?:some )?room");
   r("make some room","자리를 조금 비우다","생활 표현","mak(?:e|es|ing) (?:some )?room|made (?:some )?room");
   r("up front","앞쪽에","위치 표현","up front");
@@ -86,6 +86,14 @@ public final class MoaRecommend859 {
   r("want to play","놀고 싶다","생활 회화","want(?:s|ed)? to play");
   r("over here","이쪽에 / 이리로","위치 표현","over here");
   r("over there","저쪽에","위치 표현","over there");
+  r("ball pit","볼풀 놀이 공간","생활 어휘","ball pit");
+  r("knit hat","뜨개 모자","생활 어휘","knit(?:ted)? hat");
+  r("play mat","놀이 매트","생활 어휘","play mat");
+  r("stuffed animal","동물 모양 인형","생활 어휘","stuffed animals?");
+  r("read a book","책을 읽다","생활 표현","read(?:s|ing)? a book");
+  r("down low","낮게 / 몸을 낮춰","자세 표현","down low");
+  r("a little one","어린아이","생활 표현","(?:a|the) little one");
+  r("a row of","한 줄의","수량 표현","a row of");
  }
  private static final Set<String> BASIC=new HashSet<>(Arrays.asList("i can see","can you","i think","there is","there are","i mean","do you","did you"));
  public static List<Hit> recommend(String input){
