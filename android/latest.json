@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 857,
-  "bytes": 43928253,
-  "sha256": "29874b4dfcdd50abe3da270680c3197398fd0479541a0b68ad920006f272993e",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r857.apk",
+  "versionCode": 859,
+  "bytes": 43952829,
+  "sha256": "ed31c76dbb7b2bf6e55846b4ee78c60fd5ac871e4671924ff8eed4c133e2f7cc",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r859.apk",
   "published": true,
-  "notes": "R857 학습 상단 컴팩트 이동/별/모음, 빠른 스와이프 상태 저장, 영문 전체 선택 1~5단어, 즐겨찾기 실제 미디어 썸네일 및 원본 학습 연결. R858 exact R855 골든 복구. 실기기 새 UI 검증 필요."
+  "notes": "R859 관성 스와이프 사용자 ON/OFF와 실제 제스처 연결 분리 및 재연결, 즐겨찾기 상단 음성 재생 제어·위치 이동·표현 문법, 문맥 기반 구동사·생활표현 우선 추천 및 한 번 눌러 검색. 기존 카드·자동학습 유지. 실제 기기 제스처·음성 동작 및 외부 검색 결과 미검증. R860 exact R855 복구 별도."
 }
