@@ -1,0 +1,26 @@
+{
+  "857": {
+    "baseSha256": "4b8e4550f0abed0f114c2a65cde6d7e094ebb696a9132455f20c647354a27f81",
+    "alignedSha256": "e4adc0f8512d059c6b39f3614431b7d7d8d3c85411ba641658dac7b57d2933f5",
+    "signed": {
+      "sha256": "29874b4dfcdd50abe3da270680c3197398fd0479541a0b68ad920006f272993e",
+      "bytes": 43928253,
+      "filename": "MOA_R857_STUDY_REFINEMENT_BETA.apk",
+      "payloadDiff": []
+    },
+    "signature": "KnvvtRd4x5aBmEZ3U8wGy9NuJMohLhtD4AdDEysH39b6eWZqPA7UF0kjUZdCcNo9l+AEERl0lix7XYzKkQtIz9HqKuEEOZy+yvg0tgiBtXqFmXu/Yhdg5iAiTP9zuF7dGBqFEVyeY+BeslSB1EkwLN5wJLAd/F0DNnezznB+ooDwgbKlmJLM/dQB21jxgQx2JumsmtPkrLXSec9IAZ2CT0vJjp7q4oaTyqcqXX9IUfxaKxHA8yO+qFmaCDpAexznbotagg3KVDP5+yEuQXvCPS8YnXPGU7ZQL9a2P3obc1Gp1YrODsW4TpNiz4itM1kxVQhIcDaFJCvSxOzW83Qdg9X7KyrVuWr0GkxoHF+zoFmPevaPbMLdGWWHB3JILvki8Y/1K9Ei/SAwA3epiwH2MZroqj+GsJ/uL8dMOraZhZXVf6CWfH5+1pysva8vEPHwkhL5VX0TJEiJX9dMtzNptcMljXlP1hihbFoYPpCnsFOhcb8WmTwmBXkoxsSG8Iut",
+    "digest": "a447bba14f3bc04f82ba3e20af5093d5e24794939767b7b200960e3c1d28f522"
+  },
+  "858": {
+    "baseSha256": "363d0f133ba15ccd8f34dae8e013772182056a66756865406a15dc8c17a0dc3a",
+    "alignedSha256": "ad5f88d506e900849dbdbda54721016e355b57a4f83b0a749aa95ea134e16204",
+    "signed": {
+      "sha256": "3cfb9202782e22e39220579e2ecfd78b41ff7c411f34839f36c03d2b6f23d5c2",
+      "bytes": 43907773,
+      "filename": "MOA_R858_EXACT_R855_RECOVERY.apk",
+      "payloadDiff": []
+    },
+    "signature": "Lf4QPB8JKvG1KCTOmBFs2ODLHAqreaB6ht7YHt1os+lOHlhW0JeCfsppj9Gcm0RXzzI/MCWJCdqHVXxws3MBw4vnpLXV+9gfCM6daPkqj+/+vL4DSwZF6RwVe4Dee9LAWsl/9KqQ+OgKBzY+aVTWXquvE8m07drUNHQ9YYgobdBQ7k9KAQmQ58KzAhKgXtHF6VOL43kavB2zruUr0f4SQNmsceptAF85haVKJop8aw+ICQplKHMrACfwGHoQkHng25InoVq6T6XB4DSNYsxxioRQppyx4Y33SaTRMc1sGDQcG/qDGMDPsAdIlTL+KhvhXNobnE2VJy5RsnVrUi0k7p83lh9igoYtnMMdDXpPys1bNpVIc9lQukNFggB2BuQzitEeuyM+tjbRL30aUBfJ7sI+S3DnXiT1WBQMhsn3yprXDrq+ttIR+0fGShgCpgF9YIvDRQ6sqncTebDIKEZsupj4CGQpjf/tzp7HaRT27TL6754YY+QTzC/s61GOrzuZ",
+    "digest": "cebe79c475d7d041596246330ba4c0e90dcdd97210892a27745f2320c40faa0e"
+  }
+}
