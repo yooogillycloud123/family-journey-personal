@@ -1,7 +1,7 @@
-name: MOA Video MAX R004 Android SDK
+name: MOA Video MAX R013 Native Background Candidate
 on:
   push:
-    branches: [feature/moa-video-max-r004]
+    branches: [feature/moa-video-max-r013-native-background]
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,6 +27,6 @@ jobs:
           MOA_VIDEO_KEY_PASSWORD: ${{ secrets.MOA_VIDEO_KEY_PASSWORD }}
       - uses: actions/upload-artifact@v4
         with:
-          name: MOA-Video-MAX-R004-sdk
-          path: build/sdk-apk/MOA-Video-MAX-R004.apk
+          name: MOA-Video-MAX-R013-candidate
+          path: build/sdk-apk/MOA-Video-MAX-R013.apk
           if-no-files-found: error
