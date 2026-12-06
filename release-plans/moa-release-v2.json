@@ -1,30 +1,30 @@
 {
   "publish": true,
   "artifact": {
-    "run_id": 47644320718,
-    "id": 15985456443,
-    "name": "MOA_R859_R860_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "412cfdefe45f214379f6e534511a0bb5a0d31e01"
+    "run_id": 47652930709,
+    "id": 15989261339,
+    "name": "MOA_R861_R862_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "acf1485b1912aa40a8b30e189612022ea1933376"
   },
   "candidate": {
-    "version": 859,
-    "file": "MOA_R859_LEARNING_RELIABILITY_BETA.apk",
+    "version": 861,
+    "file": "MOA_R861_LIFE_LEARNING_BETA.apk",
     "bytes": 43952829,
-    "sha256": "ed31c76dbb7b2bf6e55846b4ee78c60fd5ac871e4671924ff8eed4c133e2f7cc"
+    "sha256": "80551769f84c0130d399c611ea6502a70f5823ca9340973408d9c8b2ea6f82c8"
   },
   "recovery": {
-    "version": 860,
-    "file": "MOA_R860_EXACT_R855_RECOVERY.apk",
+    "version": 862,
+    "file": "MOA_R862_EXACT_R855_RECOVERY.apk",
     "bytes": 43907773,
-    "sha256": "9adcfaddfe104efba64670134ff7a8b953e57d6f68a46d5ce472dc1af204d6e3"
+    "sha256": "82190f14dc41394ebd77d3e470054e989ce342e7ca7404a44fb01e51abe63000"
   },
   "previous": {
-    "version": 857,
-    "sha256": "29874b4dfcdd50abe3da270680c3197398fd0479541a0b68ad920006f272993e"
+    "version": 859,
+    "sha256": "ed31c76dbb7b2bf6e55846b4ee78c60fd5ac871e4671924ff8eed4c133e2f7cc"
   },
   "recovery_base": {
     "version": 855,
     "sha256": "8e2b6672411e97d0309a174615f668c0cb2e5d8b08a9474f0d88344861bb5586"
   },
-  "notes": "R859 관성 스와이프 사용자 ON/OFF와 실제 제스처 연결 분리 및 재연결, 즐겨찾기 상단 음성 재생 제어·위치 이동·표현 문법, 문맥 기반 구동사·생활표현 우선 추천 및 한 번 눌러 검색. 기존 카드·자동학습 유지. 실제 기기 제스처·음성 동작 및 외부 검색 결과 미검증. R860 exact R855 복구 별도."
+  "notes": "R861 Life Learning 1차 호환 베타: R859 기능/데이터 유지, Sol 및 ChatGPT 반자동 생성 지침에 자연·인간·문명·자본주의·수학과 영어, 관찰/원리/적용 및 관련성 기반 학습 반영. 기존 저장·완료 스키마 유지, 명시적 비관련 항목 표시 제외. 실제 AI 생성 및 실기기 미검증, 새 분류 UI와 개념 연결 및 MAX 완전 무인 경로 미완료. R862 exact R855 복구 별도."
 }
