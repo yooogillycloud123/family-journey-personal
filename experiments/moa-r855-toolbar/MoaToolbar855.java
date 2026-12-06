@@ -71,10 +71,33 @@ public final class MoaToolbar855 {
    builder.show();
   }catch(Exception e){android.util.Log.w("MOA865","Generated guide unavailable",e);if(legacy!=null)popup(s,a,legacy,"표현·문법 · 기존 표현 사전",original);}
  }
+ private static void askPopup(Object s,Activity a){
+  try{
+   if(!Boolean.TRUE.equals(f(s,"opened"))||!"회화".equals(f(s,"tab"))||a.isFinishing()||a.isDestroyed())return;
+   org.json.JSONObject c=(org.json.JSONObject)f(s,"card");org.json.JSONArray rows=c==null?null:c.optJSONArray("dialogue");if(rows==null||rows.length()==0)return;
+   int idx=Math.max(0,Math.min(rows.length()-1,((Number)f(s,"question")).intValue()));org.json.JSONObject q=rows.optJSONObject(idx);
+   if(q==null||q.optString("questionKo").trim().isEmpty()||q.optString("question").trim().isEmpty())return;
+   stop(s);LinearLayout content=new LinearLayout(a);content.setOrientation(1);content.setPadding(dp(a,18),dp(a,12),dp(a,18),dp(a,14));
+   TextView hint=new TextView(a);hint.setText("상황에 맞게 먼저 영어로 질문해 보세요. 아래 예시는 연습용 질문과 답변입니다.");hint.setTextSize(13);content.addView(hint);
+   TextView ko=new TextView(a);ko.setText(q.optString("questionKo"));ko.setTextSize(18);ko.setPadding(0,dp(a,12),0,dp(a,8));content.addView(ko);
+   LinearLayout result=new LinearLayout(a);result.setOrientation(1);result.setVisibility(View.GONE);
+   TextView en=new TextView(a);en.setText(q.optString("question"));en.setTextSize(18);en.setTextColor(0xff245b46);en.setTextIsSelectable(true);result.addView(en);
+   TextView ans=new TextView(a);ans.setText("예시 답변\n"+q.optString("answer")+"\n"+q.optString("answerKo"));ans.setTextSize(15);ans.setPadding(0,dp(a,12),0,dp(a,6));result.addView(ans);
+   MoaGuide865 g=MoaGuide865.parse(q.optString("pattern"),c.optString("en"),c.optString("story"),q.optString("question"));
+   if(g!=null&&"ASK".equals(g.kind)){TextView note=new TextView(a);note.setText(g.explanation);note.setTextSize(14);result.addView(note);}
+   Button reveal=new Button(a);reveal.setAllCaps(false);reveal.setText("영어로 질문한 뒤 확인");reveal.setOnClickListener(v->{boolean open=result.getVisibility()!=View.VISIBLE;result.setVisibility(open?View.VISIBLE:View.GONE);reveal.setText(open?"다시 가리고 질문하기":"영어로 질문한 뒤 확인");});content.addView(reveal);content.addView(result);
+   ScrollView sc=new ScrollView(a);sc.addView(content,new ScrollView.LayoutParams(-1,-2));new AlertDialog.Builder(a).setTitle("질문하기 · 셀프 통역").setView(sc).setPositiveButton("닫기",null).show();
+  }catch(Exception e){android.util.Log.w("MOA865","Ask practice unavailable",e);}
+ }
+ private static void askToolbar(Object s)throws Exception{
+  Activity a=(Activity)f(s,"a");LinearLayout sheet=(LinearLayout)f(s,"sheet");ScrollView scroll=(ScrollView)f(s,"scroll");org.json.JSONObject c=(org.json.JSONObject)f(s,"card");
+  if(a==null||sheet==null||scroll==null||c==null||c.optJSONArray("dialogue")==null||c.optJSONArray("dialogue").length()==0||sheet.indexOfChild(scroll)<0||sheet.findViewWithTag("moa.toolbar865.ask")!=null)return;
+  TextView t=label(a,"질문하기 · 한글 보고 영어로 말하기",()->askPopup(s,a));t.setTag("moa.toolbar865.ask");sheet.addView(t,sheet.indexOfChild(scroll),new LinearLayout.LayoutParams(-1,-2));
+ }
  public static void apply(Object s){
   try{
    if(!Boolean.TRUE.equals(f(s,"opened"))||!"english".equals(f(s,"subject")))return;
-   String tab=String.valueOf(f(s,"tab"));if(!"이야기".equals(tab)&&!"독해".equals(tab))return;
+   String tab=String.valueOf(f(s,"tab"));if("회화".equals(tab)){askToolbar(s);return;}if(!"이야기".equals(tab)&&!"독해".equals(tab))return;
    Activity a=(Activity)f(s,"a");LinearLayout sheet=(LinearLayout)f(s,"sheet"),body=(LinearLayout)f(s,"body");ScrollView scroll=(ScrollView)f(s,"scroll");
    if(a==null||sheet==null||body==null||scroll==null||sheet.findViewWithTag("moa.toolbar855")!=null||sheet.indexOfChild(scroll)<0||body.getChildCount()!=1)return;
    View card=body.getChildAt(0);if(!(card instanceof LinearLayout))return;
