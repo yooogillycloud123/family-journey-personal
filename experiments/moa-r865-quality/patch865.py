@@ -33,6 +33,14 @@ def web(raw):
  c['coreInstruction']=BASE_PROMPT+p[i:j]+ENGLISH
  s=s[:a]+json.dumps(c,ensure_ascii=False,separators=(',',':'))+s[a+n:]
  assert '3-5 clear factual sentences' not in c['coreInstruction'] and 'sparse scene stays brief' not in c['coreInstruction']
+ def once(a,b):
+  nonlocal s
+  assert s.count(a)==1,(a[:80],s.count(a))
+  s=s.replace(a,b,1)
+ once("function dialogueRender(v,x){", """function guide865(p,x,q){if(typeof p!=='string'||p.length>500)return null;const lines=p.trim().split(/\\r?\\n/),tag=lines.shift(),source=(lines.shift()||'').trim(),explanation=lines.join('\\n').trim();const text=tag==='[R865:READ]'?x.en:tag==='[R865:STORY]'?x.story:tag==='[R865:ASK]'?q.question:null;if(typeof text!=='string'||source.length<6||explanation.length<10)return null;const pos=text.indexOf(source),end=pos+source.length;if(pos<0||(pos>0&&!/\\s/.test(text[pos-1]))||(end<text.length&&!/\\s/.test(text[end])))return null;return {tag,source,explanation}}
+function dialogueRender(v,x){""")
+ once("head.append(prev,el('small',\x60${i+1} / ${qs.length} · ${q.pattern}\x60),next);","const guide=guide865(q.pattern,x,q);head.append(prev,el('small',guide?'질문 '+(i+1)+' / '+qs.length:\x60${i+1} / ${qs.length} · ${q.pattern}\x60),next);")
+ once("host.append(actions,msg,input,answer,tools);const typed=", """host.append(actions,msg,input,answer,tools);const ask=el('details');ask.append(el('summary','질문하기 · 한글 보고 영어로 말하기'),el('p',q.questionKo));const askAnswer=el('p',spoken);askAnswer.hidden=true;ask.append(button('영어로 질문한 뒤 확인',()=>{askAnswer.hidden=!askAnswer.hidden}),askAnswer);host.append(ask);if(guide){const gd=el('details');gd.append(el('summary','실제 문장 기반 해설'),el('p',guide.source),el('p',guide.explanation));host.append(gd)}const typed=""")
  return s.encode()
 def patch(base,out,final=None,recovery=False):
  assert sha(base.read_bytes())==(GOLD if recovery else BASE)
