@@ -1,0 +1,165 @@
+name: R863 Life Learning taxonomy and shelf audio synchronization
+on:
+  push:
+    branches: [lab/moa-r863-life-speech-20261206]
+    paths: ['experiments/moa-r863-life/**','.github/workflows/moa-r863-life-speech.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R861_R862_ORIGINAL_SIGNED_VERIFIED
+          run-id: 47652930709
+          github-token: ${{ github.token }}
+          path: /tmp/base861
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R855_R856_ORIGINAL_SIGNED_VERIFIED
+          run-id: 47491940455
+          github-token: ${{ github.token }}
+          path: /tmp/gold855
+      - name: Patch exact R861, preserve other classes and assets
+        run: |
+          set -euo pipefail
+          D=/tmp/r863; mkdir -p "$D"/{out,classes,helperdex,test}
+          A="$(find /tmp/base861 -name MOA_R861_LIFE_LEARNING_BETA.apk -print -quit)"
+          G="$(find /tmp/gold855 -name MOA_R855_STUDY_TOOLBAR_BETA.apk -print -quit)"
+          echo "80551769f84c0130d399c611ea6502a70f5823ca9340973408d9c8b2ea6f82c8  $A" | sha256sum -c -
+          E=experiments/moa-r835-gallery-first
+          U=experiments/moa-r847-utterance
+          C=experiments/moa-r849-corpus
+          N=experiments/moa-r851-provider
+          L=experiments/moa-r853-life
+          T=experiments/moa-r855-toolbar
+          R=experiments/moa-r857-refine
+          Q=experiments/moa-r859-learning
+          H=experiments/moa-r863-life
+          BT="$ANDROID_HOME/build-tools/35.0.0"; JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          javac --release 17 -d "$D/test" "$H/MoaShelf863Speech.java" "$H/TestShelf863.java"
+          java -cp "$D/test" com.juhyeon.familyjournea.ai.TestShelf863
+          javac --release 17 -cp "$JAR" -d "$D/classes" "$E/MoaGalleryLife835.java" "$E/MoaChunks839.java" "$E/MoaPatterns843.java" "$E/MoaVoice845.java" "$E/MoaCaptionIndex845.java" "$E/MoaVideoLibrary845.java" "$U/MoaUtterance847.java" "$C/MoaCorpus849.java" "$N/MoaProvider851.java" "$N/MoaProviderPolicy851.java" "$L/MoaLife853.java" "$T/MoaToolbar855.java" "$R/MoaRefine857.java" "$R/MoaPhrase857.java" "$Q/MoaRecommend859.java" "$Q/MoaRecommendView859.java" "$H/MoaShelf859.java" "$H/MoaLife863.java" "$H/MoaShelf863Speech.java"
+          jar cf "$D/helper.jar" -C "$D/classes" .
+          "$BT/d8" --min-api 29 --lib "$JAR" --output "$D/helperdex" "$D/helper.jar"
+          unzip -p "$A" classes27.dex >"$D/base.dex"
+          python "$H/patch863.py" prompt "$D/base.dex" "$D/prompt.dex"
+          mkdir -p "$D/lib"
+          # Avoid Maven resolver stalls on throttled shared runners. Fixed exact Maven Central coordinates.
+          cat > "$D/deps.txt" <<'EOF'
+          org/smali/baksmali/2.5.2/baksmali-2.5.2.jar
+          org/smali/smali/2.5.2/smali-2.5.2.jar
+          org/smali/dexlib2/2.5.2/dexlib2-2.5.2.jar
+          org/smali/util/2.5.2/util-2.5.2.jar
+          com/beust/jcommander/1.64/jcommander-1.64.jar
+          org/antlr/antlr/3.5.2/antlr-3.5.2.jar
+          org/antlr/antlr-runtime/3.5.2/antlr-runtime-3.5.2.jar
+          org/antlr/stringtemplate/3.2.1/stringtemplate-3.2.1.jar
+          antlr/antlr/2.7.7/antlr-2.7.7.jar
+          com/google/guava/guava/27.1-android/guava-27.1-android.jar
+          com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar
+          com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar
+          EOF
+          export D
+          fetchdep(){
+            local p="$1" n="${1##*/}"
+            if [ -s "$HOME/.m2/repository/$p" ]; then cp "$HOME/.m2/repository/$p" "$D/lib/$n"; return; fi
+            for host in https://maven-central.storage-download.googleapis.com/maven2 https://repo.maven.apache.org/maven2 https://repo1.maven.org/maven2; do
+              if curl -fsSL --connect-timeout 5 --max-time 20 "$host/$p" -o "$D/lib/$n" &&
+                 curl -fsSL --connect-timeout 5 --max-time 10 "$host/$p.sha1" -o "$D/lib/$n.sha1" &&
+                 printf '%s  %s\n' "$(head -c40 "$D/lib/$n.sha1")" "$D/lib/$n" | sha1sum -c -; then return; fi
+            done
+            return 1
+          }
+          export -f fetchdep
+          xargs -P 2 -n 1 bash -c 'fetchdep "$1"' _ < "$D/deps.txt"
+          java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/prompt.dex" -o "$D/smali"
+          cp -a "$D/smali" "$D/original"
+          java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/helperdex/classes.dex" -o "$D/extra"
+          P=com/juhyeon/familyjournea/ai
+          for cls in MoaShelf859 MoaShelf863Speech MoaLife863; do
+            find "$D/smali/$P" -maxdepth 1 -name "$cls*.smali" -delete
+            cp "$D/extra/$P"/"$cls"*.smali "$D/smali/$P/"
+          done
+          python "$H/patch863.py" smali "$D/smali"
+          java -cp "$D/lib/*" org.jf.smali.Main assemble "$D/smali" -o "$D/final.dex"
+          java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/final.dex" -o "$D/check"
+          python3 - "$D" <<'PY'
+          import pathlib,sys
+          d=pathlib.Path(sys.argv[1])
+          def files(p):return {str(f.relative_to(p)):f for f in p.rglob('*.smali')}
+          a,b=files(d/'original'),files(d/'check')
+          def changed(k):return k.startswith(('com/juhyeon/familyjournea/ai/MoaShelf859','com/juhyeon/familyjournea/ai/MoaShelf863Speech','com/juhyeon/familyjournea/ai/MoaLife863')) or k=='com/juhyeon/familyjournea/ai/MoaGalleryStudy769.smali'
+          assert {k for k in a if not changed(k)}=={k for k in b if not changed(k)}
+          assert all(a[k].read_bytes()==b[k].read_bytes() for k in a if not changed(k))
+          print('R863_PROTECTED_CLASSES_PASS',sum(not changed(k) for k in a))
+          PY
+          python "$H/patch863.py" candidate "$A" "$D/out/MOA_R863_LIFE_SPEECH_UNSIGNED_NOT_INSTALLABLE.apk" "$D/final.dex"
+          python "$H/patch863.py" recovery "$G" "$D/out/MOA_R864_EXACT_R855_RECOVERY_UNSIGNED_NOT_INSTALLABLE.apk"
+          APK="$D/out/MOA_R863_LIFE_SPEECH_UNSIGNED_NOT_INSTALLABLE.apk"
+          "$BT/aapt2" dump badging "$APK" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='863'"
+          "$BT/aapt2" dump badging "$D/out/MOA_R864_EXACT_R855_RECOVERY_UNSIGNED_NOT_INSTALLABLE.apk" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='864'"
+          unzip -p "$APK" assets/web/moa-r755-inline-ai.js >"$D/ai.js"
+          unzip -p "$APK" assets/web/moa-r697-vertical-calendar.js >"$D/cal.js"
+          node --check "$D/ai.js"
+          node "$H/test863.cjs" "$D/ai.js"
+          node "$L/test853.cjs" "$D/ai.js"
+          node "$R/test857.cjs" "$D/ai.js" "$D/cal.js"
+          python -m pip install playwright --timeout 15 --retries 1
+          CHROME_BIN="$(which google-chrome || which chromium)" python experiments/moa-r829-free-file-batch/qa_all829.py "$APK"
+          CHROME_BIN="$(which google-chrome || which chromium)" python "$U/qa847.py" "$APK"
+          CHROME_BIN="$(which google-chrome || which chromium)" python "$N/qa851.py" "$APK"
+          CHROME_BIN="$(which google-chrome || which chromium)" python "$E/qa841.py" "$APK"
+          sha256sum "$D/out/"*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R863_R864_LIFE_SPEECH_UNSIGNED
+          path: /tmp/r863/out
+          if-no-files-found: error
+  art-smoke:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R863_R864_LIFE_SPEECH_UNSIGNED
+          path: /tmp/candidate
+      - name: Prepare temporary emulator-only APK (never distribute)
+        run: |
+          set -euo pipefail
+          B="$ANDROID_HOME/build-tools/35.0.0"
+          keytool -genkeypair -keystore /tmp/test.jks -storepass android -keypass android -alias test -keyalg RSA -keysize 2048 -validity 2 -dname CN=EmulatorTest
+          "$B/zipalign" -f 4 /tmp/candidate/MOA_R863_LIFE_SPEECH_UNSIGNED_NOT_INSTALLABLE.apk /tmp/test-aligned.apk
+          "$B/apksigner" sign --ks /tmp/test.jks --ks-pass pass:android --out /tmp/test.apk /tmp/test-aligned.apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            adb install /tmp/test.apk
+            adb logcat -c
+            adb shell cmd package compile -m verify -f com.juhyeon.familyjournea
+            adb shell monkey -p com.juhyeon.familyjournea -c android.intent.category.LAUNCHER 1
+            sleep 12
+            adb shell pidof com.juhyeon.familyjournea
+            adb logcat -d -v brief > /tmp/art-log.txt
+            if grep -E 'Verifier rejected class.*(MoaGalleryStudy769|MoaInline755|MoaStudyWeb769|MoaGalleryLife835|MoaStudyJob785|MoaSpeech761|MoaVoice845|MoaCaptionIndex845|MoaVideoLibrary845|MoaUtterance847|MoaCorpus849|MoaProvider851|MoaProviderPolicy851|MoaLife853|MoaToolbar855|MoaRefine857|MoaPhrase857|MoaR675PickerGalleryDeck|MoaRecommend859|MoaRecommendView859|MoaShelf859|MoaShelf863Speech|MoaLife863)|VerifyError.*com.juhyeon.familyjournea' /tmp/art-log.txt; then exit 1; fi
+            echo ART_STARTUP_SMOKE_ONLY_NOT_PHYSICAL_GALLERY_PASS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MOA_R863_ART_SMOKE_LOG
+          path: /tmp/art-log.txt
+          if-no-files-found: warn
