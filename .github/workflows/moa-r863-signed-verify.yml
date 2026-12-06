@@ -1,0 +1,53 @@
+name: R863 original signed verification
+on:
+  push:
+    branches: [lab/moa-r863-life-speech-20261206]
+    paths: ['.github/workflows/moa-r863-signed-verify.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R863_R864_LIFE_SPEECH_UNSIGNED
+          run-id: 47661456278
+          github-token: ${{ github.token }}
+          path: unsigned
+      - name: Reconstruct exact original-signed pair and Android verification
+        run: |
+          set -euo pipefail
+          P=experiments/moa-r863-signature
+          git show 7c438690554bd8f2bfb95cce2d408cad9ca65290:experiments/moa-r835-signature/public-signature-deltas.json >/tmp/previous-public.json
+          python "$P/reconstruct863.py" "$P/public-signatures.json" /tmp/previous-public.json "$(find unsigned -name MOA_R863_LIFE_SPEECH_UNSIGNED_NOT_INSTALLABLE.apk)" "$(find unsigned -name MOA_R864_EXACT_R855_RECOVERY_UNSIGNED_NOT_INSTALLABLE.apk)" signed
+          B="$ANDROID_HOME/build-tools/35.0.0"
+          for f in signed/*.apk; do
+            "$B/apksigner" verify --verbose --print-certs "$f" | tee "$f.verify.txt"
+            grep -i '5a86864beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15' "$f.verify.txt"
+            "$B/zipalign" -c -P 16 4 "$f"
+            "$B/aapt2" dump badging "$f" | head -n 5
+          done
+          "$B/aapt2" dump badging signed/MOA_R863_LIFE_SPEECH_BETA.apk | grep -F "package: name='com.juhyeon.familyjournea' versionCode='863'"
+          "$B/aapt2" dump badging signed/MOA_R864_EXACT_R855_RECOVERY.apk | grep -F "package: name='com.juhyeon.familyjournea' versionCode='864'"
+      - name: Existing storage and new compatibility regressions
+        run: |
+          python -m pip install playwright --timeout 15 --retries 1
+          A=signed/MOA_R863_LIFE_SPEECH_BETA.apk
+          unzip -p "$A" assets/web/moa-r755-inline-ai.js >/tmp/ai.js
+          unzip -p "$A" assets/web/moa-r697-vertical-calendar.js >/tmp/cal.js
+          node --check /tmp/ai.js
+          node experiments/moa-r863-life/test863.cjs /tmp/ai.js
+          node experiments/moa-r853-life/test853.cjs /tmp/ai.js
+          node experiments/moa-r857-refine/test857.cjs /tmp/ai.js /tmp/cal.js
+          CHROME_BIN="$(which google-chrome || which chromium)" python experiments/moa-r829-free-file-batch/qa_all829.py "$A"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R863_R864_ORIGINAL_SIGNED_VERIFIED
+          path: signed/
+          if-no-files-found: error
