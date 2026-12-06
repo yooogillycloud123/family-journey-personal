@@ -1,3 +1,5 @@
+> **2026-12-07 사용자 승인 — R865 실질 통합학습/질문하기:** [MOA_R865_OWNER_APPROVED_INTEGRATED_LEARNING_GATE_20261207.md](MOA_R865_OWNER_APPROVED_INTEGRATED_LEARNING_GATE_20261207.md) 필독. R863 실제 학습품질 실패를 수정한다. 사진/영상 설명과 심층 학습은 함께 유지; 관찰→관련 원리→실생활 응용. 김지영 순차 독해와 가브리엘 이미지/동사패턴·관사/전치사/구동사·경동사·일상 표현 융합, 질문하고 답하기 양방향 연습 필수. 16개 자료와 이전 원칙 보존·확장. 기존 갤러리 표현·문법에 실제 생성된 문장 해설을 연결하고 고정 사전은 보조로 유지. 자연/인간/문명/자본주의/수학을 보이는 사물에 한정하지 않음. R855 골든 APK 불변, R863 채널 유지, R865 후보 소스 구현 및 빌드/실제 AI 품질/기기/인앱 검증은 별개. AA 무변경.
+
 # MOA Life English — cumulative, verb-centered, image-based learning contract
 2026-12-06 KST. Owner instruction: integrate all supplied English learning materials into existing Life Learning content and keep extending as more sources arrive. This is an additive permanent Golden development requirement, NOT a change to frozen R855 APK/source, not new tabs or a separate curriculum. Use existing gallery English conversation/story/reading/words/quiz, expression-grammar, saved-card, audio and native-expression controls. Preserve both written reading and natural American speech, prior cards, original signer, Sol/ChatGPT pathways and V2 in-app release. Do not force regeneration.
 
