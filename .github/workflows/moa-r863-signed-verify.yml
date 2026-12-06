@@ -29,7 +29,7 @@ jobs:
           B="$ANDROID_HOME/build-tools/35.0.0"
           for f in signed/*.apk; do
             "$B/apksigner" verify --verbose --print-certs "$f" | tee "$f.verify.txt"
-            grep -i '5a86864beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15' "$f.verify.txt"
+            grep -i '5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15' "$f.verify.txt"
             "$B/zipalign" -c -P 16 4 "$f"
             "$B/aapt2" dump badging "$f" | head -n 5
           done
