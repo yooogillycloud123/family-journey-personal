@@ -1,4 +1,4 @@
-const fs=require('fs'),assert=require('assert'),crypto=require('crypto');const m=JSON.parse(fs.readFileSync('updates/manifest.json'));assert.equal(m.schema,1);assert([5,6,7].includes(m.version));assert.equal(m.minNative,4);assert.equal(crypto.createHash('sha256').update(fs.readFileSync('updates/ui-r'+m.version+'.html')).digest('hex'),m.sha256);const j=fs.readFileSync('app/src/main/java/com/moa/video/MainActivity.java','utf8');for(const s of ['SHA-256','setInstanceFollowRedirects(false)','AtomicFile','v<=activeVersion','minNative','rollbackUi','MAX_HTML'])assert(j.includes(s));console.log('11 update static and integrity checks passed; no live device update');
+const fs=require('fs'),assert=require('assert'),crypto=require('crypto');const m=JSON.parse(fs.readFileSync('updates/manifest.json'));assert.equal(m.schema,1);assert(Number.isInteger(m.version)&&m.version>=5&&m.version<=9999999);assert.equal(m.minNative,4);assert.equal(crypto.createHash('sha256').update(fs.readFileSync('updates/ui-r'+m.version+'.html')).digest('hex'),m.sha256);const j=fs.readFileSync('app/src/main/java/com/moa/video/MainActivity.java','utf8');for(const s of ['SHA-256','setInstanceFollowRedirects(false)','AtomicFile','v<=activeVersion','minNative','rollbackUi','MAX_HTML'])assert(j.includes(s));console.log('11 update static and integrity checks passed; no live device update');
 const vm=require('vm');
 const bytes=fs.readFileSync('updates/ui-r6.html');
 const js=bytes.toString('utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
@@ -40,3 +40,16 @@ vm.runInContext(r7bytes.toString('utf8').match(/<script>([\s\S]*?)<\/script>/)[1
  console.log('R007 retry, stop, quota and cancellation tests passed; mock network only');
  console.log('R007_PAYLOAD_SHA256='+crypto.createHash('sha256').update(r7bytes).digest('hex'));
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+const nativeHtml=fs.readFileSync('app/src/main/assets/index.html','utf8');
+const nativeCtx=vm.createContext({module:{exports:{}},URL,AbortController,console,setTimeout,clearTimeout});
+vm.runInContext(nativeHtml.match(/<script>([\s\S]*?)<\/script>/)[1],nativeCtx);
+const n=nativeCtx.module.exports;
+assert.equal(n.batchMerge({id:'abc',state:'done',result:'보존',scopes:['a']},{id:'abc'},'b').result,'보존');
+assert.equal(n.vaultValidate({youtube:'AIza'+'x'.repeat(35),gemini:'AQ.'+'y'.repeat(45),model:'gemini-test',free:true}).free,true);
+for(const marker of ['nativeSync','nativeBegin','nativeBatchAck','moa-video-batch-r8-v1','moa-video-api-vault-r9-v1','nativeVaultSave'])assert(nativeHtml.includes(marker));
+const svc=fs.readFileSync('app/src/main/java/com/moa/video/VideoBatchService.java','utf8');
+for(const marker of ['startForeground','onTimeout','AtomicFile','ACTIVE.compareAndSet','if(e.code==503)','START_NOT_STICKY'])assert(svc.includes(marker));
+const vault=fs.readFileSync('app/src/main/java/com/moa/video/LocalKeyVault.java','utf8');
+for(const marker of ['AndroidKeyStore','AES/GCM/NoPadding','AtomicFile','setRandomizedEncryptionRequired'])assert(vault.includes(marker));
+console.log('R013 static integration checks passed (not Android runtime)');
