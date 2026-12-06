@@ -146,15 +146,7 @@ public final class MoaLife853 {
    if(!day.matches("\\d{4}-\\d{2}-\\d{2}")||!id.matches("v?\\d{1,18}"))return;
    w.evaluateJavascript("window.MoaInline755&&window.MoaInline755.galleryCard("+JSONObject.quote(day)+","+JSONObject.quote(id)+")",v->{
     if(closed)return;try{Object x=new JSONTokener(v).nextValue();if(!(x instanceof JSONObject))return;JSONObject j=(JSONObject)x;
-     LinearLayout b=new LinearLayout(a);b.setOrientation(1);ScrollView sc=new ScrollView(a);sc.addView(b);
-     b.addView(MoaRefine857.thumbnail(a,id,160),new LinearLayout.LayoutParams(-1,dp(a,160)));final AlertDialog[] preview={null};b.addView(button(a,"원본 사진·영상 + 기존 학습 화면 열기 ›",()->{if(preview[0]!=null)preview[0].dismiss();openOriginal(day,id);}));String en=j.optString("story");b.addView(text(a,en,17));b.addView(text(a,j.optString("storyKo"),15));
-     b.addView(button(a,"▶ 기기 음성으로 듣기",()->listen(en)));
-     b.addView(text(a,"독해",16));b.addView(text(a,j.optString("en")+"\n"+j.optString("ko"),15));
-     JSONArray dialogue=j.optJSONArray("dialogue");if(dialogue!=null){b.addView(text(a,"회화",16));for(int i=0;i<dialogue.length();i++){JSONObject xq=dialogue.optJSONObject(i);if(xq!=null)b.addView(text(a,xq.optString("question")+"\n"+xq.optString("questionKo")+"\n"+xq.optString("answer")+"\n"+xq.optString("answerKo")+"\n"+xq.optString("pattern"),14));}}
-     JSONArray words=j.optJSONArray("words");if(words!=null)for(int i=0;i<words.length();i++){JSONObject word=words.optJSONObject(i);if(word!=null)b.addView(text(a,word.optString("en")+" · "+word.optString("ko")+"\n"+word.optString("example")+"\n"+word.optString("exampleKo"),14));}
-     JSONArray quizzes=j.optJSONArray("quiz");if(quizzes!=null){b.addView(text(a,"퀴즈",16));for(int i=0;i<quizzes.length();i++){JSONObject quiz=quizzes.optJSONObject(i);if(quiz==null)continue;b.addView(text(a,quiz.optString("question")+"\n"+quiz.optString("questionKo"),14));JSONArray ch=quiz.optJSONArray("choices");if(ch!=null){int correct=quiz.optInt("answer",-1);for(int k=0;k<ch.length();k++){final int choice=k;b.addView(button(a,ch.optString(k),()->toast(a,choice==correct?"정답입니다.":"다시 생각해 보세요.")));}}}}
-     b.addView(button(a,"즐겨찾기 추가·해제",()->w.evaluateJavascript("window.MoaInline755&&window.MoaInline755.galleryFavorite853("+JSONObject.quote(day)+","+JSONObject.quote(id)+",'toggle')",result->{toast(a,"학습 모음 갱신");reload();})));
-     AlertDialog ad=new AlertDialog.Builder(a).setTitle(day+" · 학습자료").setView(sc).setNegativeButton("닫기",null).create();ad.setOnDismissListener(z->{stopVoice();});preview[0]=ad;ad.show();
+     MoaShelf859.show(a,j,day,id,()->openOriginal(day,id),()->w.evaluateJavascript("window.MoaInline755&&window.MoaInline755.galleryFavorite853("+JSONObject.quote(day)+","+JSONObject.quote(id)+",'toggle')",result->{toast(a,"학습 모음 갱신");reload();}));
     }catch(Exception e){toast(a,"학습자료 읽기 실패");}
    });
   }
