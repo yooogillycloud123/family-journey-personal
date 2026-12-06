@@ -13,7 +13,7 @@ public final class MoaShelf863Speech {
    while(end<n&&end-start<1700){
     char c=text.charAt(end++);
     if(Character.isWhitespace(c)){count++;last=end-1;if(count>=limit)break;}
-    if(out.size()<48&&(c=='\n'||((c=='.'||c=='!'||c=='?'||c==';')&&(end==n||Character.isWhitespace(text.charAt(end))))))break;
+    if(words<=300&&out.size()<48&&(c=='\n'||((c=='.'||c=='!'||c=='?'||c==';')&&(end==n||Character.isWhitespace(text.charAt(end))))))break;
    }
    if(end-start>=1700&&last>start)end=last;
    if(end<n&&end>start&&Character.isHighSurrogate(text.charAt(end-1)))end--;
