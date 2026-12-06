@@ -1,0 +1,12 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const ai=fs.readFileSync(process.argv[2],'utf8'),cal=fs.readFileSync(process.argv[3],'utf8');
+const a=ai.indexOf('let savedTarget857=null;'),b=ai.indexOf('function galleryCard(day,id){',a);assert(a>=0&&b>a);
+const store=new Map(),card={story:'fixture'},state={lessons:{'2026-12-05|111':card}};let scope=new Map([['2026-12-05|111',{}]]);
+const ctx={state,window:{MoaStudyCurated783:async()=>scope},normalize783:x=>x,validLesson:x=>!!x,studyDB771:true,readCard785:async()=>card,galleryDay813:'',galleryCurrent813:'',galleryRead813:null,galleryReadAt813:0,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)}};
+vm.createContext(ctx);vm.runInContext(ai.slice(a,b),ctx);
+const start=cal.indexOf('function r857ReadFast()'),end=cal.indexOf('let ui={',start);vm.runInContext(cal.slice(start,end),ctx);
+(async()=>{const run=x=>vm.runInContext(x,ctx);assert.equal(run('r857ReadFast()'),false);run('r857SaveFast(true)');assert.equal(run('r857ReadFast()'),true);run('r857SaveFast(false)');assert.equal(run('r857ReadFast()'),false);
+assert.equal(run("gallerySavedTarget857('2026-12-05','111','test')"),null);await new Promise(r=>setTimeout(r,5));assert.equal(run("gallerySavedTarget857('2026-12-05','111','test')"),true);
+assert.equal(run("gallerySavedActive857('2026-12-05','111')"),true);assert.equal(run('galleryDay813'),'2026-12-05');
+scope.clear();assert.equal(run("gallerySavedTarget857('2026-12-05','111','new')"),null);await new Promise(r=>setTimeout(r,5));assert.equal(run("gallerySavedTarget857('2026-12-05','111','new')"),false);
+assert(!cal.includes('moa-r853-study'));assert(!cal.includes('ui.fast=false;'));console.log('R857_SCOPE_RECHECK_AND_WEB_FAST_PERSISTENCE_PASS')})().catch(e=>{console.error(e);process.exit(1)});
