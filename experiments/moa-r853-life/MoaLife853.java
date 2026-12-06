@@ -67,8 +67,8 @@ public final class MoaLife853 {
    LinearLayout row=new LinearLayout(a);row.setTag("moa.life853.footer");row.setGravity(Gravity.CENTER_VERTICAL);
    Button prev=button(a,"‹ 이전",()->navigate(s,-1)),next=button(a,"다음 ›",()->navigate(s,1));prev.setEnabled(index>0);next.setEnabled(index+1<size);
    equal(row,prev);TextView count=text(a,(index+1)+"/"+size,12);count.setGravity(Gravity.CENTER);row.addView(count,new LinearLayout.LayoutParams(dp(a,48),-2));equal(row,next);
-   final Button[] star={null};star[0]=button(a,"☆ 저장",()->favorite(s,day,id,star[0],true));star[0].setEnabled(false);equal(row,star[0]);equal(row,button(a,"학습 모음",()->{try{invoke(s,"stopSpeech",new Class<?>[0]);new Shelf(a,web(s)).show();}catch(Exception e){toast(a,"학습 모음을 열 수 없습니다.");}}));
-   sheet.addView(row,new LinearLayout.LayoutParams(-1,-2));favorite(s,day,id,star[0],false);
+   final Button[] star={null};star[0]=button(a,"☆ 저장",()->favorite(s,day,id,star[0],true));star[0].setEnabled(false);equal(row,star[0]);equal(row,button(a,"학습 모음",()->{try{invoke(s,"stopSpeech",new Class<?>[0]);new Shelf(a,web(s),s).show();}catch(Exception e){toast(a,"학습 모음을 열 수 없습니다.");}}));
+   MoaRefine857.placeHeader(sheet,row,a,count,prev,next,star[0]);favorite(s,day,id,star[0],false);
   }catch(Exception e){android.util.Log.i("MOA853","Study footer not available");}
  }
  private static void navigate(Object s,int delta){
@@ -85,17 +85,17 @@ public final class MoaLife853 {
    b.setEnabled(false);
    w.evaluateJavascript("window.MoaInline755&&window.MoaInline755.galleryFavorite853("+JSONObject.quote(day)+","+JSONObject.quote(id)+","+JSONObject.quote(toggle?"toggle":"read")+")",v->{
     try{if(!current(s,day,id)||b.getParent()==null)return;Object x=new JSONTokener(v).nextValue();if(!(x instanceof JSONObject))return;
-     JSONObject j=(JSONObject)x;boolean saved=j.optBoolean("saved");b.setText(saved?"★ 저장":"☆ 저장");
+     JSONObject j=(JSONObject)x;boolean saved=j.optBoolean("saved");b.setText(saved?"★":"☆");b.setContentDescription(saved?"학습 즐겨찾기 해제":"학습 즐겨찾기 저장");
      b.setEnabled(saved||field(s,"card") instanceof JSONObject);if(toggle&&!j.optBoolean("ok"))toast((Activity)field(s,"a"),"저장할 학습 카드가 없거나 저장하지 못했습니다.");
     }catch(Exception ignored){}
    });
   }catch(Exception ignored){}
  }
  private static final class Shelf {
-  final Activity a;final WebView w;final Dialog d;final LinearLayout root,content;final Spinner mode,type;final EditText search;final TextView status;
+  final Activity a;final WebView w;final Object owner;final Dialog d;final LinearLayout root,content;final Spinner mode,type;final EditText search;final TextView status;
   JSONObject data;int generation=0;boolean closed;Object speech;
-  Shelf(Activity a,WebView w){
-   this.a=a;this.w=w;d=new Dialog(a);root=new LinearLayout(a);root.setOrientation(1);root.setPadding(dp(a,10),dp(a,8),dp(a,10),dp(a,10));root.setBackgroundColor(Color.WHITE);
+  Shelf(Activity a,WebView w,Object owner){
+   this.a=a;this.w=w;this.owner=owner;d=new Dialog(a);root=new LinearLayout(a);root.setOrientation(1);root.setPadding(dp(a,10),dp(a,8),dp(a,10),dp(a,10));root.setBackgroundColor(Color.WHITE);
    LinearLayout top=new LinearLayout(a);TextView title=text(a,"나의 학습 모음",19);top.addView(title,new LinearLayout.LayoutParams(0,-2,1));top.addView(button(a,"닫기",()->d.dismiss()));root.addView(top);
    mode=spinner("즐겨찾기","전체 학습자료","내 기록 번역만");type=spinner("카드","단어 빈도","패턴 빈도","문장 빈도");LinearLayout choices=new LinearLayout(a);equal(choices,mode);equal(choices,type);root.addView(choices);
    search=new EditText(a);search.setSingleLine(true);search.setTextSize(14);search.setHint("영어·한글 검색");root.addView(search);
@@ -125,24 +125,35 @@ public final class MoaLife853 {
    for(int i=0;i<rows.length();i++){
     JSONObject item=rows.optJSONObject(i);if(item==null)continue;String label="items".equals(k)?item.optString("day")+" · "+item.optString("summary"):item.optString("label")+(item.optString("ko").isEmpty()?"":" · "+item.optString("ko"));
     if(!q.isEmpty()&&!label.toLowerCase(Locale.ROOT).contains(q))continue;shown++;
-    if("items".equals(k))content.addView(button(a,(item.optBoolean("saved")?"★ ":"")+label,()->detail(item.optString("day"),item.optString("id"))));
+    if("items".equals(k)){
+     String day=item.optString("day"),id=item.optString("id");LinearLayout cardRow=new LinearLayout(a);cardRow.setGravity(Gravity.CENTER_VERTICAL);cardRow.setPadding(0,dp(a,6),0,dp(a,6));
+     cardRow.addView(MoaRefine857.thumbnail(a,id,72),new LinearLayout.LayoutParams(dp(a,72),dp(a,72)));
+     LinearLayout desc=new LinearLayout(a);desc.setOrientation(1);TextView date=text(a,(item.optBoolean("saved")?"★ ":"")+day+" · "+(id.startsWith("v")?"영상":"사진"),13);desc.addView(date);
+     TextView summary=text(a,item.optString("summary"),13);summary.setMaxLines(3);summary.setEllipsize(android.text.TextUtils.TruncateAt.END);desc.addView(summary);desc.addView(button(a,"원본 학습 열기 ›",()->openOriginal(day,id)));cardRow.addView(desc,new LinearLayout.LayoutParams(0,-2,1));
+     content.addView(cardRow);cardRow.setClickable(true);cardRow.setOnClickListener(v->openOriginal(day,id));TextView preview=button(a,"내용 미리보기",()->detail(day,id));content.addView(preview);
+    }
     else{TextView t=text(a,label+"\n"+item.optInt("cards")+"개 카드 · "+item.optInt("n")+"회",14);content.addView(t);}
    }
    if(shown==0)content.addView(text(a,"표시할 항목이 없습니다.",14));else if("items".equals(k)&&data.optInt("cardCount")>rows.length())content.addView(text(a,"최근 "+rows.length()+"개 카드 표시 · 빈도는 전체 선택 범위 기준",12));
+  }
+  void openOriginal(String day,String id){
+   if(closed||!day.matches("\\d{4}-\\d{2}-\\d{2}")||!id.matches("v?\\d{1,18}"))return;
+   if(MoaRefine857.openSaved(owner,w,day,id,()->{d.dismiss();}))return;
+   toast(a,"원본 학습을 열 수 없습니다. 사진·영상 접근 권한을 확인해 주세요.");
   }
   void detail(String day,String id){
    if(!day.matches("\\d{4}-\\d{2}-\\d{2}")||!id.matches("v?\\d{1,18}"))return;
    w.evaluateJavascript("window.MoaInline755&&window.MoaInline755.galleryCard("+JSONObject.quote(day)+","+JSONObject.quote(id)+")",v->{
     if(closed)return;try{Object x=new JSONTokener(v).nextValue();if(!(x instanceof JSONObject))return;JSONObject j=(JSONObject)x;
      LinearLayout b=new LinearLayout(a);b.setOrientation(1);ScrollView sc=new ScrollView(a);sc.addView(b);
-     String en=j.optString("story");b.addView(text(a,en,17));b.addView(text(a,j.optString("storyKo"),15));
+     b.addView(MoaRefine857.thumbnail(a,id,160),new LinearLayout.LayoutParams(-1,dp(a,160)));final AlertDialog[] preview={null};b.addView(button(a,"원본 사진·영상 + 기존 학습 화면 열기 ›",()->{if(preview[0]!=null)preview[0].dismiss();openOriginal(day,id);}));String en=j.optString("story");b.addView(text(a,en,17));b.addView(text(a,j.optString("storyKo"),15));
      b.addView(button(a,"▶ 기기 음성으로 듣기",()->listen(en)));
      b.addView(text(a,"독해",16));b.addView(text(a,j.optString("en")+"\n"+j.optString("ko"),15));
      JSONArray dialogue=j.optJSONArray("dialogue");if(dialogue!=null){b.addView(text(a,"회화",16));for(int i=0;i<dialogue.length();i++){JSONObject xq=dialogue.optJSONObject(i);if(xq!=null)b.addView(text(a,xq.optString("question")+"\n"+xq.optString("questionKo")+"\n"+xq.optString("answer")+"\n"+xq.optString("answerKo")+"\n"+xq.optString("pattern"),14));}}
      JSONArray words=j.optJSONArray("words");if(words!=null)for(int i=0;i<words.length();i++){JSONObject word=words.optJSONObject(i);if(word!=null)b.addView(text(a,word.optString("en")+" · "+word.optString("ko")+"\n"+word.optString("example")+"\n"+word.optString("exampleKo"),14));}
      JSONArray quizzes=j.optJSONArray("quiz");if(quizzes!=null){b.addView(text(a,"퀴즈",16));for(int i=0;i<quizzes.length();i++){JSONObject quiz=quizzes.optJSONObject(i);if(quiz==null)continue;b.addView(text(a,quiz.optString("question")+"\n"+quiz.optString("questionKo"),14));JSONArray ch=quiz.optJSONArray("choices");if(ch!=null){int correct=quiz.optInt("answer",-1);for(int k=0;k<ch.length();k++){final int choice=k;b.addView(button(a,ch.optString(k),()->toast(a,choice==correct?"정답입니다.":"다시 생각해 보세요.")));}}}}
      b.addView(button(a,"즐겨찾기 추가·해제",()->w.evaluateJavascript("window.MoaInline755&&window.MoaInline755.galleryFavorite853("+JSONObject.quote(day)+","+JSONObject.quote(id)+",'toggle')",result->{toast(a,"학습 모음 갱신");reload();})));
-     AlertDialog ad=new AlertDialog.Builder(a).setTitle(day+" · 학습자료").setView(sc).setNegativeButton("닫기",null).create();ad.setOnDismissListener(z->{stopVoice();});ad.show();
+     AlertDialog ad=new AlertDialog.Builder(a).setTitle(day+" · 학습자료").setView(sc).setNegativeButton("닫기",null).create();ad.setOnDismissListener(z->{stopVoice();});preview[0]=ad;ad.show();
     }catch(Exception e){toast(a,"학습자료 읽기 실패");}
    });
   }
