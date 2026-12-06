@@ -1,0 +1,53 @@
+name: R861 Life Learning content and R862 exact recovery
+on:
+  push:
+    branches: [lab/moa-r861-life-learning-content-20261206]
+    paths: ['experiments/moa-r861-life/**','.github/workflows/moa-r861-life-learning.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R859_R860_ORIGINAL_SIGNED_VERIFIED
+          run-id: 47644320718
+          github-token: ${{ github.token }}
+          path: /tmp/base859
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R855_R856_ORIGINAL_SIGNED_VERIFIED
+          run-id: 47491940455
+          github-token: ${{ github.token }}
+          path: /tmp/gold855
+      - name: Patch exact APK and preserve all non-content payload
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          python experiments/moa-r861-life/patch861.py candidate "$(find /tmp/base859 -name MOA_R859_LEARNING_RELIABILITY_BETA.apk -print -quit)" out/MOA_R861_LIFE_LEARNING_UNSIGNED_NOT_INSTALLABLE.apk
+          python experiments/moa-r861-life/patch861.py recovery "$(find /tmp/gold855 -name MOA_R855_STUDY_TOOLBAR_BETA.apk -print -quit)" out/MOA_R862_EXACT_R855_RECOVERY_UNSIGNED_NOT_INSTALLABLE.apk
+          A=out/MOA_R861_LIFE_LEARNING_UNSIGNED_NOT_INSTALLABLE.apk
+          B="$ANDROID_HOME/build-tools/35.0.0"
+          "$B/aapt2" dump badging "$A" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='861'"
+          "$B/aapt2" dump badging out/MOA_R862_EXACT_R855_RECOVERY_UNSIGNED_NOT_INSTALLABLE.apk | grep -F "package: name='com.juhyeon.familyjournea' versionCode='862'"
+          unzip -p "$A" assets/web/moa-r755-inline-ai.js >/tmp/ai.js
+          unzip -p "$A" assets/web/moa-r697-vertical-calendar.js >/tmp/cal.js
+          node --check /tmp/ai.js
+          node experiments/moa-r853-life/test853.cjs /tmp/ai.js
+          node experiments/moa-r857-refine/test857.cjs /tmp/ai.js /tmp/cal.js
+          node experiments/moa-r861-life/test861.cjs /tmp/ai.js
+          python -m pip install playwright --timeout 15 --retries 1
+          CHROME_BIN="$(which google-chrome || which chromium)" python experiments/moa-r829-free-file-batch/qa_all829.py "$A"
+          CHROME_BIN="$(which google-chrome || which chromium)" python experiments/moa-r847-utterance/qa847.py "$A"
+          CHROME_BIN="$(which google-chrome || which chromium)" python experiments/moa-r851-provider/qa851.py "$A"
+          CHROME_BIN="$(which google-chrome || which chromium)" python experiments/moa-r835-gallery-first/qa841.py "$A"
+          sha256sum out/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R861_R862_LIFE_LEARNING_UNSIGNED
+          path: out
+          if-no-files-found: error
