@@ -1,0 +1,51 @@
+name: R857 original signed verification
+on:
+  push:
+    branches: [lab/moa-r857-study-refinement-20261206]
+    paths: ['.github/workflows/moa-r857-signed-verify.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R857_R858_GALLERY_FIRST_UNSIGNED
+          run-id: 47629288124
+          github-token: ${{ github.token }}
+          path: unsigned
+      - name: Reconstruct and verify
+        run: |
+          set -euo pipefail
+          P=experiments/moa-r857-signature
+          git show 7c438690554bd8f2bfb95cce2d408cad9ca65290:experiments/moa-r835-signature/public-signature-deltas.json >/tmp/previous-public.json
+          python "$P/reconstruct857.py" "$P/public-signatures.json" /tmp/previous-public.json "$(find unsigned -name MOA_R857_GALLERY_FIRST_UNSIGNED_NOT_INSTALLABLE.apk)" "$(find unsigned -name MOA_R858_EXACT_R855_RECOVERY_UNSIGNED_NOT_INSTALLABLE.apk)" signed
+          B="$ANDROID_HOME/build-tools/35.0.0"
+          for f in signed/*.apk; do
+            "$B/apksigner" verify --verbose --print-certs "$f" | tee "$f.verify.txt"
+            grep -i '5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15' "$f.verify.txt"
+            "$B/zipalign" -c -P 16 4 "$f"
+            "$B/aapt2" dump badging "$f" | head -n 5
+          done
+      - name: Exact web asset IndexedDB integration
+        run: |
+          python -m pip install playwright --timeout 15 --retries 1
+          CHROME_BIN="$(which google-chrome || which chromium)" python experiments/moa-r829-free-file-batch/qa_all829.py signed/MOA_R857_STUDY_REFINEMENT_BETA.apk
+          CHROME_BIN="$(which google-chrome || which chromium)" python experiments/moa-r847-utterance/qa847.py signed/MOA_R857_STUDY_REFINEMENT_BETA.apk
+          CHROME_BIN="$(which google-chrome || which chromium)" python experiments/moa-r851-provider/qa851.py signed/MOA_R857_STUDY_REFINEMENT_BETA.apk
+          unzip -p signed/MOA_R857_STUDY_REFINEMENT_BETA.apk assets/web/moa-r755-inline-ai.js >/tmp/r853-ai.js
+          node experiments/moa-r853-life/test853.cjs /tmp/r853-ai.js
+          unzip -p signed/MOA_R857_STUDY_REFINEMENT_BETA.apk assets/web/moa-r697-vertical-calendar.js >/tmp/r857-cal.js
+          node experiments/moa-r857-refine/test857.cjs /tmp/r853-ai.js /tmp/r857-cal.js
+          CHROME_BIN="$(which google-chrome || which chromium)" python experiments/moa-r835-gallery-first/qa841.py signed/MOA_R857_STUDY_REFINEMENT_BETA.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R857_R858_ORIGINAL_SIGNED_VERIFIED
+          path: signed/
+          if-no-files-found: error
