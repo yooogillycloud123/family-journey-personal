@@ -1,0 +1,26 @@
+{
+  "859": {
+    "baseSha256": "1393e9afca730b7f713aed28a0f07a430fce80c830918fc1518cee8ffc30a4a6",
+    "alignedSha256": "4d02be5a65da286473312031aa2e4a9e12d80e098468e08c9d87b28b9f9490ca",
+    "signed": {
+      "sha256": "ed31c76dbb7b2bf6e55846b4ee78c60fd5ac871e4671924ff8eed4c133e2f7cc",
+      "bytes": 43952829,
+      "filename": "MOA_R859_LEARNING_RELIABILITY_BETA.apk",
+      "payloadDiff": []
+    },
+    "signature": "nVK3LBVFtJ65fG/yKlRYdlUE09n4ybiz3FThNgnb5m+s8L9wlpKZSaTeZFxZ5Suz3WwGFvJaw+eSfrU0rzlfhUlFbDDXroFqc44ko8ib5cqdaxMpyg/uwrpWk+7Jf+iEOJ/cqxnyxG5Ix97fLQdgqsbU1gynd2wMDk8RyqPci0UozjBD6fLnAfntf5G2e5iSDH48mmByoSL3nbIU8JI3Ur2BQIH1k4uAzjZeXW0MDR9UOBUxXSOwI22T3JSdKGt6ACVpnevaK6Zg2vGKh+/q3LfNYsrXYcCNlhL64mIDASsEf/FSjLIm8ADWi/zG16mxJEkddDoyfMDSs+a86Jqy5Ud2pe8SlilCN9jVFGu58sycNsgoVkvphMRde4AqxwbUgp4uaOh4UZb0OiuJBswx5E0z2pHYErhXmed2dmzHhmJJlkDadigwtnt15kVcfn66vElwlgBVAoaqjNVrJKUpMomLSrFMN91IllIaCPsfbzVsfXWha08igAAT8Yt07VRy",
+    "digest": "4f1d13001982384def6322eab20070fa0b4e700a206e2e62033b605f64fae38d"
+  },
+  "860": {
+    "baseSha256": "71855765d55d58a9dad1ce4f8774b85ed1d1a477c45fc24f6401dc756c43ec41",
+    "alignedSha256": "4c5b287b8e00255eff40aca8af3bde75aef492a1ad14341568ac86c82929d190",
+    "signed": {
+      "sha256": "9adcfaddfe104efba64670134ff7a8b953e57d6f68a46d5ce472dc1af204d6e3",
+      "bytes": 43907773,
+      "filename": "MOA_R860_EXACT_R855_RECOVERY.apk",
+      "payloadDiff": []
+    },
+    "signature": "CC7i+B79Axrq2oYQSGPq5o0dym/P4FTeYNVu0KA7CJWE5JDjD5TGm1thhoFG1U9aaBBApxNLhTgakD5s0bn9MO/9eQwxqpQtdketKAdDG++CVZlkQ33SUVRLvLQiXPzHDBTUBSR+XnJXxtNFpxK0kRLIYuFnUgW0GtfT6VaN2tRpTOHlPnL9ryWaICXspmY8t1DIAW+6WANOmPpcYFxNztW28366ukqbEjqKlRuKOZtXSawKUShZih8sCLjFzmgtRg+ByiCn+AevaY1ZqnAAM6jLdI/+INLkuH1gnPtF4HrYBiiOfcGrpuHXr3hMAacNPGzhySxxHsQnqOL9M+k2w4xGxmYLeCsyTT13ppt4Q4hpWB5Oh5UHsB+8jaautSuoLTDfXWMMRKf9D1yT1NOfdgmAF7qaQpyV1WID/H9Hm94gDwmgehW50cNm7Bmy7oSm2T1DSw91kI0uzhzBtWPOlkUNp+ihDMg29gG3g0d6nbrBKN7NNXpCgRSqIQ5qixKu",
+    "digest": "578f1de979e3a5f6e34f044b1294715fef6c0037b52acad1366c1c11f03a144f"
+  }
+}
