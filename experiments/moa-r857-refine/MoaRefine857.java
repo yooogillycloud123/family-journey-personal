@@ -21,7 +21,7 @@ public final class MoaRefine857 {
  private static final Handler UI=new Handler(Looper.getMainLooper());
  private static final ExecutorService THUMBS=new ThreadPoolExecutor(2,2,20,TimeUnit.SECONDS,new ArrayBlockingQueue<Runnable>(128),new ThreadPoolExecutor.AbortPolicy());
  private static final android.util.LruCache<String,Bitmap> CACHE=new android.util.LruCache<String,Bitmap>(8*1024*1024){protected int sizeOf(String k,Bitmap b){return b.getAllocationByteCount();}};
- private static final WeakHashMap<Object,Boolean> SEEN=new WeakHashMap<>();
+ private static final WeakHashMap<Object,Long> LAST_TRY=new WeakHashMap<>();
  private static final String PREF="moa.gallery.fast.v857";
  private static final class Jump{final String day,id;final long until;Jump(String d,String i){day=d;id=i;until=SystemClock.uptimeMillis()+10000;}}
  private static final WeakHashMap<Object,Jump> JUMPS=new WeakHashMap<>();
@@ -58,25 +58,38 @@ public final class MoaRefine857 {
   b.setText(label);b.setContentDescription(description);b.setTextSize(18);b.setAllCaps(false);b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(0,0,0,0);b.setElevation(0);b.setStateListAnimator(null);b.setGravity(Gravity.CENTER);b.setTextColor(0xff245b46);
   GradientDrawable d=new GradientDrawable();d.setColor(0xffeef4ef);d.setCornerRadius(dp(a,7));b.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x22000000),d,null));
  }
- /** Persist ONLY explicit user choices, not teardown/reset callbacks. */
+ /** Explicit user click owns the durable preference, not the temporary attachment. */
  public static void saveFast(Activity a,Object actions,boolean before){
-  try{if(!alive(a)||actions==null)return;boolean active=Boolean.TRUE.equals(get(actions,"fastSwipeEnabled"));if(before==active)return;a.getSharedPreferences(PREF,0).edit().putBoolean("enabled",active).apply();}catch(Exception ignored){}
+  try{
+   if(!alive(a)||actions==null)return;
+   boolean desired=!before;
+   a.getSharedPreferences(PREF,0).edit().putBoolean("enabled",desired).apply();
+   LAST_TRY.remove(actions);
+   if(desired)restoreFast(a,actions);
+  }catch(Exception e){android.util.Log.w("MOA859","save fast preference",e);}
  }
- /** Reattach the real original StageScrub engine when a new action deck is created. */
+ /** r439UpdateGalleryBar can disable a detached StageScrub during a layout swap.
+  * Reattach on later ticks, not only once per deck. Never simulate an ON glyph. */
  public static void restoreFast(Activity a,Object actions){
   try{
-   if(!alive(a)||actions==null||SEEN.containsKey(actions))return;
-   Object g=get(actions,"gallery");View host=(View)get(actions,"host");if(!Boolean.TRUE.equals(get(g,"open"))||host==null||host.getParent()==null)return;
-   if(!a.getSharedPreferences(PREF,0).getBoolean("enabled",false)){SEEN.put(actions,true);return;}
-   if(Boolean.TRUE.equals(get(actions,"fastSwipeEnabled"))){SEEN.put(actions,true);return;}
-   Class<?> owner=actions.getClass().getEnclosingClass();if(owner==null)return;
+   if(!alive(a)||actions==null||!a.getSharedPreferences(PREF,0).getBoolean("enabled",false))return;
+   Object g=get(actions,"gallery");View host=(View)get(actions,"host"),root=(View)get(actions,"root");
+   if(!Boolean.TRUE.equals(get(g,"open"))||host==null||root==null||host.getParent()==null||root.getParent()!=host||!host.isAttachedToWindow())return;
+   Object scrub=get(actions,"stageScrub");
+   if(scrub!=null&&Boolean.TRUE.equals(call(scrub,"attached",new Class<?>[0]))&&Boolean.TRUE.equals(get(actions,"fastSwipeEnabled")))return;
+   long now=SystemClock.uptimeMillis();Long last=LAST_TRY.get(actions);
+   if(last!=null&&now-last<350)return;LAST_TRY.put(actions,now);
+   Class<?> owner=Class.forName("com.juhyeon.familyjourney.MoaR675PickerGalleryDeck",false,a.getClassLoader());
+   Method disable=owner.getDeclaredMethod("r463DisableFastSwipe",actions.getClass());disable.setAccessible(true);
    Method enable=owner.getDeclaredMethod("r463EnableFastSwipe",Activity.class,actions.getClass());enable.setAccessible(true);
-   // Do not draw ON unless original gesture engine really attached.
-   if(Boolean.TRUE.equals(enable.invoke(null,a,actions))){
-    set(actions,"fastSwipeEnabled",true);View b=(View)get(actions,"fastAction");b.setSelected(true);b.setContentDescription("상단 빠른 연속 넘기기 켜짐. 눌러서 끄기");
-    Object glyph=get(actions,"fastGlyph");call(glyph,"setActive",new Class<?>[]{boolean.class},true);SEEN.put(actions,true);
-   }else SEEN.put(actions,true); // user can retry explicitly; never loop attach attempts
-  }catch(Exception|LinkageError e){android.util.Log.i("MOA857","fast preference restore unavailable");}
+   if(scrub!=null)disable.invoke(null,actions);
+   if(!Boolean.TRUE.equals(enable.invoke(null,a,actions)))return;
+   scrub=get(actions,"stageScrub");
+   if(scrub==null||!Boolean.TRUE.equals(call(scrub,"attached",new Class<?>[0])))return;
+   set(actions,"fastSwipeEnabled",true);View b=(View)get(actions,"fastAction");b.setSelected(true);b.setContentDescription("상단 빠른 연속 넘기기 켜짐. 눌러서 끄기");
+   Object glyph=get(actions,"fastGlyph");call(glyph,"setActive",new Class<?>[]{boolean.class},true);
+   android.util.Log.i("MOA859","FAST_STAGE_REATTACHED");
+  }catch(Exception|LinkageError e){android.util.Log.i("MOA859","fast preference pending reattach "+e.getClass().getSimpleName());}
  }
  public static View thumbnail(Activity a,String id,int size){
   FrameLayout box=new FrameLayout(a);box.setBackgroundColor(0xffe7ece8);
