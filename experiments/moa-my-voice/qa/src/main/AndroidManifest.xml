@@ -14,5 +14,6 @@
   </activity>
   <service android:name="com.juhyeon.familyjourney.MyVoiceRecorderService" android:exported="false" android:foregroundServiceType="microphone"/>
  <service android:name="com.juhyeon.familyjourney.MyVoiceBatchService" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false"/>
+ <service android:name="com.juhyeon.familyjourney.MyVoiceGenerateService" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false"/>
  </application>
 </manifest>

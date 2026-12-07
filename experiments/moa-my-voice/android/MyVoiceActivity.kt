@@ -33,10 +33,10 @@ class MyVoiceActivity: Activity() {
  private var cards=JSONArray()
  private var shown=0
  private var revealed=false
- private val file by lazy { AtomicFile(File(noBackupFilesDir,"myvoice_qa_cards.json")) }
+ private var lastCardSignature=""
  private val h=Handler(Looper.getMainLooper())
  private val tick=object:Runnable { override fun run(){
-   if(!busy){val state=getSharedPreferences("myvoice_state",0).getString("status","stopped");val err=getSharedPreferences("myvoice_batch_errors",0).getString("last","");status.text="녹음: "+state+" · 전사 초안 "+MyVoiceBatchService.drafts(this@MyVoiceActivity).size+"개"+if(err.isNullOrBlank())"" else " · 최근 오류: "+err}
+   if(!busy){val state=getSharedPreferences("myvoice_state",0).getString("status","stopped");val err=getSharedPreferences("myvoice_batch_errors",0).getString("last","");status.text="녹음: "+state+" · 전사 초안 "+MyVoiceBatchService.drafts(this@MyVoiceActivity).size+"개 · "+runCatching{MyVoiceStudy.summary(this@MyVoiceActivity)}.getOrDefault("저장소 오류")+(if(err.isNullOrBlank())"" else " · 최근 오류: "+err);reloadCards()}
    h.postDelayed(this,2000)
  }}
  override fun onCreate(s:Bundle?){
@@ -73,12 +73,13 @@ class MyVoiceActivity: Activity() {
      override fun afterTextChanged(s:android.text.Editable?){} })
    button("Continue with ChatGPT"){work("공식 Plus 인증",{plan.signIn()}){ok->inform(if(ok)"구독 사용 권한 승인됨" else "로그인됨: 구독 사용 권한 없음");if(ok)h.post{refreshModels()}}}
    button("모델 목록 새로고침"){refreshModels()}
-   button("계정 연결 해제"){if(!busy){plan.signOut();models=emptyList();model.adapter=null;inform("로컬 연결 해제 완료")}}
+   button("계정 연결 해제"){if(!busy){MyVoiceGenerateService.cancel(this);plan.signOut();models=emptyList();model.adapter=null;inform("로컬 연결 해제 완료")}}
    model=Spinner(this);layout.addView(model)
    button("영어 학습자료 생성"){if(!self.isChecked)return@button inform("본인 발화와 전송 동의 확인 필요")
      val text=editor.text.toString().lines().map{it.trim()}.filter{it.isNotEmpty()}.distinct().joinToString("\n");val m=models.getOrNull(model.selectedItemPosition)?.first?:return@button inform("모델 목록에서 선택하세요")
      if(text.isBlank()||text.length>12000||text.lines().filter{it.isNotBlank()}.size>100)return@button inform("1~100줄, 12,000자 이하로 선택하세요")
-     work("ChatGPT 구독으로 학습자료 생성",{plan.generate(m,text)}){raw->try{commitCards(raw,text);inform("검증 및 로컬 저장 완료")}catch(e:Exception){inform("결과 검증/저장 실패")}}}
+     work("승인한 발화 대기열 저장",{val account=plan.authorizedAccountKey();MyVoiceStudy.enqueue(this,account,m,text);MyVoiceGenerateService.schedule(this);MyVoiceGenerateService.runOne(this)}){code->reloadCards();inform("처리: "+code+" · "+MyVoiceStudy.summary(this))}}
+   button("확인 필요 작업 다시 처리"){AlertDialog.Builder(this).setMessage("응답이 끊긴 이전 요청은 이미 구독 사용량을 소비했을 수 있습니다. 동일 계정의 확인 필요 작업만 다시 보낼까요?").setPositiveButton("재처리"){_,_->work("승인 작업 재처리",{val account=plan.authorizedAccountKey();MyVoiceStudy.retryConfirmed(this,account);MyVoiceGenerateService.schedule(this);MyVoiceGenerateService.runOne(this)}){code->reloadCards();inform("처리: "+code)}}.setNegativeButton("취소",null).show()}
    button("무료 수동 경로 · ChatGPT에 텍스트 공유"){if(!self.isChecked)return@button inform("본인 발화와 전송 동의 확인 필요")
      val t=editor.text.toString().trim();if(t.isBlank())return@button inform("텍스트 없음")
      startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"다음 본인 발화를 자연스러운 미국식 회화와 문장 구조로 학습하도록 변환해 줘.\n"+t),"ChatGPT 선택"))}
@@ -88,8 +89,8 @@ class MyVoiceActivity: Activity() {
    button("다음 카드"){if(cards.length()>0){shown=(shown+1)%cards.length();revealed=false;showCard()}}
    button("기억함 · 복습 간격 늘리기"){review(true)}
    button("어려움 · 다시 복습"){review(false)}
-   button("저장된 학습자료 삭제"){AlertDialog.Builder(this).setMessage("My Voice 검증용 학습자료만 삭제할까요?").setPositiveButton("삭제"){_,_->file.delete();cards=JSONArray();shown=0;showCard()}.setNegativeButton("취소",null).show()}
-   try{if(file.baseFile.exists())cards=JSONArray(file.openRead().bufferedReader().use{it.readText()})}catch(e:Exception){inform("카드 파일 읽기 실패: 원본 유지")}
+   button("저장된 학습자료 삭제"){AlertDialog.Builder(this).setMessage("My Voice 검증용 학습자료만 삭제할까요?").setPositiveButton("삭제"){_,_->MyVoiceGenerateService.cancel(this);MyVoiceStudy.clear(this);cards=JSONArray();lastCardSignature="";shown=0;showCard()}.setNegativeButton("취소",null).show()}
+   reloadCards()
    tts=TextToSpeech(this){code->if(code==TextToSpeech.SUCCESS){
      val engine=tts;val voice=engine?.voices?.filter{it.locale.language=="en"&&it.locale.country=="US"&&!it.isNetworkConnectionRequired}?.maxByOrNull{it.quality}
      if(voice!=null && engine!=null){engine.voice=voice;ttsReady=true}
@@ -123,28 +124,17 @@ class MyVoiceActivity: Activity() {
     work("음성 파일 복사 및 중복 확인",{MoaVoiceImport.importAudio(this,u,true,1024L*1024*1024)}){r->selected=Uri.fromFile(r.file);inform(if(r.duplicate)"기존 동일 파일 선택" else "가져오기 완료")}
    }.setNegativeButton("취소",null).show()
  }}
- private fun commitCards(raw:String,text:String){
-   val incoming=JSONArray(raw);val expected=text.lines().map{it.trim()}.filter{it.isNotEmpty()}.toSet()
-   require(incoming.length() in 1..100)
-   val keys=setOf("korean","spoken","written","pattern","question","answer")
-   val checked=HashSet<String>();val next=JSONArray(cards.toString())
-   for(i in 0 until incoming.length()){
-     val c=incoming.getJSONObject(i);require(c.keys().asSequence().toSet()==keys)
-     for(k in keys)require(c.get(k) is String&&c.getString(k).isNotBlank()&&c.getString(k).length<=3000)
-     val ko=c.getString("korean");require(ko in expected&&checked.add(ko))
-     val prior=(0 until next.length()).firstOrNull{next.getJSONObject(it).getString("korean")==ko}
-     if(prior==null)next.put(c.put("level",0).put("due",System.currentTimeMillis()))
-   }
-   require(checked==expected)
-   write(next);cards=next;shown=0;revealed=false;showCard()
+ private fun reloadCards(){
+   try{val fresh=MyVoiceStudy.cards(this);val sig=fresh.toString();if(sig==lastCardSignature)return
+     val prior=if(cards.length()>0&&shown<cards.length())cards.getJSONObject(shown).getString("korean") else null
+     cards=fresh;lastCardSignature=sig;shown=if(prior==null)0 else (0 until cards.length()).firstOrNull{cards.getJSONObject(it).getString("korean")==prior}?:0;showCard()
+   }catch(_:Exception){status.text="학습자료 읽기 실패 · 기존 자료 보존"}
  }
- private fun write(next:JSONArray){val f=file.startWrite();try{f.write(next.toString().toByteArray(Charsets.UTF_8));file.finishWrite(f)}catch(e:Exception){file.failWrite(f);throw e}}
  private fun showCard(){if(cards.length()==0){result.text="학습자료 없음";return}
    val c=cards.getJSONObject(shown);result.text=if(!revealed)c.getString("korean")+"\n\n먼저 영어로 말해 보세요." else listOf(c.getString("korean"),c.getString("spoken"),c.getString("written"),c.getString("pattern"),c.getString("question"),c.getString("answer")).joinToString("\n\n")
  }
  private fun review(ok:Boolean){if(cards.length()==0)return
-   try{val next=JSONArray(cards.toString());val c=next.getJSONObject(shown);val lvl=if(ok)(c.optInt("level")+1).coerceAtMost(5) else 0
-     c.put("level",lvl).put("due",System.currentTimeMillis()+if(ok)listOf(0L,1L,3L,7L,14L,30L)[lvl]*86400000L else 600000L);write(next);cards=next
+   try{MyVoiceStudy.review(this,cards.getJSONObject(shown).getString("korean"),ok,System.currentTimeMillis());reloadCards()
      val due=(0 until cards.length()).firstOrNull{cards.getJSONObject(it).optLong("due")<=System.currentTimeMillis()}
      if(due!=null)shown=due else shown=(shown+1)%cards.length();revealed=false;showCard();inform(if(due!=null)"복습 결과 저장" else "오늘 예정 복습 완료 · 다른 카드 자유 학습")
    }catch(e:Exception){inform("복습 저장 실패")}
