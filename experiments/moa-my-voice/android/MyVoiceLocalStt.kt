@@ -34,7 +34,7 @@ object MyVoiceLocalStt {
                 }
                 else -> error("LOCAL_MODEL_UNAVAILABLE_OR_DOWNLOADING")
             }
-            val source = AudioSource.fromUri(context, uri)
+            val source = if (uri.scheme == "file") AudioSource.fromFile(java.io.File(requireNotNull(uri.path))) else AudioSource.fromUri(context, uri)
             try {
                 val parts = mutableListOf<String>()
                 var completed = false

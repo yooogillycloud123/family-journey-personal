@@ -52,13 +52,22 @@ class MyVoiceActivity: Activity() {
    download=CheckBox(this).apply{text="기기 내 무료 모델 다운로드 허용";isChecked=false};layout.addView(download)
    button("선택한 녹음 한국어로 인식"){val u=selected?:return@button inform("먼저 녹음파일을 선택하세요")
      val dl=download.isChecked;work("기기 내 한국어 전사",{MyVoiceLocalStt.transcribe(this,u,dl)}){draft->editor.setText(draft.parts.joinToString("\n"));self.isChecked=false;inform("전사 초안: 본인 발화만 남기고 잘못된 부분과 개인정보를 수정하세요")}}
+   button("충전 중 자동 한국어 인식 ON/OFF"){
+     val p=getSharedPreferences("myvoice_batch",0);val next=!p.getBoolean("enabled",false)
+     if(next)AlertDialog.Builder(this).setMessage("저장된 동의받은 녹음만 기기 내부에서 자동 전사합니다. AI에는 자동 전송하지 않습니다.").setPositiveButton("켜기"){_,_->try{p.edit().putBoolean("download",download.isChecked).commit();MyVoiceBatchService.configure(this,true);inform("충전 중 자동 전사 ON")}catch(e:Exception){inform("예약 등록 실패")}}.setNegativeButton("취소",null).show()
+     else {MyVoiceBatchService.configure(this,false);inform("충전 중 자동 전사 OFF")}
+   }
+   button("자동 전사 초안 불러오기"){val files=MyVoiceBatchService.drafts(this)
+     if(files.isEmpty())inform("검토 대기 초안 없음") else AlertDialog.Builder(this).setItems(files.map{it.name.take(12)}.toTypedArray()){_,i->
+       try{val a=JSONObject(files[i].readText()).getJSONArray("parts");editor.setText((0 until a.length()).joinToString("\n"){a.getString(it)});self.isChecked=false;inform("화자 미확인 초안 · 본인 발화만 남겨 주세요")}catch(e:Exception){inform("초안 읽기 실패")}
+     }.show()}
    editor=EditText(this).apply{hint="내 한국어 발화 (한 줄에 한 문장)";minLines=5;maxLines=12};layout.addView(editor)
    self=CheckBox(this).apply{text="본인 발화 및 개인정보 제거 확인 · AI 텍스트 전송 동의"};layout.addView(self)
    editor.addTextChangedListener(object:android.text.TextWatcher{
      override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int){}
      override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int){self.isChecked=false}
      override fun afterTextChanged(s:android.text.Editable?){} })
-   button("Continue with ChatGPT"){work("공식 Plus 인증",{plan.signIn()}){ok->inform(if(ok)"구독 사용 권한 승인됨" else "로그인됨: 구독 사용 권한 없음");if(ok)refreshModels()}}
+   button("Continue with ChatGPT"){work("공식 Plus 인증",{plan.signIn()}){ok->inform(if(ok)"구독 사용 권한 승인됨" else "로그인됨: 구독 사용 권한 없음");if(ok)h.post{refreshModels()}}}
    button("모델 목록 새로고침"){refreshModels()}
    button("계정 연결 해제"){if(!busy){plan.signOut();models=emptyList();model.adapter=null;inform("로컬 연결 해제 완료")}}
    model=Spinner(this);layout.addView(model)
@@ -79,7 +88,7 @@ class MyVoiceActivity: Activity() {
    try{if(file.baseFile.exists())cards=JSONArray(file.openRead().bufferedReader().use{it.readText()})}catch(e:Exception){inform("카드 파일 읽기 실패: 원본 유지")}
    tts=TextToSpeech(this){code->if(code==TextToSpeech.SUCCESS){
      val engine=tts;val voice=engine?.voices?.filter{it.locale.language=="en"&&it.locale.country=="US"&&!it.isNetworkConnectionRequired}?.maxByOrNull{it.quality}
-     if(voice!=null){engine.voice=voice;ttsReady=true}
+     if(voice!=null && engine!=null){engine.voice=voice;ttsReady=true}
    }}
    showCard();h.post(tick)
  }

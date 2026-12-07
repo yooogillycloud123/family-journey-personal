@@ -57,7 +57,11 @@ public final class MoaVoiceImport {
             StringBuilder hex=new StringBuilder();
             for(byte b:digest.digest())hex.append(String.format(java.util.Locale.ROOT,"%02x",b&255));
             String hash=hex.toString();
-            File dest=new File(dir,hash+".audio");
+            String mime=context.getContentResolver().getType(uri);
+            String ext="audio/mp4".equals(mime)||"audio/x-m4a".equals(mime)?".m4a":"audio/mpeg".equals(mime)?".mp3":"audio/wav".equals(mime)||"audio/x-wav".equals(mime)?".wav":"audio/flac".equals(mime)?".flac":"audio/ogg".equals(mime)?".ogg":".audio";
+            File[] existing=dir.listFiles((d,n)->n.startsWith(hash+"."));
+            if(existing!=null&&existing.length>0&&existing[0].isFile())return new Result(hash,existing[0],duration,true);
+            File dest=new File(dir,hash+ext);
             if(dest.isFile())return new Result(hash,dest,duration,true);
             if(!temp.renameTo(dest))throw new IOException("COMMIT_FAILED");
             return new Result(hash,dest,duration,false);
