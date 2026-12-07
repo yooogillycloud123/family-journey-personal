@@ -1,0 +1,33 @@
+name: My Voice internal compile and unit gate (NOT production)
+on:
+  push:
+    branches: [lab/moa-my-voice-plus-20261207]
+    paths:
+      - 'experiments/moa-my-voice/**'
+      - '.github/workflows/moa-my-voice-qa.yml'
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Check actual pipeline and queue fixtures
+        run: |
+          node --input-type=module -e 'import {selfTest} from "./experiments/moa-my-voice/pipeline.mjs";import {tests} from "./experiments/moa-my-voice/queue.mjs";console.log(selfTest());console.log(tests())'
+      - name: Compile separate internal harness, never install over MOA
+        working-directory: experiments/moa-my-voice/qa
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MY_VOICE_INTERNAL_QA_NOT_MOA_UPDATE
+          path: experiments/moa-my-voice/qa/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

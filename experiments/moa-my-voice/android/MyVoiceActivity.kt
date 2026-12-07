@@ -1,0 +1,137 @@
+package com.juhyeon.familyjourney
+
+import android.app.*
+import android.os.*
+import android.content.*
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.speech.tts.TextToSpeech
+import android.widget.*
+import android.util.AtomicFile
+import android.view.View
+import kotlinx.coroutines.*
+import org.json.*
+import java.io.File
+import java.util.Locale
+
+/** Internal QA surface for the future native MOA entry point, not a production release. */
+class MyVoiceActivity: Activity() {
+ private val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main)
+ private lateinit var status:TextView
+ private lateinit var editor:EditText
+ private lateinit var result:TextView
+ private lateinit var model:Spinner
+ private lateinit var self:CheckBox
+ private lateinit var download:CheckBox
+ private lateinit var plan:MyVoicePlan
+ private lateinit var layout:LinearLayout
+ private var models=emptyList<Pair<String,String>>()
+ private var busy=false
+ private var selected:Uri?=null
+ private var tts:TextToSpeech?=null
+ private var ttsReady=false
+ private var cards=JSONArray()
+ private var shown=0
+ private var revealed=false
+ private val file by lazy { AtomicFile(File(noBackupFilesDir,"myvoice_qa_cards.json")) }
+ private val h=Handler(Looper.getMainLooper())
+ private val tick=object:Runnable { override fun run(){
+   if(!busy)status.text="녹음 상태: "+getSharedPreferences("myvoice_state",0).getString("status","stopped")
+   h.postDelayed(this,2000)
+ }}
+ override fun onCreate(s:Bundle?){
+   super.onCreate(s);plan=MyVoicePlan(this)
+   val scroll=ScrollView(this);layout=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(24,24,24,24)};scroll.addView(layout);setContentView(scroll)
+   title="MOA My Voice 내부 검증";status=TextView(this);layout.addView(status)
+   val note=TextView(this);note.text="동의받은 생활 대화만 녹음. 민원·업무·통화 제외. 음성은 기기 내부 처리. 추가 유료 API 없음.";layout.addView(note)
+   button("녹음 시작"){AlertDialog.Builder(this).setTitle("생활 녹음 동의").setMessage("녹음 대상 모두의 동의를 확인했나요?").setPositiveButton("동의 확인 · 시작"){_,_->startRecord()}.setNegativeButton("취소",null).show()}
+   button("녹음 중지"){stopService(Intent(this,MyVoiceRecorderService::class.java));status.text="중지 요청"}
+   button("삼성 녹음 파일 가져오기"){startActivityForResult(MoaVoiceImport.picker(),42)}
+   button("모아에서 녹음한 파일 선택"){val files=File(noBackupFilesDir,"myvoice_capture").listFiles()?.filter{it.extension=="wav"}?.sortedByDescending{it.lastModified()}?:emptyList()
+     if(files.isEmpty())status.text="완료된 녹음 없음" else AlertDialog.Builder(this).setItems(files.map{it.name}.toTypedArray()){_,i->selected=Uri.fromFile(files[i]);status.text="녹음 선택 완료"}.show()}
+   download=CheckBox(this).apply{text="기기 내 무료 모델 다운로드 허용";isChecked=false};layout.addView(download)
+   button("선택한 녹음 한국어로 인식"){val u=selected?:return@button inform("먼저 녹음파일을 선택하세요")
+     val dl=download.isChecked;work("기기 내 한국어 전사",{MyVoiceLocalStt.transcribe(this,u,dl)}){draft->editor.setText(draft.parts.joinToString("\n"));self.isChecked=false;inform("전사 초안: 본인 발화만 남기고 잘못된 부분과 개인정보를 수정하세요")}}
+   editor=EditText(this).apply{hint="내 한국어 발화 (한 줄에 한 문장)";minLines=5;maxLines=12};layout.addView(editor)
+   self=CheckBox(this).apply{text="본인 발화 및 개인정보 제거 확인 · AI 텍스트 전송 동의"};layout.addView(self)
+   editor.addTextChangedListener(object:android.text.TextWatcher{
+     override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int){}
+     override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int){self.isChecked=false}
+     override fun afterTextChanged(s:android.text.Editable?){} })
+   button("Continue with ChatGPT"){work("공식 Plus 인증",{plan.signIn()}){ok->inform(if(ok)"구독 사용 권한 승인됨" else "로그인됨: 구독 사용 권한 없음");if(ok)refreshModels()}}
+   button("모델 목록 새로고침"){refreshModels()}
+   button("계정 연결 해제"){if(!busy){plan.signOut();models=emptyList();model.adapter=null;inform("로컬 연결 해제 완료")}}
+   model=Spinner(this);layout.addView(model)
+   button("영어 학습자료 생성"){if(!self.isChecked)return@button inform("본인 발화와 전송 동의 확인 필요")
+     val text=editor.text.toString().trim();val m=models.getOrNull(model.selectedItemPosition)?.first?:return@button inform("모델 목록에서 선택하세요")
+     if(text.isBlank()||text.length>12000||text.lines().filter{it.isNotBlank()}.size>100)return@button inform("1~100줄, 12,000자 이하로 선택하세요")
+     work("ChatGPT 구독으로 학습자료 생성",{plan.generate(m,text)}){raw->try{commitCards(raw,text);inform("검증 및 로컬 저장 완료")}catch(e:Exception){inform("결과 검증/저장 실패")}}}
+   button("무료 수동 경로 · ChatGPT에 텍스트 공유"){if(!self.isChecked)return@button inform("본인 발화와 전송 동의 확인 필요")
+     val t=editor.text.toString().trim();if(t.isBlank())return@button inform("텍스트 없음")
+     startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"다음 본인 발화를 자연스러운 미국식 회화와 문장 구조로 학습하도록 변환해 줘.\n"+t),"ChatGPT 선택"))}
+   result=TextView(this).apply{textSize=18f;setPadding(0,24,0,24)};layout.addView(result)
+   button("영어 정답 보기 / 숨기기"){revealed=!revealed;showCard()}
+   button("미국식 영어 듣기"){if(ttsReady&&cards.length()>0)tts?.speak(cards.getJSONObject(shown).getString("spoken"),TextToSpeech.QUEUE_FLUSH,null,"voice") else inform("오프라인 TTS 또는 카드 없음")}
+   button("다음 카드"){if(cards.length()>0){shown=(shown+1)%cards.length();revealed=false;showCard()}}
+   button("기억함 · 복습 간격 늘리기"){review(true)}
+   button("어려움 · 다시 복습"){review(false)}
+   button("저장된 학습자료 삭제"){AlertDialog.Builder(this).setMessage("My Voice 검증용 학습자료만 삭제할까요?").setPositiveButton("삭제"){_,_->file.delete();cards=JSONArray();shown=0;showCard()}.setNegativeButton("취소",null).show()}
+   try{if(file.baseFile.exists())cards=JSONArray(file.openRead().bufferedReader().use{it.readText()})}catch(e:Exception){inform("카드 파일 읽기 실패: 원본 유지")}
+   tts=TextToSpeech(this){code->if(code==TextToSpeech.SUCCESS){
+     val engine=tts;val voice=engine?.voices?.filter{it.locale.language=="en"&&it.locale.country=="US"&&!it.isNetworkConnectionRequired}?.maxByOrNull{it.quality}
+     if(voice!=null){engine.voice=voice;ttsReady=true}
+   }}
+   showCard();h.post(tick)
+ }
+ private fun button(label:String,action:()->Unit){layout.addView(Button(this).apply{text=label;setOnClickListener{if(!busy)action() else inform("작업 중 · 종료는 알림에서 가능")}})}
+ private fun inform(s:String){status.text=s;Toast.makeText(this,s,Toast.LENGTH_SHORT).show()}
+ private fun <T> work(label:String,job:suspend()->T,done:(T)->Unit){
+   if(busy)return;busy=true;status.text=label
+   scope.launch {try{val x=withContext(Dispatchers.IO){job()};done(x)}
+     catch(e:CancellationException){throw e}
+     catch(e:Exception){inform("처리 실패: "+(e.message?.takeIf{it.matches(Regex("[A-Z_0-9]+"))}?:e.javaClass.simpleName)+" · 유료 전환 없음")}
+     finally{busy=false}}
+ }
+ private fun refreshModels(){work("구독 모델 확인",{plan.models()}){items->models=items;model.adapter=ArrayAdapter(this,android.R.layout.simple_spinner_dropdown_item,items.map{it.second});inform("모델 "+items.size+"개 확인")}}
+ private fun startRecord(){
+   val p=mutableListOf(android.Manifest.permission.RECORD_AUDIO)
+   if(Build.VERSION.SDK_INT>=33)p.add(android.Manifest.permission.POST_NOTIFICATIONS)
+   val missing=p.filter{checkSelfPermission(it)!=PackageManager.PERMISSION_GRANTED}
+   if(missing.isNotEmpty()){requestPermissions(missing.toTypedArray(),43);return}
+   try{startForegroundService(Intent(this,MyVoiceRecorderService::class.java).setAction(MyVoiceRecorderService.START).putExtra("consent",true))}catch(e:Exception){inform("녹음 시작 실패")}
+ }
+ override fun onRequestPermissionsResult(code:Int,p:Array<out String>,g:IntArray){super.onRequestPermissionsResult(code,p,g);if(code==43&&g.isNotEmpty()&&g.all{it==PackageManager.PERMISSION_GRANTED})startRecord() else if(code==43)inform("녹음 권한 거부")}
+ override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?){super.onActivityResult(requestCode,resultCode,data);if(requestCode==42&&resultCode==RESULT_OK){
+   val u=data?.data?:return
+   AlertDialog.Builder(this).setMessage("동의받은 음성 파일만 가져옵니다. 기기 내부에 복사할까요?").setPositiveButton("가져오기"){_,_->
+    work("음성 파일 복사 및 중복 확인",{MoaVoiceImport.importAudio(this,u,true,1024L*1024*1024)}){r->selected=Uri.fromFile(r.file);inform(if(r.duplicate)"기존 동일 파일 선택" else "가져오기 완료")}
+   }.setNegativeButton("취소",null).show()
+ }}
+ private fun commitCards(raw:String,text:String){
+   val incoming=JSONArray(raw);val expected=text.lines().map{it.trim()}.filter{it.isNotEmpty()}.toSet()
+   require(incoming.length() in 1..100)
+   val keys=setOf("korean","spoken","written","pattern","question","answer")
+   val checked=HashSet<String>();val next=JSONArray(cards.toString())
+   for(i in 0 until incoming.length()){
+     val c=incoming.getJSONObject(i);require(c.keys().asSequence().toSet()==keys)
+     for(k in keys)require(c.get(k) is String&&c.getString(k).isNotBlank()&&c.getString(k).length<=3000)
+     val ko=c.getString("korean");require(ko in expected&&checked.add(ko))
+     val prior=(0 until next.length()).firstOrNull{next.getJSONObject(it).getString("korean")==ko}
+     if(prior==null)next.put(c.put("level",0).put("due",System.currentTimeMillis()))
+   }
+   require(checked==expected)
+   write(next);cards=next;shown=0;revealed=false;showCard()
+ }
+ private fun write(next:JSONArray){val f=file.startWrite();try{f.write(next.toString().toByteArray(Charsets.UTF_8));file.finishWrite(f)}catch(e:Exception){file.failWrite(f);throw e}}
+ private fun showCard(){if(cards.length()==0){result.text="학습자료 없음";return}
+   val c=cards.getJSONObject(shown);result.text=if(!revealed)c.getString("korean")+"\n\n먼저 영어로 말해 보세요." else listOf(c.getString("korean"),c.getString("spoken"),c.getString("written"),c.getString("pattern"),c.getString("question"),c.getString("answer")).joinToString("\n\n")
+ }
+ private fun review(ok:Boolean){if(cards.length()==0)return
+   try{val next=JSONArray(cards.toString());val c=next.getJSONObject(shown);val lvl=if(ok)(c.optInt("level")+1).coerceAtMost(5) else 0
+     c.put("level",lvl).put("due",System.currentTimeMillis()+if(ok)listOf(0L,1L,3L,7L,14L,30L)[lvl]*86400000L else 600000L);write(next);cards=next
+     val due=(0 until cards.length()).firstOrNull{cards.getJSONObject(it).optLong("due")<=System.currentTimeMillis()}
+     if(due!=null)shown=due else shown=(shown+1)%cards.length();revealed=false;showCard();inform(if(due!=null)"복습 결과 저장" else "오늘 예정 복습 완료 · 다른 카드 자유 학습")
+   }catch(e:Exception){inform("복습 저장 실패")}
+ }
+ override fun onDestroy(){h.removeCallbacks(tick);scope.cancel();tts?.shutdown();super.onDestroy()}
+}
