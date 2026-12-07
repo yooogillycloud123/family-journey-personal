@@ -22,7 +22,7 @@ class MyVoiceBatchService: JobService() {
             if(!enable){s.cancel(JOB);return}
             val job=JobInfo.Builder(JOB,ComponentName(c,MyVoiceBatchService::class.java))
                 .setRequiresCharging(true).setRequiresBatteryNotLow(true).setRequiresStorageNotLow(true)
-                .setPeriodic(15*60*1000L).build()
+                .setPeriodic(15*60*1000L).setPersisted(true).build()
             check(s.schedule(job)==JobScheduler.RESULT_SUCCESS){"SCHEDULE_FAILED"}
         }
         fun drafts(c:Context):List<File> = File(c.noBackupFilesDir,"myvoice_drafts").listFiles()?.filter{it.extension=="json"}?.sortedByDescending{it.lastModified()}?:emptyList()
@@ -36,16 +36,18 @@ class MyVoiceBatchService: JobService() {
     private var running:Job?=null
     override fun onStartJob(params:JobParameters):Boolean {
         if(!getSharedPreferences("myvoice_batch",0).getBoolean("enabled",false)||running!=null)return false
+        if(getSharedPreferences("myvoice_state",0).getString("status","")=="recording")return false
         running=scope.launch {
             var retry=false
             try{withContext(Dispatchers.IO){process()}}
             catch(e:CancellationException){throw e}
             catch(e:Exception){retry=true}
-            finally{running=null;jobFinished(params,retry)}
+            finally{if(isActive){running=null;jobFinished(params,retry)}}
         };return true
     }
     private suspend fun process(){
         val p=getSharedPreferences("myvoice_batch",0)
+        try{MyVoiceFolder.scan(this)}catch(e:Exception){getSharedPreferences("myvoice_batch_errors",0).edit().putString("last","FOLDER_SCAN_FAILED").apply()}
         val dir=File(noBackupFilesDir,"myvoice_drafts");check(dir.isDirectory||dir.mkdirs())
         val sources=(File(noBackupFilesDir,"myvoice_capture").listFiles()?.filter{it.extension=="wav"}?:emptyList())+
             (File(noBackupFilesDir,"moa_my_voice_v1").listFiles()?.filter{it.isFile&&it.extension!="partial"}?:emptyList())

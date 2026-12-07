@@ -36,7 +36,7 @@ class MyVoiceActivity: Activity() {
  private val file by lazy { AtomicFile(File(noBackupFilesDir,"myvoice_qa_cards.json")) }
  private val h=Handler(Looper.getMainLooper())
  private val tick=object:Runnable { override fun run(){
-   if(!busy)status.text="녹음 상태: "+getSharedPreferences("myvoice_state",0).getString("status","stopped")
+   if(!busy){val state=getSharedPreferences("myvoice_state",0).getString("status","stopped");val err=getSharedPreferences("myvoice_batch_errors",0).getString("last","");status.text="녹음: "+state+" · 전사 초안 "+MyVoiceBatchService.drafts(this@MyVoiceActivity).size+"개"+if(err.isNullOrBlank())"" else " · 최근 오류: "+err}
    h.postDelayed(this,2000)
  }}
  override fun onCreate(s:Bundle?){
@@ -45,8 +45,12 @@ class MyVoiceActivity: Activity() {
    title="MOA My Voice 내부 검증";status=TextView(this);layout.addView(status)
    val note=TextView(this);note.text="동의받은 생활 대화만 녹음. 민원·업무·통화 제외. 음성은 기기 내부 처리. 추가 유료 API 없음.";layout.addView(note)
    button("녹음 시작"){AlertDialog.Builder(this).setTitle("생활 녹음 동의").setMessage("녹음 대상 모두의 동의를 확인했나요?").setPositiveButton("동의 확인 · 시작"){_,_->startRecord()}.setNegativeButton("취소",null).show()}
-   button("녹음 중지"){stopService(Intent(this,MyVoiceRecorderService::class.java));status.text="중지 요청"}
+   button("녹음 중지"){startService(Intent(this,MyVoiceRecorderService::class.java).setAction(MyVoiceRecorderService.STOP));status.text="중지 요청"}
    button("삼성 녹음 파일 가져오기"){startActivityForResult(MoaVoiceImport.picker(),42)}
+   button("삼성 생활 녹음 폴더 자동 수집 연결"){AlertDialog.Builder(this).setMessage("동의받은 생활 녹음만 저장하는 하위 폴더를 선택하세요. 연결 이후 파일만 충전 중 가져옵니다. 통화·업무 파일 제외.").setPositiveButton("폴더 선택"){_,_->startActivityForResult(MyVoiceFolder.picker(),44)}.setNegativeButton("취소",null).show()}
+   button("삼성 자동 수집 연결 해제"){MyVoiceFolder.clear(this);inform("폴더 연결 해제 완료")}
+   button("자동 수집·전사 오류 재시도"){getSharedPreferences("myvoice_batch_errors",0).edit().clear().commit();inform("재시도 제한 초기화 · 충전 중 예약 실행")}
+
    button("모아에서 녹음한 파일 선택"){val files=File(noBackupFilesDir,"myvoice_capture").listFiles()?.filter{it.extension=="wav"}?.sortedByDescending{it.lastModified()}?:emptyList()
      if(files.isEmpty())status.text="완료된 녹음 없음" else AlertDialog.Builder(this).setItems(files.map{it.name}.toTypedArray()){_,i->selected=Uri.fromFile(files[i]);status.text="녹음 선택 완료"}.show()}
    download=CheckBox(this).apply{text="기기 내 무료 모델 다운로드 허용";isChecked=false};layout.addView(download)
@@ -72,7 +76,7 @@ class MyVoiceActivity: Activity() {
    button("계정 연결 해제"){if(!busy){plan.signOut();models=emptyList();model.adapter=null;inform("로컬 연결 해제 완료")}}
    model=Spinner(this);layout.addView(model)
    button("영어 학습자료 생성"){if(!self.isChecked)return@button inform("본인 발화와 전송 동의 확인 필요")
-     val text=editor.text.toString().trim();val m=models.getOrNull(model.selectedItemPosition)?.first?:return@button inform("모델 목록에서 선택하세요")
+     val text=editor.text.toString().lines().map{it.trim()}.filter{it.isNotEmpty()}.distinct().joinToString("\n");val m=models.getOrNull(model.selectedItemPosition)?.first?:return@button inform("모델 목록에서 선택하세요")
      if(text.isBlank()||text.length>12000||text.lines().filter{it.isNotBlank()}.size>100)return@button inform("1~100줄, 12,000자 이하로 선택하세요")
      work("ChatGPT 구독으로 학습자료 생성",{plan.generate(m,text)}){raw->try{commitCards(raw,text);inform("검증 및 로컬 저장 완료")}catch(e:Exception){inform("결과 검증/저장 실패")}}}
    button("무료 수동 경로 · ChatGPT에 텍스트 공유"){if(!self.isChecked)return@button inform("본인 발화와 전송 동의 확인 필요")
@@ -110,7 +114,10 @@ class MyVoiceActivity: Activity() {
    try{startForegroundService(Intent(this,MyVoiceRecorderService::class.java).setAction(MyVoiceRecorderService.START).putExtra("consent",true))}catch(e:Exception){inform("녹음 시작 실패")}
  }
  override fun onRequestPermissionsResult(code:Int,p:Array<out String>,g:IntArray){super.onRequestPermissionsResult(code,p,g);if(code==43&&g.isNotEmpty()&&g.all{it==PackageManager.PERMISSION_GRANTED})startRecord() else if(code==43)inform("녹음 권한 거부")}
- override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?){super.onActivityResult(requestCode,resultCode,data);if(requestCode==42&&resultCode==RESULT_OK){
+ override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?){super.onActivityResult(requestCode,resultCode,data);if(requestCode==44&&resultCode==RESULT_OK){
+   val u=data?.data?:return
+   work("생활 녹음 폴더 연결",{MyVoiceFolder.set(this,u)}){inform("폴더 연결 완료 · 충전 중 자동 인식을 켜세요")};return
+ }else if(requestCode==42&&resultCode==RESULT_OK){
    val u=data?.data?:return
    AlertDialog.Builder(this).setMessage("동의받은 음성 파일만 가져옵니다. 기기 내부에 복사할까요?").setPositiveButton("가져오기"){_,_->
     work("음성 파일 복사 및 중복 확인",{MoaVoiceImport.importAudio(this,u,true,1024L*1024*1024)}){r->selected=Uri.fromFile(r.file);inform(if(r.duplicate)"기존 동일 파일 선택" else "가져오기 완료")}

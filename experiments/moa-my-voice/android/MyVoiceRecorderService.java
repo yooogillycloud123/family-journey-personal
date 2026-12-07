@@ -15,12 +15,13 @@ public final class MyVoiceRecorderService extends Service {
   private static final int RATE=16000, LIMIT=RATE*300*2, NOTIFY=8127;
   private volatile boolean stop;
   private Thread worker;
+  private volatile AudioRecord activeRecorder;
   private PowerManager.WakeLock lock;
   private final Handler main=new Handler(Looper.getMainLooper());
   private void state(String s){getSharedPreferences("myvoice_state",0).edit().putString("status",s).apply();}
   @Override public IBinder onBind(Intent i){return null;}
   @Override public int onStartCommand(Intent i,int flags,int id){
-    if(i==null || STOP.equals(i.getAction())){stop=true;if(worker==null)stopSelf();return START_NOT_STICKY;}
+    if(i==null || STOP.equals(i.getAction())){stop=true;AudioRecord a=activeRecorder;if(a!=null)try{a.stop();}catch(Exception ignored){}if(worker==null){state("stopped");stopSelf();}return START_NOT_STICKY;}
     if(!START.equals(i.getAction()) || !i.getBooleanExtra("consent",false) ||
       checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED ||
       (Build.VERSION.SDK_INT>=33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)){
@@ -55,13 +56,14 @@ public final class MyVoiceRecorderService extends Service {
       if(min<=0)throw new IOException("audio_format");
       rec=new AudioRecord(MediaRecorder.AudioSource.MIC,RATE,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,Math.max(min*2,8192));
       if(rec.getState()!=AudioRecord.STATE_INITIALIZED)throw new IOException("microphone");
-      rec.startRecording();if(rec.getRecordingState()!=AudioRecord.RECORDSTATE_RECORDING)throw new IOException("recording_not_started");
+      activeRecorder=rec;rec.startRecording();if(rec.getRecordingState()!=AudioRecord.RECORDSTATE_RECORDING)throw new IOException("recording_not_started");
       state("recording"); byte[] buf=new byte[3200];long check=0, start=SystemClock.elapsedRealtime();
       while(!stop){
         long now=SystemClock.elapsedRealtime();
         if(now-start>=16L*60*60*1000){status="session_limit";break;}
         if(now>=check){check=now+10000;if(protectedStop(dir)){status="battery_or_storage";break;}}
         int n=rec.read(buf,0,buf.length,AudioRecord.READ_BLOCKING);
+        if(stop)break;
         if(n<=0 || n%2!=0)throw new IOException("capture_interrupted");
         int offset=0;
         while(offset<n){
@@ -73,13 +75,14 @@ public final class MyVoiceRecorderService extends Service {
       }
     }catch(Exception e){status="interrupted:"+e.getMessage();}
     finally {
+      activeRecorder=null;
       if(rec!=null){try{rec.stop();}catch(Exception ignored){}rec.release();}
       if(out!=null)try{out.finish();}catch(Exception e){status="segment_finalize_failed";}
       if(lock!=null&&lock.isHeld())lock.release();
       state(status);main.post(()->{worker=null;stopForeground(STOP_FOREGROUND_REMOVE);stopSelf();});
     }
   }
-  @Override public void onDestroy(){stop=true;super.onDestroy();}
+  @Override public void onDestroy(){stop=true;AudioRecord a=activeRecorder;if(a!=null)try{a.stop();}catch(Exception ignored){}super.onDestroy();}
   static final class Wav {
     final File pending, done;final RandomAccessFile f;int size;
     Wav(File dir)throws IOException {
