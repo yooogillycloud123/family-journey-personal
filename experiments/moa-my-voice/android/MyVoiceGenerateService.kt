@@ -20,6 +20,7 @@ class MyVoiceGenerateService:JobService(){
             MyVoiceStudy.recover(c)
             val plan=MyVoicePlan(c)
             val account=plan.authorizedAccountKey()
+            if(!plan.planOnlyConfirmed(account))return@withLock "PLAN_SETTINGS_CONFIRMATION_REQUIRED"
             val job=MyVoiceStudy.claim(c,account,System.currentTimeMillis())?:return@withLock "NO_DUE_JOB"
             val id=job.getString("id")
             try{

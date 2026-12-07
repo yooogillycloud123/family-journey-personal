@@ -62,9 +62,9 @@ object MyVoiceStudy {
         val s=read(c);val v=s.getJSONObject("jobs").getJSONObject(id)
         check(v.getString("stage")=="sending")
         val tries=v.getInt("tries")
-        if(code=="HTTP_429"&&tries<6){
+        if(code in setOf("PLAN_TEMPORARY","HTTP_503")&&tries<6){
             v.put("stage","queued").put("due",now+minOf(6*3600000L,15*60000L*(1L shl (tries-1).coerceIn(0,5))))
-        }else v.put("stage",if(code in setOf("HTTP_401","HTTP_403","HTTP_429","SIGN_IN_REQUIRED","PLAN_SCOPE_REQUIRED","ACCOUNT_CHANGED","MODEL_NOT_AVAILABLE","INVALID_CARD"))"blocked" else "uncertain")
+        }else v.put("stage",if(code in setOf("HTTP_401","HTTP_403","HTTP_429","PLAN_LIMIT","PLAN_TEMPORARY","PLAN_NOT_ELIGIBLE","PLAN_UNSUPPORTED","PLAN_AUTH_INVALID","PLAN_SETTINGS_CONFIRMATION_REQUIRED","SIGN_IN_REQUIRED","PLAN_SCOPE_REQUIRED","ACCOUNT_CHANGED","MODEL_NOT_AVAILABLE","INVALID_CARD"))"blocked" else "uncertain")
         v.put("error",code);write(c,s)
     }
     @Synchronized fun retryConfirmed(c:Context,account:String){

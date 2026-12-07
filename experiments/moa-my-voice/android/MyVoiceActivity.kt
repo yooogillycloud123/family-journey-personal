@@ -43,7 +43,7 @@ class MyVoiceActivity: Activity() {
    super.onCreate(s);plan=MyVoicePlan(this)
    val scroll=ScrollView(this);layout=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(24,24,24,24)};scroll.addView(layout);setContentView(scroll)
    title="MOA My Voice 내부 검증";status=TextView(this);layout.addView(status)
-   val note=TextView(this);note.text="동의받은 생활 대화만 녹음. 민원·업무·통화 제외. 음성은 기기 내부 처리. 추가 유료 API 없음.";layout.addView(note)
+   val note=TextView(this);note.text="동의받은 생활 대화만 녹음. 민원·업무·통화 제외. 음성은 기기 내부 처리. 별도 API 키나 구매 없음. ChatGPT 설정에서 크레딧 사용 제한을 확인해야 함.";layout.addView(note)
    button("녹음 시작"){AlertDialog.Builder(this).setTitle("생활 녹음 동의").setMessage("녹음 대상 모두의 동의를 확인했나요?").setPositiveButton("동의 확인 · 시작"){_,_->startRecord()}.setNegativeButton("취소",null).show()}
    button("녹음 중지"){startService(Intent(this,MyVoiceRecorderService::class.java).setAction(MyVoiceRecorderService.STOP));status.text="중지 요청"}
    button("삼성 녹음 파일 가져오기"){startActivityForResult(MoaVoiceImport.picker(),42)}
@@ -72,14 +72,17 @@ class MyVoiceActivity: Activity() {
      override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int){self.isChecked=false}
      override fun afterTextChanged(s:android.text.Editable?){} })
    button("Continue with ChatGPT"){work("공식 Plus 인증",{plan.signIn()}){ok->inform(if(ok)"구독 사용 권한 승인됨" else "로그인됨: 구독 사용 권한 없음");if(ok)h.post{refreshModels()}}}
+   button("ChatGPT 사용량 및 크레딧 설정"){startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://chatgpt.com/")))}
+   button("Plus 구독 한도만 사용하도록 확인"){AlertDialog.Builder(this).setTitle("추가 비용 방지").setMessage("ChatGPT 설정 → 사용량에서 My Voice의 유료 크레딧 사용을 비활성화하거나 0으로 제한했는지 확인하세요. 앱은 외부 설정을 직접 조회할 수 없습니다. 확인하지 않으면 자동 AI 분석을 시작하지 않습니다.").setPositiveButton("설정 확인 · 승인"){_,_->work("구독 설정 확인 저장",{plan.confirmPlanOnly();MyVoiceGenerateService.schedule(this)}){inform("구독 한도 사용 승인 저장")}}.setNegativeButton("취소",null).show()}
+   button("AI 자동 분석 일시 중지"){plan.pausePlan();MyVoiceGenerateService.cancel(this);inform("자동 전송 중지")}
    button("모델 목록 새로고침"){refreshModels()}
    button("계정 연결 해제"){if(!busy){MyVoiceGenerateService.cancel(this);plan.signOut();models=emptyList();model.adapter=null;inform("로컬 연결 해제 완료")}}
    model=Spinner(this);layout.addView(model)
    button("영어 학습자료 생성"){if(!self.isChecked)return@button inform("본인 발화와 전송 동의 확인 필요")
      val text=editor.text.toString().lines().map{it.trim()}.filter{it.isNotEmpty()}.distinct().joinToString("\n");val m=models.getOrNull(model.selectedItemPosition)?.first?:return@button inform("모델 목록에서 선택하세요")
      if(text.isBlank()||text.length>12000||text.lines().filter{it.isNotBlank()}.size>100)return@button inform("1~100줄, 12,000자 이하로 선택하세요")
-     work("승인한 발화 대기열 저장",{val account=plan.authorizedAccountKey();MyVoiceStudy.enqueue(this,account,m,text);MyVoiceGenerateService.schedule(this);MyVoiceGenerateService.runOne(this)}){code->reloadCards();inform("처리: "+code+" · "+MyVoiceStudy.summary(this))}}
-   button("확인 필요 작업 다시 처리"){AlertDialog.Builder(this).setMessage("응답이 끊긴 이전 요청은 이미 구독 사용량을 소비했을 수 있습니다. 동일 계정의 확인 필요 작업만 다시 보낼까요?").setPositiveButton("재처리"){_,_->work("승인 작업 재처리",{val account=plan.authorizedAccountKey();MyVoiceStudy.retryConfirmed(this,account);MyVoiceGenerateService.schedule(this);MyVoiceGenerateService.runOne(this)}){code->reloadCards();inform("처리: "+code)}}.setNegativeButton("취소",null).show()}
+     work("승인한 발화 대기열 저장",{val account=plan.authorizedAccountKey();check(plan.planOnlyConfirmed(account)){"PLAN_SETTINGS_CONFIRMATION_REQUIRED"};MyVoiceStudy.enqueue(this,account,m,text);MyVoiceGenerateService.schedule(this);MyVoiceGenerateService.runOne(this)}){code->reloadCards();inform("처리: "+code+" · "+MyVoiceStudy.summary(this))}}
+   button("확인 필요 작업 다시 처리"){AlertDialog.Builder(this).setMessage("응답이 끊긴 이전 요청은 이미 구독 사용량을 소비했을 수 있습니다. 동일 계정의 확인 필요 작업만 다시 보낼까요?").setPositiveButton("재처리"){_,_->work("승인 작업 재처리",{val account=plan.authorizedAccountKey();check(plan.planOnlyConfirmed(account)){"PLAN_SETTINGS_CONFIRMATION_REQUIRED"};MyVoiceStudy.retryConfirmed(this,account);MyVoiceGenerateService.schedule(this);MyVoiceGenerateService.runOne(this)}){code->reloadCards();inform("처리: "+code)}}.setNegativeButton("취소",null).show()}
    button("무료 수동 경로 · ChatGPT에 텍스트 공유"){if(!self.isChecked)return@button inform("본인 발화와 전송 동의 확인 필요")
      val t=editor.text.toString().trim();if(t.isBlank())return@button inform("텍스트 없음")
      startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"다음 본인 발화를 자연스러운 미국식 회화와 문장 구조로 학습하도록 변환해 줘.\n"+t),"ChatGPT 선택"))}
