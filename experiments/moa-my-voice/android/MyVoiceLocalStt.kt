@@ -26,7 +26,7 @@ object MyVoiceLocalStt {
                 FeatureStatus.DOWNLOADABLE -> {
                     check(allowModelDownload) { "MODEL_DOWNLOAD_APPROVAL_REQUIRED" }
                     withTimeout(900000L) {
-                        recognizer.download.collect {
+                        recognizer.download().collect {
                             if (it is DownloadStatus.DownloadFailed) error("MODEL_DOWNLOAD_FAILED")
                         }
                     }
