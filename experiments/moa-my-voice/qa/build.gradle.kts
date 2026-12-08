@@ -12,7 +12,7 @@ android {
         versionCode = 1
         versionName = "QA-only"
     }
-    sourceSets.getByName("main").java.srcDirs("../android")
+    sourceSets.getByName("main").java.srcDirs("../android", "build/generated/whisper-java")
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 }
 dependencies {

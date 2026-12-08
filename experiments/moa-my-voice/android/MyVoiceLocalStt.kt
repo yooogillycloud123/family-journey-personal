@@ -7,6 +7,11 @@ import com.google.mlkit.genai.common.DownloadStatus
 import com.google.mlkit.genai.common.audio.AudioSource
 import com.google.mlkit.genai.speechrecognition.*
 import java.util.Locale
+import com.juhyeon.familyjournea.myvoice.MoaWhisperNative
+import org.json.JSONArray
+import java.io.File
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.withTimeout
 
@@ -14,7 +19,26 @@ import kotlinx.coroutines.withTimeout
  * Static input cannot provide word timing; all returned text is UNVERIFIED speaker draft. */
 object MyVoiceLocalStt {
     data class Draft(val parts: List<String>, val speaker: String = "unknown")
-    suspend fun transcribe(context: Context, uri: Uri, allowModelDownload: Boolean): Draft {
+    private val gate=Mutex()
+    suspend fun transcribe(context: Context, uri: Uri, allowModelDownload: Boolean): Draft = gate.withLock {
+        val engine=context.getSharedPreferences("myvoice_batch",0).getString("engine","mlkit")
+        if(engine=="whisper") return@withLock whisper(context,uri)
+        mlkit(context,uri,allowModelDownload)
+    }
+    private fun whisper(context: Context, uri:Uri):Draft {
+        check(MyVoiceModel.available(context)){"WHISPER_MODEL_REQUIRED"}
+        val model=MyVoiceModel.file(context);val parts=mutableListOf<String>()
+        fun read(wav:File){val a=JSONArray(MoaWhisperNative.transcribe(model,wav,4))
+            for(i in 0 until a.length()){val t=a.getJSONObject(i).getString("text").trim();if(t.isNotBlank())parts.add(t)}
+        }
+        if(uri.scheme=="file" && uri.path?.endsWith(".wav")==true){
+            val f=File(requireNotNull(uri.path))
+            if(f.canonicalFile.parentFile==File(context.noBackupFilesDir,"myvoice_capture").canonicalFile)read(f)
+            else MyVoicePcmDecoder.decode(context,uri){read(it)}
+        }else MyVoicePcmDecoder.decode(context,uri){read(it)}
+        return Draft(parts)
+    }
+    private suspend fun mlkit(context: Context, uri: Uri, allowModelDownload: Boolean): Draft {
         require(uri.scheme == "content" || uri.scheme == "file")
         val recognizer = SpeechRecognition.getClient(speechRecognizerOptions {
             locale = Locale.KOREA

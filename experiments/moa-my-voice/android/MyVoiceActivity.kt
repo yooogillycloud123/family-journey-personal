@@ -53,6 +53,14 @@ class MyVoiceActivity: Activity() {
 
    button("모아에서 녹음한 파일 선택"){val files=File(noBackupFilesDir,"myvoice_capture").listFiles()?.filter{it.extension=="wav"}?.sortedByDescending{it.lastModified()}?:emptyList()
      if(files.isEmpty())status.text="완료된 녹음 없음" else AlertDialog.Builder(this).setItems(files.map{it.name}.toTypedArray()){_,i->selected=Uri.fromFile(files[i]);status.text="녹음 선택 완료"}.show()}
+   button("무료 음성 인식 엔진 선택"){
+     val p=getSharedPreferences("myvoice_batch",0)
+     AlertDialog.Builder(this).setItems(arrayOf("갤럭시 기기 내 AI","Whisper Small (모델 설치 필요)")){_,i->
+       p.edit().putString("engine",if(i==0)"mlkit" else "whisper").commit();inform(if(i==0)"기기 내 AI 선택" else "Whisper 선택")
+     }.show()
+   }
+   button("Whisper 무료 모델 다운로드 (약 190MB)"){startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(MyVoiceModel.URL)))}
+   button("다운로드한 Whisper 모델 설치"){startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),45)}
    download=CheckBox(this).apply{text="기기 내 무료 모델 다운로드 허용";isChecked=false};layout.addView(download)
    button("선택한 녹음 한국어로 인식"){val u=selected?:return@button inform("먼저 녹음파일을 선택하세요")
      val dl=download.isChecked;work("기기 내 한국어 전사",{MyVoiceLocalStt.transcribe(this,u,dl)}){draft->editor.setText(draft.parts.joinToString("\n"));self.isChecked=false;inform("전사 초안: 본인 발화만 남기고 잘못된 부분과 개인정보를 수정하세요")}}
@@ -118,7 +126,10 @@ class MyVoiceActivity: Activity() {
    try{startForegroundService(Intent(this,MyVoiceRecorderService::class.java).setAction(MyVoiceRecorderService.START).putExtra("consent",true))}catch(e:Exception){inform("녹음 시작 실패")}
  }
  override fun onRequestPermissionsResult(code:Int,p:Array<out String>,g:IntArray){super.onRequestPermissionsResult(code,p,g);if(code==43&&g.isNotEmpty()&&g.all{it==PackageManager.PERMISSION_GRANTED})startRecord() else if(code==43)inform("녹음 권한 거부")}
- override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?){super.onActivityResult(requestCode,resultCode,data);if(requestCode==44&&resultCode==RESULT_OK){
+ override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?){super.onActivityResult(requestCode,resultCode,data);if(requestCode==45&&resultCode==RESULT_OK){
+   val u=data?.data?:return
+   work("공개 모델 SHA-256 검증 및 설치",{MyVoiceModel.install(this,u)}){inform("Whisper 모델 설치 완료")};return
+ }else if(requestCode==44&&resultCode==RESULT_OK){
    val u=data?.data?:return
    work("생활 녹음 폴더 연결",{MyVoiceFolder.set(this,u)}){inform("폴더 연결 완료 · 충전 중 자동 인식을 켜세요")};return
  }else if(requestCode==42&&resultCode==RESULT_OK){

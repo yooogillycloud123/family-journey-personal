@@ -7,6 +7,7 @@ on:
       - '.github/workflows/moa-my-voice-qa.yml'
 permissions:
   contents: read
+  actions: read
 jobs:
   compile:
     runs-on: ubuntu-24.04
@@ -23,6 +24,21 @@ jobs:
       - name: Check actual pipeline and queue fixtures
         run: |
           node --input-type=module -e 'import {selfTest} from "./experiments/moa-my-voice/pipeline.mjs";import {tests} from "./experiments/moa-my-voice/queue.mjs";console.log(selfTest());console.log(tests())'
+      - uses: actions/download-artifact@v4
+        with:
+          name: MY_VOICE_WHISPER_ARM64_NATIVE_ONLY
+          run-id: 47984243273
+          github-token: ${{ github.token }}
+          path: /tmp/whisper-native
+      - name: Install verified native module into isolated QA project
+        run: |
+          set -euo pipefail
+          Q=experiments/moa-my-voice/qa
+          mkdir -p "$Q/build/generated/whisper-java" "$Q/src/main/jniLibs/arm64-v8a" "$Q/src/main/assets"
+          cp experiments/moa-my-voice/native-whisper/MoaWhisperNative.java "$Q/build/generated/whisper-java/"
+          cp /tmp/whisper-native/libmoa_whisper.so "$Q/src/main/jniLibs/arm64-v8a/"
+          cp /tmp/whisper-native/WHISPER_LICENSE.txt "$Q/src/main/assets/"
+          sha256sum "$Q/src/main/jniLibs/arm64-v8a/libmoa_whisper.so"
       - name: Compile separate internal harness, never install over MOA
         working-directory: experiments/moa-my-voice/qa
         run: gradle --no-daemon assembleDebug
