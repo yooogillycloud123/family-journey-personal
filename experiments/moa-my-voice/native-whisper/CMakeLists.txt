@@ -14,3 +14,7 @@ FetchContent_Declare(whisper GIT_REPOSITORY https://github.com/ggml-org/whisper.
 FetchContent_MakeAvailable(whisper)
 add_library(moa_whisper SHARED bridge.cpp)
 target_link_libraries(moa_whisper PRIVATE whisper)
+
+if(ANDROID)
+  target_link_options(moa_whisper PRIVATE "-Wl,-z,max-page-size=16384")
+endif()
