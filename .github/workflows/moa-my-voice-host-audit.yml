@@ -1,0 +1,37 @@
+name: My Voice R865 protected host audit (read-only)
+on:
+  push:
+    branches: [lab/moa-my-voice-plus-20261207]
+    paths: ['experiments/moa-my-voice/host_guard.py','.github/workflows/moa-my-voice-host-audit.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R865_R866_ORIGINAL_SIGNED_VERIFIED
+          run-id: 47717371172
+          github-token: ${{ github.token }}
+          path: /tmp/host
+      - uses: actions/download-artifact@v4
+        with:
+          name: MY_VOICE_INTERNAL_QA_NOT_MOA_UPDATE
+          run-id: 47946804967
+          github-token: ${{ github.token }}
+          path: /tmp/qa
+      - name: Report exact class and resource collisions; no publishing
+        run: |
+          set -euo pipefail
+          HOST="$(find /tmp/host -name '*.apk' -type f | while read -r p; do if echo "17677fd3a8a430abc051e58f0a03a0816fcf1c5b1f0ba91314789c10bfca2185  $p" | sha256sum -c --status; then echo "$p"; fi; done)"
+          test -n "$HOST"
+          QA="$(find /tmp/qa -name '*.apk' -type f -print -quit)"
+          test -n "$QA"
+          python experiments/moa-my-voice/host_guard.py "$HOST" "$QA" | tee /tmp/myvoice-host-audit.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MY_VOICE_HOST_COLLISION_AUDIT_ONLY
+          path: /tmp/myvoice-host-audit.json

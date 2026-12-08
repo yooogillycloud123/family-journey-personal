@@ -25,12 +25,27 @@ jobs:
         working-directory: experiments/moa-my-voice/native-whisper
         run: |
           set -euo pipefail
-          sdkmanager 'ndk;27.2.12479018'
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          NDK="$SDK/ndk/27.2.12479018"
+          if [ ! -f "$NDK/build/cmake/android.toolchain.cmake" ]; then
+            MANAGER="$(find "$SDK/cmdline-tools" -type f -name sdkmanager -print -quit)"
+            test -n "$MANAGER"
+            "$MANAGER" --sdk_root="$SDK" 'ndk;27.2.12479018'
+          fi
+          test -f "$NDK/build/cmake/android.toolchain.cmake"
+          export ANDROID_HOME="$SDK"
           cmake -S . -B /tmp/myvoice-ndk -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/27.2.12479018/build/cmake/android.toolchain.cmake" -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 -DANDROID_STL=c++_static -DCMAKE_BUILD_TYPE=Release
           cmake --build /tmp/myvoice-ndk --target moa_whisper -j 2
           find /tmp/myvoice-ndk -name libmoa_whisper.so -type f -exec sha256sum {} \;
           mkdir -p /tmp/myvoice-native
           cp /tmp/myvoice-ndk/libmoa_whisper.so /tmp/myvoice-native/
+          cp /tmp/myvoice-ndk/_deps/whisper-src/LICENSE /tmp/myvoice-native/WHISPER_LICENSE.txt
+          BT="$SDK/build-tools/35.0.0"
+          JAR="$SDK/platforms/android-35/android.jar"
+          test -x "$BT/d8" && test -f "$JAR"
+          jar cf /tmp/myvoice-adapter.jar -C /tmp/myvoice-classes com/juhyeon/familyjournea/myvoice/MoaWhisperNative.class
+          "$BT/d8" --min-api 29 --lib "$JAR" --output /tmp/myvoice-native /tmp/myvoice-adapter.jar
+          sha256sum /tmp/myvoice-native/*
       - uses: actions/upload-artifact@v4
         with:
           name: MY_VOICE_WHISPER_ARM64_NATIVE_ONLY
