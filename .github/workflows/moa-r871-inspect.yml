@@ -1,0 +1,41 @@
+name: R871 exact R869 navigation audit
+on:
+  push:
+    branches: [lab/moa-my-voice-plus-20261207]
+    paths: ['.github/workflows/moa-r871-inspect.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R869_R870_COMBINED_ORIGINAL_SIGNED_VERIFIED
+          run-id: 48070003326
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - name: Inspect actual APK HTML JS navigation and native bridge
+        run: |
+          set -euo pipefail
+          A=/tmp/base/MOA_R869_ENROLLMENT_UPDATER_ORIGINAL_SIGNED.apk
+          echo '4c15eca5f9cb8929adb8c6be0d1cce092d9736b041c5a41be2d99b5a384985ab  /tmp/base/MOA_R869_ENROLLMENT_UPDATER_ORIGINAL_SIGNED.apk' | sha256sum -c -
+          python - <<'PY'
+          import zipfile,re
+          with zipfile.ZipFile('/tmp/base/MOA_R869_ENROLLMENT_UPDATER_ORIGINAL_SIGNED.apk') as z:
+              for n in z.namelist():
+                  if n.startswith('assets/web/') and n.endswith(('.html','.js')):
+                      s=z.read(n).decode('utf-8','replace')
+                      print('FILE',n,len(s))
+                      if n.endswith('.html'):
+                          for m in re.finditer(r'기록|나의 지도|data-tab|bottom-nav|nav-item',s):
+                              print(s[max(0,m.start()-160):m.end()+120].replace('\n',' ')[:300])
+                      elif n.rsplit('/',1)[-1] in ('app.js','native.js'):
+                          for m in list(re.finditer(r'function (?:showTab|switchTab|renderRecords|renderMap|renderNav|navigate)\b|data-tab|addJavascriptInterface|나의 지도|기록',s))[:90]:
+                              print(s[max(0,m.start()-100):m.end()+160].replace('\n',' ')[:300])
+              for n in z.namelist():
+                  if n.endswith('.dex'):
+                      b=z.read(n)
+                      if b'addJavascriptInterface' in b:print('BRIDGE DEX',n)
+          PY
