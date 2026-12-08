@@ -18,7 +18,7 @@ public final class HostLocalJob extends JobService {
  private static final int ID=386730, IMMEDIATE_ID=386731;
  private static final ExecutorService EXEC=Executors.newSingleThreadExecutor();
  private static final Object STT_LOCK=new Object(), FILE_LOCK=new Object();
- private volatile Future<?> future;
+ private volatile Future<?> future;private volatile int activeId=-1;
  static SharedPreferences prefs(Context c){return c.getSharedPreferences("myvoice_host_local_v1",0);}
  static File dir(Context c)throws IOException{File d=new File(c.getNoBackupFilesDir(),"myvoice_host_drafts");if(!d.isDirectory()&&!d.mkdirs())throw new IOException("DRAFT_DIR");return d;}
  static void write(File f,JSONObject j)throws Exception{AtomicFile a=new AtomicFile(f);FileOutputStream out=a.startWrite();try{out.write(j.toString().getBytes(StandardCharsets.UTF_8));a.finishWrite(out);}catch(Exception e){a.failWrite(out);throw e;}}
@@ -124,16 +124,17 @@ public final class HostLocalJob extends JobService {
   try{own=analyzeSelected(c,u,true);}catch(IOException e){profileError=String.valueOf(e.getMessage());}
   return new JSONObject().put("all",all).put("own",own).put("profileError",profileError);
  }
- static void process(Context c)throws Exception{
-  if(!enabled(c)||com.juhyeon.familyjourney.MyVoiceRecorderService.isRecording())return;collect(c);if(!MyVoiceModel.available(c))return;
-  try{MyVoiceModel.verifiedVad(c);}catch(IOException e){prefs(c).edit().putString("last_error",e.getMessage()).commit();return;}
+ static boolean process(Context c)throws Exception{
+  if(!enabled(c)||com.juhyeon.familyjourney.MyVoiceRecorderService.isRecording())return false;collect(c);if(!MyVoiceModel.available(c))return false;
+  try{MyVoiceModel.verifiedVad(c);}catch(IOException e){prefs(c).edit().putString("last_error",e.getMessage()).commit();return false;}
   ArrayList<File> fs=new ArrayList<>(Arrays.asList(recordings(c)));fs.sort(Comparator.comparingLong(File::lastModified));
-  for(File f:fs){if(!enabled(c)||Thread.currentThread().isInterrupted())return;if(!f.isFile())continue;String id=hash(f);if(new File(dir(c),id+".json").isFile()||prefs(c).getInt("fail_"+id,0)>=3)continue;
-   if(com.juhyeon.familyjourney.MyVoiceRecorderService.isRecording())return;
-   try{one(c,f,false);prefs(c).edit().remove("fail_"+id).remove("last_error").commit();}catch(Exception e){if(Thread.currentThread().isInterrupted()||!enabled(c))return;String code=e.getMessage();
-    if(Arrays.asList("MODEL_REQUIRED","MODEL_SHA_MISMATCH","VAD_MODEL_REQUIRED","VAD_SHA_MISMATCH","CANCELLED").contains(code)){prefs(c).edit().putString("last_error",code).commit();return;}
+  for(File f:fs){if(!enabled(c)||Thread.currentThread().isInterrupted())return false;if(!f.isFile())continue;String id=hash(f);if(new File(dir(c),id+".json").isFile()||prefs(c).getInt("fail_"+id,0)>=3)continue;
+   if(com.juhyeon.familyjourney.MyVoiceRecorderService.isRecording())return false;
+   try{one(c,f,false);prefs(c).edit().remove("fail_"+id).remove("last_error").commit();return true;}catch(Exception e){if(Thread.currentThread().isInterrupted()||!enabled(c))return false;String code=e.getMessage();
+    if(Arrays.asList("MODEL_REQUIRED","MODEL_SHA_MISMATCH","VAD_MODEL_REQUIRED","VAD_SHA_MISMATCH","CANCELLED").contains(code)){prefs(c).edit().putString("last_error",code).commit();return false;}
     prefs(c).edit().putInt("fail_"+id,prefs(c).getInt("fail_"+id,0)+1).putString("last_error",code!=null&&code.matches("[A-Z_0-9]+")?code:"LOCAL_PROCESS_FAILED").commit();}break;
   }
+  return false;
  }
  public static File[] drafts(Context c)throws Exception{File[] f=dir(c).listFiles((d,n)->n.endsWith(".json"));if(f==null)return new File[0];ArrayList<File> review=new ArrayList<>();for(File item:f){if("review_required".equals(read(item).optString("stage")))review.add(item);}f=review.toArray(new File[0]);Arrays.sort(f,(a,b)->Long.compare(b.lastModified(),a.lastModified()));return f;}
  public static String draft(File f)throws Exception{JSONArray a=read(f).getJSONArray("parts");StringBuilder s=new StringBuilder();for(int i=0;i<a.length();i++)s.append(a.getJSONObject(i).getString("text")).append('\n');return s.toString();}
@@ -144,6 +145,12 @@ public final class HostLocalJob extends JobService {
   if(!revision.equals(HostOwnerVoice.currentRevision(c)))return "";return s.toString();
  }
  static File[] candidateDrafts(Context c)throws Exception{ArrayList<File> out=new ArrayList<>();for(File f:drafts(c))if(!candidateDraft(c,f).trim().isEmpty())out.add(f);return out.toArray(new File[0]);}
- @Override public boolean onStartJob(JobParameters p){if(!enabled(this)||future!=null&&!future.isDone())return false;future=EXEC.submit(()->{try{process(this);}catch(Exception|LinkageError e){prefs(this).edit().putString("last_error","LOCAL_JOB_FAILED").commit();}finally{if(!Thread.currentThread().isInterrupted())jobFinished(p,false);}});return true;}
- @Override public boolean onStopJob(JobParameters p){if(future!=null)future.cancel(true);return true;}
+ @Override public boolean onStartJob(JobParameters p){
+  if(!enabled(this)||future!=null&&!future.isDone())return false;activeId=p.getJobId();
+  future=EXEC.submit(()->{boolean progressed=false;try{progressed=process(this);}catch(Exception|LinkageError e){prefs(this).edit().putString("last_error","LOCAL_JOB_FAILED").commit();}finally{
+   if(!Thread.currentThread().isInterrupted()){jobFinished(p,false);if(progressed&&enabled(this)){Context c=getApplicationContext();new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(()->kick(c),5000);}}
+   activeId=-1;
+  }});return true;
+ }
+ @Override public boolean onStopJob(JobParameters p){if(activeId==p.getJobId()&&future!=null)future.cancel(true);return enabled(this);}
 }
