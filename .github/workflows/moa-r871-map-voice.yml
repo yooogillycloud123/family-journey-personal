@@ -109,10 +109,14 @@ jobs:
               old=cls(a.read('classes28.dex'));new=cls(b.read('classes28.dex'))
               lost={x for x in old-new if '$$ExternalSyntheticLambda' not in x and '$$ExternalSynthetic' not in x}
               assert not lost,lost
-              seen=set()
+              seen=set();baseline_annot_count=sum('Lcom/android/tools/r8/annotations/LambdaMethod;' in cls(a.read(n)) for n in a.namelist() if re.fullmatch(r'classes\d*\.dex',n));assert baseline_annot_count>=2
+              assert sum('Lcom/android/tools/r8/annotations/LambdaMethod;' in cls(b.read(n)) for n in b.namelist() if re.fullmatch(r'classes\d*\.dex',n))<=baseline_annot_count
               for n in b.namelist():
                   if not re.fullmatch(r'classes\d*\.dex',n):continue
-                  c=cls(b.read(n));assert not seen.intersection(c),seen.intersection(c);seen.update(c)
+                  c=cls(b.read(n));common=seen.intersection(c)
+                  # Legacy R869 already includes this D8 tool annotation in multiple dex files.
+                  assert not (common-{'Lcom/android/tools/r8/annotations/LambdaMethod;'}),common
+                  seen.update(c)
               for n in ['assets/web/index.html','assets/web/app.js','assets/web/moa-r697-vertical-calendar.js','assets/web/moa-r871-voice.css']:
                   (p/'out'/pathlib.Path(n).name).write_bytes(b.read(n))
               h=b.read('assets/web/index.html').decode()
