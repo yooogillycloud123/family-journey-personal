@@ -37,6 +37,7 @@ def manifest(b):
  svc=node("service",[named("com.juhyeon.familyjourney.MyVoiceRecorderService"),attr(exported,0x12,0),attr(fg,0x11,0x80)])
  jobperm=idx("android.permission.BIND_JOB_SERVICE")
  job=node("service",[named("com.juhyeon.familyjournea.myvoice.HostAiJob"),attr(exported,0x12,0),attr(permission,3,jobperm,jobperm)])
+ localjob=node("service",[named("com.juhyeon.familyjournea.myvoice.HostLocalJob"),attr(exported,0x12,0),attr(permission,3,jobperm,jobperm)])
  # Candidate version only; never published.
  old=vals.index("MOA-R865");vals[old]="MOA-R867"
  out=[];a_count=0;p_count=0;ver=0
@@ -48,7 +49,7 @@ def manifest(b):
     if vals[u32(c,o+4)]=="versionCode":
      assert u32(c,o+16)==865;struct.pack_into("<I",c,o+16,867);ver+=1
   if typ==0x102 and tag=="application":out.append(perm);p_count+=1
-  if typ==0x103 and tag=="application":out.extend([act,svc,job]);a_count+=1
+  if typ==0x103 and tag=="application":out.extend([act,svc,job,localjob]);a_count+=1
   out.append(bytes(c))
  assert a_count==p_count==ver==1
  raw=b"";offsets=[]
