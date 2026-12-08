@@ -26,7 +26,7 @@ public final class HostLocalJob extends JobService {
  static String hash(File f)throws Exception{MessageDigest d=MessageDigest.getInstance("SHA-256");try(InputStream in=new FileInputStream(f)){byte[] b=new byte[65536];for(int n;(n=in.read(b))!=-1;)d.update(b,0,n);}StringBuilder x=new StringBuilder();for(byte v:d.digest())x.append(String.format(Locale.ROOT,"%02x",v&255));return x.toString();}
  static boolean localCapture(Context c,Uri u)throws Exception{return "file".equals(u.getScheme())&&u.getPath()!=null&&new File(u.getPath()).getCanonicalFile().getParentFile().equals(new File(c.getNoBackupFilesDir(),"myvoice_capture").getCanonicalFile());}
  static JSONArray infer(Context c,File f)throws Exception{
-  synchronized(STT_LOCK){if(Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");if(!MyVoiceModel.available(c))throw new IOException("MODEL_REQUIRED");return new JSONArray(MoaWhisperNative.transcribe(MyVoiceModel.file(c),f,4));}
+  synchronized(STT_LOCK){if(Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");MyVoiceModel.verify(c);return new JSONArray(MoaWhisperNative.transcribe(MyVoiceModel.file(c),f,4));}
  }
  static String transcribe(Context c,Uri u)throws Exception{
   StringBuilder text=new StringBuilder();MyVoicePcmDecoder.Consumer sink=f->{JSONArray a=infer(c,f);for(int i=0;i<a.length();i++){String t=a.getJSONObject(i).getString("text").trim();if(!t.isEmpty())text.append(t).append('\n');if(text.length()>500000)throw new IOException("TEXT_LIMIT");}};
