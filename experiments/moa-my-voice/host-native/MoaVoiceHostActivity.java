@@ -26,6 +26,46 @@ public final class MoaVoiceHostActivity extends Activity{
  }
  private void msg(String s){notice.setText(s);Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
  private void button(String s,Runnable r){Button b=new Button(this);b.setAllCaps(false);b.setText(s);b.setOnClickListener(v->r.run());root.addView(b);}
+ private String enrollmentReason(Throwable e){
+  String code=String.valueOf(e.getMessage());
+  switch(code){
+   case "OWNER_DUPLICATE_SAMPLE":return "이미 등록한 녹음 · 다른 파일 선택";
+   case "OWNER_INCONSISTENT_SAMPLE":return "기존 목소리와 유사도 기준 미달 · 조용한 곳에서 본인 단독 음성으로 재시도";
+   case "OWNER_SAMPLE_2_TO_20_SECONDS":case "OWNER_SHORT_SAMPLE_REQUIRED":return "녹음 길이 2~20초 필요";
+   case "OWNER_NO_SPEECH":return "음성이 감지되지 않음";
+   case "OWNER_PROFILE_FULL":return "등록 3/3 완료";
+   default:return "등록 실패: "+e.getClass().getSimpleName()+" · "+code;
+  }
+ }
+ private void ownerReport(String report){
+  getSharedPreferences("myvoice_owner_ui",0).edit().putString("last_report",report).apply();
+  h.post(()->{if(!isDestroyed()&&!isFinishing())new AlertDialog.Builder(this).setTitle("본인 목소리 등록 결과").setMessage(report).setPositiveButton("확인",null).show();});
+ }
+ private String enrollFiles(Uri[] files)throws Exception{
+  int count=HostOwnerVoice.count(this);StringBuilder out=new StringBuilder("기존 등록 "+count+"/3 유지\n");
+  for(int i=0;i<files.length&&count<3;i++){
+   if(Thread.currentThread().isInterrupted())throw new InterruptedIOException("CANCELLED");
+   final String stage="선택 "+(i+1)+"/"+files.length+" 분석 중 · 등록 "+count+"/3";
+   h.post(()->{if(!isDestroyed())notice.setText(stage);});
+   try{count=HostOwnerVoice.enroll(this,files[i]);out.append(i+1).append("번: 등록 성공 (").append(count).append("/3)\n");}
+   catch(Exception|LinkageError e){out.append(i+1).append("번: ").append(enrollmentReason(e)).append('\n');}
+  }
+  String result="등록 "+count+"/3 · "+(count==3?"완료":"아래 결과에서 실패 원인 확인");
+  out.append(result);ownerReport(out.toString());return result;
+ }
+ private void chooseOwnerSamples(){
+  if(busy){msg("처리 중 · 현재 등록 결과를 확인하세요");return;}
+  File[] f=new File(getNoBackupFilesDir(),"myvoice_capture").listFiles((d,n)->n.endsWith(".wav"));
+  if(f==null){msg("완료 녹음 없음");return;}
+  ArrayList<File> eligible=new ArrayList<>();
+  for(File item:f){long size=item.length()-44;if(size>=64000&&size<=640000)eligible.add(item);}
+  eligible.sort((a,b)->Long.compare(b.lastModified(),a.lastModified()));
+  if(eligible.isEmpty()){msg("등록 가능한 2~20초 완료 녹음 없음");return;}
+  String[] names=new String[eligible.size()];boolean[] chosen=new boolean[names.length];
+  for(int i=0;i<names.length;i++){File item=eligible.get(i);names[i]=(i+1)+". "+new java.text.SimpleDateFormat("MM-dd HH:mm:ss",Locale.KOREA).format(new Date(item.lastModified()))+" · "+String.format(Locale.KOREA,"%.1f초",(item.length()-44)/32000.0);}
+  AlertDialog d=new AlertDialog.Builder(this).setTitle("본인 단독 녹음 최대 3개 선택").setMultiChoiceItems(names,chosen,(dialog,i,v)->chosen[i]=v).setNegativeButton("취소",null).setPositiveButton("선택 등록",null).create();
+  d.show();d.getButton(-1).setOnClickListener(v->{ArrayList<Uri> list=new ArrayList<>();for(int i=0;i<chosen.length;i++)if(chosen[i])list.add(Uri.fromFile(eligible.get(i)));if(list.isEmpty()||list.size()>3){Toast.makeText(this,"1~3개를 선택하세요",Toast.LENGTH_SHORT).show();return;}d.dismiss();new AlertDialog.Builder(this).setMessage("선택한 파일은 모두 본인만 말한 녹음인가요? 기존 등록은 유지하고 중복은 건너뜁니다.").setNegativeButton("취소",null).setPositiveButton("등록",(x,w)->run("선택 녹음 등록 중",()->enrollFiles(list.toArray(new Uri[0])),false)).show();});
+ }
  @Override public void onCreate(Bundle b){super.onCreate(b);setTitle("My Voice · 생활 녹음 영어");
   ScrollView sc=new ScrollView(this);root=new LinearLayout(this);root.setOrientation(1);root.setPadding(20,20,20,20);sc.addView(root);setContentView(sc);
   TextView title=new TextView(this);title.setText("My Voice · 기존 모아 통합 검증");title.setTextSize(22);root.addView(title);
@@ -38,7 +78,9 @@ public final class MoaVoiceHostActivity extends Activity{
   button("무료 Whisper 모델 자동 설치 / 이어받기",()->new AlertDialog.Builder(this).setMessage("공개 무료 Whisper 모델 약 190MB와 Silero 음성구간 감지 모델 약 0.9MB를 기기 내부에 다운로드합니다. 음성 전송이나 유료 API 호출은 없습니다. Wi-Fi 사용을 권장합니다.").setPositiveButton("다운로드 승인",(d,w)->run("모델 다운로드 및 SHA-256 검증 중",()->{MyVoiceModel.downloadVad(this);MyVoiceModel.download(this);return "Whisper + Silero 모델 설치 · SHA-256 검증 완료";},false)).setNegativeButton("취소",null).show());
   button("다운로드한 모델 설치",()->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),42));
   button("본인 목소리 무료 모델 설치",()->new AlertDialog.Builder(this).setMessage("공개 화자 임베딩 모델 약 28MB를 설치합니다. 목소리와 특징값은 기기 밖으로 보내지 않습니다.").setPositiveButton("설치",(d,w)->run("화자 모델 다운로드 · SHA-256 검증",()->{HostOwnerVoice.download(this);return "화자 모델 검증 완료";},false)).setNegativeButton("취소",null).show());
-  button("선택한 내 목소리 등록 (3개 필요)",()->{Uri u=selected;if(u==null){msg("먼저 2~20초 본인 단독 녹음 선택");return;}new AlertDialog.Builder(this).setMessage("다른 사람이 말하지 않은 본인 단독 녹음 2~20초인지 확인하세요. 특징값은 기기 안에서 암호화합니다. 서로 다른 샘플 3개가 필요합니다.").setPositiveButton("본인 음성 등록",(d,w)->run("기기 내 화자 특징 추출",()->"등록 "+HostOwnerVoice.enroll(this,u)+"/3 · 실제 정확도 미검증",false)).setNegativeButton("취소",null).show();});
+  button("선택한 내 목소리 등록 (3개 필요)",()->{Uri u=selected;if(u==null){msg("먼저 2~20초 본인 단독 녹음 선택");return;}new AlertDialog.Builder(this).setMessage("다른 사람이 말하지 않은 본인 단독 녹음 2~20초인지 확인하세요. 특징값은 기기 안에서 암호화합니다. 서로 다른 샘플 3개가 필요합니다.").setPositiveButton("본인 음성 등록",(d,w)->run("기기 내 화자 특징 추출",()->enrollFiles(new Uri[]{u}),false)).setNegativeButton("취소",null).show();});
+  button("녹음 1~3개 선택해서 한 번에 등록",this::chooseOwnerSamples);
+  button("마지막 목소리 등록 결과",()->new AlertDialog.Builder(this).setTitle("마지막 목소리 등록 결과").setMessage(getSharedPreferences("myvoice_owner_ui",0).getString("last_report","아직 기록된 등록 결과 없음")).setPositiveButton("확인",null).show());
   button("본인 목소리 등록 상태",()->run("등록 상태 확인",()->"등록 "+HostOwnerVoice.count(this)+"/3 · 후보 점수는 신원 확정이 아닙니다",false));
   button("내 목소리 등록 정보 삭제",()->new AlertDialog.Builder(this).setMessage("암호화된 본인 목소리 특징값만 삭제합니다. 기존 녹음과 학습자료는 유지됩니다.").setPositiveButton("삭제",(d,w)->run("본인 목소리 등록 삭제",()->{HostOwnerVoice.clear(this);h.post(()->{if(!isDestroyed()){draft.setText("");approve.setChecked(false);}});return "등록 특징값 삭제 · 이전 본인 후보 표시 무효화 완료";},false)).setNegativeButton("취소",null).show());
   button("선택 녹음 한국어로 전사",()->{Uri u=selected;if(u==null){msg("먼저 녹음 선택");return;}run("기기 내부 음성 분석",()->transcribe(u),true);});
