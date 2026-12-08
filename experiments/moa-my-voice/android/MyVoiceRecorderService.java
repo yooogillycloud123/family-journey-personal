@@ -57,7 +57,7 @@ public final class MyVoiceRecorderService extends Service {
       rec=new AudioRecord(MediaRecorder.AudioSource.MIC,RATE,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,Math.max(min*2,8192));
       if(rec.getState()!=AudioRecord.STATE_INITIALIZED)throw new IOException("microphone");
       activeRecorder=rec;rec.startRecording();if(rec.getRecordingState()!=AudioRecord.RECORDSTATE_RECORDING)throw new IOException("recording_not_started");
-      state("recording"); byte[] buf=new byte[3200];long check=0, start=SystemClock.elapsedRealtime();
+      long start=SystemClock.elapsedRealtime();getSharedPreferences("myvoice_state",0).edit().putString("status","recording").putLong("started_elapsed",start).apply(); byte[] buf=new byte[3200];long check=0;
       while(!stop){
         long now=SystemClock.elapsedRealtime();
         if(now-start>=16L*60*60*1000){status="session_limit";break;}
