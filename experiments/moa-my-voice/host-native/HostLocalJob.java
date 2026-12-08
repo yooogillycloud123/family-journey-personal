@@ -26,7 +26,7 @@ public final class HostLocalJob extends JobService {
  static String hash(File f)throws Exception{MessageDigest d=MessageDigest.getInstance("SHA-256");try(InputStream in=new FileInputStream(f)){byte[] b=new byte[65536];for(int n;(n=in.read(b))!=-1;)d.update(b,0,n);}StringBuilder x=new StringBuilder();for(byte v:d.digest())x.append(String.format(Locale.ROOT,"%02x",v&255));return x.toString();}
  static boolean localCapture(Context c,Uri u)throws Exception{return "file".equals(u.getScheme())&&u.getPath()!=null&&new File(u.getPath()).getCanonicalFile().getParentFile().equals(new File(c.getNoBackupFilesDir(),"myvoice_capture").getCanonicalFile());}
  static JSONArray infer(Context c,File f)throws Exception{
-  synchronized(STT_LOCK){if(Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");MyVoiceModel.verify(c);return new JSONArray(MoaWhisperNative.transcribe(MyVoiceModel.file(c),f,4));}
+  synchronized(STT_LOCK){if(Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");MyVoiceModel.verify(c);File vad=MyVoiceModel.verifiedVad(c);return new JSONArray(MoaWhisperNative.transcribeWithVad(MyVoiceModel.file(c),vad,f,4));}
  }
  static String transcribe(Context c,Uri u)throws Exception{
   StringBuilder text=new StringBuilder();MyVoicePcmDecoder.Consumer sink=f->{JSONArray a=infer(c,f);for(int i=0;i<a.length();i++){String t=a.getJSONObject(i).getString("text").trim();if(!t.isEmpty())text.append(t).append('\n');if(text.length()>500000)throw new IOException("TEXT_LIMIT");}};
@@ -78,22 +78,23 @@ public final class HostLocalJob extends JobService {
   MyVoicePcmDecoder.Consumer consumer=wav->{
    if(!enabled(c)||Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");
    int k=index[0]++;if(k<checkpoint.getInt("next"))return;if(done[0]>=1)throw new ContinueLater();
-   JSONArray a=infer(c,wav);for(int i=0;i<a.length();i++){JSONObject segment=a.getJSONObject(i);String text=segment.getString("text").trim();if(!text.isEmpty())parts.put(new JSONObject().put("chunk",k).put("speaker","unknown").put("text",text));}
+   JSONArray a=infer(c,wav);if(!enabled(c)||Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");for(int i=0;i<a.length();i++){JSONObject segment=a.getJSONObject(i);String text=segment.getString("text").trim();if(!text.isEmpty())parts.put(new JSONObject().put("chunk",k).put("startMs",segment.getLong("startMs")).put("endMs",segment.getLong("endMs")).put("speaker","unknown").put("verified",false).put("text",text));}
    checkpoint.put("next",k+1);write(partial,checkpoint);done[0]++;
   };
   Uri u=Uri.fromFile(f);
   try{if(localCapture(c,u))consumer.accept(f);else MyVoicePcmDecoder.decode(c,u,consumer);}catch(ContinueLater e){return;}
-  checkpoint.put("stage","review_required");write(target,checkpoint);partial.delete();
+  if(!enabled(c)||Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");checkpoint.put("stage",parts.length()==0?"no_speech":"review_required");write(target,checkpoint);partial.delete();
  }
  static void process(Context c)throws Exception{
   if(!enabled(c))return;collect(c);if(!MyVoiceModel.available(c))return;
+  try{MyVoiceModel.verifiedVad(c);}catch(IOException e){prefs(c).edit().putString("last_error",e.getMessage()).commit();return;}
   ArrayList<File> fs=new ArrayList<>();File[] a=new File(c.getNoBackupFilesDir(),"myvoice_capture").listFiles((d,n)->n.endsWith(".wav")),b=new File(c.getNoBackupFilesDir(),"moa_my_voice_v1").listFiles((d,n)->!n.endsWith(".partial"));
   if(a!=null)Collections.addAll(fs,a);if(b!=null)Collections.addAll(fs,b);fs.sort(Comparator.comparingLong(File::lastModified));
   for(File f:fs){if(!enabled(c)||Thread.currentThread().isInterrupted())return;if(!f.isFile())continue;String id=hash(f);if(new File(dir(c),id+".json").isFile()||prefs(c).getInt("fail_"+id,0)>=3)continue;
    try{one(c,f);prefs(c).edit().remove("fail_"+id).remove("last_error").commit();}catch(Exception e){if(Thread.currentThread().isInterrupted()||!enabled(c))return;String code=e.getMessage();prefs(c).edit().putInt("fail_"+id,prefs(c).getInt("fail_"+id,0)+1).putString("last_error",code!=null&&code.matches("[A-Z_0-9]+")?code:"LOCAL_PROCESS_FAILED").commit();}break;
   }
  }
- public static File[] drafts(Context c)throws Exception{File[] f=dir(c).listFiles((d,n)->n.endsWith(".json"));if(f==null)return new File[0];Arrays.sort(f,(a,b)->Long.compare(b.lastModified(),a.lastModified()));return f;}
+ public static File[] drafts(Context c)throws Exception{File[] f=dir(c).listFiles((d,n)->n.endsWith(".json"));if(f==null)return new File[0];ArrayList<File> review=new ArrayList<>();for(File item:f){if("review_required".equals(read(item).optString("stage")))review.add(item);}f=review.toArray(new File[0]);Arrays.sort(f,(a,b)->Long.compare(b.lastModified(),a.lastModified()));return f;}
  public static String draft(File f)throws Exception{JSONArray a=read(f).getJSONArray("parts");StringBuilder s=new StringBuilder();for(int i=0;i<a.length();i++)s.append(a.getJSONObject(i).getString("text")).append('\n');return s.toString();}
  @Override public boolean onStartJob(JobParameters p){if(!enabled(this)||future!=null&&!future.isDone())return false;future=EXEC.submit(()->{try{process(this);}catch(Exception|LinkageError e){prefs(this).edit().putString("last_error","LOCAL_JOB_FAILED").commit();}finally{if(!Thread.currentThread().isInterrupted())jobFinished(p,false);}});return true;}
  @Override public boolean onStopJob(JobParameters p){if(future!=null)future.cancel(true);return true;}
