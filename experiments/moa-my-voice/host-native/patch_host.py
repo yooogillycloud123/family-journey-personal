@@ -59,7 +59,7 @@ def hook(p):
  import re
  m=re.search(r"(?m)^    \.(?:registers|locals) \d+\s*$",body);assert m
  # static hook has its own fail-closed try/catch. No old register or branch changes.
- body=body[:m.end()]+"\n\n    invoke-static {p0}, Lcom/juhyeon/familyjournea/myvoice/MoaVoiceEntry;->add(Ljava/lang/Object;)V\n"+body[m.end():]
+ body=body[:m.end()]+"\n\n    invoke-static/range {p0 .. p0}, Lcom/juhyeon/familyjournea/myvoice/MoaVoiceEntry;->add(Ljava/lang/Object;)V\n"+body[m.end():]
  p.write_text(s[:start]+body+s[end:])
 def build(base,out,old_dex,new_dex,lib,license):
  assert hashlib.sha256(pathlib.Path(base).read_bytes()).hexdigest()==BASE
