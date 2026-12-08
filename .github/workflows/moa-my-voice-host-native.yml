@@ -25,7 +25,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: MY_VOICE_WHISPER_ARM64_NATIVE_ONLY
-          run-id: 47984243273
+          run-id: 48000233094
           github-token: ${{ github.token }}
           path: /tmp/native
       - name: Build Java-only host module and patch exactly one entry
@@ -89,6 +89,9 @@ jobs:
           grep -F 'com.juhyeon.familyjournea.myvoice.MoaVoiceHostActivity' "$D/out/manifest.txt"
           grep -F 'android.permission.FOREGROUND_SERVICE_MICROPHONE' "$D/out/manifest.txt"
           "$BT/zipalign" -c -P 16 4 "$C"
+          grep -F 'com.juhyeon.familyjournea.myvoice.HostAiJob' "$D/out/manifest.txt"
+          readelf -lW /tmp/native/libmoa_whisper.so | awk '/^  LOAD / {n++; if ($NF+0<16384) bad=1} END {if (!n||bad) exit 1}'
+
           python "$E/host_guard.py" "$A" "$C" --candidate --allow-changed AndroidManifest.xml --allow-changed classes27.dex --allow-added classes28.dex --allow-added lib/arm64-v8a/libmoa_whisper.so --allow-added assets/myvoice/WHISPER_LICENSE.txt | tee "$D/out/payload-audit.json"
           sha256sum "$C"
       - uses: actions/upload-artifact@v4

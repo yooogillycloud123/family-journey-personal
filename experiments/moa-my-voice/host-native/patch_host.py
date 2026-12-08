@@ -22,6 +22,10 @@ def manifest(b):
   return vals.index(s)
  ns=idx("http://schemas.android.com/apk/res/android");name=idx("name");exported=idx("exported");fg=idx("foregroundServiceType")
  assert rmap[name]==0x01010003 and rmap[exported]==0x01010010 and rmap[fg]==0x01010599
+ permission=idx("permission")
+ while len(rmap)<=permission:rmap.append(0)
+ assert rmap[permission] in (0,0x01010006)
+ rmap[permission]=0x01010006
  def attr(n,t,v,raw=0xffffffff):return struct.pack("<IIIHBBI",ns,n,raw,8,0,t,v)
  def node(tag,attrs):
   attrs=sorted(attrs,key=lambda x:rmap[u32(x,4)]);n=idx(tag);raw=b"".join(attrs)
@@ -31,6 +35,8 @@ def manifest(b):
  perm=node("uses-permission",[named("android.permission.FOREGROUND_SERVICE_MICROPHONE")])
  act=node("activity",[named("com.juhyeon.familyjournea.myvoice.MoaVoiceHostActivity"),attr(exported,0x12,0)])
  svc=node("service",[named("com.juhyeon.familyjourney.MyVoiceRecorderService"),attr(exported,0x12,0),attr(fg,0x11,0x80)])
+ jobperm=idx("android.permission.BIND_JOB_SERVICE")
+ job=node("service",[named("com.juhyeon.familyjournea.myvoice.HostAiJob"),attr(exported,0x12,0),attr(permission,3,jobperm,jobperm)])
  # Candidate version only; never published.
  old=vals.index("MOA-R865");vals[old]="MOA-R867"
  out=[];a_count=0;p_count=0;ver=0
@@ -42,7 +48,7 @@ def manifest(b):
     if vals[u32(c,o+4)]=="versionCode":
      assert u32(c,o+16)==865;struct.pack_into("<I",c,o+16,867);ver+=1
   if typ==0x102 and tag=="application":out.append(perm);p_count+=1
-  if typ==0x103 and tag=="application":out.extend([act,svc]);a_count+=1
+  if typ==0x103 and tag=="application":out.extend([act,svc,job]);a_count+=1
   out.append(bytes(c))
  assert a_count==p_count==ver==1
  raw=b"";offsets=[]
@@ -50,7 +56,8 @@ def manifest(b):
   d=s.encode("utf-16-le");offsets.append(len(raw));raw+=struct.pack("<H",len(d)//2)+d+b"\0\0"
  raw+=b"\0"*((-len(raw))%4);start=28+4*len(offsets)
  pool=struct.pack("<HHIIIIII",1,28,start+len(raw),len(offsets),0,0,start,0)+b"".join(struct.pack("<I",x) for x in offsets)+raw
- body=pool+bytes(chunks[1][1])+b"".join(out)
+ resmap=struct.pack("<HHI",0x180,8,8+4*len(rmap))+b"".join(struct.pack("<I",v) for v in rmap)
+ body=pool+resmap+b"".join(out)
  return struct.pack("<HHI",3,8,len(body)+8)+body
 def hook(p):
  p=pathlib.Path(p);s=p.read_text();old=".method public static apply(Ljava/lang/Object;)V\n"
