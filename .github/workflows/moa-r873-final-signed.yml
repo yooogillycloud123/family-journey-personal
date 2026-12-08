@@ -1,0 +1,86 @@
+name: MOA R873 R874 signed exact artifact verification
+on:
+  push:
+    branches: [lab/moa-my-voice-plus-20261207]
+    paths: ['.github/workflows/moa-r873-final-signed.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R873_VOICE_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48089814648
+          github-token: ${{ github.token }}
+          path: /tmp/u
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R871_R872_ORIGINAL_SIGNED_VERIFIED
+          run-id: 48081247389
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - name: Reconstruct exact locally signed files (public signatures only)
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/out
+          python - <<'PY'
+          import pathlib,zipfile,hashlib,struct,io,copy,zlib,base64,sys
+          P=pathlib.Path
+          sys.path.insert(0,'experiments/moa-my-voice/host-native')
+          from patch_r871 import bump
+          def sha(x):return hashlib.sha256(x).hexdigest()
+          u=P('/tmp/u/MOA_R873_VOICE_UNSIGNED.apk').read_bytes()
+          assert sha(u)=='f4e25d4555fffb595f43b7b4a232ddc00194dc5d949712dd7c71488397b6c898'
+          base=P('/tmp/base/MOA_R871_MAP_VOICE_ORIGINAL_SIGNED.apk').read_bytes()
+          assert sha(base)=='3185ff98d3b9f33c77f5448da3da4f5984934eee3463de9961eecaf2bd9760de'
+          dst=io.BytesIO()
+          with zipfile.ZipFile(io.BytesIO(base)) as a,zipfile.ZipFile(dst,'w',allowZip64=False) as z:
+              m=bump(a.read('AndroidManifest.xml'),871,874)
+              for info in a.infolist():
+                  q=copy.copy(info); data=m if q.filename=='AndroidManifest.xml' else a.read(q.filename)
+                  q.extra=b''
+                  if q.compress_type==zipfile.ZIP_STORED and not q.is_dir():
+                      align=16384 if q.filename.endswith('.so') else 4
+                      start=z.fp.tell()+30+len(q.filename.encode('utf-8'))
+                      if start%align:
+                          pad=(-(start+4))%align
+                          q.extra=struct.pack('<HH',0xd935,pad)+bytes(pad)
+                  z.writestr(q,data)
+          r=dst.getvalue()
+          assert sha(r)=='1428bba21f4d117e5d61a203660f1d61ef62ffe2b47a96d3f1baa6ccd0371c37',sha(r)
+          def signed(x,pad,b64,h,name):
+              e=x.rfind(b'PK\x05\x06',max(0,len(x)-65557));c=struct.unpack_from('<I',x,e+16)[0]
+              block=zlib.decompress(base64.b64decode(b64));assert block[-16:]==b'APK Sig Block 42'
+              tail=bytearray(x[e:]);struct.pack_into('<I',tail,16,c+pad+len(block))
+              b=x[:c]+bytes(pad)+block+x[c:e]+tail
+              assert sha(b)==h,sha(b)
+              P('/tmp/out/'+name).write_bytes(b)
+              with zipfile.ZipFile(io.BytesIO(b)) as z:assert z.testzip() is None
+          signed(u,3379,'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','36cbd63a20138f8a6ce3d429e05792732ab09889b768f63b243d2d7061dcdc3d','MOA_R873_VOICE_ORIGINAL_SIGNED.apk')
+          signed(r,681,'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','c5ded6de0c495969e54419d7c7f085435da5867b72df3af5d7d1141fe4ba450c','MOA_R874_EXACT_R871_RECOVERY_ORIGINAL_SIGNED.apk')
+          with zipfile.ZipFile(io.BytesIO(base)) as x,zipfile.ZipFile('/tmp/out/MOA_R874_EXACT_R871_RECOVERY_ORIGINAL_SIGNED.apk') as y:
+              assert set(x.namelist())==set(y.namelist())
+              assert [n for n in x.namelist() if x.read(n)!=y.read(n)]==['AndroidManifest.xml']
+          PY
+          BT="${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/35.0.0"
+          for a in /tmp/out/*.apk; do
+            "$BT/apksigner" verify --verbose --print-certs "$a" | tee "$a.verify.txt"
+            grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' "$a.verify.txt"
+            grep -F 'Signer #1 certificate SHA-256 digest: 5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15' "$a.verify.txt"
+            "$BT/zipalign" -c -P 16 4 "$a"
+            "$BT/aapt2" dump badging "$a" | grep -F "package: name='com.juhyeon.familyjournea'"
+          done
+          sha256sum /tmp/out/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R873_R874_FINAL_ORIGINAL_SIGNED_VERIFIED
+          path: /tmp/out/
+          if-no-files-found: error
