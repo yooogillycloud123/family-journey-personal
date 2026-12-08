@@ -1,3 +1,5 @@
+> **2026-12-08 21:42 KST — 사용자 요청 R867 실기기 검증용 개인 베타 실제 인앱 배포 완료.** V2 production CI 48062046781 SUCCESS, EXACT_PUBLIC_URL_AND_APK_VERIFIED 867 / CHANNEL_PUBLISHED_AND_EXTERNALLY_VERIFIED 867, proof commit 589e23e95fc37fb3013c2c3627f08d35bbf54d5c. 활성 R867 84,270,210 bytes SHA256 4142739e18529f2823d6e7c088372097438217ce1ff61bb68fe54bba0394d739. 기존 원본 서명 유지. R868 exact R855 복구 별도, R855 골든 불변. 실기기 설치·기능·한국어·화자 정확도·통합 DB·Plus 비용 미검증. 추가 과금 차단 확인 전 AI 생성/대기열 승인 금지. 다음 단계는 기존 모아 업데이트 버튼으로 R867 설치 후 갤러리 영어학습 My Voice 오프라인 테스트, 실제 오류 기준으로 차기 R869 이상 개선. 기존 산출물 재빌드 금지. AA 변경 없음.
+
 # 2026-12-08 KST — ORIGINAL SIGNER and V2 LAB dry-run verified
 
 Latest exact unchanged feature source c3078b5f463d5e9564af016b07ee9a12cbe47c4c / unsigned host CI 48055625760 / artifact 16164323870. Local ZIP CRC, 54,258,753 bytes and SHA 60849d0f5df587ee4509753138e084853e0553f28e74d0b4cdd4b4090bf3df7a; unsigned APK CRC, bytes 84,265,576 and SHA 7f033ee97e5177a55ff6cbb60fb8646c3275d30b4cda82f8fc58e88bba6fa1d5 independently verified.
