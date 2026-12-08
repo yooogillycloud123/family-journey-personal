@@ -1,0 +1,112 @@
+name: MOA R869 combined original-signed verification
+on:
+  push:
+    branches: [lab/moa-my-voice-plus-20261207]
+    paths: ['.github/workflows/moa-r869-combined-signed.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R869_UPDATER_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48064892181
+          github-token: ${{ github.token }}
+          path: /tmp/u
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R867_MYVOICE_UNSIGNED_NOT_FOR_INSTALLATION
+          run-id: 48068009979
+          github-token: ${{ github.token }}
+          path: /tmp/b
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R867_R868_ORIGINAL_SIGNED_LAB_VERIFIED
+          run-id: 48060686346
+          github-token: ${{ github.token }}
+          path: /tmp/r
+      - name: Reconstruct exact locally signed pair with public APK signature blocks
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/out
+          python - <<'PY'
+          import zipfile,hashlib,struct,io,copy,zlib,base64,pathlib
+          P=pathlib.Path
+          def sha(b): return hashlib.sha256(b).hexdigest()
+          def read(p,h):
+              b=P(p).read_bytes(); assert sha(b)==h,(p,sha(b)); return b
+          old=read('/tmp/u/MOA_R869_UPDATER_UNSIGNED.apk','0ff082f982a08eb471e704823621bf405888907b807bcc50bcfcece4a011ff94')
+          batch=read('/tmp/b/MOA_R867_MYVOICE_UNSIGNED_NOT_INSTALLABLE.apk','a0261357725e22b5dd6b102d2853ecccd04d9f2c628d932c809d239e75fe60b0')
+          base=read('/tmp/r/MOA_R868_EXACT_R855_ORIGINAL_SIGNED_LAB.apk','b55b95f4852f3f526fae3d664760308087dc53ba25ea2efe59ff6056919656d3')
+          def repack(source,replacements):
+              dest=io.BytesIO()
+              with zipfile.ZipFile(io.BytesIO(source)) as a,zipfile.ZipFile(dest,'w',allowZip64=False) as z:
+                  for info in a.infolist():
+                      q=copy.copy(info);data=replacements.get(info.filename)
+                      if data is None:data=a.read(info.filename)
+                      q.extra=b''
+                      if q.compress_type==zipfile.ZIP_STORED and not q.is_dir():
+                          align=16384 if q.filename.endswith('.so') else 4;start=z.fp.tell()+30+len(q.filename.encode('utf-8'))
+                          if start%align:
+                              pad=(-(start+4))%align;q.extra=struct.pack('<HH',0xd935,pad)+bytes(pad)
+                      z.writestr(q,data)
+              return dest.getvalue()
+          def bump(m):
+              m=bytearray(m);u16=lambda o:struct.unpack_from('<H',m,o)[0];u32=lambda o:struct.unpack_from('<I',m,o)[0]
+              off=8;assert u16(off)==1 and not u32(off+16)&0x100
+              hdr=u16(off+2);st=u32(off+20);vals=[];pos=[]
+              for i in range(u32(off+8)):
+                  q=off+st+u32(off+hdr+4*i);n=u16(q);assert n<0x8000
+                  vals.append(m[q+2:q+2+2*n].decode('utf-16-le'));pos.append((q+2,2*n))
+              q,n=pos[vals.index('MOA-R868')];v='MOA-R870'.encode('utf-16-le');assert n==len(v);m[q:q+n]=v
+              k=8;found=0
+              while k<len(m):
+                  size=u32(k+4);assert size>=8
+                  if u16(k)==0x102 and vals[u32(k+20)]=='manifest':
+                      for j in range(u16(k+28)):
+                          x=k+16+u16(k+24)+20*j
+                          if vals[u32(x+4)]=='versionCode':
+                              assert u32(x+16)==868;struct.pack_into('<I',m,x+16,870);found+=1
+                  k+=size
+              assert found==1 and k==len(m)
+              return bytes(m)
+          def signed(u,pad,b64,expected,name):
+              e=u.rfind(b'PK\x05\x06',max(0,len(u)-65557)); c=struct.unpack_from('<I',u,e+16)[0]
+              block=zlib.decompress(base64.b64decode(b64));assert block[-16:]==b'APK Sig Block 42'
+              tail=bytearray(u[e:]);struct.pack_into('<I',tail,16,c+pad+len(block))
+              b=u[:c]+bytes(pad)+block+u[c:e]+tail
+              assert sha(b)==expected,sha(b)
+              P('/tmp/out/'+name).write_bytes(b)
+              with zipfile.ZipFile(io.BytesIO(b)) as z: assert z.testzip() is None
+          with zipfile.ZipFile(io.BytesIO(batch)) as b: u=repack(old,{'classes28.dex':b.read('classes28.dex')})
+          assert sha(u)=='53f057c9303c9486c3fee029b48360724016e76e398e619728510df47c10708b',sha(u)
+          with zipfile.ZipFile(io.BytesIO(old)) as a,zipfile.ZipFile(io.BytesIO(u)) as b:
+              assert set(a.namelist())==set(b.namelist())
+              assert [n for n in a.namelist() if a.read(n)!=b.read(n)]==['classes28.dex']
+          with zipfile.ZipFile(io.BytesIO(base)) as b: r=repack(base,{'AndroidManifest.xml':bump(b.read('AndroidManifest.xml'))})
+          assert sha(r)=='cf0217075110d1b967aaf4c98ad7a8c1b2eb6191f4dbf928e7a544aad3469d4e',sha(r)
+          signed(u,2326,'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','4c15eca5f9cb8929adb8c6be0d1cce092d9736b041c5a41be2d99b5a384985ab','MOA_R869_ENROLLMENT_UPDATER_ORIGINAL_SIGNED.apk')
+          signed(r,2108,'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','e3a73a175f3b541338c2f59a698aa345db8965a8355d02fcb0c83a296bf11acb','MOA_R870_EXACT_R855_RECOVERY_COMBINED_SIGNED.apk')
+          print('EXACT_SIGNED_PAIR_RECONSTRUCTED')
+          PY
+          BT="${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/35.0.0"
+          for a in /tmp/out/*.apk; do
+            "$BT/apksigner" verify --verbose --print-certs "$a" | tee "$a.verify.txt"
+            grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' "$a.verify.txt"
+            grep -F 'Signer #1 certificate SHA-256 digest: 5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15' "$a.verify.txt"
+            "$BT/zipalign" -c -P 16 4 "$a"
+            "$BT/aapt2" dump badging "$a" | grep -F "package: name='com.juhyeon.familyjournea'"
+          done
+          sha256sum /tmp/out/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R869_R870_COMBINED_ORIGINAL_SIGNED_VERIFIED
+          path: /tmp/out/
+          if-no-files-found: error
