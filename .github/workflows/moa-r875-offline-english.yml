@@ -1,0 +1,104 @@
+name: MOA R875 local English auto generation (unsigned laboratory)
+on:
+  push:
+    branches: [lab/moa-r875-offline-english-20261209]
+    paths: ['.github/workflows/moa-r875-offline-english.yml','experiments/moa-my-voice/native-english/**','experiments/moa-my-voice/host-native/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R873_R874_UX_ORIGINAL_SIGNED_VERIFIED
+          run-id: 48091085367
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_MYVOICE_OFFLINE_SPEAKER_DEPENDENCIES_LAB
+          run-id: 48029649269
+          github-token: ${{ github.token }}
+          path: /tmp/speaker
+      - name: Compile Java and isolated CPU inference library; preserve exact R873
+        run: |
+          set -euo pipefail
+          D=/tmp/r875; mkdir -p "$D"/{classes,dex,out}
+          E=experiments/moa-my-voice
+          A=/tmp/base/MOA_R873_VOICE_UX_ORIGINAL_SIGNED.apk
+          echo "36cbd63a20138f8a6ce3d429e05792732ab09889b768f63b243d2d7061dcdc3d  $A" | sha256sum -c -
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          NDK="$SDK/ndk/27.2.12479018"
+          if [ ! -f "$NDK/build/cmake/android.toolchain.cmake" ];then
+            MANAGER="$(find "$SDK/cmdline-tools" -type f -name sdkmanager -print -quit)"
+            "$MANAGER" --sdk_root="$SDK" 'ndk;27.2.12479018'
+          fi
+          BT="$SDK/build-tools/35.0.0";JAR="$SDK/platforms/android-35/android.jar"
+          echo "c435f1511e6bf4bf92c395bccd97e4926d4e69df68c48748f5ea958ddae82cb2  /tmp/speaker/speaker-java.jar" | sha256sum -c -
+          javac --release 17 -cp "$JAR:/tmp/speaker/speaker-java.jar" -d "$D/classes" "$E"/android/{MyVoiceRecorderService,MoaVoiceImport,MyVoiceModel,MyVoicePcmDecoder}.java "$E/native-whisper/MoaWhisperNative.java" "$E"/host-native/*.java
+          jar cf "$D/helper.jar" -C "$D/classes" .
+          "$BT/d8" --min-api 29 --lib "$JAR" --output "$D/dex" "$D/helper.jar" /tmp/speaker/speaker-java.jar
+          cmake -S "$E/native-english" -B "$D/native" -G Ninja -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 -DANDROID_STL=c++_static -DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$D/native" --target moa_english -j 2
+          L="$D/native/libmoa_english.so"
+          readelf -lW "$L"
+          readelf -dW "$L"
+          python - "$L" <<'PY'
+          import subprocess,sys
+          p=sys.argv[1];s=subprocess.check_output(['readelf','-lW',p],text=True)
+          loads=[l.split() for l in s.splitlines() if l.lstrip().startswith('LOAD ')]
+          assert loads and all(int(v[-1],16)>=16384 for v in loads)
+          print('ENGLISH_ELF_16K_PASS')
+          s=subprocess.check_output(['nm','-D','--defined-only',p],text=True)
+          assert 'Java_com_juhyeon_familyjournea_myvoice_HostOfflineEnglish_generateNative' in s
+          assert 'Java_com_juhyeon_familyjournea_myvoice_HostOfflineEnglish_cancelNative' in s
+          assert not any(' ggml_' in l or ' llama_' in l for l in s.splitlines()),s
+          print('PRIVATE_NATIVE_SYMBOLS_PASS')
+          PY
+          printf '%s\n' 'Local English model: Qwen3-4B-Instruct-2507 (Apache-2.0), quantization by bartowski; model downloaded only after explicit user consent, not embedded. Model revision 5ba9dff45461e5bab86959be7d585609fe9e6bc3. https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507 and https://huggingface.co/bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF . llama.cpp MIT, commit a7a98e0fffed794396b3fbad4dcdbbc184963645.' > "$D/notice.txt"
+          python "$E/host-native/patch_r875.py" "$A" "$D/raw.apk" "$D/dex/classes.dex" "$L" "$D/native/_deps/llama-src/LICENSE" "$D/notice.txt"
+          C="$D/out/MOA_R875_OFFLINE_ENGLISH_UNSIGNED.apk"
+          "$BT/zipalign" -f -P 16 4 "$D/raw.apk" "$C"
+          "$BT/zipalign" -c -P 16 4 "$C"
+          "$BT/aapt2" dump badging "$C" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='875'"
+          python - <<'PY'
+          import zipfile,struct,re,pathlib,json
+          p=pathlib.Path('/tmp/r875/out')
+          def cls(d):
+              u=lambda x:struct.unpack_from('<I',d,x)[0];so,to,cn,co=u(60),u(68),u(96),u(100)
+              def string(i):
+                  x=u(so+4*i)
+                  while d[x]&128:x+=1
+                  x+=1
+                  return d[x:d.index(b'\0',x)].decode('utf8','replace')
+              return {string(u(to+4*u(co+32*i))) for i in range(cn)}
+          with zipfile.ZipFile('/tmp/base/MOA_R873_VOICE_UX_ORIGINAL_SIGNED.apk') as a,zipfile.ZipFile(p/'MOA_R875_OFFLINE_ENGLISH_UNSIGNED.apk') as b:
+              assert b.testzip() is None
+              assert set(b.namelist())-set(a.namelist())=={'lib/arm64-v8a/libmoa_english.so','assets/myvoice/LLAMA_LICENSE.txt','assets/myvoice/OFFLINE_ENGLISH_NOTICE.txt'}
+              assert not set(a.namelist())-set(b.namelist())
+              changed=[n for n in a.namelist() if a.read(n)!=b.read(n)]
+              assert set(changed)=={'AndroidManifest.xml','classes28.dex'},changed
+              old,new=cls(a.read('classes28.dex')),cls(b.read('classes28.dex'))
+              assert not {x for x in old-new if '$$ExternalSynthetic' not in x}
+              assert 'Lcom/juhyeon/familyjournea/myvoice/HostOfflineEnglish;' in new
+              seen=set()
+              for n in b.namelist():
+                  if re.fullmatch(r'classes\d*\.dex',n):
+                      c=cls(b.read(n));assert not (seen.intersection(c)-{'Lcom/android/tools/r8/annotations/LambdaMethod;'});seen.update(c)
+              print('PAYLOAD_PASS',len(a.namelist())-len(changed),'unchanged',changed)
+              (p/'payload.json').write_text(json.dumps(dict(changed=changed,unchanged=len(a.namelist())-len(changed),classes=len(seen),device='NOT_TESTED',inference='NOT_TESTED'),indent=2))
+          PY
+          sha256sum "$C"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R875_OFFLINE_ENGLISH_UNSIGNED_NOT_INSTALLABLE
+          path: /tmp/r875/out/
+          if-no-files-found: error
