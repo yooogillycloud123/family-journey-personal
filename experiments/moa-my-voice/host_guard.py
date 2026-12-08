@@ -31,19 +31,18 @@ def entries(z):
     if len(names)!=len(set(names)) or z.testzip() is not None:raise ValueError("BAD_ZIP")
     return set(names)
 def classes(z):
-    allc=set()
+    locations={}
     for n in sorted(entries(z)):
         if re.fullmatch(r"classes(?:[0-9]+)?\.dex",n):
-            c=dex_classes(z.read(n))
-            if allc & c:raise ValueError("DUPLICATE_DEX_CLASS_IN_APK")
-            allc.update(c)
-    return allc
+            for descriptor in dex_classes(z.read(n)):
+                locations.setdefault(descriptor,[]).append(n)
+    return locations
 def audit(base,other):
     verify_base(base)
     with zipfile.ZipFile(base) as a,zipfile.ZipFile(other) as b:
         ca,cb=classes(a),classes(b)
-        overlap=sorted(ca&cb)
-        return {"base_classes":len(ca),"other_classes":len(cb),"overlap_count":len(overlap),"overlap_examples":overlap[:30],"direct_merge_safe":not overlap and not ("resources.arsc" in entries(a) and "resources.arsc" in entries(b))}
+        overlap=sorted(set(ca)&set(cb))
+        return {"base_classes":len(ca),"other_classes":len(cb),"overlap_count":len(overlap),"overlap_examples":overlap[:30],"existing_base_duplicate_locations":{k:v for k,v in ca.items() if len(v)>1},"other_duplicate_locations":{k:v for k,v in cb.items() if len(v)>1},"direct_merge_safe":not overlap and not ("resources.arsc" in entries(a) and "resources.arsc" in entries(b))}
 def verify_candidate(base,candidate,allow_changed,allow_added):
     verify_base(base)
     with zipfile.ZipFile(base) as a,zipfile.ZipFile(candidate) as b:
@@ -53,8 +52,10 @@ def verify_candidate(base,candidate,allow_changed,allow_added):
         if removed or changed-set(allow_changed) or added-set(allow_added):
             raise ValueError(json.dumps({"removed":sorted(removed),"unapproved_changed":sorted(changed-set(allow_changed)),"unapproved_added":sorted(added-set(allow_added))}))
         ca,cb=classes(a),classes(b)
-        if ca-cb:raise ValueError("EXISTING_CLASSES_REMOVED")
-        return {"unchanged":len(old)-len(changed),"changed":sorted(changed),"added":sorted(added),"existing_classes":len(ca),"new_classes":len(cb-ca),"payload_gate":"PASS","functional_gate":"NOT_TESTED","signature_gate":"NOT_TESTED"}
+        if set(ca)-set(cb):raise ValueError("EXISTING_CLASSES_REMOVED")
+        if any(cb[k]!=v for k,v in ca.items()):raise ValueError("EXISTING_CLASS_LOCATIONS_CHANGED")
+        if any(len(v)>1 and k not in ca for k,v in cb.items()):raise ValueError("NEW_DUPLICATE_CLASS")
+        return {"unchanged":len(old)-len(changed),"changed":sorted(changed),"added":sorted(added),"existing_classes":len(ca),"new_classes":len(set(cb)-set(ca)),"payload_gate":"PASS","functional_gate":"NOT_TESTED","signature_gate":"NOT_TESTED"}
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("base");p.add_argument("other");p.add_argument("--candidate",action="store_true");p.add_argument("--allow-changed",action="append",default=[]);p.add_argument("--allow-added",action="append",default=[]);a=p.parse_args()
     print(json.dumps(verify_candidate(a.base,a.other,a.allow_changed,a.allow_added) if a.candidate else audit(a.base,a.other),indent=2))
