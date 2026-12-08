@@ -17,7 +17,7 @@ import java.util.concurrent.*;
 public final class HostLocalJob extends JobService {
  private static final int ID=386730;
  private static final ExecutorService EXEC=Executors.newSingleThreadExecutor();
- private static final Object STT_LOCK=new Object();
+ private static final Object STT_LOCK=new Object(), FILE_LOCK=new Object();
  private volatile Future<?> future;
  static SharedPreferences prefs(Context c){return c.getSharedPreferences("myvoice_host_local_v1",0);}
  static File dir(Context c)throws IOException{File d=new File(c.getNoBackupFilesDir(),"myvoice_host_drafts");if(!d.isDirectory()&&!d.mkdirs())throw new IOException("DRAFT_DIR");return d;}
@@ -71,19 +71,33 @@ public final class HostLocalJob extends JobService {
  }
  static boolean sameScope(Context c,String folder,long folderSince,long enabledSince){return enabled(c)&&folder.equals(prefs(c).getString("folder",null))&&folderSince==prefs(c).getLong("folder_since",0)&&enabledSince==prefs(c).getLong("enabled_since",0)&&!Thread.currentThread().isInterrupted();}
  static final class ContinueLater extends IOException{ContinueLater(){super("SEGMENT_CHECKPOINT");}}
- static void one(Context c,File f)throws Exception{
+ static void one(Context c,File f)throws Exception{synchronized(FILE_LOCK){oneInternal(c,f,false);}}
+ static void oneInternal(Context c,File f,boolean manual)throws Exception{
   String id=hash(f);File target=new File(dir(c),id+".json"),partial=new File(dir(c),id+".progress");if(target.isFile())return;
   JSONObject checkpoint=partial.isFile()?read(partial):new JSONObject().put("id",id).put("source",f.getName()).put("parts",new JSONArray()).put("next",0);
   JSONArray parts=checkpoint.getJSONArray("parts");int[] index={0},done={0};
   MyVoicePcmDecoder.Consumer consumer=wav->{
-   if(!enabled(c)||Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");
+   if((!manual&&!enabled(c))||Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");
    int k=index[0]++;if(k<checkpoint.getInt("next"))return;if(done[0]>=1)throw new ContinueLater();
-   JSONArray a=infer(c,wav);try{HostOwnerVoice.score(c,wav,a);}catch(Exception|LinkageError e){for(int i=0;i<a.length();i++){JSONObject x=a.getJSONObject(i);x.put("speaker","unknown").put("verified",false);x.remove("ownerSimilarity");x.remove("ownerMinSimilarity");x.remove("ownerProfileRevision");}}if(!enabled(c)||Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");for(int i=0;i<a.length();i++){JSONObject segment=a.getJSONObject(i);String text=segment.getString("text").trim();if(!text.isEmpty())parts.put(new JSONObject().put("chunk",k).put("startMs",segment.getLong("startMs")).put("endMs",segment.getLong("endMs")).put("speaker",segment.optString("speaker","unknown")).put("verified",false).put("text",text).put("ownerSimilarity",segment.has("ownerSimilarity")?segment.get("ownerSimilarity"):JSONObject.NULL).put("ownerProfileRevision",segment.optString("ownerProfileRevision","")));}
+   JSONArray a=infer(c,wav);try{HostOwnerVoice.score(c,wav,a);}catch(Exception|LinkageError e){for(int i=0;i<a.length();i++){JSONObject x=a.getJSONObject(i);x.put("speaker","unknown").put("verified",false);x.remove("ownerSimilarity");x.remove("ownerMinSimilarity");x.remove("ownerProfileRevision");}}if((!manual&&!enabled(c))||Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");for(int i=0;i<a.length();i++){JSONObject segment=a.getJSONObject(i);String text=segment.getString("text").trim();if(!text.isEmpty())parts.put(new JSONObject().put("chunk",k).put("startMs",segment.getLong("startMs")).put("endMs",segment.getLong("endMs")).put("speaker",segment.optString("speaker","unknown")).put("verified",false).put("text",text).put("ownerSimilarity",segment.has("ownerSimilarity")?segment.get("ownerSimilarity"):JSONObject.NULL).put("ownerProfileRevision",segment.optString("ownerProfileRevision","")));}
    checkpoint.put("next",k+1);write(partial,checkpoint);done[0]++;
   };
   Uri u=Uri.fromFile(f);
   try{if(localCapture(c,u))consumer.accept(f);else MyVoicePcmDecoder.decode(c,u,consumer);}catch(ContinueLater e){return;}
-  if(!enabled(c)||Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");checkpoint.put("stage",parts.length()==0?"no_speech":"review_required");write(target,checkpoint);partial.delete();
+  if((!manual&&!enabled(c))||Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");checkpoint.put("stage",parts.length()==0?"no_speech":"review_required");write(target,checkpoint);partial.delete();
+ }
+ static String analyzeSelected(Context c,Uri u,boolean ownerOnly)throws Exception{
+  if(u==null||!"file".equals(u.getScheme())||u.getPath()==null)throw new IOException("SELECT_RECORDING_FIRST");
+  File f=new File(u.getPath()).getCanonicalFile();
+  File imp=new File(c.getNoBackupFilesDir(),"moa_my_voice_v1").getCanonicalFile();
+  if(!f.isFile()||!(localCapture(c,u)||imp.equals(f.getParentFile())))throw new IOException("LOCAL_RECORDING_REQUIRED");
+  synchronized(FILE_LOCK){
+   String id=hash(f);File target=new File(dir(c),id+".json");
+   oneInternal(c,f,true);
+   if(!target.isFile())throw new IOException("SEGMENT_CHECKPOINT · 긴 녹음 다음 구간은 다시 지금 분석을 눌러 처리");
+   if(ownerOnly){if(HostOwnerVoice.currentRevision(c).isEmpty())throw new IOException("OWNER_PROFILE_3_REQUIRED");return candidateDraft(c,target);}
+   return draft(target);
+  }
  }
  static void process(Context c)throws Exception{
   if(!enabled(c))return;collect(c);if(!MyVoiceModel.available(c))return;
