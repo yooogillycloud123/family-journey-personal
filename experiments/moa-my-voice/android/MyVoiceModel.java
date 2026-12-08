@@ -22,5 +22,66 @@ public final class MyVoiceModel {
    if(!tmp.renameTo(dst))throw new IOException("MODEL_COMMIT_FAILED");
   }finally{tmp.delete();}
  }
+ private static final long MAX_BYTES=200000000L;
+ private static volatile long verifiedSize=-1,verifiedModified=-1;
+ private static String digest(File f)throws Exception{
+  MessageDigest d=MessageDigest.getInstance("SHA-256");
+  try(InputStream in=new FileInputStream(f)){byte[] b=new byte[65536];for(int n;(n=in.read(b))!=-1;){if(Thread.currentThread().isInterrupted())throw new InterruptedIOException("MODEL_CANCELLED");if(n>0)d.update(b,0,n);}}
+  StringBuilder h=new StringBuilder();for(byte v:d.digest())h.append(String.format(java.util.Locale.ROOT,"%02x",v&255));return h.toString();
+ }
+ public static synchronized void verify(Context c)throws Exception{
+  File f=file(c);if(!available(c))throw new IOException("MODEL_REQUIRED");
+  if(verifiedSize==f.length()&&verifiedModified==f.lastModified())return;
+  if(!SHA.equals(digest(f)))throw new IOException("MODEL_SHA_MISMATCH");
+  verifiedSize=f.length();verifiedModified=f.lastModified();
+ }
+ private static boolean trusted(java.net.URL u){
+  String h=u.getHost().toLowerCase(java.util.Locale.ROOT);
+  return "https".equals(u.getProtocol())&&u.getUserInfo()==null&&(u.getPort()==-1||u.getPort()==443)&&(h.equals("huggingface.co")||h.endsWith(".huggingface.co")||h.endsWith(".hf.co"));
+ }
+ /** User-triggered resumable download of a pinned public model. No account, no audio upload. */
+ public static synchronized void download(Context c)throws Exception{
+  File dst=file(c),part=new File(dst.getParentFile(),dst.getName()+".download");
+  if(available(c)){try{verify(c);return;}catch(InterruptedIOException e){throw e;}catch(IOException bad){if(!"MODEL_SHA_MISMATCH".equals(bad.getMessage()))throw bad;}}
+  if(part.length()>MAX_BYTES&&!part.delete())throw new IOException("MODEL_PARTIAL_INVALID");
+  if(part.length()>180000000L&&SHA.equals(digest(part))){commitDownload(c,part,dst);return;}
+  long offset=part.length();
+  if(dst.getParentFile().getUsableSpace()<MAX_BYTES-offset+32L*1024*1024)throw new IOException("MODEL_STORAGE_LOW");
+  java.net.URL u=new java.net.URL(URL);java.net.HttpURLConnection conn=null;
+  try{
+   int status=-1;
+   for(int hops=0;hops<6;hops++){
+    if(!trusted(u))throw new IOException("MODEL_REDIRECT_DENIED");
+    conn=(java.net.HttpURLConnection)u.openConnection();conn.setInstanceFollowRedirects(false);conn.setConnectTimeout(20000);conn.setReadTimeout(30000);conn.setRequestProperty("Accept-Encoding","identity");
+    if(offset>0)conn.setRequestProperty("Range","bytes="+offset+"-");
+    status=conn.getResponseCode();if(status==301||status==302||status==303||status==307||status==308){
+     String next=conn.getHeaderField("Location");if(next==null)throw new IOException("MODEL_REDIRECT_MISSING");u=new java.net.URL(u,next);conn.disconnect();conn=null;continue;
+    }break;
+   }
+   if(conn==null)throw new IOException("MODEL_REDIRECT_LIMIT");
+   long expected=-1;boolean append=false;
+   if(status==206){
+    String range=conn.getHeaderField("Content-Range");java.util.regex.Matcher m=java.util.regex.Pattern.compile("bytes ([0-9]+)-([0-9]+)/([0-9]+)").matcher(range==null?"":range);
+    if(!m.matches())throw new IOException("MODEL_RANGE_INVALID");
+    long first=Long.parseLong(m.group(1)),last=Long.parseLong(m.group(2)),total=Long.parseLong(m.group(3));
+    if(first!=offset||last<first||last>=total||total>MAX_BYTES||total<=180000000L)throw new IOException("MODEL_RANGE_INVALID");
+    expected=last+1;append=offset>0;
+   }else if(status==200){offset=0;long n=conn.getContentLengthLong();if(n>MAX_BYTES)throw new IOException("MODEL_TOO_LARGE");expected=n;}
+   else if(status==416){if(!part.delete()&&part.exists())throw new IOException("MODEL_PARTIAL_INVALID");throw new IOException("MODEL_RANGE_RESTART_REQUIRED");}
+   else throw new IOException("MODEL_HTTP_"+status);
+   long size=offset;
+   try(InputStream in=conn.getInputStream();FileOutputStream out=new FileOutputStream(part,append)){
+    byte[] b=new byte[65536];for(int n;(n=in.read(b))!=-1;){if(Thread.currentThread().isInterrupted())throw new InterruptedIOException("MODEL_CANCELLED");if(n==0)continue;if(n>MAX_BYTES-size)throw new IOException("MODEL_TOO_LARGE");out.write(b,0,n);size+=n;}out.getFD().sync();
+   }
+   if(expected>=0&&size!=expected)throw new IOException("MODEL_DOWNLOAD_INCOMPLETE");
+   if(size<=180000000L)throw new IOException("MODEL_DOWNLOAD_INCOMPLETE");
+   if(!SHA.equals(digest(part))){if(status==206&&expected<size)throw new IOException("MODEL_DOWNLOAD_INCOMPLETE");part.delete();throw new IOException("MODEL_SHA_MISMATCH");}
+   commitDownload(c,part,dst);
+  }finally{if(conn!=null)conn.disconnect();}
+ }
+ private static void commitDownload(Context c,File part,File dst)throws Exception{
+  if(!part.renameTo(dst))throw new IOException("MODEL_COMMIT_FAILED");
+  verifiedSize=-1;verifiedModified=-1;verify(c);
+ }
  private MyVoiceModel(){}
 }
