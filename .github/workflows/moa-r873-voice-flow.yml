@@ -1,0 +1,103 @@
+name: MOA R873 simplified voice dashboard and local analysis (unsigned candidate)
+on:
+  push:
+    branches: [lab/moa-my-voice-plus-20261207]
+    paths: ['.github/workflows/moa-r873-voice-flow.yml','experiments/moa-my-voice/host-native/patch_r873.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R871_R872_ORIGINAL_SIGNED_VERIFIED
+          run-id: 48081247389
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_MYVOICE_OFFLINE_SPEAKER_DEPENDENCIES_LAB
+          run-id: 48029649269
+          github-token: ${{ github.token }}
+          path: /tmp/speaker
+      - name: Build on exact R871, preserve map, navigation, updater and all non-voice assets
+        run: |
+          set -euo pipefail
+          D=/tmp/r873;mkdir -p "$D"/{lib,classes,dex,out}
+          A=/tmp/base/MOA_R871_MAP_VOICE_ORIGINAL_SIGNED.apk
+          echo "3185ff98d3b9f33c77f5448da3da4f5984934eee3463de9961eecaf2bd9760de  $A" | sha256sum -c -
+          E=experiments/moa-my-voice
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          BT="$SDK/build-tools/35.0.0";JAR="$SDK/platforms/android-35/android.jar"
+          echo "c435f1511e6bf4bf92c395bccd97e4926d4e69df68c48748f5ea958ddae82cb2  /tmp/speaker/speaker-java.jar" | sha256sum -c -
+          javac --release 17 -cp "$JAR:/tmp/speaker/speaker-java.jar" -d "$D/classes" "$E"/android/{MyVoiceRecorderService,MoaVoiceImport,MyVoiceModel,MyVoicePcmDecoder}.java "$E/native-whisper/MoaWhisperNative.java" "$E"/host-native/*.java
+          jar cf "$D/helper.jar" -C "$D/classes" .
+          "$BT/d8" --min-api 29 --lib "$JAR" --output "$D/dex" "$D/helper.jar" /tmp/speaker/speaker-java.jar
+          python "$E/host-native/patch_r873.py" "$A" "$D/candidate.apk" "$D/dex/classes.dex"
+          C="$D/out/MOA_R873_VOICE_FLOW_UNSIGNED.apk"
+          "$BT/zipalign" -f -P 16 4 "$D/candidate.apk" "$C"
+          "$BT/zipalign" -c -P 16 4 "$C"
+          "$BT/aapt2" dump badging "$C" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='873'"
+          python - <<'PY'
+          import zipfile,struct,re,pathlib,json
+          from html.parser import HTMLParser
+          p=pathlib.Path('/tmp/r873')
+          def cls(data):
+              u=lambda x:struct.unpack_from('<I',data,x)[0]
+              so,to,cn,co=u(60),u(68),u(96),u(100)
+              def string(i):
+                  x=u(so+4*i)
+                  while data[x]&128:x+=1
+                  x+=1
+                  return data[x:data.index(b'\0',x)].decode('utf8','replace')
+              return {string(u(to+4*u(co+32*i))) for i in range(cn)}
+          with zipfile.ZipFile('/tmp/base/MOA_R871_MAP_VOICE_ORIGINAL_SIGNED.apk') as a,zipfile.ZipFile(p/'out/MOA_R873_VOICE_FLOW_UNSIGNED.apk') as b:
+              assert b.testzip() is None
+              assert set(b.namelist())==set(a.namelist())
+              assert not set(a.namelist())-set(b.namelist())
+              changed=[n for n in a.namelist() if a.read(n)!=b.read(n)]
+              assert set(changed)=={'AndroidManifest.xml','classes28.dex','assets/web/index.html','assets/web/app.js','assets/web/moa-r871-voice.css'},changed
+              old=cls(a.read('classes28.dex'));new=cls(b.read('classes28.dex'))
+              lost={x for x in old-new if '$$ExternalSyntheticLambda' not in x and '$$ExternalSynthetic' not in x}
+              assert not lost,lost
+              seen=set();baseline_annot_count=sum('Lcom/android/tools/r8/annotations/LambdaMethod;' in cls(a.read(n)) for n in a.namelist() if re.fullmatch(r'classes\d*\.dex',n));assert baseline_annot_count>=2
+              assert sum('Lcom/android/tools/r8/annotations/LambdaMethod;' in cls(b.read(n)) for n in b.namelist() if re.fullmatch(r'classes\d*\.dex',n))<=baseline_annot_count
+              for n in b.namelist():
+                  if not re.fullmatch(r'classes\d*\.dex',n):continue
+                  c=cls(b.read(n));common=seen.intersection(c)
+                  # Legacy R869 already includes this D8 tool annotation in multiple dex files.
+                  assert not (common-{'Lcom/android/tools/r8/annotations/LambdaMethod;'}),common
+                  seen.update(c)
+              for n in ['assets/web/index.html','assets/web/app.js','assets/web/moa-r697-vertical-calendar.js','assets/web/moa-r871-voice.css']:
+                  (p/'out'/pathlib.Path(n).name).write_bytes(b.read(n))
+              h=b.read('assets/web/index.html').decode()
+              for id in ['home-log','passport-years','passport-pages','passport-share','record-seg','moa871-map-back','moa871-rec-toggle','moa871-passport','moa871-video']:
+                  assert h.count('id="'+id+'"')==1,id
+              assert 'data-tab="voice"' in h and 'data-tab="record"' not in h
+              oldh=a.read('assets/web/index.html').decode()
+              page=r'<section class="page" data-page="voice" hidden aria-label="생활 녹음">.*?</section>'
+              assert re.sub(page,'VOICE',oldh,flags=re.S)==re.sub(page,'VOICE',h,flags=re.S)
+              for id in ['moa873-today','moa873-due','moa873-toggle-auto','moa873-detail']:
+                  assert h.count('id="'+id+'"')==1
+              assert a.read('classes29.dex')==b.read('classes29.dex')
+              assert a.read('classes2.dex')==b.read('classes2.dex')
+              print('NON_VOICE_HTML_AND_UPDATER_IDENTICAL')
+              print('PAYLOAD_PASS',len(a.namelist())-len(changed),'unchanged',changed,'class count',len(seen))
+              (p/'out'/'payload.json').write_text(json.dumps(dict(unchanged=len(a.namelist())-len(changed),changed=changed,classes=len(seen),device='NOT_TESTED'),indent=2))
+          PY
+          node --check "$D/out/app.js"
+          node --check "$D/out/moa-r697-vertical-calendar.js"
+          sha256sum "$C"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R873_VOICE_FLOW_UNSIGNED_NOT_INSTALLABLE
+          path: /tmp/r873/out/
+          if-no-files-found: error
