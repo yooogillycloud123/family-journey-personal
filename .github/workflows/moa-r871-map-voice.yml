@@ -1,0 +1,132 @@
+name: MOA R871 map-record merge and voice tab (unsigned candidate)
+on:
+  push:
+    branches: [lab/moa-my-voice-plus-20261207]
+    paths: ['.github/workflows/moa-r871-map-voice.yml','experiments/moa-my-voice/host-native/patch_r871.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R869_R870_COMBINED_ORIGINAL_SIGNED_VERIFIED
+          run-id: 48070003326
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_MYVOICE_OFFLINE_SPEAKER_DEPENDENCIES_LAB
+          run-id: 48029649269
+          github-token: ${{ github.token }}
+          path: /tmp/speaker
+      - name: Build exact R869 based navigation, native voice UI and existing updater
+        run: |
+          set -euo pipefail
+          D=/tmp/r871;mkdir -p "$D"/{lib,classes,dex,out}
+          A=/tmp/base/MOA_R869_ENROLLMENT_UPDATER_ORIGINAL_SIGNED.apk
+          echo "4c15eca5f9cb8929adb8c6be0d1cce092d9736b041c5a41be2d99b5a384985ab  $A" | sha256sum -c -
+          E=experiments/moa-my-voice
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          BT="$SDK/build-tools/35.0.0";JAR="$SDK/platforms/android-35/android.jar"
+          echo "c435f1511e6bf4bf92c395bccd97e4926d4e69df68c48748f5ea958ddae82cb2  /tmp/speaker/speaker-java.jar" | sha256sum -c -
+          javac --release 17 -cp "$JAR:/tmp/speaker/speaker-java.jar" -d "$D/classes" "$E"/android/{MyVoiceRecorderService,MoaVoiceImport,MyVoiceModel,MyVoicePcmDecoder}.java "$E/native-whisper/MoaWhisperNative.java" "$E"/host-native/*.java
+          jar cf "$D/helper.jar" -C "$D/classes" .
+          "$BT/d8" --min-api 29 --lib "$JAR" --output "$D/dex" "$D/helper.jar" /tmp/speaker/speaker-java.jar
+          unzip -p "$A" classes2.dex > "$D/original.dex"
+          cat > "$D/deps.txt" <<'EOF'
+          org/smali/baksmali/2.5.2/baksmali-2.5.2.jar
+          org/smali/smali/2.5.2/smali-2.5.2.jar
+          org/smali/dexlib2/2.5.2/dexlib2-2.5.2.jar
+          org/smali/util/2.5.2/util-2.5.2.jar
+          com/beust/jcommander/1.64/jcommander-1.64.jar
+          org/antlr/antlr/3.5.2/antlr-3.5.2.jar
+          org/antlr/antlr-runtime/3.5.2/antlr-runtime-3.5.2.jar
+          org/antlr/stringtemplate/3.2.1/stringtemplate-3.2.1.jar
+          antlr/antlr/2.7.7/antlr-2.7.7.jar
+          com/google/guava/guava/27.1-android/guava-27.1-android.jar
+          com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar
+          com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar
+          EOF
+          export D
+          fetchdep(){
+            local p="$1" n="${1##*/}"
+            if [ -s "$HOME/.m2/repository/$p" ]; then cp "$HOME/.m2/repository/$p" "$D/lib/$n";return;fi
+            for host in https://maven-central.storage-download.googleapis.com/maven2 https://repo.maven.apache.org/maven2 https://repo1.maven.org/maven2; do
+              if curl -fsSL --connect-timeout 5 --max-time 20 "$host/$p" -o "$D/lib/$n" &&
+                 curl -fsSL --connect-timeout 5 --max-time 10 "$host/$p.sha1" -o "$D/lib/$n.sha1" &&
+                 printf '%s  %s\n' "$(head -c40 "$D/lib/$n.sha1")" "$D/lib/$n" | sha1sum -c -; then return;fi
+            done
+            return 1
+          }
+          export -f fetchdep
+          xargs -P 2 -n 1 bash -c 'fetchdep "$1"' _ < "$D/deps.txt"
+          java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/original.dex" -o "$D/smali"
+          cp -a "$D/smali" "$D/before"
+          python "$E/host-native/patch_r871.py" hook "$D/smali/com/juhyeon/familyjourney/HostActivity.smali"
+          java -cp "$D/lib/*" org.jf.smali.Main assemble "$D/smali" -o "$D/patched.dex"
+          java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/patched.dex" -o "$D/check"
+          python - <<'PY'
+          import pathlib
+          d=pathlib.Path('/tmp/r871');a=d/'before';b=d/'check'
+          x={str(f.relative_to(a)):f.read_bytes() for f in a.rglob('*.smali')};y={str(f.relative_to(b)):f.read_bytes() for f in b.rglob('*.smali')}
+          assert x.keys()==y.keys()
+          assert {k for k in x if x[k]!=y[k]}=={'com/juhyeon/familyjourney/HostActivity.smali'}
+          print('EXACT_ONE_HOST_ACTIVITY_CLASS_CHANGED')
+          PY
+          python "$E/host-native/patch_r871.py" apk "$A" "$D/candidate.apk" "$D/patched.dex" "$D/dex/classes.dex"
+          C="$D/out/MOA_R871_MAP_VOICE_UNSIGNED.apk"
+          "$BT/zipalign" -f -P 16 4 "$D/candidate.apk" "$C"
+          "$BT/zipalign" -c -P 16 4 "$C"
+          "$BT/aapt2" dump badging "$C" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='871'"
+          python - <<'PY'
+          import zipfile,struct,re,pathlib,json
+          from html.parser import HTMLParser
+          p=pathlib.Path('/tmp/r871')
+          def cls(data):
+              u=lambda x:struct.unpack_from('<I',data,x)[0]
+              so,to,cn,co=u(60),u(68),u(96),u(100)
+              def string(i):
+                  x=u(so+4*i)
+                  while data[x]&128:x+=1
+                  x+=1
+                  return data[x:data.index(b'\0',x)].decode('utf8','replace')
+              return {string(u(to+4*u(co+32*i))) for i in range(cn)}
+          with zipfile.ZipFile('/tmp/base/MOA_R869_ENROLLMENT_UPDATER_ORIGINAL_SIGNED.apk') as a,zipfile.ZipFile(p/'out/MOA_R871_MAP_VOICE_UNSIGNED.apk') as b:
+              assert b.testzip() is None
+              assert set(b.namelist())-set(a.namelist())=={'assets/web/moa-r871-voice.css'}
+              assert not set(a.namelist())-set(b.namelist())
+              changed=[n for n in a.namelist() if a.read(n)!=b.read(n)]
+              assert set(changed)=={'AndroidManifest.xml','classes2.dex','classes28.dex','assets/web/index.html','assets/web/app.js','assets/web/moa-r697-vertical-calendar.js'},changed
+              old=cls(a.read('classes28.dex'));new=cls(b.read('classes28.dex'))
+              lost={x for x in old-new if '$$ExternalSyntheticLambda' not in x and '$$ExternalSynthetic' not in x}
+              assert not lost,lost
+              seen=set()
+              for n in b.namelist():
+                  if not re.fullmatch(r'classes\d*\.dex',n):continue
+                  c=cls(b.read(n));assert not seen.intersection(c),seen.intersection(c);seen.update(c)
+              for n in ['assets/web/index.html','assets/web/app.js','assets/web/moa-r697-vertical-calendar.js','assets/web/moa-r871-voice.css']:
+                  (p/'out'/pathlib.Path(n).name).write_bytes(b.read(n))
+              h=b.read('assets/web/index.html').decode()
+              for id in ['home-log','passport-years','passport-pages','passport-share','record-seg','moa871-map-back','moa871-rec-toggle','moa871-passport','moa871-video']:
+                  assert h.count('id="'+id+'"')==1,id
+              assert 'data-tab="voice"' in h and 'data-tab="record"' not in h
+              print('PAYLOAD_PASS',len(a.namelist())-len(changed),'unchanged',changed,'class count',len(seen))
+              (p/'out'/'payload.json').write_text(json.dumps(dict(unchanged=len(a.namelist())-len(changed),changed=changed,classes=len(seen),device='NOT_TESTED'),indent=2))
+          PY
+          node --check "$D/out/app.js"
+          node --check "$D/out/moa-r697-vertical-calendar.js"
+          sha256sum "$C"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R871_MAP_VOICE_UNSIGNED_NOT_INSTALLABLE
+          path: /tmp/r871/out/
+          if-no-files-found: error
