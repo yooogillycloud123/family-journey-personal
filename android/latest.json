@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 873,
-  "bytes": 84335880,
-  "sha256": "36cbd63a20138f8a6ce3d429e05792732ab09889b768f63b243d2d7061dcdc3d",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r873.apk",
+  "versionCode": 875,
+  "bytes": 87629306,
+  "sha256": "19a64bbbdebb02b8772f4084de92945c590b99296c6c9f520782eaeff91bbc86",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r875.apk",
   "published": true,
-  "notes": "R873 생활 녹음 UX 개선 베타. 하단 메뉴/지도 기록 유지. 실제 분석 대기·오늘 표현·복습 수치, 간결한 녹음 화면, 직접 자동 분석 설정, 파일 선택과 분석 통합, 전체/본인 후보 전환, 학습 카드 자동 불러오기, 검토한 발화의 ChatGPT 직접 공유 및 JSON 학습자료 오프라인 가져오기. 기존 로컬 모델·등록·기능 보존. 자동 외부 AI 생성은 비용 검증 전 코드 차단. 실기기 회귀 및 한국어 화자 정확도 미검증. R874 exact R871 recovery 보존."
+  "notes": "R875 기기 내 영어 자동생성 베타: 최초 무료 2.5GB 모델 설치 및 자동생성 ON 후 충전 중 본인 발화 후보→원어민 표현 및 My Voice 학습카드 자동 저장. 수동 복사/붙여넣기 불필요. 기존 R873 기능 보존, R876 exact R873 복구. Linux CPU 4개 예문 추론 검증, 갤럭시 실제 속도/발열/품질 미검증. 한국어 문법 해설 및 기존 Life English DB 완전 통합 미완료. 외부 API/Plus 자동호출 없음."
 }
