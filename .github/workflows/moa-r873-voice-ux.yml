@@ -59,7 +59,7 @@ jobs:
                   x+=1
                   return data[x:data.index(b'\0',x)].decode('utf8','replace')
               return {string(u(to+4*u(co+32*i))) for i in range(cn)}
-          with zipfile.ZipFile('/tmp/base/MOA_R871_MAP_VOICE_ORIGINAL_SIGNED.apk') as a,zipfile.ZipFile(p/'out/MOA_R873_MAP_VOICE_UNSIGNED.apk') as b:
+          with zipfile.ZipFile('/tmp/base/MOA_R871_MAP_VOICE_ORIGINAL_SIGNED.apk') as a,zipfile.ZipFile(p/'out/MOA_R873_VOICE_UX_UNSIGNED.apk') as b:
               assert b.testzip() is None
               assert set(b.namelist())-set(a.namelist())==set()
               assert not set(a.namelist())-set(b.namelist())
@@ -79,7 +79,7 @@ jobs:
               for n in ['assets/web/index.html','assets/web/app.js','assets/web/moa-r697-vertical-calendar.js','assets/web/moa-r871-voice.css']:
                   (p/'out'/pathlib.Path(n).name).write_bytes(b.read(n))
               h=b.read('assets/web/index.html').decode()
-              for id in ['home-log','passport-years','passport-pages','passport-share','record-seg','moa871-map-back','moa871-rec-toggle','moa871-passport','moa871-video']:
+              for id in ['home-log','passport-years','passport-pages','passport-share','record-seg','moa871-map-back','moa871-rec-toggle','moa871-passport','moa871-video','moa873-today','moa873-due','moa873-toggle-auto']:
                   assert h.count('id="'+id+'"')==1,id
               assert 'data-tab="voice"' in h and 'data-tab="record"' not in h
               print('PAYLOAD_PASS',len(a.namelist())-len(changed),'unchanged',changed,'class count',len(seen))
@@ -90,6 +90,6 @@ jobs:
           sha256sum "$C"
       - uses: actions/upload-artifact@v4
         with:
-          name: MOA_R873_MAP_VOICE_UNSIGNED_NOT_INSTALLABLE
+          name: MOA_R873_VOICE_UX_UNSIGNED_NOT_INSTALLABLE
           path: /tmp/r873/out/
           if-no-files-found: error
