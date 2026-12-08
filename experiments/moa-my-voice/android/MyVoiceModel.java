@@ -84,5 +84,42 @@ public final class MyVoiceModel {
   if(!part.renameTo(dst))throw new IOException("MODEL_COMMIT_FAILED");
   verifiedSize=-1;verifiedModified=-1;verify(c);
  }
+ private static final String VAD_URL="https://huggingface.co/ggml-org/whisper-vad/resolve/9ffd54a1e1ee413ddf265af9913beaf518d1639b/ggml-silero-v6.2.0.bin";
+ private static final String VAD_SHA="2aa269b785eeb53a82983a20501ddf7c1d9c48e33ab63a41391ac6c9f7fb6987";
+ private static final long VAD_BYTES=885098L;
+ private static File vadFile(Context c){return new File(c.getNoBackupFilesDir(),"myvoice_silero_v6_2_0.bin");}
+ private static long vadVerifiedModified=-1;
+ public static synchronized File verifiedVad(Context c)throws Exception{
+  File f=vadFile(c);
+  if(!f.isFile()||f.length()!=VAD_BYTES)throw new IOException("VAD_MODEL_REQUIRED");
+  if(vadVerifiedModified!=f.lastModified()){
+   if(!VAD_SHA.equals(digest(f)))throw new IOException("VAD_SHA_MISMATCH");
+   vadVerifiedModified=f.lastModified();
+  }
+  return f;
+ }
+ /** Pinned public MIT-licensed speech detection model, user-triggered only. */
+ public static synchronized void downloadVad(Context c)throws Exception{
+  File dst=vadFile(c),tmp=new File(dst.getParentFile(),dst.getName()+".partial");
+  try{verifiedVad(c);return;}catch(IOException e){if(Thread.currentThread().isInterrupted())throw e;}
+  java.net.URL u=new java.net.URL(VAD_URL);java.net.HttpURLConnection conn=null;
+  try{
+   int status=-1;
+   for(int hops=0;hops<6;hops++){
+    if(!trusted(u))throw new IOException("VAD_REDIRECT_DENIED");
+    conn=(java.net.HttpURLConnection)u.openConnection();conn.setInstanceFollowRedirects(false);conn.setConnectTimeout(20000);conn.setReadTimeout(30000);conn.setRequestProperty("Accept-Encoding","identity");
+    status=conn.getResponseCode();if(status==301||status==302||status==303||status==307||status==308){
+     String next=conn.getHeaderField("Location");if(next==null)throw new IOException("VAD_REDIRECT_MISSING");u=new java.net.URL(u,next);conn.disconnect();conn=null;continue;
+    }break;
+   }
+   if(conn==null||status!=200)throw new IOException("VAD_HTTP_"+status);
+   long size=0;
+   try(InputStream in=conn.getInputStream();FileOutputStream out=new FileOutputStream(tmp)){
+    byte[] b=new byte[32768];for(int n;(n=in.read(b))!=-1;){if(Thread.currentThread().isInterrupted())throw new InterruptedIOException("VAD_CANCELLED");if(n==0)continue;if(n>VAD_BYTES-size)throw new IOException("VAD_SIZE");out.write(b,0,n);size+=n;}out.getFD().sync();
+   }
+   if(size!=VAD_BYTES||!VAD_SHA.equals(digest(tmp)))throw new IOException("VAD_SHA_MISMATCH");
+   if(!tmp.renameTo(dst))throw new IOException("VAD_COMMIT_FAILED");vadVerifiedModified=-1;verifiedVad(c);
+  }finally{if(conn!=null)conn.disconnect();tmp.delete();}
+ }
  private MyVoiceModel(){}
 }
