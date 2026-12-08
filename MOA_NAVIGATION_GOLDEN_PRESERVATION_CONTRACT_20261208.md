@@ -1,3 +1,5 @@
+> **2026-12-08 23:32 KST — R871 실제 인앱 배포 완료:** V2 production CI 48082061671 SUCCESS, EXACT_PUBLIC_URL_AND_APK_VERIFIED 871 및 CHANNEL_PUBLISHED_AND_EXTERNALLY_VERIFIED 871, proof commit 03d57282fc25e31b1b23b5f1285bbf41135c9e72. 실제 활성 R871 84,299,016 bytes SHA256 3185ff98d3b9f33c77f5448da3da4f5984934eee3463de9961eecaf2bd9760de. 하단 일기 | 나의 지도 | + | 녹음 | 설정, 기록 기존 기능 지도 내부 연결, 녹음 대시보드/즉시 분석/접이식 설정, 기존 STEP 1~4 사용자 실기기 성공 기반. R872 exact R869 recovery 별도 보존, 기존 골든 불변. R871 신규 UI·기기 회귀, STEP 5~6 및 Plus 비용 미검증. 추가 과금 검증 전 AI 승인 보류. 다음 단계는 기존 앱 설정 → 모아 업데이트 → R871 설치 및 이동 경로/녹음 상태 검증. AA 변경 없음.
+
 # MOA 영구 기능 보존 및 하단 메뉴 계약 — 사용자 확정 2026-12-08
 
 ## 최상위 사용자 요구
