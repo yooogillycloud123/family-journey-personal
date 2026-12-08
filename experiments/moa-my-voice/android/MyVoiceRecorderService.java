@@ -79,7 +79,13 @@ public final class MyVoiceRecorderService extends Service {
       if(rec!=null){try{rec.stop();}catch(Exception ignored){}rec.release();}
       if(out!=null)try{out.finish();}catch(Exception e){status="segment_finalize_failed";}
       if(lock!=null&&lock.isHeld())lock.release();
-      state(status);main.post(()->{worker=null;stopForeground(STOP_FOREGROUND_REMOVE);stopSelf();});
+      state(status);main.post(()->{worker=null;stopForeground(STOP_FOREGROUND_REMOVE);
+        // Only an explicitly enabled local charging job may analyze a completed recording.
+        if(getSharedPreferences("myvoice_host_local_v1",0).getBoolean("enabled",false))try{
+          android.app.job.JobScheduler js=getSystemService(android.app.job.JobScheduler.class);
+          if(js.getPendingJob(386731)==null)js.schedule(new android.app.job.JobInfo.Builder(386731,new ComponentName(getPackageName(),"com.juhyeon.familyjournea.myvoice.HostLocalJob")).setRequiresCharging(true).setRequiresBatteryNotLow(true).setRequiresStorageNotLow(true).setMinimumLatency(1000).build());
+        }catch(Exception ignored){}
+        stopSelf();});
     }
   }
   @Override public void onDestroy(){stop=true;AudioRecord a=activeRecorder;if(a!=null)try{a.stop();}catch(Exception ignored){}super.onDestroy();}
