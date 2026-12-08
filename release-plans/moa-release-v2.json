@@ -1,30 +1,30 @@
 {
   "publish": true,
   "artifact": {
-    "run_id": 48091393959,
-    "id": 16181737691,
-    "name": "MOA_R873_R874_FINAL_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "e97b39cf96af4f8bb5c2b7996823450165e926a6"
+    "run_id": 48097883380,
+    "id": 16184501789,
+    "name": "MOA_R875_R876_OFFLINE_ENGLISH_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "25c7bdba37e3da4bb910f9de8e1303b20c530dd0"
   },
   "candidate": {
-    "version": 873,
-    "file": "MOA_R873_VOICE_ORIGINAL_SIGNED.apk",
-    "bytes": 84335880,
-    "sha256": "36cbd63a20138f8a6ce3d429e05792732ab09889b768f63b243d2d7061dcdc3d"
+    "version": 875,
+    "file": "MOA_R875_OFFLINE_ENGLISH_ORIGINAL_SIGNED.apk",
+    "bytes": 87629306,
+    "sha256": "19a64bbbdebb02b8772f4084de92945c590b99296c6c9f520782eaeff91bbc86"
   },
   "recovery": {
-    "version": 874,
-    "file": "MOA_R874_EXACT_R871_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 84312504,
-    "sha256": "c5ded6de0c495969e54419d7c7f085435da5867b72df3af5d7d1141fe4ba450c"
+    "version": 876,
+    "file": "MOA_R876_EXACT_R873_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 84357263,
+    "sha256": "16ad162ff9c66082edc40d46ee95fc928cef7a7fb0e9da5b29a0de6dcbaf09c0"
   },
   "previous": {
-    "version": 871,
-    "sha256": "3185ff98d3b9f33c77f5448da3da4f5984934eee3463de9961eecaf2bd9760de"
+    "version": 873,
+    "sha256": "36cbd63a20138f8a6ce3d429e05792732ab09889b768f63b243d2d7061dcdc3d"
   },
   "recovery_base": {
-    "version": 871,
-    "sha256": "3185ff98d3b9f33c77f5448da3da4f5984934eee3463de9961eecaf2bd9760de"
+    "version": 873,
+    "sha256": "36cbd63a20138f8a6ce3d429e05792732ab09889b768f63b243d2d7061dcdc3d"
   },
-  "notes": "R873 생활 녹음 개선 베타: 간결한 녹음 대시보드, 실제 분석/오늘 표현/복습 집계, 메인 자동 분석 토글, 충전 후속 작업 예약, 전체/본인 후보 단일 분석 전환, 설정 분리, 학습자료 자동 조회 및 승인 발화 기반 ChatGPT JSON 수동 가져오기/검증/중복 방지. 외부 자동 AI는 비용 확인 전 차단. 기존 R871 나의 지도/하단 메뉴/업데이터와 나머지 191 파일 보존, R874 exact R871 복구. 새 UI와 STEP 5 실기기 미검증, Plus 자동 생성 및 기존 Life English DB 완전 통합 미완료."
+  "notes": "R875 기기 내 영어 자동생성 베타: 최초 무료 2.5GB 모델 설치 및 자동생성 ON 후 충전 중 본인 발화 후보→원어민 표현 및 My Voice 학습카드 자동 저장. 수동 복사/붙여넣기 불필요. 기존 R873 기능 보존, R876 exact R873 복구. Linux CPU 4개 예문 추론 검증, 갤럭시 실제 속도/발열/품질 미검증. 한국어 문법 해설 및 기존 Life English DB 완전 통합 미완료. 외부 API/Plus 자동호출 없음."
 }
