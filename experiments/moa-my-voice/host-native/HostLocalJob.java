@@ -78,7 +78,7 @@ public final class HostLocalJob extends JobService {
   MyVoicePcmDecoder.Consumer consumer=wav->{
    if(!enabled(c)||Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");
    int k=index[0]++;if(k<checkpoint.getInt("next"))return;if(done[0]>=1)throw new ContinueLater();
-   JSONArray a=infer(c,wav);try{HostOwnerVoice.score(c,wav,a);}catch(Exception|LinkageError e){for(int i=0;i<a.length();i++){JSONObject x=a.getJSONObject(i);x.put("speaker","unknown").put("verified",false);x.remove("ownerSimilarity");x.remove("ownerMinSimilarity");}}if(!enabled(c)||Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");for(int i=0;i<a.length();i++){JSONObject segment=a.getJSONObject(i);String text=segment.getString("text").trim();if(!text.isEmpty())parts.put(new JSONObject().put("chunk",k).put("startMs",segment.getLong("startMs")).put("endMs",segment.getLong("endMs")).put("speaker",segment.optString("speaker","unknown")).put("verified",false).put("text",text).put("ownerSimilarity",segment.has("ownerSimilarity")?segment.get("ownerSimilarity"):JSONObject.NULL));}
+   JSONArray a=infer(c,wav);try{HostOwnerVoice.score(c,wav,a);}catch(Exception|LinkageError e){for(int i=0;i<a.length();i++){JSONObject x=a.getJSONObject(i);x.put("speaker","unknown").put("verified",false);x.remove("ownerSimilarity");x.remove("ownerMinSimilarity");x.remove("ownerProfileRevision");}}if(!enabled(c)||Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");for(int i=0;i<a.length();i++){JSONObject segment=a.getJSONObject(i);String text=segment.getString("text").trim();if(!text.isEmpty())parts.put(new JSONObject().put("chunk",k).put("startMs",segment.getLong("startMs")).put("endMs",segment.getLong("endMs")).put("speaker",segment.optString("speaker","unknown")).put("verified",false).put("text",text).put("ownerSimilarity",segment.has("ownerSimilarity")?segment.get("ownerSimilarity"):JSONObject.NULL).put("ownerProfileRevision",segment.optString("ownerProfileRevision","")));}
    checkpoint.put("next",k+1);write(partial,checkpoint);done[0]++;
   };
   Uri u=Uri.fromFile(f);
@@ -98,7 +98,13 @@ public final class HostLocalJob extends JobService {
  }
  public static File[] drafts(Context c)throws Exception{File[] f=dir(c).listFiles((d,n)->n.endsWith(".json"));if(f==null)return new File[0];ArrayList<File> review=new ArrayList<>();for(File item:f){if("review_required".equals(read(item).optString("stage")))review.add(item);}f=review.toArray(new File[0]);Arrays.sort(f,(a,b)->Long.compare(b.lastModified(),a.lastModified()));return f;}
  public static String draft(File f)throws Exception{JSONArray a=read(f).getJSONArray("parts");StringBuilder s=new StringBuilder();for(int i=0;i<a.length();i++)s.append(a.getJSONObject(i).getString("text")).append('\n');return s.toString();}
- static String candidateDraft(File f)throws Exception{JSONArray a=read(f).getJSONArray("parts");StringBuilder s=new StringBuilder();for(int i=0;i<a.length();i++){JSONObject x=a.getJSONObject(i);if("self_candidate".equals(x.optString("speaker")))s.append(x.getString("text")).append('\n');}return s.toString();}
+ static String candidateDraft(Context c,File f)throws Exception{
+  String revision=HostOwnerVoice.currentRevision(c);if(revision.isEmpty())return "";
+  JSONArray a=read(f).getJSONArray("parts");StringBuilder s=new StringBuilder();
+  for(int i=0;i<a.length();i++){JSONObject x=a.getJSONObject(i);if("self_candidate".equals(x.optString("speaker"))&&revision.equals(x.optString("ownerProfileRevision")))s.append(x.getString("text")).append('\n');}
+  if(!revision.equals(HostOwnerVoice.currentRevision(c)))return "";return s.toString();
+ }
+ static File[] candidateDrafts(Context c)throws Exception{ArrayList<File> out=new ArrayList<>();for(File f:drafts(c))if(!candidateDraft(c,f).trim().isEmpty())out.add(f);return out.toArray(new File[0]);}
  @Override public boolean onStartJob(JobParameters p){if(!enabled(this)||future!=null&&!future.isDone())return false;future=EXEC.submit(()->{try{process(this);}catch(Exception|LinkageError e){prefs(this).edit().putString("last_error","LOCAL_JOB_FAILED").commit();}finally{if(!Thread.currentThread().isInterrupted())jobFinished(p,false);}});return true;}
  @Override public boolean onStopJob(JobParameters p){if(future!=null)future.cancel(true);return true;}
 }
