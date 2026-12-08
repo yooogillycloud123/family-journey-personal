@@ -20,6 +20,7 @@ public final class MyVoiceModel {
    StringBuilder h=new StringBuilder();for(byte b:d.digest())h.append(String.format(java.util.Locale.ROOT,"%02x",b&255));
    if(!SHA.equals(h.toString()))throw new IOException("MODEL_SHA_MISMATCH");
    if(!tmp.renameTo(dst))throw new IOException("MODEL_COMMIT_FAILED");
+   verifiedSize=-1;verifiedModified=-1;
   }finally{tmp.delete();}
  }
  private static final long MAX_BYTES=200000000L;
@@ -59,13 +60,13 @@ public final class MyVoiceModel {
     }break;
    }
    if(conn==null)throw new IOException("MODEL_REDIRECT_LIMIT");
-   long expected=-1;boolean append=false;
+   long expected=-1,totalExpected=-1;boolean append=false;
    if(status==206){
     String range=conn.getHeaderField("Content-Range");java.util.regex.Matcher m=java.util.regex.Pattern.compile("bytes ([0-9]+)-([0-9]+)/([0-9]+)").matcher(range==null?"":range);
     if(!m.matches())throw new IOException("MODEL_RANGE_INVALID");
     long first=Long.parseLong(m.group(1)),last=Long.parseLong(m.group(2)),total=Long.parseLong(m.group(3));
     if(first!=offset||last<first||last>=total||total>MAX_BYTES||total<=180000000L)throw new IOException("MODEL_RANGE_INVALID");
-    expected=last+1;append=offset>0;
+    expected=last+1;totalExpected=total;append=offset>0;
    }else if(status==200){offset=0;long n=conn.getContentLengthLong();if(n>MAX_BYTES)throw new IOException("MODEL_TOO_LARGE");expected=n;}
    else if(status==416){if(!part.delete()&&part.exists())throw new IOException("MODEL_PARTIAL_INVALID");throw new IOException("MODEL_RANGE_RESTART_REQUIRED");}
    else throw new IOException("MODEL_HTTP_"+status);
@@ -73,9 +74,9 @@ public final class MyVoiceModel {
    try(InputStream in=conn.getInputStream();FileOutputStream out=new FileOutputStream(part,append)){
     byte[] b=new byte[65536];for(int n;(n=in.read(b))!=-1;){if(Thread.currentThread().isInterrupted())throw new InterruptedIOException("MODEL_CANCELLED");if(n==0)continue;if(n>MAX_BYTES-size)throw new IOException("MODEL_TOO_LARGE");out.write(b,0,n);size+=n;}out.getFD().sync();
    }
-   if(expected>=0&&size!=expected)throw new IOException("MODEL_DOWNLOAD_INCOMPLETE");
+   if(expected>=0&&size!=expected||totalExpected>=0&&size<totalExpected)throw new IOException("MODEL_DOWNLOAD_INCOMPLETE");
    if(size<=180000000L)throw new IOException("MODEL_DOWNLOAD_INCOMPLETE");
-   if(!SHA.equals(digest(part))){if(status==206&&expected<size)throw new IOException("MODEL_DOWNLOAD_INCOMPLETE");part.delete();throw new IOException("MODEL_SHA_MISMATCH");}
+   if(!SHA.equals(digest(part))){part.delete();throw new IOException("MODEL_SHA_MISMATCH");}
    commitDownload(c,part,dst);
   }finally{if(conn!=null)conn.disconnect();}
  }
