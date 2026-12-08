@@ -62,6 +62,11 @@ public final class MoaVoiceHostActivity extends Activity{
   if(!draft.getText().toString().equals(displayedResult)){new AlertDialog.Builder(this).setMessage("편집한 초안이 있습니다. 저장 후 화면을 전환하거나 편집을 취소할 수 있습니다.").setNegativeButton("계속 편집",null).setPositiveButton("편집 취소 · 전환",(d,w)->setResultView(own)).show();}else setResultView(own);
  }
  private void openReviewed(){run("분석 완료 녹음 조회",()->{File[] fs=HostLocalJob.drafts(this);String[] labels=new String[fs.length];for(int i=0;i<fs.length;i++)labels[i]=new java.text.SimpleDateFormat("MM-dd HH:mm",Locale.KOREA).format(new Date(fs[i].lastModified()))+" · "+fs[i].getName().substring(0,8);h.post(()->{if(!isDestroyed()&&fs.length>0)new AlertDialog.Builder(this).setTitle("분석 완료 녹음").setItems(labels,(d,i)->run("분석 결과 읽는 중",()->{String all=HostLocalJob.draft(fs[i]),own=HostLocalJob.candidateDraft(this,fs[i]);h.post(()->{if(!isDestroyed())showAnalysis(all,own,"");});return "저장된 분석 결과";},false)).show();});return fs.length==0?"분석 완료 녹음 없음":"분석 완료 "+fs.length+"개";},false);}
+ private void importStudy(){
+  String korean=draft.getText().toString().trim();if(!approve.isChecked()||korean.isEmpty()){msg("먼저 본인 발화 및 개인정보 제거 확인을 체크하세요.");return;}
+  EditText input=new EditText(this);input.setHint("ChatGPT에서 받은 JSON 배열 붙여넣기");input.setMinLines(5);
+  new AlertDialog.Builder(this).setTitle("영어 학습자료 가져오기").setMessage("검토한 한국어 발화와 정확히 일치하는 자료만 저장합니다. 가져오기는 오프라인입니다.").setView(input).setNegativeButton("취소",null).setPositiveButton("검증 후 저장",(d,w)->{String raw=input.getText().toString();run("학습자료 검증 중",()->{int n=HostStudy.importReviewed(this,korean,raw);h.post(()->{if(!isDestroyed()){goGroup("learn");h.postDelayed(()->loadCards(),250);}});return n+"개 신규 저장 · 기존 중복 유지";},false);}).show();
+ }
  private void loadCards(){run("학습자료 조회",()->{JSONArray a=HostStudy.cards(this);h.post(()->{if(!isDestroyed()){cards=a;cardIndex=0;reveal=false;showCard();}});return "저장된 학습자료 "+a.length()+"개";},false);}
 
  private void captureConsent(){new AlertDialog.Builder(this).setTitle("생활 녹음 시작").setMessage("녹음 대상의 동의를 확인했나요? 업무·통화는 제외하세요. 화면을 꺼도 녹음 알림에서 중지할 수 있습니다.").setPositiveButton("동의 · 시작",(d,w)->startCapture()).setNegativeButton("취소",(d,w)->{if(quickAction)finish();}).setOnCancelListener(d->{if(quickAction)finish();}).show();}
@@ -143,7 +148,8 @@ public final class MoaVoiceHostActivity extends Activity{
   approve=new CheckBox(this);approve.setText("본인 발화와 개인정보 제거 확인 · 텍스트 공유 동의");section.addView(approve);
   draft.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int before,int c){approve.setChecked(false);}public void afterTextChanged(android.text.Editable e){}});
   button("검토 초안 로컬 저장",()->{String t=draft.getText().toString();if(t.trim().isEmpty()){msg("초안 없음");return;}run("저장 중",()->{File dir=new File(getNoBackupFilesDir(),"myvoice_host_v1");if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("DIR");android.util.AtomicFile a=new android.util.AtomicFile(new File(dir,"draft.txt"));FileOutputStream out=a.startWrite();try{out.write(t.getBytes(java.nio.charset.StandardCharsets.UTF_8));a.finishWrite(out);}catch(Exception e){a.failWrite(out);throw e;}return "로컬 저장 완료";},false);});
-  button("검토한 텍스트 ChatGPT에 공유",()->{if(!approve.isChecked()){msg("본인 발화 및 개인정보 확인 필요");return;}String t=draft.getText().toString().trim();if(t.isEmpty()){msg("초안 없음");return;}if(t.length()>12000){msg("12,000자 이하로 나누세요");return;}startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"다음 본인 발화를 자연스러운 미국 영어 회화, 문어체, 문장 구조, 질문·답변 연습으로 만들어 줘.\n"+t),"ChatGPT 선택"));});
+  button("학습자료 가져오기 (ChatGPT 응답 붙여넣기)",this::importStudy);
+  button("검토한 텍스트 ChatGPT에 공유",()->{if(!approve.isChecked()){msg("본인 발화 및 개인정보 확인 필요");return;}String t=draft.getText().toString().trim();if(t.isEmpty()){msg("초안 없음");return;}if(t.length()>12000){msg("12,000자 이하로 나누세요");return;}startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"아래 한국어 발화 각 줄을 그대로 korean 값으로 보존하고, 중복 줄은 하나로 합쳐. 자연스러운 미국 영어 회화 spoken, 문어체 written, 동사 프레임·청크·구동사·관사·전치사·직독직해 설명 pattern, 연습 question, answer를 모두 문자열로 작성. JSON 배열만 반환하고 추가 키 금지. 각 항목 키는 korean, spoken, written, pattern, question, answer. 실제 발화 외 내용은 연습 예문으로 구분.\n"+t),"ChatGPT 선택"));});
   button("고급 분석 / 기존 수동 전사",()->goGroup("advancedReview"));
   group("advancedReview","고급 분석 · 기존 기능");
   button("모아 녹음 선택",this::pickRecording);
@@ -154,6 +160,9 @@ public final class MoaVoiceHostActivity extends Activity{
   button("발화 검토로 돌아가기",()->goGroup("review"));
   group("ai","ChatGPT 계정 · 추가 과금 검증 전 보류");
   plan=new HostPlan(this);
+  TextView aiInfo=new TextView(this);aiInfo.setText("자동 AI 생성은 추가 과금 차단 검증 전 비활성화. 발화 검토에서 직접 ChatGPT에 공유하고 응답을 가져올 수 있습니다.");section.addView(aiInfo);
+  button("기존 계정 연동 관리 (고급)",()->goGroup("aiAdvanced"));
+  group("aiAdvanced","계정 연동 관리");
   button("ChatGPT 공식 로그인",()->run("공식 계정 인증",()->plan.signIn()?"구독 권한 확인 · 크레딧 설정 확인 필요":"구독 권한 미확인",false));
   button("추가 과금 설정 확인",()->new AlertDialog.Builder(this).setMessage("ChatGPT 계정에서 이 연동의 유료 크레딧을 사용하지 않도록 설정했는지 확인하세요. 이 앱은 외부 설정을 직접 조회할 수 없습니다.").setPositiveButton("설정 확인 · 승인",(d,w)->run("승인 저장",()->{HostPlan.require(HostAiJob.automaticAllowed(),"PLUS_COST_VERIFICATION_REQUIRED");plan.confirm();HostAiJob.schedule(this);return "승인 저장 · 승인된 대기열만 처리";},false)).setNegativeButton("취소",null).show());
   button("ChatGPT 사용량 설정 열기",()->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://chatgpt.com/"))));
@@ -165,6 +174,7 @@ public final class MoaVoiceHostActivity extends Activity{
   group("learn","영어 학습 · 복습");
   cardView=new TextView(this);cardView.setTextSize(17);section.addView(cardView);
   button("학습자료 새로고침",this::loadCards);
+  button("내 발화에서 학습자료 만들기",()->goGroup("review"));
   button("영어 정답 보기 / 숨기기",()->{reveal=!reveal;showCard();});
   button("다음 카드",()->{if(cards.length()>0){cardIndex=(cardIndex+1)%cards.length();reveal=false;showCard();}});
   button("미국식 영어 듣기",()->{try{if(ttsReady&&cards.length()>0)tts.speak(cards.getJSONObject(cardIndex).getString("spoken"),android.speech.tts.TextToSpeech.QUEUE_FLUSH,null,"myvoice");else msg("오프라인 영어 음성 또는 카드 없음");}catch(Exception e){msg("음성 재생 실패");}});
