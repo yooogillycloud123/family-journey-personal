@@ -28,6 +28,12 @@ jobs:
           run-id: 48028455059
           github-token: ${{ github.token }}
           path: /tmp/native
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_MYVOICE_OFFLINE_SPEAKER_DEPENDENCIES_LAB
+          run-id: 48029649269
+          github-token: ${{ github.token }}
+          path: /tmp/speaker
       - name: Build Java-only host module and patch exactly one entry
         run: |
           set -euo pipefail
@@ -39,9 +45,12 @@ jobs:
           grep -F Java_com_juhyeon_familyjournea_myvoice_MoaWhisperNative_inferVad /tmp/native/symbols.txt
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           BT="$SDK/build-tools/35.0.0";JAR="$SDK/platforms/android-35/android.jar"
-          javac --release 17 -cp "$JAR" -d "$D/classes" "$E"/android/{MyVoiceRecorderService,MoaVoiceImport,MyVoiceModel,MyVoicePcmDecoder}.java "$E/native-whisper/MoaWhisperNative.java" "$E"/host-native/*.java
+          echo "994848008526a934dfb579ac773b00e5867929234852b061005d45aacaee9533  /tmp/speaker/libonnxruntime.so" | sha256sum -c -
+          echo "a79ff75fbe1c3813cc239037b458a7828298a90a5b77f5314056508eefdf72bc  /tmp/speaker/libsherpa-onnx-jni.so" | sha256sum -c -
+          echo "c435f1511e6bf4bf92c395bccd97e4926d4e69df68c48748f5ea958ddae82cb2  /tmp/speaker/speaker-java.jar" | sha256sum -c -
+          javac --release 17 -cp "$JAR:/tmp/speaker/speaker-java.jar" -d "$D/classes" "$E"/android/{MyVoiceRecorderService,MoaVoiceImport,MyVoiceModel,MyVoicePcmDecoder}.java "$E/native-whisper/MoaWhisperNative.java" "$E"/host-native/*.java
           jar cf "$D/helper.jar" -C "$D/classes" .
-          "$BT/d8" --min-api 29 --lib "$JAR" --output "$D/dex" "$D/helper.jar"
+          "$BT/d8" --min-api 29 --lib "$JAR" --output "$D/dex" "$D/helper.jar" /tmp/speaker/speaker-java.jar
           unzip -p "$A" classes27.dex > "$D/original.dex"
           cat > "$D/deps.txt" <<'EOF'
           org/smali/baksmali/2.5.2/baksmali-2.5.2.jar
@@ -84,6 +93,20 @@ jobs:
           print('EXACT_SINGLE_EXISTING_CLASS_CHANGE')
           PY
           python "$E/host-native/patch_host.py" apk "$A" "$D/candidate.apk" "$D/patched.dex" "$D/dex/classes.dex" /tmp/native/libmoa_whisper.so /tmp/native/WHISPER_LICENSE.txt
+          python - <<'PY'
+          import zipfile,pathlib,subprocess
+          d=pathlib.Path('/tmp/speaker')
+          with zipfile.ZipFile('/tmp/myvoice-host/candidate.apk','a') as z:
+              for name in ('libonnxruntime.so','libsherpa-onnx-jni.so'):
+                  f=d/name
+                  loads=[int(x.split()[-1],16) for x in subprocess.check_output(['readelf','-lW',str(f)],text=True).splitlines() if x.lstrip().startswith('LOAD ')]
+                  assert loads and min(loads)>=16384, name
+                  dest='lib/arm64-v8a/'+name
+                  assert dest not in z.namelist()
+                  z.write(f,dest,compress_type=zipfile.ZIP_STORED)
+              z.write(d/'SHERPA_LICENSE.txt','assets/myvoice/SHERPA_LICENSE.txt')
+          print('SPEAKER_LIBS_16K_PASS')
+          PY
           "$BT/zipalign" -f -P 16 4 "$D/candidate.apk" "$D/out/MOA_R867_MYVOICE_UNSIGNED_NOT_INSTALLABLE.apk"
           C="$D/out/MOA_R867_MYVOICE_UNSIGNED_NOT_INSTALLABLE.apk"
           "$BT/aapt2" dump badging "$C" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='867'"
@@ -100,7 +123,7 @@ jobs:
           PY
           grep -F 'com.juhyeon.familyjournea.myvoice.HostLocalJob' "$D/out/manifest.txt"
 
-          python "$E/host_guard.py" "$A" "$C" --candidate --allow-changed AndroidManifest.xml --allow-changed classes27.dex --allow-added classes28.dex --allow-added lib/arm64-v8a/libmoa_whisper.so --allow-added assets/myvoice/WHISPER_LICENSE.txt | tee "$D/out/payload-audit.json"
+          python "$E/host_guard.py" "$A" "$C" --candidate --allow-changed AndroidManifest.xml --allow-changed classes27.dex --allow-added classes28.dex --allow-added lib/arm64-v8a/libmoa_whisper.so --allow-added assets/myvoice/WHISPER_LICENSE.txt --allow-added assets/myvoice/SHERPA_LICENSE.txt --allow-added lib/arm64-v8a/libonnxruntime.so --allow-added lib/arm64-v8a/libsherpa-onnx-jni.so | tee "$D/out/payload-audit.json"
           sha256sum "$C"
       - uses: actions/upload-artifact@v4
         with:
