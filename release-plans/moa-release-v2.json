@@ -1,30 +1,30 @@
 {
   "publish": false,
   "artifact": {
-    "run_id": 48081247389,
-    "id": 16176012745,
-    "name": "MOA_R871_R872_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "afa8c9fb952088c823c107b270a4bd343b6ddc16"
+    "run_id": 48090625751,
+    "id": 16181043820,
+    "name": "MOA_R873_R874_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "8b2311ed62fcf8dafca0159f0b0bea97c5b747f7"
   },
   "candidate": {
-    "version": 871,
-    "file": "MOA_R871_MAP_VOICE_ORIGINAL_SIGNED.apk",
-    "bytes": 84299016,
-    "sha256": "3185ff98d3b9f33c77f5448da3da4f5984934eee3463de9961eecaf2bd9760de"
+    "version": 873,
+    "file": "MOA_R873_VOICE_FLOW_ORIGINAL_SIGNED.apk",
+    "bytes": 84319496,
+    "sha256": "652838b257db39a3845e07e0571dcfd820742b16c405428363b50a33b0a0a87b"
   },
   "recovery": {
-    "version": 872,
-    "file": "MOA_R872_EXACT_R869_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 84294896,
-    "sha256": "46f9022d55af9aa0795369bf280f9c4ebf48787955b69eb3afa15da07efc33f1"
+    "version": 874,
+    "file": "MOA_R874_EXACT_R871_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 84312504,
+    "sha256": "c5ded6de0c495969e54419d7c7f085435da5867b72df3af5d7d1141fe4ba450c"
   },
   "previous": {
-    "version": 869,
-    "sha256": "4c15eca5f9cb8929adb8c6be0d1cce092d9736b041c5a41be2d99b5a384985ab"
+    "version": 871,
+    "sha256": "3185ff98d3b9f33c77f5448da3da4f5984934eee3463de9961eecaf2bd9760de"
   },
   "recovery_base": {
-    "version": 869,
-    "sha256": "4c15eca5f9cb8929adb8c6be0d1cce092d9736b041c5a41be2d99b5a384985ab"
+    "version": 871,
+    "sha256": "3185ff98d3b9f33c77f5448da3da4f5984934eee3463de9961eecaf2bd9760de"
   },
-  "notes": "R871 실기기 개선 베타. 하단 일기 | 나의 지도 | + | 녹음 | 설정. 기존 기록(여권·도장·연도·인스타 공유·여행 영상) 지도 내부 기존 경로 유지. My Voice 녹음 상태·시간, 시작/중지, 즉시 선택 녹음 분석, 접이식 설정·학습. R869 기반, 사용자 기존 실기기 1~4단계 성공 보존. 새 UI 기기 회귀 및 자동 화자 분리 미검증, Plus 과금 검증 전 AI 승인 보류. R872 exact R869 복구 별도. 기존 골든 불변."
+  "notes": "R873 My Voice 사용성 개선 베타: 실제 분석 대기·오늘 생성 표현·복습 대기 지표, 녹음 탭 직접 자동 분석 ON/OFF, 한 번 선택·분석 후 전체/본인 후보 보기, 긴 녹음 구간 이어 처리, 저장 카드 자동 조회, 설정/고급 기능 분리. 기존 지도·하단 메뉴·업데이트 및 골든 유지. 비용 검증 전 My Voice 자동 AI 호출 코드 차단, 기존 대기열 보존. R874 exact R871 복구 별도. 신규 실기기 회귀·자동 화자 정확도·기존 학습 DB 통합 및 Plus 계정 검증 미완료."
 }
