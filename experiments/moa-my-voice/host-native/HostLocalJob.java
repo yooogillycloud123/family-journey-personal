@@ -41,9 +41,13 @@ public final class HostLocalJob extends JobService {
   ArrayList<File> fs=new ArrayList<>();File[] a=new File(c.getNoBackupFilesDir(),"myvoice_capture").listFiles((d,n)->n.endsWith(".wav")),b=new File(c.getNoBackupFilesDir(),"moa_my_voice_v1").listFiles((d,n)->n.matches("[a-f0-9]{64}\\.(m4a|mp3|wav|flac|ogg|audio)"));
   if(a!=null)Collections.addAll(fs,a);if(b!=null)Collections.addAll(fs,b);fs.removeIf(f->!f.isFile());fs.sort((x,y)->Long.compare(y.lastModified(),x.lastModified()));return fs.toArray(new File[0]);
  }
+ private static final Map<String,String> metricHashes=new LinkedHashMap<>();
+ private static synchronized String metricHash(File f)throws Exception{
+  String key=f.getAbsolutePath()+":"+f.length()+":"+f.lastModified(),id=metricHashes.get(key);if(id==null){id=hash(f);if(metricHashes.size()>=2048)metricHashes.clear();metricHashes.put(key,id);}return id;
+ }
  static JSONObject metrics(Context c)throws Exception{
   int pending=0,failed=0,complete=0;Set<String> seen=new HashSet<>();
-  for(File f:recordings(c)){String id=hash(f);if(!seen.add(id))continue;if(new File(dir(c),id+".json").isFile())complete++;else if(prefs(c).getInt("fail_"+id,0)>=3)failed++;else pending++;}
+  for(File f:recordings(c)){String id=metricHash(f);if(!seen.add(id))continue;if(new File(dir(c),id+".json").isFile())complete++;else if(prefs(c).getInt("fail_"+id,0)>=3)failed++;else pending++;}
   JSONArray cards=HostStudy.cards(c);int due=0,today=0;long now=System.currentTimeMillis();Calendar midnight=Calendar.getInstance();midnight.set(Calendar.HOUR_OF_DAY,0);midnight.set(Calendar.MINUTE,0);midnight.set(Calendar.SECOND,0);midnight.set(Calendar.MILLISECOND,0);
   for(int i=0;i<cards.length();i++){JSONObject row=cards.getJSONObject(i);if(row.optLong("due",Long.MAX_VALUE)<=now)due++;if(row.optLong("createdAt",0)>=midnight.getTimeInMillis()&&row.optLong("createdAt",0)<=now)today++;}
   return new JSONObject().put("pending",pending).put("failed",failed).put("complete",complete).put("today",today).put("saved",cards.length()).put("due",due).put("review",drafts(c).length).put("error",prefs(c).getString("last_error",""));
@@ -113,6 +117,12 @@ public final class HostLocalJob extends JobService {
    if(ownerOnly){if(HostOwnerVoice.currentRevision(c).isEmpty())throw new IOException("OWNER_PROFILE_3_REQUIRED");return candidateDraft(c,target);}
    return draft(target);
   }
+ }
+ static JSONObject result(Context c,Uri u)throws Exception{
+  String all=analyzeSelected(c,u,false);
+  String own="",profileError="";
+  try{own=analyzeSelected(c,u,true);}catch(IOException e){profileError=String.valueOf(e.getMessage());}
+  return new JSONObject().put("all",all).put("own",own).put("profileError",profileError);
  }
  static void process(Context c)throws Exception{
   if(!enabled(c)||com.juhyeon.familyjourney.MyVoiceRecorderService.isRecording())return;collect(c);if(!MyVoiceModel.available(c))return;
