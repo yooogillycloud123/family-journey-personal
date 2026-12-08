@@ -1,3 +1,5 @@
+> **최신 갱신 2026-12-08:** 이전 f6abbfa 대신 lab/moa-my-voice-plus-20261207 최신 85ac8d7e361c66faec74414b7f619482e91f0b64 / host CI 48022028427 SUCCESS / 내부 CI 48022028370 SUCCESS / artifact 16149084930 / unsigned APK CI SHA e1ffa7ef55712c9a21d5d70c9d96b0e3a1ece88e7f03fa0f659d43cedc29bd58부터 재개한다. 자동 수집 승인·폴더 권한 gate 및 모델 다운로드/이어받기/SHA 개선 구현. 여전히 R865 배포 유지, R855/R866 보존, 화자 식별·실기기·Plus 비용·학습 통합·원본 서명/V2 미완료. 상세 최신 상태는 MOA_MY_VOICE_R867_RESUME_20261208.md 최상단. 이전 artifact는 보존용이며 반복 빌드 불필요.
+
 # 새 채팅 재개 프롬프트 — MOA My Voice (2026-12-08)
 
 기존 모아(MOA) 생활 음성 영어학습 개발을 중단 직전 단계에서 이어서 실제 구현·검증·APK·인앱 업데이트까지 진행해. 설명이나 설계만 반복하지 말고 실제 작업과 결과를 제공해.
