@@ -32,16 +32,21 @@ public final class HostLocalJob extends JobService {
   StringBuilder text=new StringBuilder();MyVoicePcmDecoder.Consumer sink=f->{JSONArray a=infer(c,f);for(int i=0;i<a.length();i++){String t=a.getJSONObject(i).getString("text").trim();if(!t.isEmpty())text.append(t).append('\n');if(text.length()>500000)throw new IOException("TEXT_LIMIT");}};
   if(localCapture(c,u))sink.accept(new File(u.getPath()));else MyVoicePcmDecoder.decode(c,u,sink);return text.toString();
  }
- public static void configure(Context c,boolean enabled)throws Exception{JobScheduler s=c.getSystemService(JobScheduler.class);if(!enabled){prefs(c).edit().putBoolean("enabled",false).commit();s.cancel(ID);return;}HostPlan.require(prefs(c).edit().putBoolean("enabled",true).commit(),"SETTINGS");try{HostPlan.require(s.schedule(new JobInfo.Builder(ID,new ComponentName(c,HostLocalJob.class)).setRequiresCharging(true).setRequiresBatteryNotLow(true).setRequiresStorageNotLow(true).setPeriodic(15*60*1000L).build())==JobScheduler.RESULT_SUCCESS,"SCHEDULE_FAILED");}catch(Exception e){prefs(c).edit().putBoolean("enabled",false).commit();throw e;}}
+ public static void configure(Context c,boolean enabled)throws Exception{JobScheduler s=c.getSystemService(JobScheduler.class);if(!enabled){prefs(c).edit().putBoolean("enabled",false).commit();s.cancel(ID);return;}HostPlan.require(prefs(c).edit().putBoolean("enabled",true).putLong("enabled_since",System.currentTimeMillis()).remove("snapshot").commit(),"SETTINGS");try{HostPlan.require(s.schedule(new JobInfo.Builder(ID,new ComponentName(c,HostLocalJob.class)).setRequiresCharging(true).setRequiresBatteryNotLow(true).setRequiresStorageNotLow(true).setPeriodic(15*60*1000L).build())==JobScheduler.RESULT_SUCCESS,"SCHEDULE_FAILED");}catch(Exception e){prefs(c).edit().putBoolean("enabled",false).commit();throw e;}}
  static boolean enabled(Context c){return prefs(c).getBoolean("enabled",false);}
  static void folder(Context c,Uri tree,int flags)throws Exception{
   HostPlan.require(DocumentsContract.isTreeUri(tree)&&(flags&Intent.FLAG_GRANT_READ_URI_PERMISSION)!=0,"FOLDER_GRANT_REQUIRED");
   String id=DocumentsContract.getTreeDocumentId(tree).toLowerCase(Locale.ROOT);HostPlan.require(!id.contains("call")&&!id.contains("통화")&&!id.contains("전화")&&!id.endsWith(":"),"NON_CALL_RECORDING_FOLDER_REQUIRED");
   c.getContentResolver().takePersistableUriPermission(tree,Intent.FLAG_GRANT_READ_URI_PERMISSION);
-  HostPlan.require(prefs(c).edit().putString("folder",tree.toString()).remove("snapshot").commit(),"FOLDER_SAVE");
+  HostPlan.require(prefs(c).edit().putString("folder",tree.toString()).putLong("folder_since",System.currentTimeMillis()).remove("snapshot").commit(),"FOLDER_SAVE");
  }
  static void collect(Context c)throws Exception{
   String s=prefs(c).getString("folder",null);if(s==null)return;Uri tree=Uri.parse(s);
+  long folderSince=prefs(c).getLong("folder_since",0),enabledSince=prefs(c).getLong("enabled_since",0);
+  if(folderSince<=0||enabledSince<=0){prefs(c).edit().putString("last_error","FOLDER_RECONSENT_REQUIRED").commit();return;}
+  final long cutoff=Math.max(folderSince,enabledSince);
+  boolean granted=false;for(android.content.UriPermission p:c.getContentResolver().getPersistedUriPermissions())if(p.isReadPermission()&&tree.equals(p.getUri())){granted=true;break;}
+  if(!granted){prefs(c).edit().putString("last_error","FOLDER_GRANT_REVOKED").commit();return;}
   JSONObject old=new JSONObject(prefs(c).getString("snapshot","{}")),now=new JSONObject();
   Uri children=DocumentsContract.buildChildDocumentsUriUsingTree(tree,DocumentsContract.getTreeDocumentId(tree));
   String[] cols={DocumentsContract.Document.COLUMN_DOCUMENT_ID,DocumentsContract.Document.COLUMN_DISPLAY_NAME,DocumentsContract.Document.COLUMN_MIME_TYPE,DocumentsContract.Document.COLUMN_SIZE,DocumentsContract.Document.COLUMN_LAST_MODIFIED};
@@ -53,16 +58,18 @@ public final class HostLocalJob extends JobService {
     if(++count>10000)throw new IOException("FOLDER_LIMIT");
     String id=q.getString(0),name=q.getString(1),mime=q.getString(2);if(id==null||name==null||mime==null||!mime.startsWith("audio/"))continue;
     String low=name.toLowerCase(Locale.ROOT);if(low.contains("call")||low.contains("통화")||low.contains("전화"))continue;
-    long size=q.getLong(3),modified=q.getLong(4);if(size<=0||size>1024L*1024*1024||modified<=0)continue;
+    long size=q.getLong(3),modified=q.getLong(4);if(size<=0||size>1024L*1024*1024||modified<=cutoff||modified>System.currentTimeMillis())continue;
     String fingerprint=size+":"+modified;now.put(id,fingerprint);
     String seenKey="imported_"+HostStudy.hash(s+"\n"+id+"\n"+fingerprint);
     if(imported>=3||!fingerprint.equals(old.optString(id))||System.currentTimeMillis()-modified<60000||prefs(c).getBoolean(seenKey,false))continue;
+    if(!sameScope(c,s,folderSince,enabledSince))throw new IOException("SCOPE_CHANGED");
     MoaVoiceImport.importAudio(c,DocumentsContract.buildDocumentUriUsingTree(tree,id),true,1024L*1024*1024);
     prefs(c).edit().putBoolean(seenKey,true).commit();imported++;
    }
   }
-  prefs(c).edit().putString("snapshot",now.toString()).commit();
+  if(sameScope(c,s,folderSince,enabledSince))prefs(c).edit().putString("snapshot",now.toString()).commit();
  }
+ static boolean sameScope(Context c,String folder,long folderSince,long enabledSince){return enabled(c)&&folder.equals(prefs(c).getString("folder",null))&&folderSince==prefs(c).getLong("folder_since",0)&&enabledSince==prefs(c).getLong("enabled_since",0)&&!Thread.currentThread().isInterrupted();}
  static final class ContinueLater extends IOException{ContinueLater(){super("SEGMENT_CHECKPOINT");}}
  static void one(Context c,File f)throws Exception{
   String id=hash(f);File target=new File(dir(c),id+".json"),partial=new File(dir(c),id+".progress");if(target.isFile())return;
