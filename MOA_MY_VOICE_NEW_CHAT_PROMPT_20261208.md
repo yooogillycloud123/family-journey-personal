@@ -1,3 +1,5 @@
+> **2026-12-08 최신 My Voice R867 재개:** [최신 재개 기록](MOA_MY_VOICE_R867_RESUME_20261208.md) 최상단 필독. 최신 source 3c84721b13cce9cfe1aa2a1c0515b7ec71d2f93d / CI 48030192192 SUCCESS / artifact 16153836628 / 실제 미서명 APK 84,249,192 bytes SHA256 8c2d64da385584edc9a03582900379665cbf6cab326a169b84ef3ecf7fbfc299. VAD 실제 Linux 공개 음성 추론 0/4 PASS, 재부팅 예약 코드, 실제 sherpa/CAM++ 등록/암호화/발화 후보 점수/UI 통합, 기존 186개 파일·3099개 클래스 보존, 신규 123개, 16KB/payload/실제 ZIP·APK 해시 PASS. 화자 실제 정확도/갤럭시/Plus 비용/통합 학습/서명/V2 미검증. R865 배포 유지/R855·R866 보호/AA 무변경. 내부 CI 48030192119 마지막 조회 진행 중. 이전 85ac8d7 대신 최신 성공 artifact부터 이어서 진행하고 미검증 후보 배포 금지.
+
 > **최신 갱신 2026-12-08:** 이전 f6abbfa 대신 lab/moa-my-voice-plus-20261207 최신 85ac8d7e361c66faec74414b7f619482e91f0b64 / host CI 48022028427 SUCCESS / 내부 CI 48022028370 SUCCESS / artifact 16149084930 / unsigned APK CI SHA e1ffa7ef55712c9a21d5d70c9d96b0e3a1ece88e7f03fa0f659d43cedc29bd58부터 재개한다. 자동 수집 승인·폴더 권한 gate 및 모델 다운로드/이어받기/SHA 개선 구현. 여전히 R865 배포 유지, R855/R866 보존, 화자 식별·실기기·Plus 비용·학습 통합·원본 서명/V2 미완료. 상세 최신 상태는 MOA_MY_VOICE_R867_RESUME_20261208.md 최상단. 이전 artifact는 보존용이며 반복 빌드 불필요.
 
 # 새 채팅 재개 프롬프트 — MOA My Voice (2026-12-08)
