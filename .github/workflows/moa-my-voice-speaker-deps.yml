@@ -33,7 +33,8 @@ jobs:
               assert a.get('digest')=='sha256:'+digest,(name,'UNVERIFIED_ASSET_DIGEST',digest)
               return {'name':name,'id':a['id'],'sha256':digest,'bytes':a['size']}
           rows=[get('v1.13.4','sherpa-onnx-v1.13.4-android.tar.bz2'),get('speaker-recongition-models','3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx')]
-          assert rows[1]['sha256']=='aa3cfc16963a10586a9393f5035d6d6b57e98d358b347f80c2a30bf4f00ceba2'
+          assert rows[0]['sha256']=='7983fc3de23f6e64148f2fb05fa94a2efaa8c0516cc1573383dc5c7d4d2a43b0'
+          assert rows[1]['sha256']=='53cab20ba8f2eb2f6e2d89ecc18e88ef3222169b61b4419cbc13666744a4574b'
           (d/'out'/'upstream.json').write_text(json.dumps(rows,indent=2))
           PY
           tar -xjf "$D/sherpa-onnx-v1.13.4-android.tar.bz2" -C "$D"
