@@ -1,0 +1,86 @@
+name: My Voice exact R865 host candidate (unsigned, never publish)
+on:
+  push:
+    branches: [lab/moa-my-voice-plus-20261207]
+    paths: ['experiments/moa-my-voice/host-native/**','.github/workflows/moa-my-voice-host-native.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R865_R866_ORIGINAL_SIGNED_VERIFIED
+          run-id: 47717371172
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - uses: actions/download-artifact@v4
+        with:
+          name: MY_VOICE_WHISPER_ARM64_NATIVE_ONLY
+          run-id: 47984243273
+          github-token: ${{ github.token }}
+          path: /tmp/native
+      - name: Build Java-only host module and patch exactly one entry
+        run: |
+          set -euo pipefail
+          D=/tmp/myvoice-host;mkdir -p "$D"/{lib,classes,dex,out}
+          A=/tmp/base/MOA_R865_LIFE_QUALITY_BETA.apk
+          echo "17677fd3a8a430abc051e58f0a03a0816fcf1c5b1f0ba91314789c10bfca2185  $A" | sha256sum -c -
+          E=experiments/moa-my-voice
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          BT="$SDK/build-tools/35.0.0";JAR="$SDK/platforms/android-35/android.jar"
+          javac --release 17 -cp "$JAR" -d "$D/classes" "$E"/android/{MyVoiceRecorderService,MoaVoiceImport,MyVoiceModel,MyVoicePcmDecoder}.java "$E/native-whisper/MoaWhisperNative.java" "$E"/host-native/*.java
+          jar cf "$D/helper.jar" -C "$D/classes" .
+          "$BT/d8" --min-api 29 --lib "$JAR" --output "$D/dex" "$D/helper.jar"
+          unzip -p "$A" classes27.dex > "$D/original.dex"
+          cat > "$D/deps.txt" <<'EOF'
+          org/smali/baksmali/2.5.2/baksmali-2.5.2.jar
+          org/smali/smali/2.5.2/smali-2.5.2.jar
+          org/smali/dexlib2/2.5.2/dexlib2-2.5.2.jar
+          org/smali/util/2.5.2/util-2.5.2.jar
+          com/beust/jcommander/1.64/jcommander-1.64.jar
+          org/antlr/antlr/3.5.2/antlr-3.5.2.jar
+          org/antlr/antlr-runtime/3.5.2/antlr-runtime-3.5.2.jar
+          org/antlr/stringtemplate/3.2.1/stringtemplate-3.2.1.jar
+          antlr/antlr/2.7.7/antlr-2.7.7.jar
+          com/google/guava/guava/27.1-android/guava-27.1-android.jar
+          com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar
+          com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar
+          EOF
+          while read -r p; do curl -fSL --retry 2 --connect-timeout 10 --max-time 30 "https://repo.maven.apache.org/maven2/$p" -o "$D/lib/${p##*/}";done < "$D/deps.txt"
+          java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/original.dex" -o "$D/smali"
+          cp -a "$D/smali" "$D/before"
+          python "$E/host-native/patch_host.py" hook "$D/smali/com/juhyeon/familyjournea/ai/MoaToolbar855.smali"
+          java -cp "$D/lib/*" org.jf.smali.Main assemble "$D/smali" -o "$D/patched.dex"
+          java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/patched.dex" -o "$D/check"
+          python - "$D" <<'PY'
+          import pathlib,sys
+          d=pathlib.Path(sys.argv[1]);a=d/'before';b=d/'check'
+          x={str(f.relative_to(a)):f.read_bytes() for f in a.rglob('*.smali')};y={str(f.relative_to(b)):f.read_bytes() for f in b.rglob('*.smali')}
+          assert x.keys()==y.keys()
+          assert {k for k in x if x[k]!=y[k]}=={'com/juhyeon/familyjournea/ai/MoaToolbar855.smali'}
+          print('EXACT_SINGLE_EXISTING_CLASS_CHANGE')
+          PY
+          python "$E/host-native/patch_host.py" apk "$A" "$D/candidate.apk" "$D/patched.dex" "$D/dex/classes.dex" /tmp/native/libmoa_whisper.so /tmp/native/WHISPER_LICENSE.txt
+          "$BT/zipalign" -f -P 16 4 "$D/candidate.apk" "$D/out/MOA_R867_MYVOICE_UNSIGNED_NOT_INSTALLABLE.apk"
+          C="$D/out/MOA_R867_MYVOICE_UNSIGNED_NOT_INSTALLABLE.apk"
+          "$BT/aapt2" dump badging "$C" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='867'"
+          "$BT/aapt2" dump xmltree "$C" --file AndroidManifest.xml > "$D/out/manifest.txt"
+          grep -F 'com.juhyeon.familyjournea.myvoice.MoaVoiceHostActivity' "$D/out/manifest.txt"
+          grep -F 'android.permission.FOREGROUND_SERVICE_MICROPHONE' "$D/out/manifest.txt"
+          "$BT/zipalign" -c -P 16 4 "$C"
+          python "$E/host_guard.py" "$A" "$C" --candidate --allow-changed AndroidManifest.xml --allow-changed classes27.dex --allow-added classes28.dex --allow-added lib/arm64-v8a/libmoa_whisper.so --allow-added assets/myvoice/WHISPER_LICENSE.txt | tee "$D/out/payload-audit.json"
+          sha256sum "$C"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R867_MYVOICE_UNSIGNED_NOT_FOR_INSTALLATION
+          path: /tmp/myvoice-host/out/
+          if-no-files-found: error
