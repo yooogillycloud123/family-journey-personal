@@ -1,0 +1,134 @@
+name: MOA R869 visible updater repair (unsigned lab)
+on:
+  push:
+    branches: [lab/moa-my-voice-plus-20261207]
+    paths: ['experiments/moa-updater-869/**','.github/workflows/moa-updater-869.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R867_R868_ORIGINAL_SIGNED_LAB_VERIFIED
+          run-id: 48060686346
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - name: Patch only original updater entry and add isolated progress worker
+        run: |
+          set -euo pipefail
+          D=/tmp/r869;mkdir -p "$D"/{lib,classes,dex,out}
+          A=/tmp/base/MOA_R867_ORIGINAL_SIGNED_LAB.apk
+          echo "4142739e18529f2823d6e7c088372097438217ce1ff61bb68fe54bba0394d739  $A" | sha256sum -c -
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          BT="$SDK/build-tools/35.0.0";JAR="$SDK/platforms/android-35/android.jar"
+          javac --release 17 -cp "$JAR" -d "$D/classes" experiments/moa-updater-869/MoaUpdate869.java
+          jar cf "$D/helper.jar" -C "$D/classes" .
+          "$BT/d8" --min-api 29 --lib "$JAR" --output "$D/dex" "$D/helper.jar"
+          unzip -p "$A" classes24.dex > "$D/original.dex"
+          cat > "$D/deps.txt" <<'EOF'
+          org/smali/baksmali/2.5.2/baksmali-2.5.2.jar
+          org/smali/smali/2.5.2/smali-2.5.2.jar
+          org/smali/dexlib2/2.5.2/dexlib2-2.5.2.jar
+          org/smali/util/2.5.2/util-2.5.2.jar
+          com/beust/jcommander/1.64/jcommander-1.64.jar
+          org/antlr/antlr/3.5.2/antlr-3.5.2.jar
+          org/antlr/antlr-runtime/3.5.2/antlr-runtime-3.5.2.jar
+          org/antlr/stringtemplate/3.2.1/stringtemplate-3.2.1.jar
+          antlr/antlr/2.7.7/antlr-2.7.7.jar
+          com/google/guava/guava/27.1-android/guava-27.1-android.jar
+          com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar
+          com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar
+          EOF
+          export D
+          fetchdep(){
+            local p="$1" n="${1##*/}"
+            if [ -s "$HOME/.m2/repository/$p" ]; then cp "$HOME/.m2/repository/$p" "$D/lib/$n";return;fi
+            for host in https://maven-central.storage-download.googleapis.com/maven2 https://repo.maven.apache.org/maven2 https://repo1.maven.org/maven2; do
+              if curl -fsSL --connect-timeout 5 --max-time 20 "$host/$p" -o "$D/lib/$n" &&
+                 curl -fsSL --connect-timeout 5 --max-time 10 "$host/$p.sha1" -o "$D/lib/$n.sha1" &&
+                 printf '%s  %s\n' "$(head -c40 "$D/lib/$n.sha1")" "$D/lib/$n" | sha1sum -c -; then return;fi
+            done
+            return 1
+          }
+          export -f fetchdep
+          xargs -P 2 -n 1 bash -c 'fetchdep "$1"' _ < "$D/deps.txt"
+          java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/original.dex" -o "$D/smali"
+          cp -a "$D/smali" "$D/before"
+          python - <<'PY'
+          import pathlib,re
+          p=pathlib.Path('/tmp/r869/smali/com/juhyeon/familyjournea/MoaUpdate723.smali')
+          s=p.read_text()
+          pat=r'(?ms)^([.]method [^\n]*\bdownload\(Landroid/app/Activity;Lorg/json/JSONObject;\)V)\n.*?^[.]end method'
+          s,n=re.subn(pat,lambda m:m.group(1)+'\n    .locals 0\n    invoke-static {p0, p1}, Lcom/juhyeon/familyjournea/MoaUpdate869;->begin(Landroid/app/Activity;Lorg/json/JSONObject;)V\n    return-void\n.end method',s)
+          assert n==1,n
+          p.write_text(s)
+          PY
+          java -cp "$D/lib/*" org.jf.smali.Main assemble "$D/smali" -o "$D/patched.dex"
+          java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/patched.dex" -o "$D/check"
+          python - <<'PY'
+          import pathlib
+          d=pathlib.Path('/tmp/r869');a=d/'before';b=d/'check'
+          x={str(f.relative_to(a)):f.read_bytes() for f in a.rglob('*.smali')};y={str(f.relative_to(b)):f.read_bytes() for f in b.rglob('*.smali')}
+          assert x.keys()==y.keys()
+          assert {k for k in x if x[k]!=y[k]}=={'com/juhyeon/familyjournea/MoaUpdate723.smali'}
+          print('EXACT_ONE_UPDATER_CLASS_CHANGED')
+          PY
+          python - <<'PY'
+          import zipfile,struct,copy,pathlib
+          p=pathlib.Path('/tmp/r869')
+          with zipfile.ZipFile('/tmp/base/MOA_R867_ORIGINAL_SIGNED_LAB.apk') as a, zipfile.ZipFile(p/'candidate.apk','w',allowZip64=False) as z:
+              m=bytearray(a.read('AndroidManifest.xml'))
+              u16=lambda o:struct.unpack_from('<H',m,o)[0]
+              u32=lambda o:struct.unpack_from('<I',m,o)[0]
+              off=8;assert u16(off)==1 and not u32(off+16)&0x100
+              hdr=u16(off+2);st=u32(off+20);vals=[];positions=[]
+              for i in range(u32(off+8)):
+                  q=off+st+u32(off+hdr+4*i);n=u16(q);assert n<0x8000
+                  vals.append(m[q+2:q+2+2*n].decode('utf-16-le'));positions.append((q+2,2*n))
+              q,n=positions[vals.index('MOA-R867')];v='MOA-R869'.encode('utf-16-le');assert n==len(v);m[q:q+n]=v
+              k=8;found=0
+              while k<len(m):
+                  size=u32(k+4);assert size>=8
+                  if u16(k)==0x102 and vals[u32(k+20)]=='manifest':
+                      for j in range(u16(k+28)):
+                          x=k+16+u16(k+24)+20*j
+                          if vals[u32(x+4)]=='versionCode':
+                              assert u32(x+16)==867;struct.pack_into('<I',m,x+16,869);found+=1
+                  k+=size
+              assert found==1 and k==len(m)
+              for info in a.infolist():
+                  q=copy.copy(info);q.extra=b''
+                  data=bytes(m) if info.filename=='AndroidManifest.xml' else (p/'patched.dex').read_bytes() if info.filename=='classes24.dex' else a.read(info.filename)
+                  z.writestr(q,data)
+              assert 'classes29.dex' not in a.namelist()
+              z.write(p/'dex/classes.dex','classes29.dex',compress_type=zipfile.ZIP_DEFLATED)
+          PY
+          C="$D/out/MOA_R869_UPDATER_UNSIGNED.apk"
+          "$BT/zipalign" -f -P 16 4 "$D/candidate.apk" "$C"
+          "$BT/zipalign" -c -P 16 4 "$C"
+          "$BT/aapt2" dump badging "$C" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='869'"
+          python - <<'PY'
+          import zipfile,hashlib
+          with zipfile.ZipFile('/tmp/base/MOA_R867_ORIGINAL_SIGNED_LAB.apk') as a,zipfile.ZipFile('/tmp/r869/out/MOA_R869_UPDATER_UNSIGNED.apk') as b:
+              assert b.testzip() is None
+              assert set(b.namelist())-set(a.namelist())=={'classes29.dex'}
+              assert not set(a.namelist())-set(b.namelist())
+              changed=[n for n in a.namelist() if a.read(n)!=b.read(n)]
+              assert set(changed)=={'AndroidManifest.xml','classes24.dex'},changed
+              print('PAYLOAD_PASS',len(a.namelist())-len(changed),'unchanged',changed)
+          PY
+          sha256sum "$C"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R869_UPDATER_UNSIGNED_NOT_INSTALLABLE
+          path: /tmp/r869/out/
+          if-no-files-found: error
