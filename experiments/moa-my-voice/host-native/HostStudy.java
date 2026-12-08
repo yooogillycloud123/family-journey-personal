@@ -24,6 +24,16 @@ public final class HostStudy{
   return a;
  }
  public static synchronized void commit(Context c,String id,String raw)throws Exception{JSONObject s=load(c),v=s.getJSONObject("jobs").getJSONObject(id);HostPlan.require("sending".equals(v.optString("stage")),"STALE_JOB");JSONArray incoming;try{incoming=validate(raw,v.getString("text"));}catch(Exception e){throw new IOException("INVALID_CARD");}JSONArray a=s.getJSONArray("cards");for(int i=0;i<incoming.length();i++){JSONObject x=incoming.getJSONObject(i);JSONObject existing=null;for(int k=0;k<a.length();k++){JSONObject y=a.getJSONObject(k);if(x.getString("korean").equals(y.getString("korean"))){existing=y;break;}}if(existing==null)a.put(x.put("level",0).put("due",System.currentTimeMillis()).put("frequency",1).put("createdAt",System.currentTimeMillis()));else existing.put("frequency",existing.optInt("frequency",1)+1);}v.put("stage","done");v.remove("text");v.remove("error");save(c,s);}
+ /** Explicitly pasted response: validate against the exact approved Korean lines, no network. */
+ public static synchronized int importReviewed(Context c,String korean,String raw)throws Exception{
+  HostPlan.require(korean.length()<=12000&&lines(korean).size()<=100&&raw.length()<=500000,"IMPORT_LIMIT");
+  String normalized=raw.trim();if(normalized.startsWith("```")&&normalized.endsWith("```")){int nl=normalized.indexOf('\n');if(nl>0)normalized=normalized.substring(nl+1,normalized.length()-3).trim();}
+  JSONArray incoming=validate(normalized,korean);JSONObject state=load(c);JSONArray cards=state.getJSONArray("cards");Set<String> existing=new HashSet<>();
+  for(int i=0;i<cards.length();i++)existing.add(cards.getJSONObject(i).getString("korean"));
+  int added=0;long now=System.currentTimeMillis();
+  for(int i=0;i<incoming.length();i++){JSONObject row=incoming.getJSONObject(i);if(existing.add(row.getString("korean"))){cards.put(row.put("level",0).put("due",now).put("frequency",1).put("createdAt",now));added++;}}
+  if(added>0)save(c,state);return added;
+ }
  public static synchronized JSONArray cards(Context c)throws Exception{return load(c).getJSONArray("cards");}
  public static synchronized String summary(Context c)throws Exception{JSONObject j=load(c).getJSONObject("jobs");Map<String,Integer> n=new HashMap<>();for(Iterator<String> it=j.keys();it.hasNext();){String s=j.getJSONObject(it.next()).optString("stage");n.put(s,n.getOrDefault(s,0)+1);}return "대기 "+n.getOrDefault("queued",0)+" · 저장 "+n.getOrDefault("done",0)+" · 확인 "+(n.getOrDefault("blocked",0)+n.getOrDefault("uncertain",0));}
  public static synchronized void retry(Context c,String a)throws Exception{JSONObject s=load(c),j=s.getJSONObject("jobs");for(Iterator<String> it=j.keys();it.hasNext();){JSONObject v=j.getJSONObject(it.next());if(a.equals(v.optString("account"))&&Arrays.asList("blocked","uncertain").contains(v.optString("stage")))v.put("stage","queued").put("tries",0).put("due",0);}save(c,s);}
