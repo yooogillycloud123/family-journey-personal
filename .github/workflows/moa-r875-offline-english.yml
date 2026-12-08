@@ -49,6 +49,9 @@ jobs:
           cmake -S "$E/native-english" -B "$D/native" -G Ninja -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 -DANDROID_STL=c++_static -DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON -DCMAKE_BUILD_TYPE=Release
           cmake --build "$D/native" --target moa_english -j 2
           L="$D/native/libmoa_english.so"
+          STRIP="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip"
+          test -x "$STRIP"
+          "$STRIP" --strip-debug "$L"
           readelf -lW "$L"
           readelf -dW "$L"
           python - "$L" <<'PY'
@@ -68,6 +71,7 @@ jobs:
           C="$D/out/MOA_R875_OFFLINE_ENGLISH_UNSIGNED.apk"
           "$BT/zipalign" -f -P 16 4 "$D/raw.apk" "$C"
           "$BT/zipalign" -c -P 16 4 "$C"
+          test "$(stat -c %s "$C")" -lt 100000000
           "$BT/aapt2" dump badging "$C" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='875'"
           python - <<'PY'
           import zipfile,struct,re,pathlib,json
