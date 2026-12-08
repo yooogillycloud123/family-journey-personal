@@ -1,0 +1,74 @@
+name: My Voice Silero VAD actual public-audio inference gate (LAB)
+on:
+  push:
+    branches: [lab/moa-my-voice-plus-20261207]
+    paths: ['.github/workflows/moa-my-voice-vad-smoke.yml']
+permissions:
+  contents: read
+jobs:
+  inference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Pinned upstream and model integrity
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none https://github.com/ggml-org/whisper.cpp.git /tmp/w
+          git -C /tmp/w checkout 2eeeba56e9edd762b4b38467bab96c2517163158
+          curl -fL --retry 3 --max-time 90 https://huggingface.co/ggml-org/whisper-vad/resolve/9ffd54a1e1ee413ddf265af9913beaf518d1639b/ggml-silero-v6.2.0.bin -o /tmp/vad.bin
+          echo '2aa269b785eeb53a82983a20501ddf7c1d9c48e33ab63a41391ac6c9f7fb6987  /tmp/vad.bin' | sha256sum -c -
+          test "$(stat -c %s /tmp/vad.bin)" = 885098
+          ffmpeg -v error -i /tmp/w/samples/jfk.wav -ar 16000 -ac 1 -f s16le /tmp/speech.raw
+      - name: Compile and run actual Silero speech/non-speech tests
+        run: |
+          set -euo pipefail
+          mkdir /tmp/vadtest
+          cat >/tmp/vadtest/CMakeLists.txt <<'EOF'
+          cmake_minimum_required(VERSION 3.22)
+          project(vadtest C CXX)
+          set(CMAKE_CXX_STANDARD 17)
+          set(WHISPER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+          set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+          set(WHISPER_BUILD_SERVER OFF CACHE BOOL "" FORCE)
+          set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+          add_subdirectory(/tmp/w whisper)
+          add_executable(vadtest test.cpp)
+          target_link_libraries(vadtest PRIVATE whisper)
+          EOF
+          cat >/tmp/vadtest/test.cpp <<'EOF'
+          #include <whisper.h>
+          #include <vector>
+          #include <fstream>
+          #include <iostream>
+          #include <memory>
+          #include <cstdint>
+          #include <cmath>
+          int detect(const std::vector<float>& samples) {
+            auto cp=whisper_vad_default_context_params();
+            cp.use_gpu=false; cp.n_threads=2;
+            std::unique_ptr<whisper_vad_context,decltype(&whisper_vad_free)> ctx(whisper_vad_init_from_file_with_params("/tmp/vad.bin",cp),whisper_vad_free);
+            if(!ctx) return -1;
+            auto p=whisper_vad_default_params();
+            std::unique_ptr<whisper_vad_segments,decltype(&whisper_vad_free_segments)> seg(whisper_vad_segments_from_samples(ctx.get(),p,samples.data(),samples.size()),whisper_vad_free_segments);
+            if(!seg) return -2;
+            return whisper_vad_segments_n_segments(seg.get());
+          }
+          int main(){
+            std::vector<float> zero(16000*5,0);
+            int silence=detect(zero);
+            std::ifstream f("/tmp/speech.raw",std::ios::binary);
+            std::vector<float> speech;int16_t s;
+            while(f.read(reinterpret_cast<char*>(&s),sizeof(s))) speech.push_back(s/32768.f);
+            if(speech.size()<16000) return 2;
+            int spoken=detect(speech);
+            std::cout<<"SILERO_REAL_INFERENCE silence_segments="<<silence<<" speech_segments="<<spoken<<"\n";
+            return silence==0&&spoken>0?0:1;
+          }
+          EOF
+          cmake -S /tmp/vadtest -B /tmp/vadbuild -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build /tmp/vadbuild --target vadtest -j 2
+          /tmp/vadbuild/vadtest | tee /tmp/vad-result.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_MYVOICE_SILERO_ACTUAL_LINUX_INFERENCE
+          path: /tmp/vad-result.txt
