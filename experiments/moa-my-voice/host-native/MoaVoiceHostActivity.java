@@ -22,7 +22,7 @@ public final class MoaVoiceHostActivity extends Activity{
  private interface Task{String run()throws Exception;}
  private void run(String label,Task job,boolean text){
   if(busy){msg("처리 중");return;}busy=true;notice.setText(label);
-  worker.execute(()->{try{String s=job.run();h.post(()->{if(!isDestroyed()){if(text){draft.setText(s);approve.setChecked(false);notice.setText("화자 미확인 · 본인 발화만 검토하세요");}else notice.setText(s);}});}catch(Exception|LinkageError e){h.post(()->{if(!isDestroyed())notice.setText("실패: "+e.getClass().getSimpleName()+" · "+String.valueOf(e.getMessage()));});}finally{busy=false;}});
+  worker.execute(()->{try{String s=job.run();h.post(()->{if(!isDestroyed()){if(text){draft.setText(s);approve.setChecked(false);notice.setText(s.trim().isEmpty()?"감지된 음성 발화 없음 · 원본은 보존됩니다":"화자 미확인 · 본인 발화만 검토하세요");}else notice.setText(s);}});}catch(Exception|LinkageError e){h.post(()->{if(!isDestroyed())notice.setText("실패: "+e.getClass().getSimpleName()+" · "+String.valueOf(e.getMessage()));});}finally{busy=false;}});
  }
  private void msg(String s){notice.setText(s);Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
  private void button(String s,Runnable r){Button b=new Button(this);b.setAllCaps(false);b.setText(s);b.setOnClickListener(v->r.run());root.addView(b);}
@@ -35,7 +35,7 @@ public final class MoaVoiceHostActivity extends Activity{
   button("녹음 중지",()->{startService(new Intent(this,MyVoiceRecorderService.class).setAction(MyVoiceRecorderService.STOP));msg("녹음 중지 요청");});
   button("삼성 음성 녹음 가져오기",()->startActivityForResult(MoaVoiceImport.picker(),41));
   button("모아 녹음 선택",()->{File[] f=new File(getNoBackupFilesDir(),"myvoice_capture").listFiles((dir,n)->n.endsWith(".wav"));if(f==null||f.length==0){msg("완료 녹음 없음");return;}Arrays.sort(f,(a,c)->Long.compare(c.lastModified(),a.lastModified()));String[] names=new String[f.length];for(int i=0;i<f.length;i++)names[i]=f[i].getName();new AlertDialog.Builder(this).setItems(names,(d,i)->{selected=Uri.fromFile(f[i]);msg("녹음 선택 완료");}).show();});
-  button("무료 Whisper 모델 자동 설치 / 이어받기",()->new AlertDialog.Builder(this).setMessage("공개 무료 모델 약 190MB를 기기 내부에 다운로드합니다. 음성 전송이나 유료 API 호출은 없습니다. Wi-Fi 사용을 권장합니다.").setPositiveButton("다운로드 승인",(d,w)->run("모델 다운로드 및 SHA-256 검증 중",()->{MyVoiceModel.download(this);return "무료 모델 설치 · SHA-256 검증 완료";},false)).setNegativeButton("취소",null).show());
+  button("무료 Whisper 모델 자동 설치 / 이어받기",()->new AlertDialog.Builder(this).setMessage("공개 무료 Whisper 모델 약 190MB와 Silero 음성구간 감지 모델 약 0.9MB를 기기 내부에 다운로드합니다. 음성 전송이나 유료 API 호출은 없습니다. Wi-Fi 사용을 권장합니다.").setPositiveButton("다운로드 승인",(d,w)->run("모델 다운로드 및 SHA-256 검증 중",()->{MyVoiceModel.downloadVad(this);MyVoiceModel.download(this);return "Whisper + Silero 모델 설치 · SHA-256 검증 완료";},false)).setNegativeButton("취소",null).show());
   button("다운로드한 모델 설치",()->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),42));
   button("선택 녹음 한국어로 전사",()->{Uri u=selected;if(u==null){msg("먼저 녹음 선택");return;}run("기기 내부 음성 분석",()->transcribe(u),true);});
   draft=new EditText(this);draft.setHint("내 한국어 발화 · 검토 초안");draft.setMinLines(5);root.addView(draft);
