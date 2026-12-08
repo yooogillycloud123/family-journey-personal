@@ -18,7 +18,12 @@ jobs:
           curl -fL --retry 3 --max-time 90 https://huggingface.co/ggml-org/whisper-vad/resolve/9ffd54a1e1ee413ddf265af9913beaf518d1639b/ggml-silero-v6.2.0.bin -o /tmp/vad.bin
           echo '2aa269b785eeb53a82983a20501ddf7c1d9c48e33ab63a41391ac6c9f7fb6987  /tmp/vad.bin' | sha256sum -c -
           test "$(stat -c %s /tmp/vad.bin)" = 885098
-          ffmpeg -v error -i /tmp/w/samples/jfk.wav -ar 16000 -ac 1 -f s16le /tmp/speech.raw
+          python - <<'PY'
+          import wave, pathlib
+          with wave.open('/tmp/w/samples/jfk.wav','rb') as f:
+              assert (f.getframerate(),f.getnchannels(),f.getsampwidth())==(16000,1,2)
+              pathlib.Path('/tmp/speech.raw').write_bytes(f.readframes(f.getnframes()))
+          PY
       - name: Compile and run actual Silero speech/non-speech tests
         run: |
           set -euo pipefail
