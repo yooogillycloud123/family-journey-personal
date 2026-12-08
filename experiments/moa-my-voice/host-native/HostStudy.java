@@ -34,6 +34,15 @@ public final class HostStudy{
   for(int i=0;i<incoming.length();i++){JSONObject row=incoming.getJSONObject(i);if(existing.add(row.getString("korean"))){cards.put(row.put("level",0).put("due",now).put("frequency",1).put("createdAt",now));added++;}}
   if(added>0)save(c,state);return added;
  }
+ static synchronized boolean hasLocalSource(Context c,String id)throws Exception{JSONObject s=load(c),m=s.optJSONObject("localSources");return m!=null&&m.has(id);}
+ static synchronized void commitLocalCandidate(Context c,String id,String rev,JSONObject card)throws Exception{
+  JSONObject s=load(c),m=s.optJSONObject("localSources");if(m==null){m=new JSONObject();s.put("localSources",m);}if(m.has(id))return;
+  HostPlan.require(m.length()<50000,"LOCAL_SOURCE_LIMIT");String ko=card.getString("korean");validate(new JSONArray().put(card).toString(),ko);
+  JSONArray a=s.getJSONArray("cards");JSONObject match=null;for(int i=0;i<a.length();i++){JSONObject x=a.getJSONObject(i);if(ko.equals(x.getString("korean"))){match=x;break;}}
+  if(match==null)a.put(card.put("level",0).put("due",System.currentTimeMillis()).put("frequency",1).put("createdAt",System.currentTimeMillis()).put("localCandidate",true).put("localModel","Qwen3-4B-Instruct-2507").put("ownerProfileRevision",rev));
+  else if(match.optBoolean("localCandidate")&&rev.equals(match.optString("ownerProfileRevision")))match.put("frequency",match.optInt("frequency",1)+1);
+  m.put(id,System.currentTimeMillis());save(c,s);
+ }
  public static synchronized JSONArray cards(Context c)throws Exception{return load(c).getJSONArray("cards");}
  public static synchronized String summary(Context c)throws Exception{JSONObject j=load(c).getJSONObject("jobs");Map<String,Integer> n=new HashMap<>();for(Iterator<String> it=j.keys();it.hasNext();){String s=j.getJSONObject(it.next()).optString("stage");n.put(s,n.getOrDefault(s,0)+1);}return "대기 "+n.getOrDefault("queued",0)+" · 저장 "+n.getOrDefault("done",0)+" · 확인 "+(n.getOrDefault("blocked",0)+n.getOrDefault("uncertain",0));}
  public static synchronized void retry(Context c,String a)throws Exception{JSONObject s=load(c),j=s.getJSONObject("jobs");for(Iterator<String> it=j.keys();it.hasNext();){JSONObject v=j.getJSONObject(it.next());if(a.equals(v.optString("account"))&&Arrays.asList("blocked","uncertain").contains(v.optString("stage")))v.put("stage","queued").put("tries",0).put("due",0);}save(c,s);}
