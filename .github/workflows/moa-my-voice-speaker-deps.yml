@@ -1,0 +1,68 @@
+name: My Voice offline speaker engine compatibility gate (LAB)
+on:
+  push:
+    branches: [lab/moa-my-voice-plus-20261207]
+    paths: ['.github/workflows/moa-my-voice-speaker-deps.yml']
+permissions:
+  contents: read
+jobs:
+  native-dependencies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Official release digests, model and Android compatibility
+        run: |
+          set -euo pipefail
+          D=/tmp/moa-speaker; mkdir -p "$D"/{out,classes}
+          python - <<'PY'
+          import json,urllib.request,pathlib,hashlib
+          d=pathlib.Path('/tmp/moa-speaker')
+          def get(tag,name):
+              with urllib.request.urlopen('https://api.github.com/repos/k2-fsa/sherpa-onnx/releases/tags/'+tag,timeout=30) as f: rel=json.load(f)
+              assets=[a for a in rel['assets'] if a['name']==name];assert len(assets)==1,(tag,name)
+              a=assets[0];print(name,a['size'],a.get('digest'),flush=True)
+              p=d/name
+              with urllib.request.urlopen(a['browser_download_url'],timeout=90) as f,p.open('wb') as out:
+                  while b:=f.read(65536):out.write(b)
+              assert p.stat().st_size==a['size']
+              digest=hashlib.file_digest(p.open('rb'),'sha256').hexdigest()
+              assert a.get('digest')=='sha256:'+digest,(name,'UNVERIFIED_ASSET_DIGEST',digest)
+              return {'name':name,'id':a['id'],'sha256':digest,'bytes':a['size']}
+          rows=[get('v1.13.4','sherpa-onnx-v1.13.4-android.tar.bz2'),get('speaker-recongition-models','3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx')]
+          assert rows[1]['sha256']=='aa3cfc16963a10586a9393f5035d6d6b57e98d358b347f80c2a30bf4f00ceba2'
+          (d/'out'/'upstream.json').write_text(json.dumps(rows,indent=2))
+          PY
+          tar -xjf "$D/sherpa-onnx-v1.13.4-android.tar.bz2" -C "$D"
+          find "$D" -path '*/arm64-v8a/*.so' -print
+          for n in libonnxruntime.so libsherpa-onnx-jni.so; do
+            P="$(find "$D" -path "*/arm64-v8a/$n" -print -quit)";test -n "$P";cp "$P" "$D/out/"
+          done
+          python - <<'PY'
+          import pathlib,subprocess
+          d=pathlib.Path('/tmp/moa-speaker/out')
+          for f in sorted(d.glob('*.so')):
+              t=subprocess.check_output(['readelf','-lW',str(f)],text=True)
+              a=[int(l.split()[-1],16) for l in t.splitlines() if l.lstrip().startswith('LOAD ')]
+              print(f.name,a)
+              assert a and min(a)>=16384,('ELF_16K_FAIL',f.name,a)
+          print('SPEAKER_ELF_16K_PASS')
+          PY
+          readelf -Ws "$D/out/libsherpa-onnx-jni.so" > "$D/symbols.txt"
+          grep -F Java_com_k2fsa_sherpa_onnx_SpeakerEmbeddingExtractor_newFromFile "$D/symbols.txt"
+          grep -F Java_com_k2fsa_sherpa_onnx_SpeakerEmbeddingExtractor_compute "$D/symbols.txt"
+          git clone --depth 1 --branch v1.13.4 https://github.com/k2-fsa/sherpa-onnx.git "$D/src"
+          git -C "$D/src" rev-parse HEAD > "$D/out/source-commit.txt"
+          cp "$D/src/LICENSE" "$D/out/SHERPA_LICENSE.txt"
+          J="$D/src/sherpa-onnx/java-api/src/main/java/com/k2fsa/sherpa/onnx"
+          javac --release 17 -d "$D/classes" "$J"/{SpeakerEmbeddingExtractor,SpeakerEmbeddingExtractorConfig,OnlineStream,LibraryLoader,LibraryUtils}.java
+          jar cf "$D/out/speaker-java.jar" -C "$D/classes" .
+          sha256sum "$D/out/"* > "$D/SHA256SUMS.txt"
+          mv "$D/SHA256SUMS.txt" "$D/out/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_MYVOICE_OFFLINE_SPEAKER_DEPENDENCIES_LAB
+          path: /tmp/moa-speaker/out/
