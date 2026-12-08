@@ -17,3 +17,9 @@
 ## 현재 확인된 상태
 - 실제 활성 R869: 84,294,894 bytes SHA256 4c15eca5f9cb8929adb8c6be0d1cce092d9736b041c5a41be2d99b5a384985ab, production CI 48070510187 SUCCESS. 기존 R870 exact R855 복구 별도 보존.
 - R871 미서명 후보 source 1765d5d52aa2f62dceea246b74b7ec05c388bbb5 / CI 48077580963 SUCCESS / artifact 16174283645 / APK SHA256 b3ccc0a28556a25053cacaa5b2e959155ee096ca4de0a2a75a479142a9130136. ZIP digest 2fea2fdb6f639968f6a236a77afa63fe0a1b5123e2a1f8ae5c46b8f121136f9e. 189 기존 파일 동일, 6 변경(Manifest, classes2, classes28, index.html, app.js, vertical-calendar JS), CSS 1 추가. 기존 host activity 1 클래스 변경, 전체 유일 클래스 3263, 기존 비합성 클래스 보존, 16KB ZIP 정렬 및 JS syntax PASS. 첫 CI 48077384275는 기존 D8 LambdaMethod 주석 중복 검사에서 실패했고 baseline 비교로 보완 후 성공. 아직 브라우저 실제 동작/실기기/서명/V2 신규 배포 검증 미완료. 동일 소스 반복 빌드 금지; 실제 오류 수정 시에만 변경 후 재빌드.
+
+## 사용자 재확인 2026-12-08 23:15 KST — 누락 방지 실행 규칙
+- 이 계약은 모든 후속 MOA 개발의 필수 승인 조건이다. 기존 골든 기능과 이후 정상 추가 기능의 합집합을 보호한다. 사용자 요청에 명시되지 않은 메뉴 삭제·기능 축소·저장 데이터 변경·디자인 전면 교체 금지. 새 기능을 위해 정상 기능을 희생하지 않는다.
+- 각 업데이트 전 변경 대상/비대상/보호 기능 원장을 대조하고, 변경 파일과 클래스 및 저장 구조를 확인한다. UI 이동은 기존 기능 실행 경로를 재사용하고, 메뉴 진입·뒤로가기·실제 데이터 조회·공유를 검증한다. 원본 APK와 복구본은 별도 보존하며 사용자 승인 없이 Golden 승격 금지.
+- R871 실제 artifact 16174283645 다운로드 후 ZIP SHA256 2fea2fdb6f639968f6a236a77afa63fe0a1b5123e2a1f8ae5c46b8f121136f9e, CRC PASS, APK 84,294,231 bytes SHA256 b3ccc0a28556a25053cacaa5b2e959155ee096ca4de0a2a75a479142a9130136 독립 대조 성공. 189 동일 파일/6 변경/유일 클래스 3263. 로컬 Chromium 실행 검증은 환경의 ERR_BLOCKED_BY_ADMINISTRATOR로 미완료이며 실기기 검증으로 간주하지 않는다. 현재 R869 활성 상태 재확인. 원본 서명, UI 동작 QA, V2 배포는 미완료. 새 소스 변경 없으면 동일 후보 재사용.
+- 기존 사용자 실기기 STEP 1~4 성공을 원장에 유지. STEP 5와 6은 아직 검증되지 않았고 추가 비용 검증 전에 신규 My Voice AI 생성은 보류. 실제 기기 회귀 및 인앱 설치 성공은 배포 서버 검증과 별개 기록.
