@@ -21,6 +21,16 @@ public final class MoaWhisperNative {
         if(data==null)throw new IOException("WHISPER_FAILED");
         return new String(data,StandardCharsets.UTF_8);
     }
+    /** Production path: verified local VAD is mandatory, no silent fallback. */
+    public static String transcribeWithVad(File model,File vad,File wav,int threads)throws IOException{
+        if(!model.isFile()||model.length()<10000000L)throw new IOException("MODEL_MISSING");
+        if(!vad.isFile()||vad.length()!=885098L)throw new IOException("VAD_MODEL_MISSING");
+        short[] pcm=readPcm(wav);load();
+        byte[] data=inferVad(model.getCanonicalPath(),vad.getCanonicalPath(),pcm,Math.max(1,Math.min(threads,4)));
+        if(data==null)throw new IOException("VAD_OR_WHISPER_FAILED");
+        return new String(data,StandardCharsets.UTF_8);
+    }
+    private static native byte[] inferVad(String model,String vad,short[] pcm,int threads);
     private static native byte[] infer(String model,short[] pcm,int threads);
     static int u16(RandomAccessFile f)throws IOException{return f.readUnsignedByte()|(f.readUnsignedByte()<<8);}
     static long u32(RandomAccessFile f)throws IOException{return Integer.toUnsignedLong(u16(f)|(u16(f)<<16));}
