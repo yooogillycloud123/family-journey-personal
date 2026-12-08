@@ -13,7 +13,7 @@ import java.util.UUID;
 public final class MyVoiceRecorderService extends Service {
   public static final String START="moa.myvoice.START", STOP="moa.myvoice.STOP";
   private static final int RATE=16000, LIMIT=RATE*300*2, NOTIFY=8127;
-  private volatile boolean stop;
+  private volatile boolean stop;private static volatile boolean live;public static boolean isRecording(){return live;}
   private Thread worker;
   private volatile AudioRecord activeRecorder;
   private PowerManager.WakeLock lock;
@@ -57,7 +57,7 @@ public final class MyVoiceRecorderService extends Service {
       rec=new AudioRecord(MediaRecorder.AudioSource.MIC,RATE,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,Math.max(min*2,8192));
       if(rec.getState()!=AudioRecord.STATE_INITIALIZED)throw new IOException("microphone");
       activeRecorder=rec;rec.startRecording();if(rec.getRecordingState()!=AudioRecord.RECORDSTATE_RECORDING)throw new IOException("recording_not_started");
-      long start=SystemClock.elapsedRealtime();getSharedPreferences("myvoice_state",0).edit().putString("status","recording").putLong("started_elapsed",start).apply(); byte[] buf=new byte[3200];long check=0;
+      long start=SystemClock.elapsedRealtime();live=true;getSharedPreferences("myvoice_state",0).edit().putString("status","recording").putLong("started_elapsed",start).apply(); byte[] buf=new byte[3200];long check=0;
       while(!stop){
         long now=SystemClock.elapsedRealtime();
         if(now-start>=16L*60*60*1000){status="session_limit";break;}
@@ -75,7 +75,7 @@ public final class MyVoiceRecorderService extends Service {
       }
     }catch(Exception e){status="interrupted:"+e.getMessage();}
     finally {
-      activeRecorder=null;
+      live=false;activeRecorder=null;
       if(rec!=null){try{rec.stop();}catch(Exception ignored){}rec.release();}
       if(out!=null)try{out.finish();}catch(Exception e){status="segment_finalize_failed";}
       if(lock!=null&&lock.isHeld())lock.release();
