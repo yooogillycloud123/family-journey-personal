@@ -56,7 +56,7 @@ function languagePair773(v,parent,english,korean,initial='en-US'){
     assert before in s
     s=s.replace(before,after,1)
     # Styling stays inside existing panel styles, no global changes.
-    key="const r775style=el('style');r775style.textContent=\`"
+    key="const r775style=el('style');r775style.textContent="+chr(96)
     assert key in s
     s=s.replace(key,key+".ma755-panel .ma877-row{border-bottom:1px solid #dce6df;padding:7px 0}.ma755-panel .ma877-row>p{margin:2px 0;font-size:16px;line-height:1.65}.ma755-panel .ma877-row .ma877-translation{margin:2px 0 6px;padding:4px 8px}.ma755-panel .ma877-row .ma877-translation p{margin:2px 0;font-size:13px;color:#426452;line-height:1.55}",1)
     return s
