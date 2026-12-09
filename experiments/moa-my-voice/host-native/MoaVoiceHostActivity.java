@@ -16,7 +16,7 @@ import java.util.concurrent.*;
 import org.json.*;
 /** Dependency-free host candidate, local audio and editable drafts only. */
 public final class MoaVoiceHostActivity extends Activity{
- private LinearLayout root,body,section;private ScrollView scroll;private boolean quickAction;private String resultAll="",resultOwn="",displayedResult="";private boolean hasResult,showingOwn;private TextView reviewHint,setupHint;private final Map<String,LinearLayout> sections=new LinkedHashMap<>();private final Map<String,Button> sectionHeaders=new LinkedHashMap<>();private TextView state,notice;private EditText draft;private CheckBox approve;private volatile Uri selected;private HostPlan plan;private String selectedModel;private TextView cardView;private JSONArray cards=new JSONArray();private int cardIndex;private boolean reveal,showKorean,inlineReading=true;private long gptSoloEpoch;private String gptDraftId="";private android.speech.tts.TextToSpeech tts;private boolean ttsReady;
+ private LinearLayout root,body,section;private ScrollView scroll;private boolean quickAction;private String resultAll="",resultOwn="",displayedResult="";private boolean hasResult,showingOwn;private TextView reviewHint,setupHint;private final Map<String,LinearLayout> sections=new LinkedHashMap<>();private final Map<String,Button> sectionHeaders=new LinkedHashMap<>();private TextView state,notice;private EditText draft;private CheckBox approve;private volatile Uri selected;private HostPlan plan;private String selectedModel;private TextView cardView;private JSONArray cards=new JSONArray();private int cardIndex;private boolean reveal,showKorean,inlineReading=true,showVoiceDetails;private long gptSoloEpoch;private String gptDraftId="";private android.speech.tts.TextToSpeech tts;private boolean ttsReady;
  private final ExecutorService worker=Executors.newSingleThreadExecutor();private volatile boolean busy;private final Handler h=new Handler(Looper.getMainLooper());
  private final Runnable tick=new Runnable(){public void run(){if(isDestroyed())return;state.setText("녹음: "+getSharedPreferences("myvoice_state",0).getString("status","stopped")+" · 모델: "+(MyVoiceModel.available(MoaVoiceHostActivity.this)?"설치됨":"미설치"));h.postDelayed(this,2000);}};
  private interface Task{String run()throws Exception;}
@@ -68,7 +68,7 @@ public final class MoaVoiceHostActivity extends Activity{
   EditText input=new EditText(this);input.setHint("ChatGPT에서 받은 JSON 배열 붙여넣기");input.setMinLines(5);
   new AlertDialog.Builder(this).setTitle("영어 학습자료 가져오기").setMessage("검토한 한국어 발화와 정확히 일치하는 자료만 저장합니다. 가져오기는 오프라인입니다.").setView(input).setNegativeButton("취소",null).setPositiveButton("검증 후 저장",(d,w)->{String raw=input.getText().toString();run("학습자료 검증 중",()->{int n=HostStudy.importReviewed(this,korean,raw);h.post(()->{if(!isDestroyed()){goGroup("learn");h.postDelayed(()->loadCards(),250);}});return n+"개 신규 저장 · 기존 중복 유지";},false);}).show();
  }
- private void loadCards(){run("학습자료 조회",()->{JSONArray a=HostStudy.cards(this);h.post(()->{if(!isDestroyed()){cards=a;cardIndex=0;reveal=false;showCard();}});return "저장된 학습자료 "+a.length()+"개";},false);}
+ private void loadCards(){run("학습자료 조회",()->{JSONArray a=HostStudy.cards(this);h.post(()->{if(!isDestroyed()){cards=a;cardIndex=0;reveal=false;showVoiceDetails=false;showCard();}});return "저장된 학습자료 "+a.length()+"개";},false);}
 
  private void captureConsent(){
   gptSoloEpoch=0;
@@ -163,7 +163,7 @@ public final class MoaVoiceHostActivity extends Activity{
   button("선택 발화 → ChatGPT 학습자료 생성",this::approveGptText);
   button("검토 초안 로컬 저장",()->{String t=draft.getText().toString();if(t.trim().isEmpty()){msg("초안 없음");return;}run("저장 중",()->{File dir=new File(getNoBackupFilesDir(),"myvoice_host_v1");if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("DIR");android.util.AtomicFile a=new android.util.AtomicFile(new File(dir,"draft.txt"));FileOutputStream out=a.startWrite();try{out.write(t.getBytes(java.nio.charset.StandardCharsets.UTF_8));a.finishWrite(out);}catch(Exception e){a.failWrite(out);throw e;}return "로컬 저장 완료";},false);});
   button("학습자료 가져오기 (ChatGPT 응답 붙여넣기)",this::importStudy);
-  button("검토한 텍스트 ChatGPT에 공유",()->{if(!approve.isChecked()){msg("본인 발화 및 개인정보 확인 필요");return;}String t=draft.getText().toString().trim();if(t.isEmpty()){msg("초안 없음");return;}if(t.length()>12000){msg("12,000자 이하로 나누세요");return;}startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"아래 한국어 발화 각 줄을 그대로 korean 값으로 보존하고, 중복 줄은 하나로 합쳐. 자연스러운 미국 영어 회화 spoken, 문어체 written, 동사 프레임·청크·구동사·관사·전치사·직독직해 설명 pattern, 연습 question, answer를 모두 문자열로 작성. JSON 배열만 반환하고 추가 키 금지. 각 항목 키는 korean, spoken, written, pattern, question, answer. 실제 발화 외 내용은 연습 예문으로 구분.\n"+t),"ChatGPT 선택"));});
+  button("검토한 텍스트 ChatGPT에 공유",()->{if(!approve.isChecked()){msg("본인 발화 및 개인정보 확인 필요");return;}String t=draft.getText().toString().trim();if(t.isEmpty()){msg("초안 없음");return;}if(t.length()>12000){msg("12,000자 이하로 나누세요");return;}startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,VoiceExpressionPrompt.SHARE+"\n"+t),"ChatGPT 선택"));});
   button("고급 분석 / 기존 수동 전사",()->goGroup("advancedReview"));
   group("advancedReview","고급 분석 · 기존 기능");
   button("모아 녹음 선택",this::pickRecording);
@@ -188,14 +188,15 @@ public final class MoaVoiceHostActivity extends Activity{
   button("AI 대기열 상태",()->run("대기열 확인",()->HostStudy.summary(this),false));
   button("실패 작업 다시 승인",()->new AlertDialog.Builder(this).setMessage("응답 미확인 작업은 이전 요청이 처리됐을 수 있습니다. 중복 사용량 가능성을 확인하고 재시도할까요?").setPositiveButton("재시도 승인",(d,w)->run("재등록",()->{HostPlan.require(HostAiJob.automaticAllowed(this),"PLUS_COST_VERIFICATION_REQUIRED");String a=plan.account();HostPlan.require(plan.confirmed(a),"PLAN_SETTINGS_CONFIRMATION_REQUIRED");HostStudy.retry(this,a);HostAiJob.schedule(this);return HostStudy.summary(this);},false)).setNegativeButton("취소",null).show());
   button("AI 자동 처리 일시 중지",()->{plan.pause();HostAiJob.cancel(this);msg("새 AI 요청 중지 · 이미 전송된 요청은 취소 보장 안 됨");});
-  group("learn","영어 학습 · 복습");
+  group("learn","내가 쓰는 생활영어 · 복습");
   cardView=new TextView(this);cardView.setTextSize(17);section.addView(cardView);
   button("학습자료 새로고침",this::loadCards);
   button("내 발화에서 학습자료 만들기",()->goGroup("review"));
   button("한영 함께 읽기 / 기존 회상 학습",()->{inlineReading=!inlineReading;showKorean=false;showCard();});
-  button("한글 뜻 펼치기 / 숨기기",()->{inlineReading=true;showKorean=!showKorean;showCard();});
+  button("내 한국어 원문 펼치기 / 숨기기",()->{inlineReading=true;showKorean=!showKorean;showCard();});
+  button("단어·표현 / 추가 학습 펼치기·숨기기",()->{inlineReading=true;showVoiceDetails=!showVoiceDetails;showCard();});
   button("영어 정답 보기 / 숨기기",()->{inlineReading=false;reveal=!reveal;showCard();});
-  button("다음 카드",()->{if(cards.length()>0){cardIndex=(cardIndex+1)%cards.length();reveal=false;showKorean=false;showCard();}});
+  button("다음 카드",()->{if(cards.length()>0){cardIndex=(cardIndex+1)%cards.length();reveal=false;showKorean=false;showVoiceDetails=false;showCard();}});
   button("미국식 영어 듣기",()->{try{if(ttsReady&&cards.length()>0)tts.speak(cards.getJSONObject(cardIndex).getString("spoken"),android.speech.tts.TextToSpeech.QUEUE_FLUSH,null,"myvoice");else msg("오프라인 영어 음성 또는 카드 없음");}catch(Exception e){msg("음성 재생 실패");}});
   button("기억함",()->review(true));button("어려움",()->review(false));
   tts=new android.speech.tts.TextToSpeech(this,code->{if(code==android.speech.tts.TextToSpeech.SUCCESS&&tts!=null){try{for(android.speech.tts.Voice v:tts.getVoices())if(Locale.US.equals(v.getLocale())&&!v.isNetworkConnectionRequired()){tts.setVoice(v);ttsReady=true;break;}}catch(Exception ignored){}}});
@@ -217,14 +218,14 @@ public final class MoaVoiceHostActivity extends Activity{
   if(inlineReading){
    android.text.SpannableStringBuilder text=new android.text.SpannableStringBuilder();
    text.append(source+"\n\n");
-   for(String key:new String[]{"spoken","written"}){
+   for(String key:showVoiceDetails?new String[]{"spoken","written"}:new String[]{"spoken"}){
     text.append("spoken".equals(key)?"미국식 생활영어\n":"읽기·문어체\n");
     text.append(c.getString(key)).append("\n");
     if(showKorean){int start=text.length();text.append(ko).append("\n");text.setSpan(new android.text.style.RelativeSizeSpan(.85f),start,text.length(),33);text.setSpan(new android.text.style.ForegroundColorSpan(0xff607b6c),start,text.length(),33);}
     text.append("\n");
    }
-   if(showKorean)text.append("표현·문법\n").append(c.getString("pattern")).append("\n\n");
-   for(String key:new String[]{"question","answer"}){text.append("question".equals(key)?"질문 연습\n":"예시 답변\n").append(c.getString(key)).append("\n");if(showKorean&&c.has(key+"Ko")){int start=text.length();text.append(c.getString(key+"Ko")).append("\n");text.setSpan(new android.text.style.RelativeSizeSpan(.85f),start,text.length(),33);text.setSpan(new android.text.style.ForegroundColorSpan(0xff607b6c),start,text.length(),33);}text.append("\n");}
+   if(showVoiceDetails||showKorean)text.append("내가 쓴 말의 단어·표현\n").append(c.getString("pattern")).append("\n\n");
+   if(showVoiceDetails)for(String key:new String[]{"question","answer"}){text.append("question".equals(key)?"질문 연습\n":"예시 답변\n").append(c.getString(key)).append("\n");if(showKorean&&c.has(key+"Ko")){int start=text.length();text.append(c.getString(key+"Ko")).append("\n");text.setSpan(new android.text.style.RelativeSizeSpan(.85f),start,text.length(),33);text.setSpan(new android.text.style.ForegroundColorSpan(0xff607b6c),start,text.length(),33);}text.append("\n");}
    cardView.setText(text);return;
   }
   String text="["+source+"]\n"+ko;if(reveal)for(String k:new String[]{"spoken","written","pattern","question","answer"})text+="\n\n"+c.getString(k);else text+="\n\n먼저 영어로 말해 보세요.";cardView.setText(text);
@@ -242,7 +243,7 @@ public final class MoaVoiceHostActivity extends Activity{
  }
  private void openGptInbox(){run("자동 등록 발화 조회",()->{String[] ids=HostGptInbox.pending(this);String[] labels=new String[ids.length];for(int i=0;i<ids.length;i++){File f=HostGptInbox.draft(this,ids[i]);String t=HostLocalJob.candidateDraft(this,f).replace('\n',' ');labels[i]=t.substring(0,Math.min(60,t.length()));}h.post(()->{if(!isDestroyed()&&ids.length>0)new AlertDialog.Builder(this).setTitle("ChatGPT 검토 대기").setItems(labels,(d,i)->run("발화 불러오기",()->{File f=HostGptInbox.draft(this,ids[i]);String all=HostLocalJob.draft(f),own=HostLocalJob.candidateDraft(this,f);h.post(()->{if(!isDestroyed()){gptDraftId=ids[i];showAnalysis(all,own,"");}});return "본인 발화 확인 후 학습자료 생성";},false)).show();});return "검토 대기 "+ids.length+"건";},false);}
 
- private void review(boolean ok){if(cards.length()==0)return;try{String ko=cards.getJSONObject(cardIndex).getString("korean");run("복습 저장",()->{HostStudy.review(this,ko,ok);JSONArray a=HostStudy.cards(this);h.post(()->{if(!isDestroyed()){cards=a;reveal=false;for(int i=0;i<a.length();i++)if(a.optJSONObject(i).optLong("due")<=System.currentTimeMillis()){cardIndex=i;break;}showCard();}});return "복습 결과 저장";},false);}catch(Exception e){msg("복습 실패");}}
+ private void review(boolean ok){if(cards.length()==0)return;try{String ko=cards.getJSONObject(cardIndex).getString("korean");run("복습 저장",()->{HostStudy.review(this,ko,ok);JSONArray a=HostStudy.cards(this);h.post(()->{if(!isDestroyed()){cards=a;reveal=false;showVoiceDetails=false;for(int i=0;i<a.length();i++)if(a.optJSONObject(i).optLong("due")<=System.currentTimeMillis()){cardIndex=i;break;}showCard();}});return "복습 결과 저장";},false);}catch(Exception e){msg("복습 실패");}}
  private String transcribe(Uri u)throws Exception{return HostLocalJob.transcribe(this,u);}
  private void startCapture(){ArrayList<String> p=new ArrayList<>();if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)p.add(android.Manifest.permission.RECORD_AUDIO);if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)p.add(android.Manifest.permission.POST_NOTIFICATIONS);if(!p.isEmpty()){requestPermissions(p.toArray(new String[0]),43);return;}try{startForegroundService(new Intent(this,MyVoiceRecorderService.class).setAction(MyVoiceRecorderService.START).putExtra("consent",true).putExtra("gpt_solo_epoch",gptSoloEpoch));gptSoloEpoch=0;if(quickAction)finish();}catch(Exception e){msg("녹음 시작 실패 · "+e.getClass().getSimpleName());}}
  @Override public void onRequestPermissionsResult(int c,String[] p,int[] g){super.onRequestPermissionsResult(c,p,g);if(c==43){if(g.length==0)return;for(int v:g)if(v!=PackageManager.PERMISSION_GRANTED){msg("녹음 권한 거부");return;}startCapture();}}
