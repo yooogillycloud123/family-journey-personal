@@ -12,6 +12,10 @@ final class HostGptInbox {
   if(on&&!automatic(c))e.putLong("since",System.currentTimeMillis());
   HostPlan.require(e.commit(),"INBOX_SETTINGS");
  }
+ static boolean authorized(Context c,JSONObject row){
+  if(!row.optBoolean("auto"))return true;
+  try{return GptConsentGate.permits(automatic(c),prefs(c).getLong("since",0),row.optLong("epoch"),HostOwnerVoice.currentRevision(c),row.optString("profile"));}catch(Exception e){return false;}
+ }
  static File file(Context c){return new File(c.getNoBackupFilesDir(),"myvoice_gpt_inbox_v1.json");}
  static JSONObject load(Context c)throws Exception{
   android.util.AtomicFile f=new android.util.AtomicFile(file(c));
@@ -65,7 +69,7 @@ final class HostGptInbox {
    if(auto&&(!automatic(c)||row.optLong("epoch")!=prefs(c).getLong("since",0)||!row.optString("profile").equals(HostOwnerVoice.currentRevision(c)))){
     row.remove("text");row.put("stage","review_required");HostLocalJob.write(file(c),rows);continue;
    }
-   String job=HostStudy.enqueue(c,account,model,row.getString("text"),auto,row.optLong("epoch"));
+   String job=HostStudy.enqueue(c,account,model,row.getString("text"),auto,row.optLong("epoch"),row.optString("profile"));
    row.put("stage","approved").put("job",job);row.remove("text");HostLocalJob.write(file(c),rows);return true;
   }return false;
  }
