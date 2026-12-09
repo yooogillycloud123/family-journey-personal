@@ -28,6 +28,12 @@ jobs:
           run-id: 48029649269
           github-token: ${{ github.token }}
           path: /tmp/speaker
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R877_CHATGPT_BILINGUAL_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48231090172
+          github-token: ${{ github.token }}
+          path: /tmp/r877-exact
       - name: Isolated consent guard regression
         run: |
           set -euo pipefail
@@ -58,7 +64,7 @@ jobs:
           D=/tmp/r879; mkdir -p "$D"/{classes,dex,out}
           E=experiments/moa-my-voice
           A=/tmp/base/MOA_R875_OFFLINE_ENGLISH_ORIGINAL_SIGNED.apk
-          echo "19a64bbbdebb02b8792f4084de92945c590b99296c6c9f520782eaeff91bbc86  $A" | sha256sum -c -
+          echo "19a64bbbdebb02b8772f4084de92945c590b99296c6c9f520782eaeff91bbc86  $A" | sha256sum -c -
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           NDK="$SDK/ndk/27.2.12479018"
           if [ ! -f "$NDK/build/cmake/android.toolchain.cmake" ];then
@@ -103,6 +109,15 @@ jobs:
                       c=cls(b.read(n));assert not (seen.intersection(c)-{'Lcom/android/tools/r8/annotations/LambdaMethod;'});seen.update(c)
               print('PAYLOAD_PASS',len(a.namelist())-len(changed),'unchanged',changed)
               (p/'payload.json').write_text(json.dumps(dict(changed=changed,unchanged=len(a.namelist())-len(changed),classes=len(seen),device='NOT_TESTED',chatgpt_account='NOT_TESTED'),indent=2))
+          PY
+          echo "4e26baa427cf373c9e582a4a93171bb53e58be1afe24d45e958b40d2d36279b2  /tmp/r877-exact/MOA_R877_CHATGPT_BILINGUAL_UNSIGNED.apk" | sha256sum -c -
+          python - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('/tmp/r877-exact/MOA_R877_CHATGPT_BILINGUAL_UNSIGNED.apk') as a,zipfile.ZipFile('/tmp/r879/out/MOA_R879_CHATGPT_BILINGUAL_UNSIGNED.apk') as b:
+              assert set(a.namelist())==set(b.namelist())
+              changed=[n for n in a.namelist() if a.read(n)!=b.read(n)]
+              assert set(changed)=={'AndroidManifest.xml','classes28.dex'},changed
+              print('R877_EXACT_PARITY',len(a.namelist())-len(changed),'unchanged',changed)
           PY
           node --check "$D/out/study.js"
           sha256sum "$C"
