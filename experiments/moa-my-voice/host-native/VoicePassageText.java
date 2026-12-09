@@ -4,12 +4,14 @@ import java.util.*;
 final class VoicePassageText{
  final StringBuilder display=new StringBuilder(),speech=new StringBuilder();
  final ArrayList<Integer> offsets=new ArrayList<>();
+ private boolean previousRevealed;
  int add(String en,String ko,boolean revealed,boolean paragraph){
-  if(display.length()>0)display.append(paragraph?"\n\n":" ");
+  if(display.length()>0)display.append(paragraph?"\n\n":(revealed||previousRevealed?"\n":" "));
   if(speech.length()>0){String sep=paragraph?"\n\n":" ";speech.append(sep);for(int i=0;i<sep.length();i++)offsets.add(-1);}
   int start=display.length();
   for(int i=0;i<en.length();i++){offsets.add(display.length());display.append(en.charAt(i));speech.append(en.charAt(i));}
-  if(revealed)display.append(" 〔").append(ko).append("〕");
+  if(revealed)display.append('\n').append(ko);
+  previousRevealed=revealed;
   return start;
  }
  int[] range(int start,int end){

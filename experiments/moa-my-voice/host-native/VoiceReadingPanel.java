@@ -71,7 +71,7 @@ final class VoiceReadingPanel {
   for(Unit u:shown){int start=p.add(u.en,u.ko,isRevealed(u),u.paragraph);bounds.add(new int[]{start,start+u.en.length(),p.display.length()});}
   SpannableStringBuilder rich=new SpannableStringBuilder(p.display.toString());
   for(int i=0;i<shown.size();i++){Unit u=shown.get(i);int[] b=bounds.get(i);JSONObject c=currentCards.optJSONObject(u.card);if(c==null)continue;Map<String,String> meanings=VoiceReadingUnits.choices(c,u.en);
-   if(b[2]>b[1]){rich.setSpan(new RelativeSizeSpan(.76f),b[1],b[2],Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);rich.setSpan(new ForegroundColorSpan(0xff638575),b[1],b[2],Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);}
+   if(b[2]>b[1]){rich.setSpan(new RelativeSizeSpan(.76f),b[1]+1,b[2],Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);rich.setSpan(new ForegroundColorSpan(0xff638575),b[1]+1,b[2],Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);}
    Matcher m=VoiceReadingUnits.TOKEN.matcher(u.en);while(m.find()){String w=m.group(),meaning=meanings.getOrDefault(w.toLowerCase(Locale.ROOT),"");rich.setSpan(new ClickableSpan(){
     public void onClick(View v){select.card(u.card);new AlertDialog.Builder(a).setTitle(w).setItems(new String[]{isRevealed(u)?"이 부분 뜻 숨기기":"이 부분 뜻 보기","단어 체크·암기","이 부분 단어·표현","YouGlish 검색"},(d,k)->{if(k==0)toggle(u);else if(k==1)word(w,meaning);else if(k==2)choose(c,u.en);else youglish(w);}).show();}
     public void updateDrawState(TextPaint tp){tp.setUnderlineText(shelf.checked(w));}
