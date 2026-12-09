@@ -73,21 +73,25 @@ public final class HostPlan {
    o.put("client_id",client).put("subject",sub).put("expires_at",System.currentTimeMillis()+o.getLong("expires_in")*1000);save(o);return allowed(o);
   }
  }}
- public String account()throws Exception{synchronized(LOCK){JSONObject o=load();require(allowed(o),"PLAN_SCOPE_REQUIRED");return HostStudy.hash(o.getString("subject"));}}
+ boolean galleryRoute(){return !"legacy".equals(p.getString("voice_route889","gallery"));}
+ public String reuseGallery()throws Exception{String a=GalleryPlanBridge.account(ctx);if(!galleryRoute()){pause();p.edit().putString("voice_route889","gallery").commit();}if(chosenModel().isEmpty()){JSONArray list=GalleryPlanBridge.models(ctx);ArrayList<String> slugs=new ArrayList<>();for(int i=0;i<list.length();i++)slugs.add(list.getJSONObject(i).getString("slug"));String sol=GalleryPlanContract.exactSol(slugs);if(!sol.isEmpty())chooseModel(sol);}return a;}
+ public boolean legacySignIn()throws Exception{pause();p.edit().putString("voice_route889","legacy").commit();return signIn();}
+ String readyAccount(){String a=p.getString("plan_only_account","");return !a.isEmpty()&&verified(a)&&!chosenModel().isEmpty()?a:"";}
+ public String account()throws Exception{if(galleryRoute())return GalleryPlanBridge.account(ctx);synchronized(LOCK){JSONObject o=load();require(allowed(o),"PLAN_SCOPE_REQUIRED");return HostStudy.hash(o.getString("subject"));}}
  public boolean confirmed(String a){return a.equals(p.getString("plan_only_account",null))&&p.getBoolean("owner_confirmed_no_credits_cap_v2",false);}
  public boolean verified(String a){return confirmed(a)&&a.equals(p.getString("synthetic_probe_account_v2",null));}
- public String chosenModel(){return p.getString("selected_model_v2","");}
- public void chooseModel(String m){p.edit().putString("selected_model_v2",m).remove("synthetic_probe_account_v2").commit();}
+ public String chosenModel(){return p.getString(galleryRoute()?"gallery_model889":"selected_model_v2","");}
+ public void chooseModel(String m){p.edit().putString(galleryRoute()?"gallery_model889":"selected_model_v2",m).remove("synthetic_probe_account_v2").commit();}
  public void probe()throws Exception{String a=account(),m=chosenModel();require(confirmed(a)&&!m.isEmpty(),"PLAN_SETTINGS_CONFIRMATION_REQUIRED");String sample="잠깐만 기다려 줘.";HostStudy.validateCloud(generate(a,m,sample),sample);require(confirmed(a),"PLAN_PAUSED");require(p.edit().putString("synthetic_probe_account_v2",a).commit(),"SAVE_FAILED");}
  public void confirm()throws Exception{synchronized(LOCK){require(p.edit().putString("plan_only_account",account()).putBoolean("owner_confirmed_no_credits_cap_v2",true).remove("synthetic_probe_account_v2").commit(),"CONFIRM_FAILED");}}
  public void pause(){p.edit().remove("plan_only_account").remove("owner_confirmed_no_credits_cap_v2").remove("synthetic_probe_account_v2").commit();}
- public void signOut(){pause();synchronized(LOCK){p.edit().remove("credential").commit();}}
+ public void signOut(){pause();if(!galleryRoute())synchronized(LOCK){p.edit().remove("credential").commit();}}
  String token(String a)throws Exception{synchronized(LOCK){JSONObject o=load();require(allowed(o)&&a.equals(HostStudy.hash(o.getString("subject"))),"ACCOUNT_CHANGED");
   if(o.getLong("expires_at")<System.currentTimeMillis()+60000){JSONObject n=json(ISSUER+"/api/accounts/oauth/token",null,form("grant_type","refresh_token","client_id",o.getString("client_id"),"refresh_token",o.getString("refresh_token"),"resource",RESOURCE),"application/x-www-form-urlencoded");
    o.put("access_token",n.getString("access_token")).put("expires_at",System.currentTimeMillis()+n.getLong("expires_in")*1000);if(n.has("refresh_token"))o.put("refresh_token",n.getString("refresh_token"));if(n.has("scope"))o.put("scope",n.getString("scope"));save(o);require(allowed(o),"PLAN_SCOPE_REQUIRED");}
   return o.getString("access_token");
  }}
- public JSONArray models()throws Exception{return models(token(account()));}
+ public JSONArray models()throws Exception{return galleryRoute()?GalleryPlanBridge.models(ctx):models(token(account()));}
  JSONArray models(String t)throws Exception{JSONArray a=json(RESOURCE+"/models",t,null,null).getJSONArray("models"),r=new JSONArray();for(int i=0;i<a.length();i++){JSONObject m=a.getJSONObject(i);if("list".equals(m.optString("visibility")))r.put(m);}return r;}
  static String errorCode(int http,JSONObject e){JSONObject v=e==null?null:e.optJSONObject("error");if(v==null&&e!=null&&e.optJSONObject("response")!=null)v=e.optJSONObject("response").optJSONObject("error");String c=v==null?(e==null?"":e.optString("code")):v.optString("code");
   if("subscription_sharing_usage_limit_exceeded".equals(c)||http==429)return "PLAN_LIMIT";
@@ -98,7 +102,7 @@ public final class HostPlan {
  interface SendGate{void check()throws Exception;}
  public String generate(String a,String m,String text)throws Exception{return generate(a,m,text,()->{});}
  String generate(String a,String m,String text,SendGate gate)throws Exception{
-  require(confirmed(a)&&account().equals(a),"PLAN_SETTINGS_CONFIRMATION_REQUIRED");require(!text.trim().isEmpty()&&text.length()<=12000,"TEXT_LIMIT");String t=token(a);JSONArray models=models(t);boolean allowed=false;for(int i=0;i<models.length();i++)if(m.equals(models.getJSONObject(i).optString("slug")))allowed=true;require(allowed,"MODEL_NOT_AVAILABLE");require(confirmed(a),"PLAN_PAUSED");
+  require(confirmed(a),"PLAN_SETTINGS_CONFIRMATION_REQUIRED");require(!text.trim().isEmpty()&&text.length()<=12000,"TEXT_LIMIT");if(galleryRoute())return GalleryPlanBridge.generate(ctx,a,m,text,()->{require(confirmed(a),"PLAN_PAUSED");gate.check();});require(account().equals(a),"PLAN_SETTINGS_CONFIRMATION_REQUIRED");String t=token(a);JSONArray models=models(t);boolean allowed=false;for(int i=0;i<models.length();i++)if(m.equals(models.getJSONObject(i).optString("slug")))allowed=true;require(allowed,"MODEL_NOT_AVAILABLE");require(confirmed(a),"PLAN_PAUSED");
   String instruction=VoiceExpressionPrompt.CLOUD;
   JSONObject body=new JSONObject().put("model",m).put("store",false).put("stream",true).put("instructions",instruction).put("input",new JSONArray().put(new JSONObject().put("role","user").put("content",text)));
   gate.check();require(confirmed(a),"PLAN_PAUSED");
