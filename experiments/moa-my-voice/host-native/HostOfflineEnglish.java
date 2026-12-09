@@ -48,7 +48,8 @@ public final class HostOfflineEnglish {
   byte[] out=generateNative(file(c).getAbsolutePath().getBytes(StandardCharsets.UTF_8),OfflineEnglishPrompt.build(ko,context).getBytes(StandardCharsets.UTF_8));
   if(out==null)throw new IOException("ENGLISH_NO_RESPONSE");
   JSONTokener tok=new JSONTokener(new String(out,StandardCharsets.UTF_8).trim());Object value=tok.nextValue();if(!(value instanceof JSONObject)||tok.nextClean()!=0)throw new IOException("ENGLISH_SCHEMA");JSONObject x=(JSONObject)value;
-  if(x.length()!=5)throw new IOException("ENGLISH_SCHEMA");
+  if(x.length()!=5&&!(x.length()==6&&x.has("pairs")))throw new IOException("ENGLISH_SCHEMA");
+  if(VoiceReadingUnits.english(x.optString("spoken"))&&!VoiceReadingUnits.english(x.optString("written")))x.put("written",x.getString("spoken"));
   x.put("korean",ko);
   return HostStudy.validate(new JSONArray().put(x).toString(),ko).getJSONObject(0);
  }
