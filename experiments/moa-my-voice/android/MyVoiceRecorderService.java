@@ -14,7 +14,7 @@ public final class MyVoiceRecorderService extends Service {
   public static final String START="moa.myvoice.START", STOP="moa.myvoice.STOP";
   private static final int RATE=16000, LIMIT=RATE*300*2, NOTIFY=8127;
   private volatile boolean stop;private static volatile boolean live;public static boolean isRecording(){return live;}
-  private Thread worker;
+  private Thread worker; private long gptSoloEpoch;
   private volatile AudioRecord activeRecorder;
   private PowerManager.WakeLock lock;
   private final Handler main=new Handler(Looper.getMainLooper());
@@ -35,7 +35,7 @@ public final class MyVoiceRecorderService extends Service {
         .setContentTitle("모아 생활 녹음 중").setContentText("녹음 중지 버튼으로 언제든 종료")
         .setOngoing(true).addAction(new Notification.Action.Builder(null,"녹음 중지",end).build()).build();
       if(Build.VERSION.SDK_INT>=30) startForeground(NOTIFY,n,ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE); else startForeground(NOTIFY,n);
-      stop=false; worker=new Thread(this::capture,"myvoice-capture");worker.start();
+      gptSoloEpoch=i.getLongExtra("gpt_solo_epoch",0);stop=false; worker=new Thread(this::capture,"myvoice-capture");worker.start();
     }catch(Exception e){state("start_failed:"+e.getClass().getSimpleName());stopSelf();}
     return START_NOT_STICKY;
   }
@@ -67,7 +67,7 @@ public final class MyVoiceRecorderService extends Service {
         if(n<=0 || n%2!=0)throw new IOException("capture_interrupted");
         int offset=0;
         while(offset<n){
-          if(out==null)out=new Wav(dir);
+          if(out==null)out=new Wav(dir,gptSoloEpoch);
           int count=Math.min(n-offset,LIMIT-out.size);
           out.write(buf,offset,count);offset+=count;
           if(out.size==LIMIT){out.finish();out=null;}
@@ -90,8 +90,9 @@ public final class MyVoiceRecorderService extends Service {
   }
   @Override public void onDestroy(){stop=true;AudioRecord a=activeRecorder;if(a!=null)try{a.stop();}catch(Exception ignored){}super.onDestroy();}
   static final class Wav {
-    final File pending, done;final RandomAccessFile f;int size;
-    Wav(File dir)throws IOException {
+    final File pending, done;final RandomAccessFile f;int size;final long gptEpoch;
+    Wav(File dir,long epoch)throws IOException {
+      gptEpoch=epoch;
       String key=System.currentTimeMillis()+"_"+UUID.randomUUID();
       pending=new File(dir,key+".partial");done=new File(dir,key+".wav");
       f=new RandomAccessFile(pending,"rw");f.write(new byte[44]);
@@ -103,6 +104,8 @@ public final class MyVoiceRecorderService extends Service {
       finally{f.close();}
       if(size==0){pending.delete();return;}
       if(!pending.renameTo(done))throw new IOException("atomic_rename_failed");
+      // Fail closed: missing or incomplete scope marker forces review. Recording itself is retained.
+      if(gptEpoch>0)try(FileOutputStream mark=new FileOutputStream(new File(done.getParentFile(),done.getName()+".gptsolo"))){mark.write(Long.toString(gptEpoch).getBytes(java.nio.charset.StandardCharsets.US_ASCII));mark.getFD().sync();}catch(IOException ignored){}
     }
   }
 }
