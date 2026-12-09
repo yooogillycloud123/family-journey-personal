@@ -50,7 +50,7 @@ final class HostGptInbox {
  }
  static synchronized String[] pending(Context c)throws Exception{
   JSONObject jobs=load(c);ArrayList<String> ids=new ArrayList<>();
-  for(Iterator<String> it=jobs.keys();it.hasNext();){String id=it.next();if(id.matches("[a-f0-9]{64}")&&"review_required".equals(jobs.getJSONObject(id).optString("stage")))ids.add(id);}
+  for(Iterator<String> it=jobs.keys();it.hasNext();){String id=it.next();JSONObject row=jobs.getJSONObject(id);if(id.matches("[a-f0-9]{64}")&&new File(HostLocalJob.dir(c),id+".json").isFile()&&("review_required".equals(row.optString("stage"))||("approved".equals(row.optString("stage"))&&HostStudy.needsOwnerReview(c,row.optString("job")))))ids.add(id);}
   Collections.sort(ids,(a,b)->Long.compare(jobs.optJSONObject(b).optLong("created"),jobs.optJSONObject(a).optLong("created")));
   return ids.toArray(new String[0]);
  }
@@ -59,7 +59,7 @@ final class HostGptInbox {
   text=String.join("\n",HostStudy.lines(text));HostPlan.require(!text.isEmpty()&&text.length()<=12000&&HostStudy.lines(text).size()<=100,"TEXT_LIMIT");
   JSONObject rows=load(c);String k=id!=null&&id.matches("[a-f0-9]{64}")?id:HostStudy.hash("manual\n"+text);
   JSONObject prev=rows.optJSONObject(k);
-  if(prev!=null&&"approved".equals(prev.optString("stage")))return;
+  if(prev!=null&&"approved".equals(prev.optString("stage"))&&!HostStudy.needsOwnerReview(c,prev.optString("job")))return;
   HostPlan.require(rows.has(k)||rows.length()<10000,"INBOX_LIMIT");
   rows.put(k,new JSONObject().put("stage","ready").put("created",System.currentTimeMillis()).put("text",text).put("auto",false));HostLocalJob.write(file(c),rows);
  }
@@ -75,7 +75,7 @@ final class HostGptInbox {
  }
  static synchronized String summary(Context c)throws Exception{
   JSONObject rows=load(c);int ready=0,review=0,registered=0;
-  for(Iterator<String> it=rows.keys();it.hasNext();){String stage=rows.getJSONObject(it.next()).optString("stage");if("ready".equals(stage))ready++;else if("review_required".equals(stage))review++;else if("approved".equals(stage))registered++;}
+  for(Iterator<String> it=rows.keys();it.hasNext();){String id=it.next();String stage=rows.getJSONObject(id).optString("stage");if("ready".equals(stage))ready++;else if("review_required".equals(stage))review++;else if("approved".equals(stage)){if(HostStudy.needsOwnerReview(c,rows.getJSONObject(id).optString("job")))review++;else registered++;}}
   return "ChatGPT 자동 등록 "+(automatic(c)?"ON":"OFF")+" · 검토 "+review+" · 전송 대기 "+ready+" · 요청 등록 "+registered+"\n"+HostStudy.summary(c);
  }
  static synchronized void approved(Context c,String id,String job)throws Exception{

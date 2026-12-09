@@ -46,6 +46,10 @@ public final class HostStudy{
   else if(match.optBoolean("localCandidate")&&rev.equals(match.optString("ownerProfileRevision")))match.put("frequency",match.optInt("frequency",1)+1);
   m.put(id,System.currentTimeMillis());save(c,s);
  }
+ static synchronized boolean needsOwnerReview(Context c,String id)throws Exception{
+  JSONObject v=load(c).getJSONObject("jobs").optJSONObject(id);
+  return v!=null&&"blocked".equals(v.optString("stage"))&&"PLAN_OWNER_REVIEW_REQUIRED".equals(v.optString("error"));
+ }
  public static synchronized JSONArray cards(Context c)throws Exception{return load(c).getJSONArray("cards");}
  public static synchronized String summary(Context c)throws Exception{JSONObject j=load(c).getJSONObject("jobs");Map<String,Integer> n=new HashMap<>();for(Iterator<String> it=j.keys();it.hasNext();){String s=j.getJSONObject(it.next()).optString("stage");n.put(s,n.getOrDefault(s,0)+1);}return "대기 "+n.getOrDefault("queued",0)+" · 저장 "+n.getOrDefault("done",0)+" · 확인 "+(n.getOrDefault("blocked",0)+n.getOrDefault("uncertain",0));}
  public static synchronized void retry(Context c,String a)throws Exception{JSONObject s=load(c),j=s.getJSONObject("jobs");for(Iterator<String> it=j.keys();it.hasNext();){JSONObject v=j.getJSONObject(it.next());if(a.equals(v.optString("account"))&&Arrays.asList("blocked","uncertain").contains(v.optString("stage"))&&HostGptInbox.authorized(c,v))v.put("stage","queued").put("tries",0).put("due",0);}save(c,s);}
