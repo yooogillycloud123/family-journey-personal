@@ -6,7 +6,7 @@ final class VoicePassageText{
  final ArrayList<Integer> offsets=new ArrayList<>();
  private boolean previousRevealed;
  int add(String en,String ko,boolean revealed,boolean paragraph){
-  if(display.length()>0)display.append(paragraph?"\n\n":(revealed||previousRevealed?"\n":" "));
+  if(display.length()>0)display.append(paragraph||revealed||previousRevealed?"\n":" ");
   if(speech.length()>0){String sep=paragraph?"\n\n":" ";speech.append(sep);for(int i=0;i<sep.length();i++)offsets.add(-1);}
   int start=display.length();
   for(int i=0;i<en.length();i++){offsets.add(display.length());display.append(en.charAt(i));speech.append(en.charAt(i));}
@@ -14,6 +14,7 @@ final class VoicePassageText{
   previousRevealed=revealed;
   return start;
  }
+ int speechOffset(int displayOffset){return offsets.indexOf(displayOffset);}
  int[] range(int start,int end){
   if(start<0||end<=start||end>offsets.size())return null;
   int lo=start,hi=end-1;while(lo<=hi&&offsets.get(lo)<0)lo++;while(hi>=lo&&offsets.get(hi)<0)hi--;

@@ -190,20 +190,20 @@ public final class MoaVoiceHostActivity extends Activity{
   button("실패 작업 다시 승인",()->new AlertDialog.Builder(this).setMessage("응답 미확인 작업은 이전 요청이 처리됐을 수 있습니다. 중복 사용량 가능성을 확인하고 재시도할까요?").setPositiveButton("재시도 승인",(d,w)->run("재등록",()->{HostPlan.require(HostAiJob.automaticAllowed(this),"PLUS_COST_VERIFICATION_REQUIRED");String a=plan.account();HostPlan.require(plan.confirmed(a),"PLAN_SETTINGS_CONFIRMATION_REQUIRED");HostStudy.retry(this,a);HostAiJob.schedule(this);return HostStudy.summary(this);},false)).setNegativeButton("취소",null).show());
   button("AI 자동 처리 일시 중지",()->{plan.pause();HostAiJob.cancel(this);msg("새 AI 요청 중지 · 이미 전송된 요청은 취소 보장 안 됨");});
   group("learn","내가 쓰는 생활영어 · 복습");
-  cardView=new TextView(this);cardView.setTextSize(17);section.addView(cardView);voiceReadingRoot=new LinearLayout(this);voiceReadingRoot.setOrientation(LinearLayout.VERTICAL);section.addView(voiceReadingRoot);voiceReading=new VoiceReadingPanel(this,voiceReadingRoot,(text,id)->{if(ttsReady&&tts!=null)tts.speak(text,android.speech.tts.TextToSpeech.QUEUE_FLUSH,null,id);else msg("오프라인 영어 음성 없음");},i->cardIndex=i);
+  cardView=new TextView(this);cardView.setTextSize(17);section.addView(cardView);voiceReadingRoot=new LinearLayout(this);voiceReadingRoot.setOrientation(LinearLayout.VERTICAL);section.addView(voiceReadingRoot);voiceReading=new VoiceReadingPanel(this,voiceReadingRoot,new VoiceReadingPanel.Speak(){public boolean play(String text,String id){return ttsReady&&tts!=null&&tts.speak(text,android.speech.tts.TextToSpeech.QUEUE_FLUSH,null,id)==android.speech.tts.TextToSpeech.SUCCESS;}public void stop(){if(tts!=null)tts.stop();}},i->cardIndex=i);
   button("학습자료 새로고침",this::loadCards);
   button("내 발화에서 학습자료 만들기",()->goGroup("review"));
   button("한영 함께 읽기 / 기존 회상 학습",()->{inlineReading=!inlineReading;showKorean=false;showCard();});
-  button("한글 전체 보기 / 숨기기",()->{inlineReading=true;showVoiceDetails=false;showCard();voiceReading.toggleAll();});
+  button("한글 전체 보기 / 숨기기",()->{if(!inlineReading||showVoiceDetails){inlineReading=true;showVoiceDetails=false;showCard();}voiceReading.toggleAll();});
   button("내 단어장 · 모르는 단어 암기",()->voiceReading.wordbook());
   button("이전 본문",()->{if(inlineReading&&!showVoiceDetails)voiceReading.move(-1);else{cardIndex=Math.max(0,cardIndex-1);showCard();}});
   button("다음 본문",()->{if(inlineReading&&!showVoiceDetails)voiceReading.move(1);else{if(cardIndex+1<cards.length())cardIndex++;showCard();}});
   button("단어·표현 / 추가 학습 펼치기·숨기기",()->{inlineReading=true;showVoiceDetails=!showVoiceDetails;showCard();});
   button("영어 정답 보기 / 숨기기",()->{inlineReading=false;reveal=!reveal;showCard();});
   button("다음 복습 카드",()->{if(cards.length()>0){cardIndex=(cardIndex+1)%cards.length();inlineReading=false;reveal=false;showKorean=false;showVoiceDetails=false;showCard();}});
-  button("미국식 영어 듣기",()->{try{if(ttsReady&&cards.length()>0)tts.speak(cards.getJSONObject(cardIndex).getString("spoken"),android.speech.tts.TextToSpeech.QUEUE_FLUSH,null,"myvoice");else msg("오프라인 영어 음성 또는 카드 없음");}catch(Exception e){msg("음성 재생 실패");}});
+  button("미국식 영어 듣기",()->{voiceReading.resetPlayback();try{if(ttsReady&&cards.length()>0)tts.speak(cards.getJSONObject(cardIndex).getString("spoken"),android.speech.tts.TextToSpeech.QUEUE_FLUSH,null,"myvoice");else msg("오프라인 영어 음성 또는 카드 없음");}catch(Exception e){msg("음성 재생 실패");}});
   button("기억함",()->review(true));button("어려움",()->review(false));
-  tts=new android.speech.tts.TextToSpeech(this,code->{if(code==android.speech.tts.TextToSpeech.SUCCESS&&tts!=null){try{for(android.speech.tts.Voice v:tts.getVoices())if(Locale.US.equals(v.getLocale())&&!v.isNetworkConnectionRequired()){tts.setVoice(v);ttsReady=true;tts.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener(){public void onStart(String id){}public void onDone(String id){voiceReading.done(id);}public void onError(String id){voiceReading.done(id);}public void onRangeStart(String id,int start,int end,int frame){voiceReading.range(id,start,end);}});break;}}catch(Exception ignored){}}});
+  tts=new android.speech.tts.TextToSpeech(this,code->{if(code==android.speech.tts.TextToSpeech.SUCCESS&&tts!=null){try{for(android.speech.tts.Voice v:tts.getVoices())if(Locale.US.equals(v.getLocale())&&!v.isNetworkConnectionRequired()){tts.setVoice(v);ttsReady=true;tts.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener(){public void onStart(String id){}public void onDone(String id){voiceReading.done(id);}public void onError(String id){voiceReading.error(id);}public void onRangeStart(String id,int start,int end,int frame){voiceReading.range(id,start,end);}});break;}}catch(Exception ignored){}}});
   group("auto","자동 수집 · 충전 중 분석");
   button("삼성 생활 녹음 폴더 지정",()->new AlertDialog.Builder(this).setMessage("동의받은 생활 녹음 전용 폴더만 지정하세요. 업무·통화·다운로드 전체 폴더 제외. 신규 녹음은 충전 중 기기 내부에서만 인식합니다.").setPositiveButton("폴더 선택",(d,w)->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION),44)).setNegativeButton("취소",null).show());
   button("충전 중 자동 수집·전사 ON/OFF",()->{if(HostLocalJob.enabled(this)){try{HostLocalJob.configure(this,false);msg("자동 전사 OFF");}catch(Exception e){msg("종료 실패");}}else new AlertDialog.Builder(this).setMessage("동의받은 녹음만 기기 내부에서 자동 전사합니다. 화자 검토 전에는 AI에 전송하지 않습니다.").setPositiveButton("동의 · 켜기",(d,w)->run("자동 전사 설정",()->{HostLocalJob.configure(this,true);HostLocalJob.kick(this);return "자동 전사 ON";},false)).setNegativeButton("취소",null).show();});
@@ -216,7 +216,7 @@ public final class MoaVoiceHostActivity extends Activity{
  }
  private void showCard(){try{
   if(cards.length()==0){voiceReadingRoot.setVisibility(View.GONE);cardView.setVisibility(View.VISIBLE);cardView.setText("학습자료 없음");return;}
-  boolean list=inlineReading&&!showVoiceDetails;voiceReadingRoot.setVisibility(list?View.VISIBLE:View.GONE);cardView.setVisibility(list?View.GONE:View.VISIBLE);if(list){voiceReading.render(cards,cardIndex,showKorean);return;}
+  boolean list=inlineReading&&!showVoiceDetails;voiceReadingRoot.setVisibility(list?View.VISIBLE:View.GONE);cardView.setVisibility(list?View.GONE:View.VISIBLE);if(list){voiceReading.render(cards,cardIndex,showKorean);return;}voiceReading.resetPlayback();
   JSONObject c=cards.getJSONObject(cardIndex);
   String source=c.optBoolean("localCandidate")?"기기 AI · 본인 발화 후보 검토 필요":c.optString("provider","기존 학습자료");
   String ko=c.getString("korean");
