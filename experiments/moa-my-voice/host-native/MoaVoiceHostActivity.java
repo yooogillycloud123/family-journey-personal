@@ -193,13 +193,13 @@ public final class MoaVoiceHostActivity extends Activity{
   button("학습자료 새로고침",this::loadCards);
   button("내 발화에서 학습자료 만들기",()->goGroup("review"));
   button("한영 함께 읽기 / 기존 회상 학습",()->{inlineReading=!inlineReading;showKorean=false;showCard();});
-  button("한글 전체 보기 / 숨기기",()->{inlineReading=true;showVoiceDetails=false;showKorean=!showKorean;showCard();voiceReading.all(showKorean);});
+  button("한글 전체 보기 / 숨기기",()->{inlineReading=true;showVoiceDetails=false;showCard();voiceReading.toggleAll();});
   button("내 단어장 · 모르는 단어 암기",()->voiceReading.wordbook());
   button("이전 본문",()->{if(inlineReading&&!showVoiceDetails)voiceReading.move(-1);else{cardIndex=Math.max(0,cardIndex-1);showCard();}});
   button("다음 본문",()->{if(inlineReading&&!showVoiceDetails)voiceReading.move(1);else{if(cardIndex+1<cards.length())cardIndex++;showCard();}});
   button("단어·표현 / 추가 학습 펼치기·숨기기",()->{inlineReading=true;showVoiceDetails=!showVoiceDetails;showCard();});
   button("영어 정답 보기 / 숨기기",()->{inlineReading=false;reveal=!reveal;showCard();});
-  button("다음 카드",()->{if(cards.length()>0){cardIndex=(cardIndex+1)%cards.length();reveal=false;showKorean=false;showVoiceDetails=false;showCard();}});
+  button("다음 복습 카드",()->{if(cards.length()>0){cardIndex=(cardIndex+1)%cards.length();inlineReading=false;reveal=false;showKorean=false;showVoiceDetails=false;showCard();}});
   button("미국식 영어 듣기",()->{try{if(ttsReady&&cards.length()>0)tts.speak(cards.getJSONObject(cardIndex).getString("spoken"),android.speech.tts.TextToSpeech.QUEUE_FLUSH,null,"myvoice");else msg("오프라인 영어 음성 또는 카드 없음");}catch(Exception e){msg("음성 재생 실패");}});
   button("기억함",()->review(true));button("어려움",()->review(false));
   tts=new android.speech.tts.TextToSpeech(this,code->{if(code==android.speech.tts.TextToSpeech.SUCCESS&&tts!=null){try{for(android.speech.tts.Voice v:tts.getVoices())if(Locale.US.equals(v.getLocale())&&!v.isNetworkConnectionRequired()){tts.setVoice(v);ttsReady=true;tts.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener(){public void onStart(String id){}public void onDone(String id){voiceReading.done(id);}public void onError(String id){voiceReading.done(id);}public void onRangeStart(String id,int start,int end,int frame){voiceReading.range(id,start,end);}});break;}}catch(Exception ignored){}}});

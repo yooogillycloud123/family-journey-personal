@@ -6,7 +6,7 @@ final class VoicePassageText{
  final ArrayList<Integer> offsets=new ArrayList<>();
  int add(String en,String ko,boolean revealed,boolean paragraph){
   if(display.length()>0)display.append(paragraph?"\n\n":" ");
-  if(speech.length()>0){offsets.add(-1);speech.append(' ');}
+  if(speech.length()>0){String sep=paragraph?"\n\n":" ";speech.append(sep);for(int i=0;i<sep.length();i++)offsets.add(-1);}
   int start=display.length();
   for(int i=0;i<en.length();i++){offsets.add(display.length());display.append(en.charAt(i));speech.append(en.charAt(i));}
   if(revealed)display.append(" 〔").append(ko).append("〕");

@@ -48,7 +48,7 @@ final class VoiceReadingPanel {
    }
   }
   if(!batch.isEmpty())pages.add(batch);if(pages.isEmpty()){root.addView(text("표시할 영어 표현 없음",16));return;}
-  page=Math.min(page,pages.size()-1);shown.clear();shown.addAll(pages.get(page));select.card(shown.get(0).card);
+  page=Math.min(page,pages.size()-1);shown.clear();shown.addAll(pages.get(page));boolean contains=false;for(Unit u:shown)if(u.card==index)contains=true;if(!contains)select.card(shown.get(0).card);
   LinearLayout header=new LinearLayout(a);header.setOrientation(LinearLayout.HORIZONTAL);header.setGravity(Gravity.CENTER_VERTICAL);root.addView(header);
   header.addView(text("내 생활영어 · "+(page+1)+"/"+pages.size(),16),new LinearLayout.LayoutParams(0,-2,1));
   allButton=button(currentAll?"한글 전체 숨기기":"한글 전체 보기",()->all(!currentAll));header.addView(allButton);
@@ -79,6 +79,7 @@ final class VoiceReadingPanel {
   }
   clearHighlights();passageView.setText(rich,TextView.BufferType.SPANNABLE);passageText=p;passageId="voice885-"+serial;
  }
+ void toggleAll(){all(!currentAll);}
  void all(boolean on){currentAll=on;revealed.clear();if(allButton!=null)allButton.setText(on?"한글 전체 숨기기":"한글 전체 보기");rebuild();}
  void range(String id,int start,int end){a.runOnUiThread(()->{if(!id.equals(passageId)||passageText==null||passageView==null||!(passageView.getText() instanceof Spannable))return;int[] range=passageText.range(start,end);if(range==null)return;clearHighlights();Spannable s=(Spannable)passageView.getText();if(range[1]<=s.length()){BackgroundColorSpan bg=new BackgroundColorSpan(0xffe4b83b);s.setSpan(bg,range[0],range[1],Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);highlights.put(passageView,bg);}});}
  private void clearHighlights(){for(Map.Entry<TextView,BackgroundColorSpan> e:highlights.entrySet())if(e.getKey().getText() instanceof Spannable)((Spannable)e.getKey().getText()).removeSpan(e.getValue());highlights.clear();}
