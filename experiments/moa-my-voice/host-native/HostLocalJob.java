@@ -32,10 +32,10 @@ public final class HostLocalJob extends JobService {
   StringBuilder text=new StringBuilder();MyVoicePcmDecoder.Consumer sink=f->{JSONArray a=infer(c,f);for(int i=0;i<a.length();i++){String t=a.getJSONObject(i).getString("text").trim();if(!t.isEmpty())text.append(t).append('\n');if(text.length()>500000)throw new IOException("TEXT_LIMIT");}};
   if(localCapture(c,u))sink.accept(new File(u.getPath()));else MyVoicePcmDecoder.decode(c,u,sink);return text.toString();
  }
- public static void configure(Context c,boolean enabled)throws Exception{JobScheduler s=c.getSystemService(JobScheduler.class);if(!enabled){prefs(c).edit().putBoolean("enabled",false).commit();s.cancel(ID);s.cancel(IMMEDIATE_ID);return;}HostPlan.require(prefs(c).edit().putBoolean("enabled",true).putLong("enabled_since",System.currentTimeMillis()).remove("snapshot").commit(),"SETTINGS");try{HostPlan.require(s.schedule(new JobInfo.Builder(ID,new ComponentName(c,HostLocalJob.class)).setRequiresCharging(true).setRequiresBatteryNotLow(true).setRequiresStorageNotLow(true).setPersisted(true).setPeriodic(15*60*1000L).build())==JobScheduler.RESULT_SUCCESS,"SCHEDULE_FAILED");}catch(Exception e){prefs(c).edit().putBoolean("enabled",false).commit();throw e;}}
+ public static void configure(Context c,boolean enabled)throws Exception{JobScheduler s=c.getSystemService(JobScheduler.class);if(!enabled){prefs(c).edit().putBoolean("enabled",false).commit();s.cancel(ID);s.cancel(IMMEDIATE_ID);return;}HostPlan.require(prefs(c).edit().putBoolean("enabled",true).putLong("enabled_since",System.currentTimeMillis()).remove("snapshot").commit(),"SETTINGS");try{HostPlan.require(s.schedule(new JobInfo.Builder(ID,new ComponentName(c,HostLocalJob.class)).setRequiresCharging(charge889(c)).setRequiresBatteryNotLow(true).setRequiresStorageNotLow(true).setPersisted(true).setPeriodic(15*60*1000L).build())==JobScheduler.RESULT_SUCCESS,"SCHEDULE_FAILED");}catch(Exception e){prefs(c).edit().putBoolean("enabled",false).commit();throw e;}}
  public static void kick(Context c){
   if(!enabled(c))return;
-  try{JobScheduler s=c.getSystemService(JobScheduler.class);if(s.getPendingJob(IMMEDIATE_ID)==null)s.schedule(new JobInfo.Builder(IMMEDIATE_ID,new ComponentName(c,HostLocalJob.class)).setRequiresCharging(true).setRequiresBatteryNotLow(true).setRequiresStorageNotLow(true).setMinimumLatency(1000).build());}catch(Exception ignored){}
+  try{JobScheduler s=c.getSystemService(JobScheduler.class);if(s.getPendingJob(IMMEDIATE_ID)==null)s.schedule(new JobInfo.Builder(IMMEDIATE_ID,new ComponentName(c,HostLocalJob.class)).setRequiresCharging(charge889(c)).setRequiresBatteryNotLow(true).setRequiresStorageNotLow(true).setMinimumLatency(1000).build());}catch(Exception ignored){}
  }
  static File[] recordings(Context c){
   ArrayList<File> fs=new ArrayList<>();File[] a=new File(c.getNoBackupFilesDir(),"myvoice_capture").listFiles((d,n)->n.endsWith(".wav")),b=new File(c.getNoBackupFilesDir(),"moa_my_voice_v1").listFiles((d,n)->n.matches("[a-f0-9]{64}\\.(m4a|mp3|wav|flac|ogg|audio)"));
@@ -52,6 +52,8 @@ public final class HostLocalJob extends JobService {
   for(int i=0;i<cards.length();i++){JSONObject row=cards.getJSONObject(i);if(row.optLong("due",Long.MAX_VALUE)<=now)due++;if(row.optLong("createdAt",0)>=midnight.getTimeInMillis()&&row.optLong("createdAt",0)<=now)today++;}
   return new JSONObject().put("pending",pending).put("failed",failed).put("complete",complete).put("today",today).put("saved",cards.length()).put("due",due).put("review",drafts(c).length).put("error",prefs(c).getString("last_error",""));
  }
+ static boolean charge889(Context c){return !HostGalleryEngine889.selected(c)||!HostGptInbox.automatic(c)||HostGalleryEngine889.charge(c);}
+ static void refresh889(Context c)throws Exception{if(!enabled(c))return;JobScheduler s=c.getSystemService(JobScheduler.class);s.cancel(ID);s.cancel(IMMEDIATE_ID);HostPlan.require(s.schedule(new JobInfo.Builder(ID,new ComponentName(c,HostLocalJob.class)).setRequiresCharging(charge889(c)).setRequiresBatteryNotLow(true).setRequiresStorageNotLow(true).setPersisted(true).setPeriodic(15*60*1000L).build())==JobScheduler.RESULT_SUCCESS,"SCHEDULE_FAILED");kick(c);}
  static boolean enabled(Context c){return prefs(c).getBoolean("enabled",false);}
  static void folder(Context c,Uri tree,int flags)throws Exception{
   HostPlan.require(DocumentsContract.isTreeUri(tree)&&(flags&Intent.FLAG_GRANT_READ_URI_PERMISSION)!=0,"FOLDER_GRANT_REQUIRED");
@@ -125,7 +127,7 @@ public final class HostLocalJob extends JobService {
   return new JSONObject().put("all",all).put("own",own).put("profileError",profileError);
  }
  static boolean process(Context c)throws Exception{
-  if(!enabled(c)||com.juhyeon.familyjourney.MyVoiceRecorderService.isRecording())return false;collect(c);HostGptInbox.collect(c);if(HostAiJob.automaticAllowed(c))HostAiJob.schedule(c);if(HostOfflineEnglish.processOne(c))return true;if(!MyVoiceModel.available(c))return false;
+  if(!enabled(c)||com.juhyeon.familyjourney.MyVoiceRecorderService.isRecording())return false;collect(c);HostGptInbox.collect(c);if(HostAiJob.automaticAllowed(c))HostAiJob.schedule(c);if(HostGalleryEngine889.offline(c)&&HostOfflineEnglish.processOne(c))return true;if(!MyVoiceModel.available(c))return false;
   try{MyVoiceModel.verifiedVad(c);}catch(IOException e){prefs(c).edit().putString("last_error",e.getMessage()).commit();return false;}
   ArrayList<File> fs=new ArrayList<>(Arrays.asList(recordings(c)));fs.sort(Comparator.comparingLong(File::lastModified));
   for(File f:fs){if(!enabled(c)||Thread.currentThread().isInterrupted())return false;if(!f.isFile())continue;String id=hash(f);if(new File(dir(c),id+".json").isFile()||prefs(c).getInt("fail_"+id,0)>=3)continue;
