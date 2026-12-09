@@ -21,7 +21,7 @@ public final class MyVoiceRecorderService extends Service {
   private void state(String s){getSharedPreferences("myvoice_state",0).edit().putString("status",s).apply();}
   @Override public IBinder onBind(Intent i){return null;}
   @Override public int onStartCommand(Intent i,int flags,int id){
-    if(i==null || STOP.equals(i.getAction())){stop=true;AudioRecord a=activeRecorder;if(a!=null)try{a.stop();}catch(Exception ignored){}if(worker==null){state("stopped");stopSelf();}return START_NOT_STICKY;}
+    if(i==null || STOP.equals(i.getAction())){if(worker!=null)state("saving");stop=true;AudioRecord a=activeRecorder;if(a!=null)try{a.stop();}catch(Exception ignored){}if(worker==null){state("stopped");stopSelf();}return START_NOT_STICKY;}
     if(!START.equals(i.getAction()) || !i.getBooleanExtra("consent",false) ||
       checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED ||
       (Build.VERSION.SDK_INT>=33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)){
@@ -32,8 +32,8 @@ public final class MyVoiceRecorderService extends Service {
       nm.createNotificationChannel(new NotificationChannel("myvoice_record","My Voice 녹음 상태",NotificationManager.IMPORTANCE_LOW));
       PendingIntent end=PendingIntent.getService(this,0,new Intent(this,MyVoiceRecorderService.class).setAction(STOP),PendingIntent.FLAG_IMMUTABLE);
       Notification n=new Notification.Builder(this,"myvoice_record").setSmallIcon(android.R.drawable.ic_btn_speak_now)
-        .setContentTitle("모아 생활 녹음 중").setContentText("녹음 중지 버튼으로 언제든 종료")
-        .setOngoing(true).addAction(new Notification.Action.Builder(null,"녹음 중지",end).build()).build();
+        .setContentTitle("모아 생활 녹음 중").setContentText("종료 · 저장 버튼으로 녹음 파일 확정")
+        .setOngoing(true).addAction(new Notification.Action.Builder(null,"종료 · 저장",end).build()).build();
       if(Build.VERSION.SDK_INT>=30) startForeground(NOTIFY,n,ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE); else startForeground(NOTIFY,n);
       gptSoloEpoch=i.getLongExtra("gpt_solo_epoch",0);stop=false; worker=new Thread(this::capture,"myvoice-capture");worker.start();
     }catch(Exception e){state("start_failed:"+e.getClass().getSimpleName());stopSelf();}
@@ -45,7 +45,7 @@ public final class MyVoiceRecorderService extends Service {
     return (pct>=0 && pct<=20) || dir.getUsableSpace()<128L*1024*1024;
   }
   private void capture(){
-    AudioRecord rec=null; Wav out=null; String status="stopped";
+    AudioRecord rec=null; Wav out=null; String status="stopped";int saved=0;
     try{
       File dir=new File(getNoBackupFilesDir(),"myvoice_capture");
       if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("directory");
@@ -70,21 +70,18 @@ public final class MyVoiceRecorderService extends Service {
           if(out==null)out=new Wav(dir,gptSoloEpoch);
           int count=Math.min(n-offset,LIMIT-out.size);
           out.write(buf,offset,count);offset+=count;
-          if(out.size==LIMIT){out.finish();out=null;}
+          if(out.size==LIMIT){out.finish();saved++;out=null;}
         }
       }
     }catch(Exception e){status="interrupted:"+e.getMessage();}
     finally {
       live=false;activeRecorder=null;
       if(rec!=null){try{rec.stop();}catch(Exception ignored){}rec.release();}
-      if(out!=null)try{out.finish();}catch(Exception e){status="segment_finalize_failed";}
+      if(out!=null)try{out.finish();if(out.size>0)saved++;}catch(Exception e){status="segment_finalize_failed";}
       if(lock!=null&&lock.isHeld())lock.release();
-      state(status);main.post(()->{worker=null;stopForeground(STOP_FOREGROUND_REMOVE);
-        // Only an explicitly enabled local charging job may analyze a completed recording.
-        if(getSharedPreferences("myvoice_host_local_v1",0).getBoolean("enabled",false))try{
-          android.app.job.JobScheduler js=getSystemService(android.app.job.JobScheduler.class);
-          if(js.getPendingJob(386731)==null)js.schedule(new android.app.job.JobInfo.Builder(386731,new ComponentName(getPackageName(),"com.juhyeon.familyjournea.myvoice.HostLocalJob")).setRequiresCharging(true).setRequiresBatteryNotLow(true).setRequiresStorageNotLow(true).setMinimumLatency(1000).build());
-        }catch(Exception ignored){}
+      getSharedPreferences("myvoice_state",0).edit().putString("status",status).putString("last_result",saved>0?"녹음 저장 완료 · "+saved+"개 파일 · 영어 생성은 별도 처리":"저장된 녹음 없음").putInt("last_saved_segments",saved).apply();main.post(()->{worker=null;stopForeground(STOP_FOREGROUND_REMOVE);
+        // Same automatic analysis conditions as the native host; no extra forced charging.
+        com.juhyeon.familyjournea.myvoice.HostLocalJob.kick(this);
         stopSelf();});
     }
   }
