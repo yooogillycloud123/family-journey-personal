@@ -167,6 +167,25 @@ jobs:
           assert 'RESPONSE_REVIEW_REQUIRED' in (d/'HostStudy.java').read_text()
           print('QUEUE_IDS_AND_HISTORICAL_REVIEW_STATIC_PASS')
           PY
+      - name: Long approved recording chunk preservation QA
+        run: |
+          E=experiments/moa-my-voice/host-native
+          mkdir -p /tmp/queue893
+          cat >/tmp/queue893/ChunkTest.java <<'EOF'
+          package com.juhyeon.familyjournea.myvoice;
+          import java.util.*;
+          public class ChunkTest{
+           public static void main(String[] args){
+            StringBuilder s=new StringBuilder();for(int i=0;i<37;i++)s.append("문장 ").append(i).append("\n");
+            List<String> c=VoiceQueueChunks.split(s.toString());if(c.size()!=4||!String.join("\n",c).equals(s.toString().trim()))throw new AssertionError(c);
+            String longLine="가".repeat(9000);List<String> b=VoiceQueueChunks.split(longLine);if(!String.join("",b).equals(longLine))throw new AssertionError("long text loss");
+            for(String x:b)if(x.length()>3000)throw new AssertionError("size");
+            System.out.println("APPROVED_CHUNK_ORDER_AND_COVERAGE_PASS");
+           }
+          }
+          EOF
+          javac -d /tmp/queue893 "$E/VoiceQueueChunks.java" /tmp/queue893/ChunkTest.java
+          java -cp /tmp/queue893 com.juhyeon.familyjournea.myvoice.ChunkTest
       - name: Compile Java and patch only R891 voice DEX
         run: |
           set -euo pipefail

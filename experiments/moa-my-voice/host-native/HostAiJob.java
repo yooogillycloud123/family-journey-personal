@@ -53,7 +53,7 @@ public final class HostAiJob extends JobService{
   future=EXEC.submit(()->{String result="";try{result=runOne(this);}catch(Exception e){status(this,"LOCAL_QUEUE_FAILED");}
    finally{if(!Thread.currentThread().isInterrupted()){
     jobFinished(p,false);
-    if(automaticAllowed(this)){
+    if(automaticAllowed(this)&&!result.isEmpty()&&!java.util.Arrays.asList("PLAN_ACCOUNT_CHANGED","PLAN_SHARED_PREFLIGHT_FAILED","PLAN_AUTH_REQUIRED","PLAN_NOT_ELIGIBLE","PLAN_PAUSED","PLAN_LIMIT").contains(result)){
      Context c=getApplicationContext();new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(()->{try{kick(c);}catch(Exception e){status(c,"SCHEDULE_FAILED");}},2000);
     }
    }}

@@ -51,11 +51,20 @@ final class HostGptInbox {
  static synchronized int registerHistorical(Context c)throws Exception{
  JSONObject rows=load(c);int added=0;for(File f:HostLocalJob.drafts(c)){String id=HostLocalJob.read(f).optString("id");if(!id.matches("[a-f0-9]{64}")||rows.has(id)||rows.length()>=10000||HostLocalJob.candidateDraft(c,f).trim().isEmpty())continue;rows.put(id,new JSONObject().put("created",System.currentTimeMillis()).put("stage","review_required"));added++;}if(added>0)HostLocalJob.write(file(c),rows);return added;
  }
+ static boolean historyEnabled(Context c){return prefs(c).getBoolean("history_review_optin893",false);}
+ static void enableHistory(Context c)throws Exception{HostPlan.require(prefs(c).edit().putBoolean("history_review_optin893",true).commit(),"INBOX_SETTINGS");}
+ static boolean completedSource(Context c,JSONObject rows,JSONObject row)throws Exception{
+  if(row==null)return false;
+  if("approved".equals(row.optString("stage")))return HostStudy.completed(c,row.optString("job"));
+  if(!"batch".equals(row.optString("stage")))return false;
+  JSONArray children=row.optJSONArray("children");if(children==null||children.length()==0)return false;
+  for(int k=0;k<children.length();k++){JSONObject child=rows.optJSONObject(children.getString(k));if(child==null||!"approved".equals(child.optString("stage"))||!HostStudy.completed(c,child.optString("job")))return false;}return true;
+ }
  static synchronized String recordingProgress(Context c)throws Exception{
  JSONObject rows=load(c);Set<String> ids=new HashSet<>();int total=0,done=0,registered=0,review=0,notAnalyzed=0,noCandidate=0;
  for(File f:HostLocalJob.recordings(c)){String id=HostLocalJob.hash(f);if(!ids.add(id))continue;total++;JSONObject row=rows.optJSONObject(id);File draft=new File(HostLocalJob.dir(c),id+".json");
- if(row!=null&&"approved".equals(row.optString("stage"))&&HostStudy.completed(c,row.optString("job")))done++;
- else if(row!=null&&("ready".equals(row.optString("stage"))||"approved".equals(row.optString("stage"))&&!HostStudy.needsOwnerReview(c,row.optString("job"))))registered++;
+ if(completedSource(c,rows,row))done++;
+ else if(row!=null&&("batch".equals(row.optString("stage"))||"ready".equals(row.optString("stage"))||"approved".equals(row.optString("stage"))&&!HostStudy.needsOwnerReview(c,row.optString("job"))))registered++;
  else if(!draft.isFile())notAnalyzed++;else if(HostLocalJob.candidateDraft(c,draft).trim().isEmpty())noCandidate++;else review++;}
  return "전체 녹음 "+total+" · AI 저장 완료 "+done+" · 남음 "+(total-done)+"\n등록/처리 "+registered+" · 발화 검토 "+review+" · 미전사 "+notAnalyzed+" · 본인 후보 없음 "+noCandidate;
  }
@@ -67,12 +76,20 @@ final class HostGptInbox {
  }
  static File draft(Context c,String id)throws Exception{HostPlan.require(id.matches("[a-f0-9]{64}"),"INBOX_ID");File f=new File(HostLocalJob.dir(c),id+".json");HostPlan.require(f.isFile(),"DRAFT_MISSING");return f;}
  static synchronized void approveText(Context c,String id,String text)throws Exception{
-  text=String.join("\n",HostStudy.lines(text));HostPlan.require(!text.isEmpty()&&text.length()<=12000&&HostStudy.lines(text).size()<=100,"TEXT_LIMIT");
+  text=text.trim();HostPlan.require(!text.isEmpty()&&text.length()<=500000,"TEXT_LIMIT");
   JSONObject rows=load(c);String k=id!=null&&id.matches("[a-f0-9]{64}")?id:HostStudy.hash("manual\n"+text);
   JSONObject prev=rows.optJSONObject(k);
-  if(prev!=null&&"approved".equals(prev.optString("stage"))){String job=prev.optString("job");if(HostStudy.completed(c,job))return;String account=new HostPlan(c).readyAccount();if(!account.isEmpty()&&HostStudy.belongs(c,job,account)&&!HostStudy.needsOwnerReview(c,job))return;}
+  if(prev!=null&&("batch".equals(prev.optString("stage"))||completedSource(c,rows,prev)))return;
+  if(prev!=null&&"approved".equals(prev.optString("stage"))){String job=prev.optString("job");String account=new HostPlan(c).readyAccount();if(!account.isEmpty()&&HostStudy.belongs(c,job,account)&&!HostStudy.needsOwnerReview(c,job))return;}
   HostPlan.require(rows.has(k)||rows.length()<10000,"INBOX_LIMIT");
-  rows.put(k,new JSONObject().put("stage","ready").put("created",System.currentTimeMillis()).put("text",text).put("auto",false));HostLocalJob.write(file(c),rows);
+  List<String> chunks=VoiceQueueChunks.split(text);
+  if(chunks.size()==1){rows.put(k,new JSONObject().put("stage","ready").put("created",System.currentTimeMillis()).put("text",chunks.get(0)).put("auto",false));}
+  else{
+   HostPlan.require(rows.length()+chunks.size()+1<=10000,"INBOX_LIMIT");JSONArray children=new JSONArray();
+   for(int n=0;n<chunks.size();n++){String ck=HostStudy.hash("voice-batch893\n"+k+"\n"+n+"\n"+chunks.get(n));children.put(ck);if(!rows.has(ck))rows.put(ck,new JSONObject().put("stage","ready").put("created",System.currentTimeMillis()).put("text",chunks.get(n)).put("auto",false).put("parent",k));}
+   rows.put(k,new JSONObject().put("stage","batch").put("created",System.currentTimeMillis()).put("children",children));
+  }
+  HostLocalJob.write(file(c),rows);
  }
  static synchronized boolean hasReady(Context c)throws Exception{JSONObject rows=load(c);for(Iterator<String> it=rows.keys();it.hasNext();)if("ready".equals(rows.getJSONObject(it.next()).optString("stage")))return true;return false;}
  static synchronized boolean dispatch(Context c,String account,String model)throws Exception{
