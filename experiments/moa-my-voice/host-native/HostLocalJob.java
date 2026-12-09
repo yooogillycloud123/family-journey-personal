@@ -125,7 +125,7 @@ public final class HostLocalJob extends JobService {
   return new JSONObject().put("all",all).put("own",own).put("profileError",profileError);
  }
  static boolean process(Context c)throws Exception{
-  if(!enabled(c)||com.juhyeon.familyjourney.MyVoiceRecorderService.isRecording())return false;collect(c);if(HostOfflineEnglish.processOne(c))return true;if(!MyVoiceModel.available(c))return false;
+  if(!enabled(c)||com.juhyeon.familyjourney.MyVoiceRecorderService.isRecording())return false;collect(c);HostGptInbox.collect(c);if(HostAiJob.automaticAllowed(c))HostAiJob.schedule(c);if(HostOfflineEnglish.processOne(c))return true;if(!MyVoiceModel.available(c))return false;
   try{MyVoiceModel.verifiedVad(c);}catch(IOException e){prefs(c).edit().putString("last_error",e.getMessage()).commit();return false;}
   ArrayList<File> fs=new ArrayList<>(Arrays.asList(recordings(c)));fs.sort(Comparator.comparingLong(File::lastModified));
   for(File f:fs){if(!enabled(c)||Thread.currentThread().isInterrupted())return false;if(!f.isFile())continue;String id=hash(f);if(new File(dir(c),id+".json").isFile()||prefs(c).getInt("fail_"+id,0)>=3)continue;
