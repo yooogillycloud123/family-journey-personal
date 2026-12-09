@@ -28,7 +28,19 @@ final class HostGptInbox {
    File source=null;
    for(File r:HostLocalJob.recordings(c))if(r.getName().equals(row.optString("source"))&&r.lastModified()>=since){if(HostLocalJob.hash(r).equals(id)){source=r;break;}}
    if(source==null||HostLocalJob.candidateDraft(c,f).trim().isEmpty())continue;
-   jobs.put(id,new JSONObject().put("created",System.currentTimeMillis()).put("stage","review_required"));changed=true;
+   JSONObject entry=new JSONObject().put("created",System.currentTimeMillis()).put("stage","review_required");
+   // Only a recording explicitly declared solo and approved for external text transfer at start
+   // can bypass individual review. Unknown segments or stale profile force local review.
+   File mark=new File(source.getParentFile(),source.getName()+".gptsolo");
+   if(source.getParentFile().getName().equals("myvoice_capture")&&mark.isFile()){
+    String epoch=HostPlan.read(new FileInputStream(mark),64);
+    String rev=HostOwnerVoice.currentRevision(c);JSONArray parts=row.optJSONArray("parts");
+    boolean safe=epoch.equals(Long.toString(since))&&!rev.isEmpty()&&parts!=null&&parts.length()>0;
+    if(safe)for(int k=0;k<parts.length();k++){JSONObject part=parts.getJSONObject(k);if(!"self_candidate".equals(part.optString("speaker"))||!rev.equals(part.optString("ownerProfileRevision"))){safe=false;break;}}
+    String text=HostLocalJob.candidateDraft(c,f).trim();
+    if(safe&&text.length()<=12000&&HostStudy.lines(text).size()<=100)entry.put("stage","ready").put("text",text).put("auto",true).put("epoch",since).put("profile",rev);
+   }
+   jobs.put(id,entry);changed=true;
   }
   if(changed&&automatic(c))HostLocalJob.write(file(c),jobs);
  }
@@ -39,6 +51,29 @@ final class HostGptInbox {
   return ids.toArray(new String[0]);
  }
  static File draft(Context c,String id)throws Exception{HostPlan.require(id.matches("[a-f0-9]{64}"),"INBOX_ID");File f=new File(HostLocalJob.dir(c),id+".json");HostPlan.require(f.isFile(),"DRAFT_MISSING");return f;}
+ static synchronized void approveText(Context c,String id,String text)throws Exception{
+  text=String.join("\n",HostStudy.lines(text));HostPlan.require(!text.isEmpty()&&text.length()<=12000&&HostStudy.lines(text).size()<=100,"TEXT_LIMIT");
+  JSONObject rows=load(c);String k=id!=null&&id.matches("[a-f0-9]{64}")?id:HostStudy.hash("manual\n"+text);
+  JSONObject prev=rows.optJSONObject(k);
+  if(prev!=null&&"approved".equals(prev.optString("stage")))return;
+  HostPlan.require(rows.has(k)||rows.length()<10000,"INBOX_LIMIT");
+  rows.put(k,new JSONObject().put("stage","ready").put("created",System.currentTimeMillis()).put("text",text).put("auto",false));HostLocalJob.write(file(c),rows);
+ }
+ static synchronized boolean dispatch(Context c,String account,String model)throws Exception{
+  JSONObject rows=load(c);for(Iterator<String> it=rows.keys();it.hasNext();){String id=it.next();JSONObject row=rows.getJSONObject(id);if(!"ready".equals(row.optString("stage")))continue;
+   boolean auto=row.optBoolean("auto");
+   if(auto&&(!automatic(c)||row.optLong("epoch")!=prefs(c).getLong("since",0)||!row.optString("profile").equals(HostOwnerVoice.currentRevision(c)))){
+    row.remove("text");row.put("stage","review_required");HostLocalJob.write(file(c),rows);continue;
+   }
+   String job=HostStudy.enqueue(c,account,model,row.getString("text"),auto,row.optLong("epoch"));
+   row.put("stage","approved").put("job",job);row.remove("text");HostLocalJob.write(file(c),rows);return true;
+  }return false;
+ }
+ static synchronized String summary(Context c)throws Exception{
+  JSONObject rows=load(c);int ready=0,review=0,registered=0;
+  for(Iterator<String> it=rows.keys();it.hasNext();){String stage=rows.getJSONObject(it.next()).optString("stage");if("ready".equals(stage))ready++;else if("review_required".equals(stage))review++;else if("approved".equals(stage))registered++;}
+  return "ChatGPT 자동 등록 "+(automatic(c)?"ON":"OFF")+" · 검토 "+review+" · 전송 대기 "+ready+" · 요청 등록 "+registered+"\n"+HostStudy.summary(c);
+ }
  static synchronized void approved(Context c,String id,String job)throws Exception{
   if(id==null||id.isEmpty())return;
   JSONObject rows=load(c);JSONObject r=rows.optJSONObject(id);if(r==null)r=new JSONObject().put("created",System.currentTimeMillis());
