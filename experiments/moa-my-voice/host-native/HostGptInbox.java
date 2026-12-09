@@ -48,6 +48,17 @@ final class HostGptInbox {
   }
   if(changed&&automatic(c))HostLocalJob.write(file(c),jobs);
  }
+ static synchronized int registerHistorical(Context c)throws Exception{
+ JSONObject rows=load(c);int added=0;for(File f:HostLocalJob.drafts(c)){String id=HostLocalJob.read(f).optString("id");if(!id.matches("[a-f0-9]{64}")||rows.has(id)||rows.length()>=10000||HostLocalJob.candidateDraft(c,f).trim().isEmpty())continue;rows.put(id,new JSONObject().put("created",System.currentTimeMillis()).put("stage","review_required"));added++;}if(added>0)HostLocalJob.write(file(c),rows);return added;
+ }
+ static synchronized String recordingProgress(Context c)throws Exception{
+ JSONObject rows=load(c);Set<String> ids=new HashSet<>();int total=0,done=0,registered=0,review=0,notAnalyzed=0,noCandidate=0;
+ for(File f:HostLocalJob.recordings(c)){String id=HostLocalJob.hash(f);if(!ids.add(id))continue;total++;JSONObject row=rows.optJSONObject(id);File draft=new File(HostLocalJob.dir(c),id+".json");
+ if(row!=null&&"approved".equals(row.optString("stage"))&&HostStudy.completed(c,row.optString("job")))done++;
+ else if(row!=null&&("ready".equals(row.optString("stage"))||"approved".equals(row.optString("stage"))&&!HostStudy.needsOwnerReview(c,row.optString("job"))))registered++;
+ else if(!draft.isFile())notAnalyzed++;else if(HostLocalJob.candidateDraft(c,draft).trim().isEmpty())noCandidate++;else review++;}
+ return "전체 녹음 "+total+" · AI 저장 완료 "+done+" · 남음 "+(total-done)+"\n등록/처리 "+registered+" · 발화 검토 "+review+" · 미전사 "+notAnalyzed+" · 본인 후보 없음 "+noCandidate;
+ }
  static synchronized String[] pending(Context c)throws Exception{
   JSONObject jobs=load(c);ArrayList<String> ids=new ArrayList<>();
   for(Iterator<String> it=jobs.keys();it.hasNext();){String id=it.next();JSONObject row=jobs.getJSONObject(id);if(id.matches("[a-f0-9]{64}")&&new File(HostLocalJob.dir(c),id+".json").isFile()&&("review_required".equals(row.optString("stage"))||("approved".equals(row.optString("stage"))&&HostStudy.needsOwnerReview(c,row.optString("job")))))ids.add(id);}

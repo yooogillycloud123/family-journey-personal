@@ -54,6 +54,16 @@ public final class HostStudy{
   return v!=null&&"blocked".equals(v.optString("stage"))&&"PLAN_OWNER_REVIEW_REQUIRED".equals(v.optString("error"));
  }
  public static synchronized JSONArray cards(Context c)throws Exception{return load(c).getJSONArray("cards");}
+ static synchronized String idleState(Context c,String account)throws Exception{
+ JSONObject j=load(c).getJSONObject("jobs");boolean queued=false,blocked=false,uncertain=false,other=false;
+ for(Iterator<String> it=j.keys();it.hasNext();){JSONObject v=j.getJSONObject(it.next());String stage=v.optString("stage");if("done".equals(stage))continue;if(!account.equals(v.optString("account"))){other=true;continue;}queued|="queued".equals(stage);blocked|="blocked".equals(stage);uncertain|="uncertain".equals(stage);}
+ return queued?"WAIT_RETRY_TIME":uncertain?"RESPONSE_REVIEW_REQUIRED":blocked?"FAILED_JOB_REVIEW_REQUIRED":other?"OTHER_ACCOUNT_JOB":"NO_DUE_JOB";
+ }
+ static synchronized String details(Context c,String account)throws Exception{
+ JSONObject j=load(c).getJSONObject("jobs");StringBuilder b=new StringBuilder();int n=0;
+ for(Iterator<String> it=j.keys();it.hasNext();){JSONObject v=j.getJSONObject(it.next());String stage=v.optString("stage");if("done".equals(stage))continue;if(n++>=100){b.append("\n… 추가 작업 있음");break;}b.append("\n").append(n).append(". ").append(stage).append(" · ").append(account.equals(v.optString("account"))?"현재 계정":"다른 계정").append(" · ").append(v.optString("error","오류 없음")).append(" · 시도 ").append(v.optInt("tries"));if("queued".equals(stage)&&v.optLong("due")>System.currentTimeMillis())b.append(" · 다음 시도 ").append(new java.text.SimpleDateFormat("MM-dd HH:mm",Locale.KOREA).format(new Date(v.optLong("due"))));}
+ return b.length()==0?"\n미완료 요청 없음":b.toString();
+ }
  public static synchronized String summary(Context c)throws Exception{JSONObject j=load(c).getJSONObject("jobs");Map<String,Integer> n=new HashMap<>();for(Iterator<String> it=j.keys();it.hasNext();){String s=j.getJSONObject(it.next()).optString("stage");n.put(s,n.getOrDefault(s,0)+1);}return "대기 "+n.getOrDefault("queued",0)+" · 처리 중 "+n.getOrDefault("sending",0)+" · 저장 "+n.getOrDefault("done",0)+" · 확인 "+(n.getOrDefault("blocked",0)+n.getOrDefault("uncertain",0));}
  public static synchronized void retry(Context c,String a)throws Exception{JSONObject s=load(c),j=s.getJSONObject("jobs");for(Iterator<String> it=j.keys();it.hasNext();){JSONObject v=j.getJSONObject(it.next());if(a.equals(v.optString("account"))&&Arrays.asList("blocked","uncertain").contains(v.optString("stage"))&&HostGptInbox.authorized(c,v))v.put("stage","queued").put("tries",0).put("due",0);}save(c,s);}
  public static synchronized void review(Context c,String ko,boolean ok)throws Exception{JSONObject s=load(c);JSONArray a=s.getJSONArray("cards");for(int i=0;i<a.length();i++){JSONObject v=a.getJSONObject(i);if(ko.equals(v.getString("korean"))){int level=ok?Math.min(5,v.optInt("level")+1):0;v.put("level",level).put("due",System.currentTimeMillis()+(ok?new long[]{0,1,3,7,14,30}[level]*86400000L:600000L));save(c,s);return;}}throw new IOException("CARD_MISSING");}

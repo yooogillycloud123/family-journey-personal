@@ -1,0 +1,2 @@
+# R893 WIP
+R891 user: registered requests no result. Confirmed 386730 collision; physical specific failure not proven. New unique ID, stale local scheduler repair, error detail, explicit retry, old local drafts batch review (max 30), progress, existing STT scheduling. External folder historical backfill and long utterance splitting pending. No blind retry or unapproved transmission. R891 active, R892 archived, R893 CI unsigned pending, R894 recovery/signing/V2/device pending. No AA changes.

@@ -6,7 +6,7 @@ import org.json.*;
 import java.util.concurrent.*;
 import java.io.IOException;
 public final class HostAiJob extends JobService{
- private static final int ID=386729,IMMEDIATE=386730;
+ private static final int ID=386729,IMMEDIATE=386732;
  private static final Object RUN=new Object();
  private static final ExecutorService EXEC=Executors.newSingleThreadExecutor();
  private volatile Future<?> future;
@@ -18,7 +18,7 @@ public final class HostAiJob extends JobService{
  public static void schedule(Context c)throws Exception{
   if(!automaticAllowed(c)){cancel(c);return;}
   JobScheduler s=c.getSystemService(JobScheduler.class);
-  if(s.getPendingJob(ID)==null)HostPlan.require(s.schedule(builder(c,ID).setPeriodic(15*60*1000L).build())==JobScheduler.RESULT_SUCCESS,"SCHEDULE_FAILED");
+  if(s.getPendingJob(ID)==null||!s.getPendingJob(ID).getService().equals(new ComponentName(c,HostAiJob.class)))HostPlan.require(s.schedule(builder(c,ID).setPeriodic(15*60*1000L).build())==JobScheduler.RESULT_SUCCESS,"SCHEDULE_FAILED");
   kick(c);
  }
  static void kick(Context c)throws Exception{
@@ -38,7 +38,7 @@ public final class HostAiJob extends JobService{
    try{a=p.account();}catch(Exception e){String code=GalleryPlanContract.safeError(e.getMessage(),true);status(c,code);return code;}
    if(!p.verified(a)){status(c,"PLAN_ACCOUNT_CHANGED");return "PLAN_ACCOUNT_CHANGED";}
    HostGptInbox.dispatch(c,a,p.chosenModel());
-   JSONObject job=HostStudy.claim(c,a);if(job==null){status(c,"NO_DUE_JOB");return "NO_DUE_JOB";}
+   JSONObject job=HostStudy.claim(c,a);if(job==null){String state=HostStudy.idleState(c,a);status(c,state);return state;}
    String id=job.getString("id");status(c,"SENDING");
    try{
     if(!p.verified(a))throw new IOException("PLAN_PAUSED");if(!HostGptInbox.authorized(c,job))throw new IOException("PLAN_OWNER_REVIEW_REQUIRED");
@@ -53,7 +53,7 @@ public final class HostAiJob extends JobService{
   future=EXEC.submit(()->{String result="";try{result=runOne(this);}catch(Exception e){status(this,"LOCAL_QUEUE_FAILED");}
    finally{if(!Thread.currentThread().isInterrupted()){
     jobFinished(p,false);
-    if(result.equals("COMMITTED")||result.equals("PLAN_ENGINE_BUSY")||result.equals("PLAN_TEMPORARY")||result.equals("NO_DUE_JOB")){
+    if(automaticAllowed(this)){
      Context c=getApplicationContext();new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(()->{try{kick(c);}catch(Exception e){status(c,"SCHEDULE_FAILED");}},2000);
     }
    }}
