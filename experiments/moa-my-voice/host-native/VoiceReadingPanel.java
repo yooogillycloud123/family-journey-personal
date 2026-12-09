@@ -21,7 +21,7 @@ final class VoiceReadingPanel {
  private final ArrayList<Button> toggles=new ArrayList<>();
  private final HashMap<String,Boolean> revealed=new HashMap<>();
  private final HashMap<TextView,BackgroundColorSpan> highlights=new HashMap<>();
- private long serial;
+ private long serial;private boolean allVisible;private Button allButton;
  VoiceReadingPanel(Activity a,LinearLayout root,Speak speak,Select select){this.a=a;this.root=root;this.speak=speak;this.select=select;shelf=new VoiceWordShelf(a);}
  private int dp(int x){return (int)(x*a.getResources().getDisplayMetrics().density+.5f);}
  private Button button(String s,Runnable r){Button b=new Button(a);b.setAllCaps(false);b.setText(s);b.setTextSize(13);b.setOnClickListener(v->r.run());return b;}
@@ -30,7 +30,9 @@ final class VoiceReadingPanel {
  void render(JSONArray cards,int index,boolean all)throws Exception{
   root.removeAllViews();playing.clear();translations.clear();toggles.clear();highlights.clear();serial++;
   int start=(index/8)*8,end=Math.min(start+8,cards.length());
-  root.addView(text("내 생활영어 · "+(start+1)+"–"+end+" / "+cards.length(),15));
+  allVisible=all;LinearLayout header=new LinearLayout(a);header.setOrientation(LinearLayout.HORIZONTAL);header.setGravity(Gravity.CENTER_VERTICAL);root.addView(header);
+  header.addView(text("내 생활영어 · "+(start+1)+"–"+end+" / "+cards.length(),15),new LinearLayout.LayoutParams(0,-2,1));
+  allButton=button(all?"한글 전체 숨기기":"한글 전체 보기",()->all(!allVisible));header.addView(allButton,new LinearLayout.LayoutParams(-2,-2));
   for(int n=start;n<end;n++){final int card=n;JSONObject c=cards.getJSONObject(n);JSONArray units=VoiceReadingUnits.rows(c);
    for(int i=0;i<units.length();i++){JSONObject u=units.getJSONObject(i);String en=u.getString("en"),ko=u.getString("ko"),key=c.optString("korean")+"\n"+en+"\n"+i;
     TextView translation=text(ko,14);translation.setAlpha(.8f);root.addView(translation);
@@ -45,12 +47,12 @@ final class VoiceReadingPanel {
     actions.addView(toggle,new LinearLayout.LayoutParams(0,-2,1));
     actions.addView(button("듣기",()->{select.card(card);speak.play(en,id);}),new LinearLayout.LayoutParams(0,-2,1));
     actions.addView(button("단어·표현",()->{select.card(card);choose(c,en);}),new LinearLayout.LayoutParams(0,-2,1));
-    boolean visible=all||Boolean.TRUE.equals(revealed.get(key));translation.setVisibility(visible?View.VISIBLE:View.GONE);toggle.setText(visible?"뜻 숨기기":"뜻 보기");translations.add(translation);toggles.add(toggle);
+    boolean visible=revealed.containsKey(key)?Boolean.TRUE.equals(revealed.get(key)):allVisible;translation.setVisibility(visible?View.VISIBLE:View.GONE);toggle.setText(visible?"뜻 숨기기":"뜻 보기");translations.add(translation);toggles.add(toggle);
    }
    View line=new View(a);line.setBackgroundColor(0x33777777);root.addView(line,new LinearLayout.LayoutParams(-1,dp(1)));
   }
  }
- void all(boolean on){revealed.clear();for(int i=0;i<translations.size();i++){translations.get(i).setVisibility(on?View.VISIBLE:View.GONE);toggles.get(i).setText(on?"뜻 숨기기":"뜻 보기");}}
+ void all(boolean on){allVisible=on;if(allButton!=null)allButton.setText(on?"한글 전체 숨기기":"한글 전체 보기");revealed.clear();for(int i=0;i<translations.size();i++){translations.get(i).setVisibility(on?View.VISIBLE:View.GONE);toggles.get(i).setText(on?"뜻 숨기기":"뜻 보기");}}
  void range(String id,int start,int end){a.runOnUiThread(()->{TextView v=playing.get(id);if(v==null||!(v.getText() instanceof Spannable))return;clearHighlights();Spannable s=(Spannable)v.getText();if(start>=0&&end>start&&end<=s.length()){BackgroundColorSpan bg=new BackgroundColorSpan(0xffe4b83b);s.setSpan(bg,start,end,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);highlights.put(v,bg);}});}
  private void clearHighlights(){for(Map.Entry<TextView,BackgroundColorSpan> e:highlights.entrySet())if(e.getKey().getText() instanceof Spannable)((Spannable)e.getKey().getText()).removeSpan(e.getValue());highlights.clear();}
  void done(String id){a.runOnUiThread(()->{TextView v=playing.get(id);BackgroundColorSpan bg=highlights.remove(v);if(v!=null&&bg!=null&&v.getText() instanceof Spannable)((Spannable)v.getText()).removeSpan(bg);});}
