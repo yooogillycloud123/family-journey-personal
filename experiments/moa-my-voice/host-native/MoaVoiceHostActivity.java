@@ -68,7 +68,7 @@ public final class MoaVoiceHostActivity extends Activity{
   EditText input=new EditText(this);input.setHint("ChatGPT에서 받은 JSON 배열 붙여넣기");input.setMinLines(5);
   new AlertDialog.Builder(this).setTitle("영어 학습자료 가져오기").setMessage("검토한 한국어 발화와 정확히 일치하는 자료만 저장합니다. 가져오기는 오프라인입니다.").setView(input).setNegativeButton("취소",null).setPositiveButton("검증 후 저장",(d,w)->{String raw=input.getText().toString();run("학습자료 검증 중",()->{int n=HostStudy.importReviewed(this,korean,raw);h.post(()->{if(!isDestroyed()){goGroup("learn");h.postDelayed(()->loadCards(),250);}});return n+"개 신규 저장 · 기존 중복 유지";},false);}).show();
  }
- private void loadCards(){run("학습자료 조회",()->{JSONArray a=HostStudy.cards(this);h.post(()->{if(!isDestroyed()){cards=a;cardIndex=0;reveal=false;showVoiceDetails=false;showCard();}});return "저장된 학습자료 "+a.length()+"개";},false);}
+ private void loadCards(){run("학습자료 조회",()->{JSONArray a=HostStudy.cards(this);ArrayList<VoicePassageSource.Passage> passages;try{passages=VoicePassageSource.load(this,a);}catch(Exception e){passages=new ArrayList<>();}final ArrayList<VoicePassageSource.Passage> ready=passages;h.post(()->{if(!isDestroyed()){cards=a;voiceReading.setSources(ready);cardIndex=0;reveal=false;showVoiceDetails=false;showCard();}});return "저장된 학습자료 "+a.length()+"개";},false);}
 
  private void captureConsent(){
   gptSoloEpoch=0;
@@ -193,10 +193,10 @@ public final class MoaVoiceHostActivity extends Activity{
   button("학습자료 새로고침",this::loadCards);
   button("내 발화에서 학습자료 만들기",()->goGroup("review"));
   button("한영 함께 읽기 / 기존 회상 학습",()->{inlineReading=!inlineReading;showKorean=false;showCard();});
-  button("한글 전체 보기 / 숨기기",()->{inlineReading=true;showKorean=!showKorean;showCard();voiceReading.all(showKorean);});
+  button("한글 전체 보기 / 숨기기",()->{inlineReading=true;showVoiceDetails=false;showKorean=!showKorean;showCard();voiceReading.all(showKorean);});
   button("내 단어장 · 모르는 단어 암기",()->voiceReading.wordbook());
-  button("이전 8개 문장",()->{cardIndex=Math.max(0,(cardIndex/8)*8-8);showKorean=false;showCard();});
-  button("다음 8개 문장",()->{int next=(cardIndex/8+1)*8;if(next<cards.length())cardIndex=next;showKorean=false;showCard();});
+  button("이전 본문",()->{if(inlineReading&&!showVoiceDetails)voiceReading.move(-1);else{cardIndex=Math.max(0,cardIndex-1);showCard();}});
+  button("다음 본문",()->{if(inlineReading&&!showVoiceDetails)voiceReading.move(1);else{if(cardIndex+1<cards.length())cardIndex++;showCard();}});
   button("단어·표현 / 추가 학습 펼치기·숨기기",()->{inlineReading=true;showVoiceDetails=!showVoiceDetails;showCard();});
   button("영어 정답 보기 / 숨기기",()->{inlineReading=false;reveal=!reveal;showCard();});
   button("다음 카드",()->{if(cards.length()>0){cardIndex=(cardIndex+1)%cards.length();reveal=false;showKorean=false;showVoiceDetails=false;showCard();}});
