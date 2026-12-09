@@ -59,10 +59,11 @@ final class HostGptInbox {
   text=String.join("\n",HostStudy.lines(text));HostPlan.require(!text.isEmpty()&&text.length()<=12000&&HostStudy.lines(text).size()<=100,"TEXT_LIMIT");
   JSONObject rows=load(c);String k=id!=null&&id.matches("[a-f0-9]{64}")?id:HostStudy.hash("manual\n"+text);
   JSONObject prev=rows.optJSONObject(k);
-  if(prev!=null&&"approved".equals(prev.optString("stage"))&&!HostStudy.needsOwnerReview(c,prev.optString("job")))return;
+  if(prev!=null&&"approved".equals(prev.optString("stage"))){String job=prev.optString("job");if(HostStudy.completed(c,job))return;String account=new HostPlan(c).readyAccount();if(!account.isEmpty()&&HostStudy.belongs(c,job,account)&&!HostStudy.needsOwnerReview(c,job))return;}
   HostPlan.require(rows.has(k)||rows.length()<10000,"INBOX_LIMIT");
   rows.put(k,new JSONObject().put("stage","ready").put("created",System.currentTimeMillis()).put("text",text).put("auto",false));HostLocalJob.write(file(c),rows);
  }
+ static synchronized boolean hasReady(Context c)throws Exception{JSONObject rows=load(c);for(Iterator<String> it=rows.keys();it.hasNext();)if("ready".equals(rows.getJSONObject(it.next()).optString("stage")))return true;return false;}
  static synchronized boolean dispatch(Context c,String account,String model)throws Exception{
   JSONObject rows=load(c);for(Iterator<String> it=rows.keys();it.hasNext();){String id=it.next();JSONObject row=rows.getJSONObject(id);if(!"ready".equals(row.optString("stage")))continue;
    boolean auto=row.optBoolean("auto");
