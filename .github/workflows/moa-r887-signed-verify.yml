@@ -1,0 +1,49 @@
+name: R887 original-signed candidate and R888 recovery verification
+on:
+  push:
+    branches: [lab/moa-r887-undertext-myvoice-20261209]
+    paths: ['.github/workflows/moa-r887-signed-verify.yml','experiments/moa-my-voice/host-native/reconstruct_r887_public_signature.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R887_CHATGPT_BILINGUAL_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48243512314
+          github-token: ${{ github.token }}
+          path: /tmp/candidate
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R875_R876_OFFLINE_ENGLISH_ORIGINAL_SIGNED_VERIFIED
+          run-id: 48097883380
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - name: Reconstruct locally signed bytes from public APK signature blocks only
+        run: python experiments/moa-my-voice/host-native/reconstruct_r887_public_signature.py
+      - name: Official Android signer, alignment, package and version
+        run: |
+          set -euo pipefail
+          BT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/build-tools/35.0.0"
+          for a in /tmp/signed-pair/*.apk; do
+            "$BT/apksigner" verify --verbose --print-certs "$a" | tee "$a.verify.txt"
+            grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' "$a.verify.txt"
+            grep -F 'Signer #1 certificate SHA-256 digest: 5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15' "$a.verify.txt"
+            "$BT/zipalign" -c -P 16 4 "$a"
+            v=887; [[ "$a" != *R888* ]] || v=888
+            "$BT/aapt2" dump badging "$a" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='$v'"
+          done
+          sha256sum /tmp/signed-pair/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R887_R888_ORIGINAL_SIGNED_VERIFIED
+          path: /tmp/signed-pair/
+          if-no-files-found: error
