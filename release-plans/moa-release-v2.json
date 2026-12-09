@@ -1,30 +1,30 @@
 {
   "publish": false,
   "artifact": {
-    "run_id": 48097883380,
-    "id": 16184501789,
-    "name": "MOA_R875_R876_OFFLINE_ENGLISH_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "25c7bdba37e3da4bb910f9de8e1303b20c530dd0"
+    "run_id": 48244601066,
+    "id": 16255807665,
+    "name": "MOA_R887_R888_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "41a98b3aeefa53b7ff8a2df5b1b19720facc0b7e"
   },
   "candidate": {
-    "version": 875,
-    "file": "MOA_R875_OFFLINE_ENGLISH_ORIGINAL_SIGNED.apk",
-    "bytes": 87629306,
-    "sha256": "19a64bbbdebb02b8772f4084de92945c590b99296c6c9f520782eaeff91bbc86"
+    "version": 887,
+    "file": "MOA_R887_MYVOICE_TRANSLATION_BELOW_ORIGINAL_SIGNED.apk",
+    "bytes": 87692529,
+    "sha256": "fd31c042e7997bd05df608bea300436495c05f8a48866df510f9c72211444b3e"
   },
   "recovery": {
-    "version": 876,
-    "file": "MOA_R876_EXACT_R873_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 84357263,
-    "sha256": "16ad162ff9c66082edc40d46ee95fc928cef7a7fb0e9da5b29a0de6dcbaf09c0"
+    "version": 888,
+    "file": "MOA_R888_EXACT_R875_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 87652533,
+    "sha256": "2a187b3fd35ee08df6771dd9f4feda82a0a863b9769099ff8b372f81b3c434d9"
   },
   "previous": {
-    "version": 873,
-    "sha256": "36cbd63a20138f8a6ce3d429e05792732ab09889b768f63b243d2d7061dcdc3d"
+    "version": 875,
+    "sha256": "19a64bbbdebb02b8772f4084de92945c590b99296c6c9f520782eaeff91bbc86"
   },
   "recovery_base": {
-    "version": 873,
-    "sha256": "36cbd63a20138f8a6ce3d429e05792732ab09889b768f63b243d2d7061dcdc3d"
+    "version": 875,
+    "sha256": "19a64bbbdebb02b8772f4084de92945c590b99296c6c9f520782eaeff91bbc86"
   },
-  "notes": "R875 기기 내 영어 자동생성 베타: 최초 무료 2.5GB 모델 설치 및 자동생성 ON 후 충전 중 본인 발화 후보→원어민 표현 및 My Voice 학습카드 자동 저장. 수동 복사/붙여넣기 불필요. 기존 R873 기능 보존, R876 exact R873 복구. Linux CPU 4개 예문 추론 검증, 갤럭시 실제 속도/발열/품질 미검증. 한국어 문법 해설 및 기존 Life English DB 완전 통합 미완료. 외부 API/Plus 자동호출 없음."
+  "notes": "R887 생활 녹음 영어 학습 베타: 연속 본문, 선택한 의미 덩어리의 한국어는 영어 바로 아래, 전체 숨김/펼치기, 단어 체크·복습·YouGlish, 본문 TTS. 기존 R875 기반 기능 보존, R888 exact R875 복구. 원본 서명 및 정적·호스트 검증 통과. 실제 기기 UI/TTS, AI 번역 의미 품질 및 실제 계정 연동 미검증."
 }
