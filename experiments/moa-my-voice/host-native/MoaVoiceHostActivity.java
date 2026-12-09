@@ -16,7 +16,7 @@ import java.util.concurrent.*;
 import org.json.*;
 /** Dependency-free host candidate, local audio and editable drafts only. */
 public final class MoaVoiceHostActivity extends Activity{
- private LinearLayout root,body,section;private ScrollView scroll;private boolean quickAction;private String resultAll="",resultOwn="",displayedResult="";private boolean hasResult,showingOwn;private TextView reviewHint,setupHint;private final Map<String,LinearLayout> sections=new LinkedHashMap<>();private final Map<String,Button> sectionHeaders=new LinkedHashMap<>();private TextView state,notice;private EditText draft;private CheckBox approve;private volatile Uri selected;private HostPlan plan;private String selectedModel;private TextView cardView;private JSONArray cards=new JSONArray();private int cardIndex;private boolean reveal,showKorean,inlineReading;private long gptSoloEpoch;private String gptDraftId="";private android.speech.tts.TextToSpeech tts;private boolean ttsReady;
+ private LinearLayout root,body,section;private ScrollView scroll;private boolean quickAction;private String resultAll="",resultOwn="",displayedResult="";private boolean hasResult,showingOwn;private TextView reviewHint,setupHint;private final Map<String,LinearLayout> sections=new LinkedHashMap<>();private final Map<String,Button> sectionHeaders=new LinkedHashMap<>();private TextView state,notice;private EditText draft;private CheckBox approve;private volatile Uri selected;private HostPlan plan;private String selectedModel;private TextView cardView;private JSONArray cards=new JSONArray();private int cardIndex;private boolean reveal,showKorean,inlineReading=true;private long gptSoloEpoch;private String gptDraftId="";private android.speech.tts.TextToSpeech tts;private boolean ttsReady;
  private final ExecutorService worker=Executors.newSingleThreadExecutor();private volatile boolean busy;private final Handler h=new Handler(Looper.getMainLooper());
  private final Runnable tick=new Runnable(){public void run(){if(isDestroyed())return;state.setText("녹음: "+getSharedPreferences("myvoice_state",0).getString("status","stopped")+" · 모델: "+(MyVoiceModel.available(MoaVoiceHostActivity.this)?"설치됨":"미설치"));h.postDelayed(this,2000);}};
  private interface Task{String run()throws Exception;}
@@ -224,7 +224,7 @@ public final class MoaVoiceHostActivity extends Activity{
     text.append("\n");
    }
    if(showKorean)text.append("표현·문법\n").append(c.getString("pattern")).append("\n\n");
-   text.append("질문 연습\n").append(c.getString("question")).append("\n\n예시 답변\n").append(c.getString("answer"));
+   for(String key:new String[]{"question","answer"}){text.append("question".equals(key)?"질문 연습\n":"예시 답변\n").append(c.getString(key)).append("\n");if(showKorean&&c.has(key+"Ko")){int start=text.length();text.append(c.getString(key+"Ko")).append("\n");text.setSpan(new android.text.style.RelativeSizeSpan(.85f),start,text.length(),33);text.setSpan(new android.text.style.ForegroundColorSpan(0xff607b6c),start,text.length(),33);}text.append("\n");}
    cardView.setText(text);return;
   }
   String text="["+source+"]\n"+ko;if(reveal)for(String k:new String[]{"spoken","written","pattern","question","answer"})text+="\n\n"+c.getString(k);else text+="\n\n먼저 영어로 말해 보세요.";cardView.setText(text);
