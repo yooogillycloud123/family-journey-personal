@@ -74,9 +74,13 @@ public final class HostPlan {
   }
  }}
  public String account()throws Exception{synchronized(LOCK){JSONObject o=load();require(allowed(o),"PLAN_SCOPE_REQUIRED");return HostStudy.hash(o.getString("subject"));}}
- public boolean confirmed(String a){return a.equals(p.getString("plan_only_account",null));}
- public void confirm()throws Exception{synchronized(LOCK){require(p.edit().putString("plan_only_account",account()).commit(),"CONFIRM_FAILED");}}
- public void pause(){p.edit().remove("plan_only_account").commit();}
+ public boolean confirmed(String a){return a.equals(p.getString("plan_only_account",null))&&p.getBoolean("owner_confirmed_no_credits_cap_v2",false);}
+ public boolean verified(String a){return confirmed(a)&&a.equals(p.getString("synthetic_probe_account_v2",null));}
+ public String chosenModel(){return p.getString("selected_model_v2","");}
+ public void chooseModel(String m){p.edit().putString("selected_model_v2",m).remove("synthetic_probe_account_v2").commit();}
+ public void probe()throws Exception{String a=account(),m=chosenModel();require(confirmed(a)&&!m.isEmpty(),"PLAN_SETTINGS_CONFIRMATION_REQUIRED");String sample="잠깐만 기다려 줘.";HostStudy.validate(generate(a,m,sample),sample);require(confirmed(a),"PLAN_PAUSED");require(p.edit().putString("synthetic_probe_account_v2",a).commit(),"SAVE_FAILED");}
+ public void confirm()throws Exception{synchronized(LOCK){require(p.edit().putString("plan_only_account",account()).putBoolean("owner_confirmed_no_credits_cap_v2",true).remove("synthetic_probe_account_v2").commit(),"CONFIRM_FAILED");}}
+ public void pause(){p.edit().remove("plan_only_account").remove("owner_confirmed_no_credits_cap_v2").remove("synthetic_probe_account_v2").commit();}
  public void signOut(){pause();synchronized(LOCK){p.edit().remove("credential").commit();}}
  String token(String a)throws Exception{synchronized(LOCK){JSONObject o=load();require(allowed(o)&&a.equals(HostStudy.hash(o.getString("subject"))),"ACCOUNT_CHANGED");
   if(o.getLong("expires_at")<System.currentTimeMillis()+60000){JSONObject n=json(ISSUER+"/api/accounts/oauth/token",null,form("grant_type","refresh_token","client_id",o.getString("client_id"),"refresh_token",o.getString("refresh_token"),"resource",RESOURCE),"application/x-www-form-urlencoded");
