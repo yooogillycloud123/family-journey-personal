@@ -63,6 +63,16 @@ final class HostGptInbox {
   HostPlan.require(rows.has(k)||rows.length()<10000,"INBOX_LIMIT");
   rows.put(k,new JSONObject().put("stage","ready").put("created",System.currentTimeMillis()).put("text",text).put("auto",false));HostLocalJob.write(file(c),rows);
  }
+ static synchronized boolean galleryWork(Context c,String account)throws Exception{
+  JSONObject rows=load(c);for(Iterator<String> it=rows.keys();it.hasNext();){JSONObject row=rows.getJSONObject(it.next());if("ready".equals(row.optString("stage")))return true;if("approved".equals(row.optString("stage"))&&HostStudy.unsentForGallery(c,row.optString("job"),account,false)!=null)return true;}return HostStudy.due(c,account);
+ }
+ static synchronized void prepareGallery(Context c,String account)throws Exception{
+  JSONObject rows=load(c);boolean changed=false;
+  for(Iterator<String> it=rows.keys();it.hasNext();){JSONObject row=rows.getJSONObject(it.next());if(!"approved".equals(row.optString("stage")))continue;
+   JSONObject old=HostStudy.unsentForGallery(c,row.optString("job"),account,true);if(old==null)continue;
+   row.put("stage","ready").put("text",old.getString("text")).put("auto",old.optBoolean("auto")).put("epoch",old.optLong("epoch")).put("profile",old.optString("profile"));row.remove("job");changed=true;
+  }if(changed)HostLocalJob.write(file(c),rows);
+ }
  static synchronized boolean dispatch(Context c,String account,String model)throws Exception{
   JSONObject rows=load(c);for(Iterator<String> it=rows.keys();it.hasNext();){String id=it.next();JSONObject row=rows.getJSONObject(id);if(!"ready".equals(row.optString("stage")))continue;
    boolean auto=row.optBoolean("auto");
