@@ -1,0 +1,90 @@
+name: MOA R881 real offline Korean English generation evidence
+on:
+  push:
+    branches: [lab/moa-r881-myvoice-native-expression-20261209]
+    paths: ['.github/workflows/moa-r881-myvoice-expression-quality.yml']
+permissions:
+  contents: read
+jobs:
+  real-model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build identical JNI inference core for Linux CPU
+        run: |
+          set -euo pipefail
+          E=experiments/moa-my-voice/native-english
+          cmake -S "$E" -B /tmp/r881-host -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_CXX_FLAGS=-I$JAVA_HOME/include -I$JAVA_HOME/include/linux"
+          cmake --build /tmp/r881-host --target moa_english -j 2
+      - name: Verify actual pinned model and run synthetic Korean utterances through JNI
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/r881-quality
+          URL='https://huggingface.co/bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF/resolve/5ba9dff45461e5bab86959be7d585609fe9e6bc3/Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf'
+          curl --fail --location --retry 3 --connect-timeout 20 --max-time 900 "$URL" -o /tmp/model.gguf
+          test "$(stat -c %s /tmp/model.gguf)" = 2497280736
+          echo '2fde00ce69dd4899c70d020845e2638353015bba0fdf161b3eb965f2bca4464e  /tmp/model.gguf' | sha256sum -c -
+          cat >/tmp/HostOfflineEnglish.java <<'JAVA'
+          package com.juhyeon.familyjournea.myvoice;
+          import java.nio.charset.StandardCharsets;
+          import java.util.Base64;
+          public class HostOfflineEnglish {
+            private static native byte[] generateNative(byte[] path,byte[] prompt);
+            public static void main(String[] args){
+              System.load("/tmp/r881-host/libmoa_english.so");
+              String[][] examples={{"아직 다 안 먹었어?","아이에게 식사를 마쳤는지 묻는 상황"},{"깜빡하고 우산을 안 가져왔어.","비가 오기 시작한 상황"},{"조금만 더 있다가 가자.","지금 당장 떠나지 않고 잠깐 더 머무르는 상황"},{"좀 이따 전화할게.","상대방은 식당에서 점심을 먹는 중이다"},{"잠깐만.","출발하기 전"},{"물티슈","아이와 외출 준비"}};
+              for(String[] v:examples){
+                String p=OfflineEnglishPrompt.build(v[0],v[1]);
+                long start=System.nanoTime();byte[] raw=generateNative("/tmp/model.gguf".getBytes(StandardCharsets.UTF_8),p.getBytes(StandardCharsets.UTF_8));
+                System.out.println(Base64.getEncoder().encodeToString(v[0].getBytes(StandardCharsets.UTF_8))+"\t"+Base64.getEncoder().encodeToString(raw)+"\t"+((System.nanoTime()-start)/1000000));
+              }
+            }
+          }
+          JAVA
+          javac --release 17 -d /tmp/r881-quality /tmp/HostOfflineEnglish.java experiments/moa-my-voice/host-native/OfflineEnglishPrompt.java experiments/moa-my-voice/host-native/VoiceExpressionPrompt.java
+          java -cp /tmp/r881-quality com.juhyeon.familyjournea.myvoice.HostOfflineEnglish > /tmp/r881-quality/raw.tsv
+          python - <<'PY'
+          import base64,json,pathlib,re
+          p=pathlib.Path('/tmp/r881-quality')
+          rows=[]
+          for l in (p/'raw.tsv').read_text().splitlines():
+              ko,raw,ms=l.split('\t');ko=base64.b64decode(ko).decode();raw=base64.b64decode(raw).decode()
+              obj=json.loads(raw)
+              assert set(obj)=={'spoken','written','pattern','question','answer'},obj
+              assert all(isinstance(v,str) and v.strip() and len(v)<=3000 for v in obj.values()),obj
+              assert all(re.search(r'[A-Za-z]',obj[k]) for k in ['spoken','written','question','answer']),obj
+              rows.append(dict(korean=ko,generated=obj,elapsed_ms=int(ms)))
+          assert len(rows)==6
+          for row in rows:
+              ko=row['korean'];v=row['generated'];translation=(v['spoken']+' '+v['written']).lower()
+              if ko.startswith('깜빡하고'):
+                  assert re.search(r'forgot|forget|left',translation) and 'umbrella' in translation, row
+                  assert not re.search(r'rain|realiz',translation),row
+              if ko.startswith('좀 이따'):
+                  assert 'call' in translation and not re.search(r'lunch|restaurant|eat|meal',translation),row
+              if ko=='물티슈':
+                  assert re.search(r'wipes?|wet tissue',v['spoken'],re.I),row
+                  assert len(v['spoken'].split())<=4,row
+          print('TARGET_ONLY_CONTEXT_LEAK_CHECK_PASS')
+          for row in rows:
+              v=row['generated']
+              chunks=[]
+              for line in v['pattern'].splitlines():
+                  if '=' in line:
+                      phrase=line.split('=',1)[0].strip().strip('"`').lower()
+                      chunks.append(bool(phrase) and phrase in v['spoken'].lower())
+              row['literal_chunk_check']=bool(chunks) and all(chunks)
+          print('CHUNK_CHECK',sum(r['literal_chunk_check'] for r in rows),'/',len(rows),'(manual semantic review still required)')
+          (p/'results.json').write_text(json.dumps({'schema':'PASS','semantic_review':'REQUIRED','android_device':'NOT_TESTED','samples':rows},ensure_ascii=False,indent=2))
+          print((p/'results.json').read_text())
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R881_REAL_CPU_ENGLISH_QUALITY_EVIDENCE
+          path: /tmp/r881-quality/results.json
+          if-no-files-found: error
