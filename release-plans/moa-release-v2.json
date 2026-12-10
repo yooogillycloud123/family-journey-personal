@@ -1,30 +1,30 @@
 {
   "publish": true,
   "artifact": {
-    "run_id": 48556772102,
-    "id": 16409693332,
-    "name": "MOA_R919_R920_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "32af14679f5cb61803099a90e81d8e0ad1e7ccd4"
+    "run_id": 48559632265,
+    "id": 16411906525,
+    "name": "MOA_R921_R922_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "851ff90b442b3031cdf163ecaa1881336cec1e7f"
   },
   "candidate": {
-    "version": 919,
-    "file": "MOA_R919_GPU_MULTIVOICE_ORIGINAL_SIGNED.apk",
-    "bytes": 76982682,
-    "sha256": "0ef55c214d0648a5d5af322c7348b88172e49d43391ae20f51ece87f2e784a63"
+    "version": 921,
+    "file": "MOA_R921_CONNECTED_SPEECH_ORIGINAL_SIGNED.apk",
+    "bytes": 76995202,
+    "sha256": "589d99db7a579e050ac423240a0dc3eb2cb0ee7a2da2339da69c1c32dcdcb54f"
   },
   "recovery": {
-    "version": 920,
-    "file": "MOA_R920_EXACT_R917_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 76979306,
-    "sha256": "bc848657529357dbdd2b756a5588b6d2a6baa0f1b36b357cb1ed8390abffaee9"
+    "version": 922,
+    "file": "MOA_R922_EXACT_R919_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 76982682,
+    "sha256": "2f8d3eb7b94e90e8bcb8d75af3105ce1b5121faec90416c56ddd2aecd8907856"
   },
   "previous": {
-    "version": 917,
-    "sha256": "bc368967861e12c36e4eed5b765319e4f17d93404e72ba9226c5365058fa3c51"
+    "version": 919,
+    "sha256": "0ef55c214d0648a5d5af322c7348b88172e49d43391ae20f51ece87f2e784a63"
   },
   "recovery_base": {
-    "version": 917,
-    "sha256": "bc368967861e12c36e4eed5b765319e4f17d93404e72ba9226c5365058fa3c51"
+    "version": 919,
+    "sha256": "0ef55c214d0648a5d5af322c7348b88172e49d43391ae20f51ece87f2e784a63"
   },
-  "notes": "R919 GPU 최적화 Kokoro 선택 설치, 미국 영어 20종, 캐시 재생 경로 합성 대기열 분리, 기존 R917 휴지통/복원 및 사전 생성 유지. GPU 실기기 성능/음질 미검증. R920 exact R917 recovery."
+  "notes": "R921 원문과 미국식 회화 축약 비교, 신경망 전용 0.8/1.0/1.1배속 재생, 실제 문장별 사전 생성 및 별도 음성 캐시. R919 GPU 전용 모델·20음성·기존 즉시 재생 fallback·삭제/복원 유지. 규칙 기반 예시이며 실제 원어민 음성·ARM64 GPU 성능 미검증. R922 exact R919 recovery."
 }
