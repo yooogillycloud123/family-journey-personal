@@ -37,7 +37,7 @@ public final class HostAiJob extends JobService{
    HostStudy.recover(c);HostPlan p=new HostPlan(c);String a;
    try{a=p.account();}catch(Exception e){String code=GalleryPlanContract.safeError(e.getMessage(),true);status(c,code);return code;}
    if(!p.verified(a)){status(c,"PLAN_ACCOUNT_CHANGED");return "PLAN_ACCOUNT_CHANGED";}
-   HostGptInbox.dispatch(c,a,p.chosenModel());
+   if(HostGptInbox.full(c))HostGptInbox.collectFull(c);HostGptInbox.dispatch(c,a,p.chosenModel());
    JSONObject job=HostStudy.claim(c,a);if(job==null){String state=HostStudy.idleState(c,a);status(c,state);return state;}
    String id=job.getString("id");status(c,"SENDING");
    try{

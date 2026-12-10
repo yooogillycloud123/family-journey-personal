@@ -138,7 +138,7 @@ public final class HostLocalJob extends JobService {
   MyVoicePcmDecoder.Consumer consumer=wav->{
    if((!manual&&!enabled(c))||Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");
    int k=index[0]++;if(k<checkpoint.getInt("next"))return;if(!manual&&done[0]>=1)throw new ContinueLater();
-   JSONArray a=infer(c,wav);try{HostOwnerVoice.score(c,wav,a);}catch(Exception|LinkageError e){for(int i=0;i<a.length();i++){JSONObject x=a.getJSONObject(i);x.put("speaker","unknown").put("verified",false);x.remove("ownerSimilarity");x.remove("ownerMinSimilarity");x.remove("ownerProfileRevision");}}if((!manual&&!enabled(c))||Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");for(int i=0;i<a.length();i++){JSONObject segment=a.getJSONObject(i);String text=segment.getString("text").trim();if(!text.isEmpty())parts.put(new JSONObject().put("chunk",k).put("startMs",segment.getLong("startMs")).put("endMs",segment.getLong("endMs")).put("speaker",segment.optString("speaker","unknown")).put("verified",false).put("text",text).put("ownerSimilarity",segment.has("ownerSimilarity")?segment.get("ownerSimilarity"):JSONObject.NULL).put("ownerProfileRevision",segment.optString("ownerProfileRevision","")));}
+   JSONArray a=infer(c,wav);try{if(!HostGptInbox.full(c))HostOwnerVoice.score(c,wav,a);}catch(Exception|LinkageError e){for(int i=0;i<a.length();i++){JSONObject x=a.getJSONObject(i);x.put("speaker","unknown").put("verified",false);x.remove("ownerSimilarity");x.remove("ownerMinSimilarity");x.remove("ownerProfileRevision");}}if((!manual&&!enabled(c))||Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");for(int i=0;i<a.length();i++){JSONObject segment=a.getJSONObject(i);String text=segment.getString("text").trim();if(!text.isEmpty())parts.put(new JSONObject().put("chunk",k).put("startMs",segment.getLong("startMs")).put("endMs",segment.getLong("endMs")).put("speaker",segment.optString("speaker","unknown")).put("verified",false).put("text",text).put("ownerSimilarity",segment.has("ownerSimilarity")?segment.get("ownerSimilarity"):JSONObject.NULL).put("ownerProfileRevision",segment.optString("ownerProfileRevision","")));}
    checkpoint.put("next",k+1);write(partial,checkpoint);done[0]++;
   };
   Uri u=Uri.fromFile(f);
@@ -160,7 +160,7 @@ public final class HostLocalJob extends JobService {
  }
  static JSONObject result(Context c,Uri u)throws Exception{
   String all=analyzeSelected(c,u,false);
-  String own="",profileError="";
+  if(HostGptInbox.full(c))return new JSONObject().put("all",all).put("own",all).put("profileError","");String own="",profileError="";
   try{own=analyzeSelected(c,u,true);}catch(IOException e){profileError=String.valueOf(e.getMessage());}
   return new JSONObject().put("all",all).put("own",own).put("profileError",profileError);
  }
