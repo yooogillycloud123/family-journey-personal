@@ -345,7 +345,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: /tmp/neural911/deps
-          key: moa-neural911-pinned-deps-1.3.0-v1
+          key: moa-neural911-pinned-deps-1.3.0-v2
       - name: Resolve pinned neural dependencies and validate runtime ABI
         run: |
           set -euo pipefail
@@ -371,6 +371,22 @@ jobs:
           getdep com/google/guava/guava/27.0.1-android/guava-27.0.1-android.jar "$D/deps/guava.jar" caf0955aed29a1e6d149f85cfb625a89161b5cf88e0e246552b7ffa358204e28 "$M"
           getdep com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar "$D/deps/failureaccess.jar" a171ee4c734dd2da837e4b16be9df4661afab72a41adaf31eb84dfdaf936ca26 "$M"
           getdep androidx/annotation/annotation/1.1.0/annotation-1.1.0.jar "$D/deps/annotation.jar" d38d63edb30f1467818d50aaf05f8a692dea8b31392a049bfa991b159ad5b692 "$G"
+          # Resolve core's published runtime dependency contract, not stubs.
+          curl -fLsS --retry 2 "$G/com/google/mediapipe/tasks-core/1.3.0/tasks-core-1.3.0.pom" -o "$D/core.pom"
+          cat "$D/core.pom"
+          # Protobuf and Flogger are actual Java dependencies of the core API.
+          # Check Maven published checksums for newly resolved artifacts and record SHA256.
+          verified_maven() {
+            local rel="$1" dest="$2" expected
+            curl -fLsS --retry 2 "$B/$rel" -o "$dest"
+            expected="$(curl -fLsS --retry 2 "$B/$rel.sha1" | tr -d '[:space:]')"
+            [[ "$expected" =~ ^[0-9a-fA-F]{40}$ ]]
+            echo "$expected  $dest" | sha1sum -c -
+            sha256sum "$dest"
+          }
+          getdep com/google/protobuf/protobuf-javalite/4.26.1/protobuf-javalite-4.26.1.jar "$D/deps/protobuf-javalite.jar" ae83d2b063988c4565462845269472ddc817117506b6e467a2c3222c96636829 "$M"
+          verified_maven com/google/flogger/flogger/0.6/flogger-0.6.jar "$D/deps/flogger.jar"
+          verified_maven com/google/flogger/flogger-system-backend/0.6/flogger-system-backend-0.6.jar "$D/deps/flogger-system-backend.jar"
           E=experiments/moa-my-voice/host-native
           python "$E/neural_dependencies911.py" /tmp/r909-exact/MOA_R909_READER_QUALITY_UNSIGNED.apk "$D"
           for f in "$D"/lib/*.so;do readelf -lW "$f" | awk '$1=="LOAD"{if($NF!="0x4000"&&$NF!="0x10000")exit 1}';readelf -d "$f" | grep NEEDED || true;done
@@ -417,7 +433,7 @@ jobs:
               for n in b.namelist():
                   if re.fullmatch(r'classes\d*\.dex',n):
                       c=classes(b.read(n));assert not (seen.intersection(c)-{'Lcom/android/tools/r8/annotations/LambdaMethod;'});seen.update(c)
-              for name in ['Lcom/google/mediapipe/tasks/audio/texttospeech/TextToSpeech;','Lcom/google/mediapipe/tasks/audio/texttospeech/WordTimestamp;','Lcom/juhyeon/familyjournea/myvoice/VoiceNeural911;']:assert name in seen,name
+              for name in ['Lcom/google/mediapipe/tasks/audio/texttospeech/TextToSpeech;','Lcom/google/mediapipe/tasks/audio/texttospeech/WordTimestamp;','Lcom/google/protobuf/GeneratedMessageLite;','Lcom/juhyeon/familyjournea/myvoice/VoiceNeural911;']:assert name in seen,name
               assert 'lib/arm64-v8a/libmediapipe_tasks_audio_jni.so' in b.namelist()
               print('R909_PROTECTED_PAYLOAD_PASS',len(a.namelist())-2)
               print('R912_EXACT_RECOVERY_MANIFEST_ONLY_PASS')
