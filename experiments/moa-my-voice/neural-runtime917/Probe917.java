@@ -1,0 +1,48 @@
+package com.moa.neuraltest;
+import android.app.*;
+import android.content.*;
+import android.os.*;
+import java.io.*;
+import java.lang.reflect.*;
+import java.util.*;
+import java.util.concurrent.*;
+import org.json.*;
+public final class Probe917 extends Instrumentation {
+ public static final class Screen extends Activity {}
+ final ArrayList<String> evidence=new ArrayList<>();
+ @Override public void onCreate(Bundle b){super.onCreate(b);start();}
+ static Method method(Class<?> c,String n,Class<?>... types)throws Exception{Method m=c.getDeclaredMethod(n,types);m.setAccessible(true);return m;}
+ static void check(boolean b,String s){if(!b)throw new AssertionError(s);}
+ void report(String s){evidence.add(s);android.util.Log.i("MOA_R917",s);}
+ @Override public void onStart(){Bundle result=new Bundle();Screen screen=null;Object voice=null,second=null;Class<?> cls=null;try{
+  Intent intent=new Intent(getTargetContext(),Screen.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);screen=(Screen)startActivitySync(intent);final Screen a=screen;
+  Class<?> study=Class.forName("com.juhyeon.familyjournea.myvoice.HostStudy");
+  JSONObject state=new JSONObject().put("jobs",new JSONObject()).put("cards",new JSONArray().put(new JSONObject().put("korean","sample-one")).put(new JSONObject().put("korean","sample-two")));
+  method(study,"save",Context.class,JSONObject.class).invoke(null,a,state);
+  String key="card:"+method(study,"hash",String.class).invoke(null,"sample-one");
+  method(study,"trashStudy",Context.class,String.class,String.class).invoke(null,a,key,"sample");
+  JSONArray visible=(JSONArray)method(study,"cards",Context.class).invoke(null,a);check(visible.length()==1&&visible.getJSONObject(0).getString("korean").equals("sample-two"),"trash filtering");
+  JSONObject saved=(JSONObject)method(study,"load",Context.class).invoke(null,a);check(saved.getJSONArray("cards").length()==2,"original card preserved");
+  method(study,"restoreStudy",Context.class,String.class).invoke(null,a,key);check(((JSONArray)method(study,"cards",Context.class).invoke(null,a)).length()==2,"restore");
+  String rec="recording:"+String.join("",Collections.nCopies(64,"a"));method(study,"trashStudy",Context.class,String.class,String.class).invoke(null,a,rec,"recording");
+  check(((JSONObject)method(study,"trashed",Context.class).invoke(null,a)).has(rec),"recording tombstone");check(((JSONArray)method(study,"cards",Context.class).invoke(null,a)).length()==2,"recording trash preserves shared cards");method(study,"restoreStudy",Context.class,String.class).invoke(null,a,rec);report("TRASH_ATOMIC_RESTORE_PASS");
+  cls=Class.forName("com.juhyeon.familyjournea.myvoice.VoiceNeural911");Class<?> listener=Class.forName(cls.getName()+"$Listener");
+  a.getSharedPreferences("moa_neural911",0).edit().putBoolean("enabled",true).putString("voice","af_heart").commit();
+  Constructor<?> ctor=cls.getDeclaredConstructor(Activity.class,listener);ctor.setAccessible(true);
+  final long[] first={0};final int[] ranges={0},last={-1};final boolean[] failed={false};final CountDownLatch[] latch={new CountDownLatch(1)};
+  Object cb=Proxy.newProxyInstance(listener.getClassLoader(),new Class[]{listener},(o,m,x)->{switch(m.getName()){case "fallback":failed[0]=true;return false;case "range":if(first[0]==0)first[0]=SystemClock.elapsedRealtime();int lo=(Integer)x[1],hi=(Integer)x[2];if(lo<last[0]||hi<=lo)failed[0]=true;last[0]=lo;ranges[0]++;return null;case "done":latch[0].countDown();return null;case "error":failed[0]=true;latch[0].countDown();return null;default:return null;}});
+  voice=ctor.newInstance(a,cb);String text="You two, please don't fight. Go ahead and say it. What's going on?";
+  long begin=SystemClock.elapsedRealtime();method(cls,"prepare",String.class).invoke(voice,text);Method status=method(cls,"status");String value="";
+  while(SystemClock.elapsedRealtime()-begin<420000){value=(String)status.invoke(voice);if(value.contains("준비 완료")||value.contains("실패"))break;SystemClock.sleep(250);}
+  check(value.contains("준비 완료"),"preparation: "+value+" / "+a.getSharedPreferences("moa_neural911",0).getString("last_diag917",""));report("PREFETCH_PASS ms="+(SystemClock.elapsedRealtime()-begin));
+  File dir=new File(a.getNoBackupFilesDir(),"neural_pcm917");File[] files=dir.listFiles((d,n)->n.endsWith(".pcm"));check(files!=null&&files.length==3,"three persistent segments");
+  long start=SystemClock.elapsedRealtime();check((Boolean)method(cls,"play",String.class,int.class,String.class).invoke(voice,text,0,"qa1"),"play accepted");
+  check(latch[0].await(90,TimeUnit.SECONDS)&&!failed[0]&&ranges[0]>5,"actual stream playback: "+a.getSharedPreferences("moa_neural911",0).getString("last_diag917",""));check(first[0]-start<5000,"warm start");report("ACTUAL_STREAM_PLAYBACK_PASS first_ms="+(first[0]-start)+" ranges="+ranges[0]);
+  method(cls,"close").invoke(voice);voice=null;
+  second=ctor.newInstance(a,cb);first[0]=0;ranges[0]=0;last[0]=-1;failed[0]=false;latch[0]=new CountDownLatch(1);
+  int offset=text.indexOf("ahead");start=SystemClock.elapsedRealtime();check((Boolean)method(cls,"play",String.class,int.class,String.class).invoke(second,text,offset,"qa2"),"seek accepted");check(latch[0].await(90,TimeUnit.SECONDS)&&!failed[0]&&ranges[0]>2,"cache seek: "+a.getSharedPreferences("moa_neural911",0).getString("last_diag917",""));check(first[0]-start<5000,"persistent warm start");report("PERSISTENT_CACHE_REOPEN_SEEK_PASS first_ms="+(first[0]-start)+" ranges="+ranges[0]);
+  result.putString("stream","\n"+String.join("\n",evidence)+"\nR917_RUNTIME_PASS\n");finish(-1,result);
+ }catch(Throwable t){result.putString("stream","\n"+String.join("\n",evidence)+"\nR917_RUNTIME_FAIL "+android.util.Log.getStackTraceString(t));finish(0,result);}
+ finally{try{if(voice!=null)method(cls,"close").invoke(voice);if(second!=null)method(cls,"close").invoke(second);}catch(Exception ignored){}if(screen!=null)screen.finish();}
+ }
+}
