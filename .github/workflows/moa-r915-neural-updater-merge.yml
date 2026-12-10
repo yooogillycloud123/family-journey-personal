@@ -1,0 +1,105 @@
+name: R915 merge verified neural candidate and live R913 updater, exact R916 recovery
+on:
+  push:
+    branches: [lab/moa-r911-neural-voice-20261210]
+    paths: ['.github/workflows/moa-r915-neural-updater-merge.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  merge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R909_R910_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48531387545
+          github-token: ${{ github.token }}
+          path: /tmp/base909
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R913_R914_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48537902851
+          github-token: ${{ github.token }}
+          path: /tmp/base913
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R911_R912_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48540682034
+          github-token: ${{ github.token }}
+          path: /tmp/neural911
+      - name: Merge disjoint real APK payloads, retain R913 updater and R909 engines
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/r915/out
+          python - <<'PY'
+          import hashlib,zipfile,copy,pathlib,sys,re,struct
+          sys.path.insert(0,'experiments/moa-my-voice/host-native')
+          from patch_r871 import bump
+          def exact(d,h):
+              p=list(pathlib.Path(d).glob('*R'+h[0]+'*UNSIGNED.apk'));assert len(p)==1,p
+              assert hashlib.sha256(p[0].read_bytes()).hexdigest()==h[1]
+              return zipfile.ZipFile(p[0])
+          a=exact('/tmp/base909',('909','78f81d9aaed92becc3f2c002cbf32a120295609698443088e103e853b0390823'))
+          b=exact('/tmp/base913',('913','5c0b367520610fd192698a089ee34555c605e9018e4a9ab25664c8fbe9ab5550'))
+          n=exact('/tmp/neural911',('911','0a67ab07e5ae51206601bed2843e7f1ace952d090419eacc7e9e4e5ac4a5f044'))
+          manifest='AndroidManifest.xml';base=set(a.namelist());up=set(b.namelist());neural=set(n.namelist())
+          assert base<=up and base<=neural
+          assert bump(a.read(manifest),909,913)==b.read(manifest)
+          nc={x for x in base if n.read(x)!=a.read(x)};uc={x for x in base if b.read(x)!=a.read(x)}
+          assert nc=={manifest,'classes28.dex'} and not (nc&uc-{manifest}), (nc,uc)
+          print('DISJOINT_R913_UPDATER_AND_NEURAL_CHANGES',sorted(uc),sorted(nc))
+          def put(z,i,data,name=None,compress=False):
+              q=copy.copy(i);q.extra=b''
+              if name:q.filename=name;q.orig_filename=name
+              if compress:q.compress_type=zipfile.ZIP_DEFLATED
+              z.writestr(q,data,compresslevel=9)
+          with zipfile.ZipFile('/tmp/r915/raw.apk','w',allowZip64=False) as c,zipfile.ZipFile('/tmp/r915/recovery.apk','w',allowZip64=False) as r:
+              for i in b.infolist():
+                  x=i.filename
+                  data=bump(n.read(manifest),911,915) if x==manifest else n.read(x) if x in nc else b.read(x)
+                  put(c,i,data,compress=x.startswith('lib/arm64-v8a/') and x.endswith('.so'))
+                  put(r,i,bump(b.read(manifest),913,916) if x==manifest else b.read(x))
+              ix=max(int(re.fullmatch(r'classes(\d+)\.dex',x).group(1)) for x in up if re.fullmatch(r'classes(\d+)\.dex',x))+1
+              for x in sorted(neural-base):
+                  dest=x
+                  if re.fullmatch(r'classes\d*\.dex',x):dest=f'classes{ix}.dex';ix+=1
+                  else:assert x not in up,x
+                  put(c,n.getinfo(x),n.read(x),dest)
+          with zipfile.ZipFile('/tmp/r915/raw.apk') as c,zipfile.ZipFile('/tmp/r915/recovery.apk') as r:
+              assert c.testzip() is None and r.testzip() is None
+              assert {x for x in up if b.read(x)!=c.read(x)}=={manifest,'classes28.dex'}
+              assert r.namelist()==b.namelist() and [x for x in b.namelist() if r.read(x)!=b.read(x)]==[manifest]
+              assert c.read('classes28.dex')==n.read('classes28.dex')
+              def classes(d):
+                  u=lambda x:struct.unpack_from('<I',d,x)[0]
+                  so,to,cn,co=u(60),u(68),u(96),u(100)
+                  def string(i):
+                      x=u(so+4*i)
+                      while d[x]&128:x+=1
+                      x+=1
+                      return d[x:d.index(b'\0',x)].decode('utf8','replace')
+                  return {string(u(to+4*u(co+32*i))) for i in range(cn)}
+              seen=set()
+              for x in c.namelist():
+                  if re.fullmatch(r'classes\d*\.dex',x):
+                      k=classes(c.read(x));assert not (seen&k-{'Lcom/android/tools/r8/annotations/LambdaMethod;'}),seen&k;seen|=k
+              for x in ['Lcom/google/protobuf/GeneratedMessageLite;','Lcom/google/mediapipe/tasks/audio/texttospeech/TextToSpeech;','Lcom/juhyeon/familyjournea/myvoice/VoiceNeural911;']:assert x in seen,x
+              print('R915_R913_PROTECTED_BYTES_AND_R916_EXACT_RECOVERY_PASS',len(up)-2)
+          PY
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          C=/tmp/r915/out/MOA_R915_NEURAL_UPDATER_UNSIGNED.apk
+          R=/tmp/r915/out/MOA_R916_EXACT_R913_RECOVERY_UNSIGNED.apk
+          "$BT/zipalign" -f -P 16 4 /tmp/r915/raw.apk "$C"
+          "$BT/zipalign" -f -P 16 4 /tmp/r915/recovery.apk "$R"
+          for f in "$C" "$R";do "$BT/zipalign" -c -P 16 4 "$f";test "$(stat -c %s "$f")" -lt 100000000;stat -c 'APK_BYTES %s %n' "$f";done
+          "$BT/aapt2" dump badging "$C" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='915'"
+          "$BT/aapt2" dump badging "$R" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='916'"
+          sha256sum "$C" "$R"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R915_R916_UNSIGNED_NOT_INSTALLABLE
+          path: /tmp/r915/out/
+          if-no-files-found: error
