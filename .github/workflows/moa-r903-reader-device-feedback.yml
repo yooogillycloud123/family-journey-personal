@@ -1,7 +1,7 @@
 name: MOA R903 reader device feedback (unsigned candidate and recovery)
 on:
   push:
-    branches: [lab/lab/moa-r903-reader-device-feedback-20261210]
+    branches: [lab/moa-r903-reader-device-feedback-20261210]
     paths: ['.github/workflows/moa-r903-reader-device-feedback.yml','experiments/moa-my-voice/android/**','experiments/moa-my-voice/host-native/**']
 permissions:
   contents: read
