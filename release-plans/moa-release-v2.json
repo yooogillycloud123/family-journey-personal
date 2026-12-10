@@ -1,30 +1,30 @@
 {
   "publish": true,
   "artifact": {
-    "run_id": 48282848707,
-    "id": 16271419503,
-    "name": "MOA_R891_R892_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "a95514d0f5c09a060413024756a75eb31ec5b338"
+    "run_id": 48457265744,
+    "id": 16359463520,
+    "name": "MOA_R893_R894_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "c4922652e412fc93d4b653b7964b04606b3809ac"
   },
   "candidate": {
-    "version": 891,
-    "file": "MOA_R891_MYVOICE_USABILITY_ORIGINAL_SIGNED.apk",
-    "bytes": 87723141,
-    "sha256": "4ab872967ccc2623ab4d840ca0cae65e200b1a17a2f9d6261b6f7e4007103357"
+    "version": 893,
+    "file": "MOA_R893_MYVOICE_PIPELINE_ORIGINAL_SIGNED.apk",
+    "bytes": 87741681,
+    "sha256": "59e9fb387b70d9fc1d21eaba7b842204c9deb841dbf867118fa666be220f19f1"
   },
   "recovery": {
-    "version": 892,
-    "file": "MOA_R892_EXACT_R889_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 87731312,
-    "sha256": "f0fef962086a620296b67c0d6e2c26191970630ea3da3e26a631a58ca8cc05bf"
+    "version": 894,
+    "file": "MOA_R894_EXACT_R891_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 87760711,
+    "sha256": "9a060a4133fb3dff96f1dd934d44d91495e9af89f8a2ede461f15816fdf5b7a0"
   },
   "previous": {
-    "version": 889,
-    "sha256": "2ab42ce72e6aea0b7eb2087b09752299e2cca79fba70f71344462b95a99d4bf6"
+    "version": 891,
+    "sha256": "4ab872967ccc2623ab4d840ca0cae65e200b1a17a2f9d6261b6f7e4007103357"
   },
   "recovery_base": {
-    "version": 889,
-    "sha256": "2ab42ce72e6aea0b7eb2087b09752299e2cca79fba70f71344462b95a99d4bf6"
+    "version": 891,
+    "sha256": "4ab872967ccc2623ab4d840ca0cae65e200b1a17a2f9d6261b6f7e4007103357"
   },
-  "notes": "R891 실기기 개선 베타: 영어 문장 유지·한국어 아래 줄·간격 축소, 재생/일시정지/단어 위치 재생, 최초 녹음 방식 저장, 반복 녹음 확인 제거, 종료·저장 상태, 고급 설정 분리. 기존 R889 공용 AI/카드/갤러리 보존. R892 exact R889 복구. 단어 기준 TTS 재개이며 실제 기기 콜백/무인 자동 생성 미검증. 일반/혼합 발화 검토 유지. 기존 외부 웹 녹음 화면 라벨은 그대로."
+  "notes": "R893 녹음 전사 우선·최근 발화 미리보기·개별/일괄 선택·긴 승인 발화 분할·대기열 오류 및 재처리 개선. 실제 생성 저장 상태 구분. 기존 원본 서명·학습자료·사진영상 기능 보존. R894 exact R891 복구. 실기기/실계정 AI 저장 및 삼성 외부 과거 녹음 전체 수집 미검증."
 }
