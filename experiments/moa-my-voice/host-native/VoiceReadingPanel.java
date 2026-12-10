@@ -13,7 +13,7 @@ import java.util.*;
 import java.util.regex.*;
 
 final class VoiceReadingPanel {
- interface Speak {boolean play(String text,String id);default boolean playFrom(String text,int offset,String id){return play(text.substring(offset),id);}void stop();default void choose(){}default void prepare(String text){}default void clearPrepared(){} default String status(){return "";}default void prepareAll(java.util.List<String> texts){} default void preparePractice(java.util.List<String> texts){} default boolean practiceReady(String text){return false;} default boolean practicePlay(String text,String id,float speed){return false;} }
+ interface Speak {boolean play(String text,String id);default boolean playFrom(String text,int offset,String id){return play(text.substring(offset),id);}void stop();default void choose(){}default void prepare(String text){} default void prepareNearby(String text,java.util.List<String> nearby){prepare(text);}default void clearPrepared(){} default String status(){return "";}default void prepareAll(java.util.List<String> texts){} default void preparePractice(java.util.List<String> texts){} default boolean practiceReady(String text){return false;} default boolean practicePlay(String text,String id,float speed){return false;} }
  interface Select {void card(int index);}
  private final Activity a;private final LinearLayout root;private final Speak speak;private final Select select;private final VoiceWordShelf shelf;private final VoiceLexicon lexicon;
  private final HashMap<String,TextView> playing=new HashMap<>();
@@ -62,7 +62,7 @@ final class VoiceReadingPanel {
   readingScroll=new ScrollView(a);readingScroll.setFillViewport(true);readingScroll.setClickable(true);swipeFrame=createKineticFrame();swipeFrame.setClipChildren(true);readingArea.addView(swipeFrame,new LinearLayout.LayoutParams(0,-1,1));currentPage=pagePane(source,readingScroll,true);swipeFrame.addView(currentPage,new FrameLayout.LayoutParams(-1,-1));readerBody=new LinearLayout(a);readerBody.setOrientation(1);readerBody.setPadding(dp(12),dp(8),dp(12),dp(12));readingScroll.addView(readerBody);
   passageView=text("",options().getInt("english_sp",22));passageView.setTextColor(VoiceReaderSkin.INK);passageView.setLineSpacing(dp(3),1.18f);passageView.setTextIsSelectable(false);passageView.setMovementMethod(LinkMovementMethod.getInstance());passageView.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE);passageView.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);readerBody.addView(passageView);
   currentAll=options().getBoolean("show_ko",false);rebuild();if(!libraryMode&&source.key.equals(rememberedKey)&&page==rememberedPage){int pos=rememberedScroll;readingScroll.post(()->{if(readingScroll!=null)readingScroll.scrollTo(0,pos);});}
-  buildDock(active.size(),true);if(passageText!=null)speak.prepare(VoiceQuality909.flow(passageText.speech.toString()));
+  buildDock(active.size(),true);if(passageText!=null)prepareNearby929();
  }
  private LinearLayout titleCard(VoicePassageSource.Passage source,boolean interactive){
   LinearLayout titleCard=new LinearLayout(a);titleCard.setOrientation(1);titleCard.setPadding(dp(12),dp(5),dp(12),dp(5));titleCard.setBackground(VoiceReaderSkin.panel(a,VoiceReaderSkin.WHITE,18,true));
@@ -75,9 +75,12 @@ final class VoiceReadingPanel {
  private LinearLayout pagePane(VoicePassageSource.Passage source,View body,boolean interactive){
   LinearLayout pane=new LinearLayout(a);pane.setOrientation(1);pane.setClipChildren(true);
   pane.addView(titleCard(source,interactive),new LinearLayout.LayoutParams(-1,-2));
+  if(interactive){LinearLayout shortcuts=new LinearLayout(a);shortcuts.addView(button("표현·문법",()->{resetPlayback();stopPreview();VoiceGalleryStudy.grammar(a,fullRecordingText(),"",recordingPatterns(),this::previewSpeech,this::stopPreview);}),new LinearLayout.LayoutParams(0,-2,1));shortcuts.addView(button("내 학습 보관함",this::openSaved925),new LinearLayout.LayoutParams(0,-2,1));pane.addView(shortcuts);}
   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,0,1);lp.topMargin=dp(6);lp.bottomMargin=dp(6);
   body.setBackground(VoiceReaderSkin.panel(a,VoiceReaderSkin.WHITE,18,true));body.setClipToOutline(true);pane.addView(body,lp);return pane;
  }
+ private String pageAudio929(ArrayList<Unit> units){VoicePassageText t=new VoicePassageText();for(int i=0;i<units.size();){int j=i+1;while(j<units.size()&&!units.get(j).first)j++;StringBuilder en=new StringBuilder();for(int k=i;k<j;k++){if(en.length()>0)en.append(' ');en.append(units.get(k).en);}t.add(en.toString(),"",false,true);i=j;}return VoiceQuality909.flow(t.speech.toString());}
+ private void prepareNearby929(){String current=VoiceQuality909.flow(passageText.speech.toString());ArrayList<String> near=new ArrayList<>();try{ArrayList<VoicePassageSource.Passage> sources=activeSources();ArrayList<ArrayList<Unit>> same=pagesFor(sources.get(sourceIndex),currentCards);if(page+1<same.size())near.add(pageAudio929(same.get(page+1)));if(sourceIndex+1<sources.size()){ArrayList<ArrayList<Unit>> n=pagesFor(sources.get(sourceIndex+1),currentCards);if(!n.isEmpty())near.add(pageAudio929(n.get(0)));}if(sourceIndex>0){ArrayList<ArrayList<Unit>> n=pagesFor(sources.get(sourceIndex-1),currentCards);if(!n.isEmpty())near.add(pageAudio929(n.get(0)));}}catch(Exception ignored){}speak.prepareNearby(current,near);}
  private ArrayList<ArrayList<Unit>> pagesFor(VoicePassageSource.Passage source,JSONArray cards)throws JSONException{
   ArrayList<ArrayList<Unit>> pages=new ArrayList<>();ArrayList<Unit> batch=new ArrayList<>();int size=0,sequence=0;
   for(VoicePassageSource.Part part:source.parts){if(part.card<0||part.card>=cards.length())continue;JSONObject c=cards.getJSONObject(part.card);JSONArray units=VoiceReadingUnits.rows(c);
