@@ -27,7 +27,9 @@ with zipfile.ZipFile(base) as a,zipfile.ZipFile(out,'w',allowZip64=False) as z,z
     manifest=a.read('AndroidManifest.xml')
     changes={'AndroidManifest.xml':extraction(bump(manifest,909,911)),'classes28.dex':dex.read_bytes()}
     for n in a.infolist():
-        q=copy.copy(n);q.extra=b'';z.writestr(q,changes.get(n.filename,a.read(n.filename)))
+        q=copy.copy(n);q.extra=b''
+        if n.filename.startswith('lib/arm64-v8a/') and n.filename.endswith('.so'):q.compress_type=zipfile.ZIP_DEFLATED
+        z.writestr(q,changes.get(n.filename,a.read(n.filename)),compresslevel=9)
         q=copy.copy(n);q.extra=b'';r.writestr(q,bump(manifest,909,912) if n.filename=='AndroidManifest.xml' else a.read(n.filename))
     nextdex=max(int(re.fullmatch(r'classes(\d+)\.dex',x).group(1)) for x in a.namelist() if re.fullmatch(r'classes(\d+)\.dex',x))+1
     for f in sorted((extra/'dex').glob('classes*.dex')):
