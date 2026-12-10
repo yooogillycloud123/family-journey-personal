@@ -54,7 +54,11 @@ public final class HostStudy{
   JSONObject v=load(c).getJSONObject("jobs").optJSONObject(id);
   return v!=null&&"blocked".equals(v.optString("stage"))&&"PLAN_OWNER_REVIEW_REQUIRED".equals(v.optString("error"));
  }
- public static synchronized JSONArray cards(Context c)throws Exception{return load(c).getJSONArray("cards");}
+ static JSONObject trash(JSONObject s)throws Exception{JSONObject t=s.optJSONObject("studyTrash917");if(t==null){t=new JSONObject();s.put("studyTrash917",t);}return t;}
+ static synchronized void trashStudy(Context c,String key,String label)throws Exception{HostPlan.require(key.matches("(recording|card):[a-f0-9]{64}"),"INVALID_TRASH_KEY");JSONObject s=load(c);trash(s).put(key,label);save(c,s);}
+ static synchronized JSONObject trashed(Context c)throws Exception{return trash(load(c));}
+ static synchronized void restoreStudy(Context c,String key)throws Exception{JSONObject s=load(c);trash(s).remove(key);save(c,s);}
+ public static synchronized JSONArray cards(Context c)throws Exception{JSONObject s=load(c),t=trash(s);JSONArray all=s.getJSONArray("cards"),visible=new JSONArray();for(int i=0;i<all.length();i++){JSONObject row=all.getJSONObject(i);if(!t.has("card:"+hash(row.getString("korean"))))visible.put(row);}return visible;}
  static synchronized String idleState(Context c,String account)throws Exception{
  JSONObject j=load(c).getJSONObject("jobs");boolean queued=false,blocked=false,uncertain=false,other=false;
  for(Iterator<String> it=j.keys();it.hasNext();){JSONObject v=j.getJSONObject(it.next());String stage=v.optString("stage");if("done".equals(stage))continue;if(!account.equals(v.optString("account"))){other=true;continue;}queued|="queued".equals(stage);blocked|="blocked".equals(stage);uncertain|="uncertain".equals(stage);}
