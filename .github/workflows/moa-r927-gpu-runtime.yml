@@ -1,0 +1,95 @@
+name: R927 GPU access declaration runtime diagnostic
+on:
+  push:
+    branches: [lab/moa-r927-gpu-manifest-20261210]
+    paths: ['.github/workflows/moa-r927-gpu-runtime.yml','experiments/moa-my-voice/neural-extended925/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  synth:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {mode: gpu, start: 0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R927_R928_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48571963976
+          github-token: ${{ github.token }}
+          path: /tmp/r911candidate
+      - name: Build isolated harness using exact merged production DEX (no Gradle dependencies)
+        run: |
+          set -euo pipefail
+          echo "c237b3e58572abb13945a053855e26bf9f7c7093adc8305580ba7e0a8e0bc96a  /tmp/r911candidate/MOA_R927_GPU_ACCESS_CONTINUOUS_STUDY_UNSIGNED.apk" | sha256sum -c -
+          D=/tmp/neural-probe; mkdir -p "$D"/{classes,dex}
+          E=experiments/moa-my-voice/neural-extended925
+          G=https://dl.google.com/dl/android/maven2/com/google/mediapipe
+          curl -fLsS --retry 2 "$G/tasks-audio/1.3.0/tasks-audio-1.3.0.aar" -o "$D/audio.aar"
+          curl -fLsS --retry 2 "$G/tasks-core/1.3.0/tasks-core-1.3.0.aar" -o "$D/core.aar"
+          echo "0fc992f9448204faf079ba4eb4600e67f7ec3a0718e79fd33b58049021211a35  $D/audio.aar" | sha256sum -c -
+          echo "d9ee5f11081aedd3cf055b2ef11621943cf3f4b57cf631b69b9cd515e3a91b27  $D/core.aar" | sha256sum -c -
+          unzip -p "$D/audio.aar" classes.jar > "$D/audio.jar"
+          unzip -p "$D/core.aar" classes.jar > "$D/core.jar"
+          JAR="$ANDROID_HOME/platforms/android-35/android.jar"; BT="$ANDROID_HOME/build-tools/35.0.0"
+          javac --release 17 -cp "$JAR:$D/audio.jar:$D/core.jar" -d "$D/classes" "$E/Probe925Extended.java"
+          jar cf "$D/probe.jar" -C "$D/classes" .
+          "$BT/d8" --min-api 29 --lib "$JAR" --output "$D/dex" "$D/probe.jar"
+          cat > "$D/AndroidManifest.xml" <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.moa.neuraltest" android:versionCode="1" android:versionName="1"><uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/><application android:label="MOA neural runtime probe" android:debuggable="true" android:allowBackup="false" android:extractNativeLibs="true"><uses-native-library android:name="libvndksupport.so" android:required="false"/><uses-native-library android:name="libOpenCL.so" android:required="false"/><activity android:name="com.moa.neuraltest.Probe925Extended$Screen" android:exported="true"/></application><instrumentation android:name="com.moa.neuraltest.Probe925Extended" android:targetPackage="com.moa.neuraltest" android:functionalTest="true"/></manifest>
+          EOF
+          "$BT/aapt2" link -I "$JAR" --manifest "$D/AndroidManifest.xml" -o "$D/base.apk"
+          python - <<'PY'
+          import zipfile,re,pathlib
+          d=pathlib.Path('/tmp/neural-probe')
+          candidate='/tmp/r911candidate/MOA_R927_GPU_ACCESS_CONTINUOUS_STUDY_UNSIGNED.apk'
+          with zipfile.ZipFile(d/'base.apk') as a,zipfile.ZipFile(candidate) as c,zipfile.ZipFile(d/'raw.apk','w') as z:
+              for n in a.infolist():z.writestr(n,a.read(n.filename))
+              names=[n for n in c.namelist() if re.fullmatch(r'classes\d*\.dex',n)]
+              for n in names:z.writestr(n,c.read(n))
+              ix=max(int(re.fullmatch(r'classes(\d+)\.dex',n).group(1)) for n in names if n!='classes.dex')+1
+              z.write(d/'dex/classes.dex',f'classes{ix}.dex')
+              for aar in ('audio.aar','core.aar'):
+                  with zipfile.ZipFile(d/aar) as f:
+                      for n in f.namelist():
+                          if n.startswith('jni/x86_64/') and n.endswith('.so'):z.writestr(n.replace('jni/','lib/',1),f.read(n),compress_type=zipfile.ZIP_DEFLATED)
+              print('EXACT_PRODUCTION_DEX_COPIED',len(names))
+          PY
+          "$BT/zipalign" -f -P 16 4 "$D/raw.apk" "$D/aligned.apk"
+          keytool -genkeypair -keystore "$D/debug.jks" -storepass android -keypass android -alias debug -keyalg RSA -keysize 2048 -validity 1 -dname 'CN=Isolated neural QA'
+          "$BT/apksigner" sign --ks "$D/debug.jks" --ks-pass pass:android --key-pass pass:android --out "$D/probe.apk" "$D/aligned.apk"
+          "$BT/apksigner" verify "$D/probe.apk"
+      - name: Download exact pinned model (synthetic sentences only)
+        run: |
+          set -euo pipefail
+          curl -fL --retry 2 'https://huggingface.co/litert-community/Kokoro-82M/resolve/bf1c2405642aa310bd210205c22d3ae1abc253fb/kokoro_int8_fp16.litertlm' -o /tmp/kokoro.litertlm
+          echo "e7b931ee5d4b7104012a838c9eee240d19ea69cb3ca269041a3274f83dbb7fa1  /tmp/kokoro.litertlm" | sha256sum -c -
+          if [[ "${{ matrix.mode }}" == "gpu" ]]; then
+            curl -fL --retry 2 'https://huggingface.co/litert-community/Kokoro-82M/resolve/bf1c2405642aa310bd210205c22d3ae1abc253fb/kokoro_int8_gpu_fp16.litertlm' -o /tmp/kokoro-gpu.litertlm
+            echo "1ef178b127ec48c737daf17eabb4cea5f6b3ffbc510aced270fe5c267bbeac52  /tmp/kokoro-gpu.litertlm" | sha256sum -c -
+          fi
+          sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          emulator-options: -no-window -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 6144
+          disable-animations: true
+          script: bash experiments/moa-my-voice/neural-extended925/run.sh ${{ matrix.mode }} ${{ matrix.start }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MOA_R927_GPU_${{ matrix.mode }}_${{ matrix.start }}
+          path: /tmp/moa-neural921-evidence/
+          if-no-files-found: warn
