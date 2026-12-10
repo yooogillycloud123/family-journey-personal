@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 903,
-  "bytes": 88402728,
-  "sha256": "91b5f8570d0418751ade149e00475ed79f99a20c31fd1550e8cfbb4ebb8cb965",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r903.apk",
+  "versionCode": 905,
+  "bytes": 88419112,
+  "sha256": "cd030bf0c03107797f86b0001d14c3d8cd8106a202b5a8861c3e4a50778096a7",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r905.apk",
   "published": true,
-  "notes": "R903 My Voice 실기기 피드백: 오프라인 단어 뜻·품사·단어장, 기존 갤러리 검색 연결, 고품질 오프라인 음성 선택, 본문 전체 스와이프 및 관성 옵션, 미생성 녹음 학습 탐색 제외, 컴팩트 제목·글자 크기·선택형 좌우 버튼. R904 exact R901 복구. 실기기 UI 미검증."
+  "notes": "R905 My Voice: 인접 실제 본문 동반 슬라이드·속도 기반 감속(다중 건너뛰기 제거), 기존 갤러리 추천 화면·원문 범위 선택·내부 검색 및 문법 재사용, 단어/원문 발음 및 문맥 학습. R906 exact R903 복구. 실기기 제스처/UI 미검증."
 }
