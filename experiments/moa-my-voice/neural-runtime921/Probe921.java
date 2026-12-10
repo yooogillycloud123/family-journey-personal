@@ -69,9 +69,22 @@ public final class Probe921 extends Instrumentation {
   check(latch[0].await(90,TimeUnit.SECONDS)&&!failed[0]&&ranges[0]>3&&last[0]>text.length(),"multi sentence continuous audio and offsets");
   SharedPreferences diag925=a.getSharedPreferences("moa_neural911",0);check(diag925.getInt("segments925",0)==2&&diag925.getString("last_diag917","").startsWith("CONTINUOUS_PLAYBACK_OK"),"one continuous stream");
   report("R925_MULTI_SENTENCE_CONTINUOUS_PASS first_ms="+(first[0]-start)+" underrun="+diag925.getInt("underrun925",-1));
-  failed[0]=false;final Object coldVoice=second;final Method coldPlay=method(cls,"practicePlay",String.class,String.class,float.class);final boolean[] coldAccepted={true};final Throwable[] coldFailure={null};runOnMainSync(()->{try{coldAccepted[0]=(Boolean)coldPlay.invoke(coldVoice,"This sentence has not been cached before.","qa-cold",1f);}catch(Throwable t){coldFailure[0]=t;}});if(coldFailure[0]!=null)throw new AssertionError("cold UI invocation",coldFailure[0]);check(!coldAccepted[0]&&!failed[0],"cold practice must not silently use legacy TTS");report("NEURAL_ONLY_COLD_NO_FALLBACK_PASS");
-  result.putString("stream","\n"+String.join("\n",evidence)+"\nR925_RUNTIME_PASS\n");finish(-1,result);
- }catch(Throwable t){result.putString("stream","\n"+String.join("\n",evidence)+"\nR925_RUNTIME_FAIL "+android.util.Log.getStackTraceString(t));finish(0,result);}
+  first[0]=0;ranges[0]=0;last[0]=-1;failed[0]=false;latch[0]=new CountDownLatch(1);
+  final Object coldVoice=second;final Method coldPlay=method(cls,"play",String.class,int.class,String.class);final boolean[] coldAccepted={false};final Throwable[] coldFailure={null};
+  String cold="Please close the window before you leave.";check(!(Boolean)method(cls,"practiceReady",String.class).invoke(second,cold),"must be uncached");
+  runOnMainSync(()->{try{coldAccepted[0]=(Boolean)coldPlay.invoke(coldVoice,cold,0,"qa-cold-auto");}catch(Throwable t){coldFailure[0]=t;}});
+  if(coldFailure[0]!=null)throw new AssertionError("cold UI invocation",coldFailure[0]);check(coldAccepted[0]&&!failed[0],"cold selected neural accepted");
+  check(latch[0].await(180,TimeUnit.SECONDS)&&!failed[0]&&ranges[0]>1,"cold automatic completion without legacy or second tap");
+  report("R929_COLD_SINGLE_TAP_NEURAL_NO_LEGACY_PASS");
+  Class<?> lessons=Class.forName("com.juhyeon.familyjournea.myvoice.VoiceLesson929");List<?> cards929=(List<?>)method(lessons,"find",String.class).invoke(null,"I mean, you know, it takes time.");
+  check(cards929.size()==2,"source matched cards only");
+  Method saveLesson=method(saved925,"saveLesson",cards929.get(0).getClass());Object one=cards929.get(0),two=cards929.get(1);
+  check(saveLesson.invoke(shelf,one).equals(saveLesson.invoke(shelf,one)),"same expression duplicate");
+  saveLesson.invoke(shelf,two);List<?> saved929=(List<?>)list925.invoke(shelfCtor.newInstance(a),"문법");check(saved929.size()==2,"individual cards distinct");
+  for(Object card:saved929){JSONObject o=(JSONObject)card;check(o.optBoolean("lesson929")&&!o.optString("answer").isEmpty()&&!o.optString("question").isEmpty()&&!o.optString("usage").isEmpty(),"full interactive lesson payload");}
+  report("R929_PRACTICAL_LESSON_SEPARATE_PERSISTENCE_PASS");
+  result.putString("stream","\n"+String.join("\n",evidence)+"\nR929_RUNTIME_PASS\n");finish(-1,result);
+ }catch(Throwable t){result.putString("stream","\n"+String.join("\n",evidence)+"\nR929_RUNTIME_FAIL "+android.util.Log.getStackTraceString(t));finish(0,result);}
  finally{try{if(voice!=null)method(cls,"close").invoke(voice);if(second!=null)method(cls,"close").invoke(second);}catch(Exception ignored){}if(screen!=null)screen.finish();}
  }
 }
