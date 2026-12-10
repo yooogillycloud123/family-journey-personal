@@ -13,7 +13,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: MOA_R911_R912_UNSIGNED_NOT_INSTALLABLE
-          run-id: 48539100194
+          run-id: 48540682034
           github-token: ${{ github.token }}
           path: /tmp/raw
       - uses: actions/download-artifact@v4
@@ -43,7 +43,7 @@ jobs:
           ss,_=lp(value); s,_=lp(ss); sd,_=lp(s); ds,_=lp(sd); d,_=lp(ds)
           assert d[:4]==p(0x103)
           old,_=lp(d,4)
-          for v,name,expected in [(911,'MOA_R911_NEURAL_VOICE_UNSIGNED.apk','a02e098c58477c772f669caef5a276b721f5c4936a58a510f90a3c365c27ae48'),(912,'MOA_R912_EXACT_R909_RECOVERY_UNSIGNED.apk','ea9f6d221dd5f1747c5d41d71bbf683fcc6bb035e4ae925c84a1574104e0dad4')]:
+          for v,name,expected in [(911,'MOA_R911_NEURAL_VOICE_UNSIGNED.apk','0a67ab07e5ae51206601bed2843e7f1ace952d090419eacc7e9e4e5ac4a5f044'),(912,'MOA_R912_EXACT_R909_RECOVERY_UNSIGNED.apk','ea9f6d221dd5f1747c5d41d71bbf683fcc6bb035e4ae925c84a1574104e0dad4')]:
               b=pathlib.Path('/tmp/raw',name).read_bytes()
               assert h(b).hex()==expected
               e,c=eocd(b); chunks=[]
