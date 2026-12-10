@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 901,
-  "bytes": 87774449,
-  "sha256": "21d48647470c373c6acbd6796302fd42dcecab1d24657051e9d7047cc8f4f036",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r901.apk",
+  "versionCode": 903,
+  "bytes": 88402728,
+  "sha256": "91b5f8570d0418751ade149e00475ed79f99a20c31fd1550e8cfbb4ebb8cb965",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r903.apk",
   "published": true,
-  "notes": "R901 갤러리형 학습 화면: 시스템 안전 영역, 영어 제목 우선, 제목 탭 세부정보, 하단 심볼, 좌우 스와이프 옵션, 고정 의미단위 한영 배치, 글자크기 설정. 기존 R899 엔진 및 데이터 보존. R902 exact R899 복구. 실기기 UI 미검증."
+  "notes": "R903 My Voice 실기기 피드백: 오프라인 단어 뜻·품사·단어장, 기존 갤러리 검색 연결, 고품질 오프라인 음성 선택, 본문 전체 스와이프 및 관성 옵션, 미생성 녹음 학습 탐색 제외, 컴팩트 제목·글자 크기·선택형 좌우 버튼. R904 exact R901 복구. 실기기 UI 미검증."
 }
