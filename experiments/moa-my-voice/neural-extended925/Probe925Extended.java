@@ -7,19 +7,27 @@ public final class Probe925Extended extends Instrumentation {
  static Method m(Class<?> c,String n,Class<?>... p)throws Exception{Method v=c.getDeclaredMethod(n,p);v.setAccessible(true);return v;}
  static void ok(boolean b,String s){if(!b)throw new AssertionError(s);}
  void log(String s){report.add(s);android.util.Log.i("R925_EXT",s);}
- boolean click(String label){for(int i=0;i<20;i++){AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();if(root!=null){for(AccessibilityNodeInfo n:root.findAccessibilityNodeInfosByText(label)){if(n.getText()!=null&&n.getText().toString().contains(label)&&n.isClickable()&&n.performAction(AccessibilityNodeInfo.ACTION_CLICK))return true;}}SystemClock.sleep(250);}return false;}
+ boolean scroll(AccessibilityNodeInfo n,boolean forward){if(n==null)return false;if(n.isScrollable()&&n.performAction(forward?AccessibilityNodeInfo.ACTION_SCROLL_FORWARD:AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD))return true;for(int i=0;i<n.getChildCount();i++)if(scroll(n.getChild(i),forward))return true;return false;}
+ boolean click(String label){for(int i=0;i<32;i++){AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();if(root!=null){for(AccessibilityNodeInfo n:root.findAccessibilityNodeInfosByText(label)){if(n.getText()!=null&&n.getText().toString().contains(label)&&n.isVisibleToUser()&&n.isClickable()&&n.performAction(AccessibilityNodeInfo.ACTION_CLICK))return true;}scroll(root,i<16);}SystemClock.sleep(250);}return false;}
  public void onStart(){Bundle result=new Bundle();Object voice=null;Class<?> c=null;Screen a=null;try{
   a=(Screen)startActivitySync(new Intent(getTargetContext(),Screen.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));final Screen screen=a;
   String mode=args.getString("mode","ui");
   if(mode.equals("ui")){
    Class<?> g=Class.forName("com.juhyeon.familyjournea.myvoice.VoiceGalleryStudy");
    Method grammar=m(g,"grammar",Activity.class,String.class,String.class,String.class,Consumer.class,Runnable.class);
-   final Throwable[] err={null};runOnMainSync(()->{try{grammar.invoke(null,screen,"I mean, I want to learn more.","","I mean = clarify",(Consumer<String>)(x->{}),(Runnable)(()->{}));}catch(Throwable t){err[0]=t;}});
+   final Throwable[] err={null};runOnMainSync(()->{try{grammar.invoke(null,screen,"I mean, you know, it takes time.","","example = reference only",(Consumer<String>)(x->{}),(Runnable)(()->{}));}catch(Throwable t){err[0]=t;}});
    if(err[0]!=null)throw new AssertionError("grammar open",err[0]);
-   ok(click("전체 표현·문법 저장"),"actual save-all button not clickable");SystemClock.sleep(400);
+   ok(click("＋ I mean 저장"),"I mean actual per-card save");SystemClock.sleep(300);
+   ok(click("＋ you know 저장"),"you know actual per-card save");SystemClock.sleep(300);
    Class<?> sh=Class.forName("com.juhyeon.familyjournea.myvoice.VoiceSaved925");Constructor<?> ctor=sh.getDeclaredConstructor(Context.class);ctor.setAccessible(true);Object shelf=ctor.newInstance(a);
-   List<?> saved=(List<?>)m(sh,"list",String.class).invoke(shelf,"문법");ok(saved.size()==1,"UI persisted one grammar");JSONObject item=(JSONObject)saved.get(0);ok(item.optString("en").contains("I mean")&&item.optString("detail").contains("clarify"),"UI saved content");log("GRAMMAR_ACTUAL_UI_CLICK_SAVE_PASS");
-   ok(click("저장됨 · 내 학습 보관함"),"saved button repeat");SystemClock.sleep(300);ok(((List<?>)m(sh,"list",String.class).invoke(shelf,"문법")).size()==1,"duplicate click");log("GRAMMAR_ACTUAL_UI_DEDUP_PASS");
+   List<?> saved=(List<?>)m(sh,"list",String.class).invoke(shelf,"문법");ok(saved.size()==2,"two independently saved lessons");
+   for(Object raw:saved){JSONObject item=(JSONObject)raw;ok(item.optBoolean("lesson929")&&item.optString("usage").length()>10&&!item.optString("answer").isEmpty(),"full lesson payload");ok(!item.optString("en").equals("I mean, you know, it takes time."),"no transcript-only entry");}
+   log("R929_ACTUAL_I_MEAN_YOU_KNOW_INDIVIDUAL_SAVE_PASS");
+   ok(click("저장됨 · you know"),"repeat same lesson");SystemClock.sleep(300);ok(((List<?>)m(sh,"list",String.class).invoke(shelf,"문법")).size()==2,"duplicate click");log("R929_ACTUAL_UI_DEDUP_PASS");
+   ok(click("닫기"),"close grammar");
+   runOnMainSync(()->{try{m(sh,"showList",Activity.class,String.class,Consumer.class,Runnable.class).invoke(shelf,screen,"문법",(Consumer<String>)(x->{}),(Runnable)(()->{}));}catch(Throwable t){err[0]=t;}});
+   if(err[0]!=null)throw new AssertionError("saved list open",err[0]);
+   ok(click("문법 · I mean"),"reopen saved I mean");ok(click("정답 예시 보기"),"saved practice answer reveal");log("R929_SAVED_LESSON_REOPEN_AND_RECALL_PASS");
   }else{
    c=Class.forName("com.juhyeon.familyjournea.myvoice.VoiceNeural911");Class<?> listener=Class.forName(c.getName()+"$Listener");Object cb=Proxy.newProxyInstance(listener.getClassLoader(),new Class[]{listener},(o,method,x)->method.getReturnType()==boolean.class?false:null);
    Constructor<?> ctor=c.getDeclaredConstructor(Activity.class,listener);ctor.setAccessible(true);voice=ctor.newInstance(a,cb);
