@@ -15,14 +15,14 @@ import java.util.regex.*;
 final class VoiceReadingPanel {
  interface Speak {boolean play(String text,String id);void stop();}
  interface Select {void card(int index);}
- private final Activity a;private final LinearLayout root;private final Speak speak;private final Select select;private final VoiceWordShelf shelf;
+ private final Activity a;private final LinearLayout root;private final Speak speak;private final Select select;private final VoiceWordShelf shelf;private final VoiceLexicon lexicon;
  private final HashMap<String,TextView> playing=new HashMap<>();
  private final ArrayList<TextView> translations=new ArrayList<>();
  private final ArrayList<Button> toggles=new ArrayList<>();
  private final HashMap<String,Boolean> revealed=new HashMap<>();
  private final HashMap<TextView,BackgroundColorSpan> highlights=new HashMap<>();
  private long serial;private boolean allVisible;private Button allButton;private VoiceReaderSkin.Symbol playSymbol,translateSymbol;private Runnable modeAction=()->{};private android.content.SharedPreferences options(){return a.getSharedPreferences("myvoice_reader_ui901",0);}void setModeAction(Runnable r){modeAction=r;}
- VoiceReadingPanel(Activity a,LinearLayout root,Speak speak,Select select){this.a=a;this.root=root;this.speak=speak;this.select=select;shelf=new VoiceWordShelf(a);}
+ VoiceReadingPanel(Activity a,LinearLayout root,Speak speak,Select select){this.a=a;this.root=root;this.speak=speak;this.select=select;shelf=new VoiceWordShelf(a);lexicon=new VoiceLexicon(a);}
  private int dp(int x){return (int)(x*a.getResources().getDisplayMetrics().density+.5f);}
  private Button button(String s,Runnable r){Button b=new Button(a);b.setAllCaps(false);b.setText(s);b.setTextSize(13);b.setMinHeight(dp(48));b.setMinimumHeight(dp(48));b.setOnClickListener(v->r.run());return b;}
  private TextView text(String s,int size){TextView v=new TextView(a);v.setText(s);v.setTextSize(size);v.setPadding(0,dp(3),0,dp(3));return v;}
@@ -32,7 +32,7 @@ final class VoiceReadingPanel {
  private TextView passageView;private VoicePassageText passageText;private String passageId;private Button playButton;private boolean running,paused;private int cursor,baseOffset;private long playbackSerial;
  private final ArrayList<Unit> shown=new ArrayList<>();
  private static final class Unit{final int card;final String en,ko,key;final boolean paragraph,first;Unit(int c,String e,String k,String id,boolean p,boolean first){card=c;en=e;ko=k;key=id;paragraph=p;this.first=first;}}
- void setSources(ArrayList<VoicePassageSource.Passage> list){remember();resetPlayback();String key=!libraryMode&&sourceIndex<sources.size()?sources.get(sourceIndex).key:"";int oldPage=page;if(firstSources){android.content.SharedPreferences pref=a.getSharedPreferences("myvoice_reader_ui899",0);key=pref.getString("source","");oldPage=pref.getInt("page",0);rememberedKey=key;rememberedPage=oldPage;rememberedScroll=pref.getInt("scroll",0);firstSources=false;}sources=list;libraryMode=false;sourceIndex=0;page=0;boolean found=false;for(int i=0;i<sources.size();i++)if(sources.get(i).key.equals(key)){sourceIndex=i;page=oldPage;found=true;break;}if(!found){revealed.clear();currentAll=false;}}
+ void setSources(ArrayList<VoicePassageSource.Passage> list){remember();resetPlayback();String key=!libraryMode&&sourceIndex<sources.size()?sources.get(sourceIndex).key:"";int oldPage=page;if(firstSources){android.content.SharedPreferences pref=a.getSharedPreferences("myvoice_reader_ui899",0);key=pref.getString("source","");oldPage=pref.getInt("page",0);rememberedKey=key;rememberedPage=oldPage;rememberedScroll=pref.getInt("scroll",0);firstSources=false;}sources=new ArrayList<>();for(VoicePassageSource.Passage item:list)if(!item.parts.isEmpty())sources.add(item);libraryMode=false;sourceIndex=0;page=0;boolean found=false;for(int i=0;i<sources.size();i++)if(sources.get(i).key.equals(key)){sourceIndex=i;page=oldPage;found=true;break;}if(!found){revealed.clear();currentAll=false;}}
  private ArrayList<VoicePassageSource.Passage> activeSources()throws Exception{return libraryMode?VoicePassageSource.library(currentCards):sources;}
  private void remember(){if(!libraryMode&&sourceIndex>=0&&sourceIndex<sources.size()&&readingScroll!=null){rememberedKey=sources.get(sourceIndex).key;rememberedPage=page;rememberedScroll=readingScroll.getScrollY();a.getSharedPreferences("myvoice_reader_ui899",0).edit().putString("source",rememberedKey).putInt("page",page).putInt("scroll",rememberedScroll).apply();}}
  void savePosition(){remember();}
@@ -49,11 +49,11 @@ final class VoiceReadingPanel {
  void render(JSONArray cards,int index,boolean all)throws Exception{
   remember();resetPlayback();currentCards=cards;root.removeAllViews();playing.clear();highlights.clear();serial++;passageView=null;passageText=null;shown.clear();playButton=null;allButton=null;playSymbol=null;translateSymbol=null;
   ArrayList<VoicePassageSource.Passage> active=activeSources();
-  if(active.isEmpty()){root.addView(text("아직 녹음별 전사 자료가 없습니다.",16));root.addView(button("저장 표현 개별 복습",this::library));return;}
+  if(active.isEmpty()){root.addView(text("저장된 영어 학습자료가 없습니다. 녹음 관리에서 생성 상태를 확인하세요.",16));root.addView(button("저장 표현 개별 복습",this::library));return;}
   sourceIndex=Math.max(0,Math.min(sourceIndex,active.size()-1));VoicePassageSource.Passage source=active.get(sourceIndex);
-  LinearLayout titleCard=new LinearLayout(a);titleCard.setOrientation(1);titleCard.setPadding(dp(16),dp(14),dp(16),dp(12));titleCard.setBackground(VoiceReaderSkin.panel(a,VoiceReaderSkin.WHITE,18,true));root.addView(titleCard);
-  TextView title=text(source.englishTitle.isEmpty()?source.title:source.englishTitle,25);title.setTextColor(VoiceReaderSkin.INK);title.setTypeface(android.graphics.Typeface.create("sans-serif-medium",0));title.setMaxLines(3);titleCard.addView(title);
-  TextView subTitle=text(source.englishTitle.isEmpty()?"상황 정보":source.title,14);subTitle.setTextColor(VoiceReaderSkin.MUTED);titleCard.addView(subTitle);
+  LinearLayout titleCard=new LinearLayout(a);titleCard.setOrientation(1);titleCard.setPadding(dp(12),dp(5),dp(12),dp(5));titleCard.setBackground(VoiceReaderSkin.panel(a,VoiceReaderSkin.WHITE,18,true));root.addView(titleCard);
+  TextView title=text(source.englishTitle.isEmpty()?source.title:source.englishTitle,20);title.setTextColor(VoiceReaderSkin.INK);title.setTypeface(android.graphics.Typeface.create("sans-serif-medium",0));title.setMaxLines(3);titleCard.addView(title);
+  TextView subTitle=text(source.englishTitle.isEmpty()?"상황 정보":source.title,12);subTitle.setTextColor(VoiceReaderSkin.MUTED);titleCard.addView(subTitle);
   titleCard.setContentDescription(title.getText()+" · 녹음 정보");titleCard.setOnClickListener(v->new AlertDialog.Builder(a).setTitle(source.title).setMessage((source.englishTitle.isEmpty()?"":source.englishTitle+"\n\n")+source.detail+(libraryMode?"":"\n상황 제목은 발화 기반 추정")+"\n기존 저장 표현은 원문 일치 기준으로 연결됩니다.").setPositiveButton("닫기",null).setNeutralButton("학습자료 목록",(dd,ww)->sourcePicker()).show());
   ArrayList<ArrayList<Unit>> pages=new ArrayList<>();ArrayList<Unit> batch=new ArrayList<>();int size=0,sequence=0;
   for(VoicePassageSource.Part part:source.parts){if(part.card<0||part.card>=cards.length())continue;JSONObject c=cards.getJSONObject(part.card);JSONArray units=VoiceReadingUnits.rows(c);
@@ -62,31 +62,61 @@ final class VoiceReadingPanel {
     batch.add(new Unit(part.card,en,ko,source.key+":"+sequence++,i==0&&part.gap,i==0));size+=en.length()+1;
    }
   }
-  if(!batch.isEmpty())pages.add(batch);pageCount=pages.size();if(pages.isEmpty()){shown.clear();TextView empty=text("아직 영어 학습자료가 저장되지 않았어요.",17);empty.setGravity(Gravity.CENTER);root.addView(empty,new LinearLayout.LayoutParams(-1,0,1));buildDock(active.size(),false);return;}
+  if(!batch.isEmpty())pages.add(batch);pageCount=pages.size();if(pages.isEmpty()){shown.clear();TextView empty=text("아직 영어 학습자료가 저장되지 않았어요.",17);empty.setGravity(Gravity.CENTER);readingScroll=createSwipeScroll();readingScroll.setFillViewport(true);readerBody=new LinearLayout(a);readerBody.setGravity(Gravity.CENTER);readerBody.addView(empty,new LinearLayout.LayoutParams(-1,-2));readingScroll.addView(readerBody);root.addView(readingScroll,new LinearLayout.LayoutParams(-1,0,1));buildDock(active.size(),false);return;}
   page=Math.min(page,pages.size()-1);shown.clear();shown.addAll(pages.get(page));boolean contains=false;for(Unit u:shown)if(u.card==index)contains=true;if(!contains)select.card(shown.get(0).card);
-  LinearLayout readingArea=new LinearLayout(a);readingArea.setOrientation(LinearLayout.HORIZONTAL);LinearLayout.LayoutParams readingParams=new LinearLayout.LayoutParams(-1,0,1);readingParams.setMargins(0,dp(10),0,dp(10));root.addView(readingArea,readingParams);readingArea.setBackground(VoiceReaderSkin.panel(a,VoiceReaderSkin.WHITE,18,true));readingArea.setClipToOutline(true);
+  LinearLayout readingArea=new LinearLayout(a);readingArea.setOrientation(LinearLayout.HORIZONTAL);LinearLayout.LayoutParams readingParams=new LinearLayout.LayoutParams(-1,0,1);readingParams.setMargins(0,dp(6),0,dp(6));root.addView(readingArea,readingParams);readingArea.setBackground(VoiceReaderSkin.panel(a,VoiceReaderSkin.WHITE,18,true));readingArea.setClipToOutline(true);
   if(a.getResources().getConfiguration().screenWidthDp>=720&&!libraryMode){ListView list=new ListView(a);String[] labels=new String[active.size()];for(int i=0;i<labels.length;i++)labels[i]=active.get(i).label;list.setAdapter(new ArrayAdapter<String>(a,android.R.layout.simple_list_item_single_choice,labels));list.setChoiceMode(ListView.CHOICE_MODE_SINGLE);list.setItemChecked(sourceIndex,true);list.setSelection(sourceIndex);list.setOnItemClickListener((parent,view,pos,id)->{sourceIndex=pos;page=0;redraw();});readingArea.addView(list,new LinearLayout.LayoutParams(dp(240),-1));}
-  readingScroll=new ScrollView(a){float x,y;boolean horizontal;@Override public boolean onInterceptTouchEvent(android.view.MotionEvent e){int act=e.getActionMasked();if(act==android.view.MotionEvent.ACTION_DOWN){x=e.getX();y=e.getY();horizontal=false;}if(act==android.view.MotionEvent.ACTION_MOVE&&options().getInt("swipe",1)>0&&VoiceReaderGesture.direction(e.getX()-x,e.getY()-y,dp(24))!=0){horizontal=true;return true;}return super.onInterceptTouchEvent(e);}@Override public boolean onTouchEvent(android.view.MotionEvent e){if(horizontal){if(e.getActionMasked()==android.view.MotionEvent.ACTION_UP){int dir=VoiceReaderGesture.direction(e.getX()-x,e.getY()-y,dp(64));horizontal=false;if(dir!=0){navigateSwipe(dir);performClick();}return true;}if(e.getActionMasked()==android.view.MotionEvent.ACTION_CANCEL)horizontal=false;return true;}return super.onTouchEvent(e);}@Override public boolean performClick(){return super.performClick();}};readingScroll.setFillViewport(true);readingArea.addView(readingScroll,new LinearLayout.LayoutParams(0,-1,1));readerBody=new LinearLayout(a);readerBody.setOrientation(1);readerBody.setPadding(dp(12),dp(12),dp(12),dp(16));readingScroll.addView(readerBody);
-  passageView=text("",options().getInt("english_sp",24));passageView.setTextColor(VoiceReaderSkin.INK);passageView.setLineSpacing(dp(3),1.18f);passageView.setTextIsSelectable(false);passageView.setMovementMethod(LinkMovementMethod.getInstance());passageView.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE);passageView.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);readerBody.addView(passageView);
+  readingScroll=createSwipeScroll();readingScroll.setFillViewport(true);readingArea.addView(readingScroll,new LinearLayout.LayoutParams(0,-1,1));readerBody=new LinearLayout(a);readerBody.setOrientation(1);readerBody.setPadding(dp(12),dp(8),dp(12),dp(12));readingScroll.addView(readerBody);
+  passageView=text("",options().getInt("english_sp",22));passageView.setTextColor(VoiceReaderSkin.INK);passageView.setLineSpacing(dp(3),1.18f);passageView.setTextIsSelectable(false);passageView.setMovementMethod(LinkMovementMethod.getInstance());passageView.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE);passageView.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);readerBody.addView(passageView);
   currentAll=options().getBoolean("show_ko",false);rebuild();if(!libraryMode&&source.key.equals(rememberedKey)&&page==rememberedPage){int pos=rememberedScroll;readingScroll.post(()->{if(readingScroll!=null)readingScroll.scrollTo(0,pos);});}
   buildDock(active.size(),true);
  }
- private void navigateSwipe(int dir){int mode=options().getInt("swipe",1);if(mode==0)return;if(mode==2&&pageCount>1&&((dir>0&&page+1<pageCount)||(dir<0&&page>0))){movePage(dir);return;}move(dir);}
+ private int gestureSteps=1;
+ private ScrollView createSwipeScroll(){
+  return new ScrollView(a){
+   float x,y;long down;int axis;boolean locked;
+   @Override public boolean dispatchTouchEvent(android.view.MotionEvent e){
+    int action=e.getActionMasked();
+    if(action==android.view.MotionEvent.ACTION_DOWN){if(locked)return true;x=e.getX();y=e.getY();down=e.getEventTime();axis=0;super.dispatchTouchEvent(e);return true;}
+    if(locked)return true;
+    float dx=e.getX()-x,dy=e.getY()-y;
+    if(action==android.view.MotionEvent.ACTION_POINTER_DOWN&&axis==0)axis=2;
+    if(action==android.view.MotionEvent.ACTION_MOVE&&axis==0&&options().getInt("swipe",1)>0){
+     if(VoiceReaderGesture.direction(dx,dy,dp(12))!=0){axis=1;android.view.MotionEvent cancel=android.view.MotionEvent.obtain(e);cancel.setAction(android.view.MotionEvent.ACTION_CANCEL);super.dispatchTouchEvent(cancel);cancel.recycle();getParent().requestDisallowInterceptTouchEvent(true);}
+     else if(Math.abs(dy)>dp(12)&&Math.abs(dy)>=Math.abs(dx))axis=2;
+    }
+    if(axis==1){
+     if(action==android.view.MotionEvent.ACTION_MOVE){if(readerBody!=null)readerBody.setTranslationX(Math.max(-getWidth()*.8f,Math.min(getWidth()*.8f,dx*.72f)));return true;}
+     if(action==android.view.MotionEvent.ACTION_UP||action==android.view.MotionEvent.ACTION_CANCEL){
+      int dir=action==android.view.MotionEvent.ACTION_UP?VoiceReaderGesture.direction(dx,dy,dp(36)):0;
+      gestureSteps=VoiceReaderGesture.steps(dx,Math.max(1,e.getEventTime()-down),getWidth(),options().getBoolean("inertia",true));
+      final LinearLayout body=readerBody;final int width=getWidth();axis=0;
+      if(body==null)return true;
+      if(dir==0){body.animate().translationX(0).setDuration(170).start();return true;}
+      locked=true;body.animate().translationX(-dir*width*.8f).setDuration(150).withEndAction(()->{locked=false;if(readingScroll!=this)return;int before=sourceIndex,beforePage=page;navigateSwipe(dir);if(sourceIndex==before&&page==beforePage){body.setTranslationX(0);return;}if(readerBody!=null){readerBody.setTranslationX(dir*width*.65f);readerBody.animate().translationX(0).setDuration(210).start();}}).start();return true;
+     }
+     return true;
+    }
+    return super.dispatchTouchEvent(e)||action==android.view.MotionEvent.ACTION_MOVE||action==android.view.MotionEvent.ACTION_UP;
+   }
+  };
+ }
+ private void navigateSwipe(int dir){int mode=options().getInt("swipe",1);if(mode==0)return;int steps=Math.max(1,gestureSteps);gestureSteps=1;if(mode==2&&pageCount>1&&((dir>0&&page+1<pageCount)||(dir<0&&page>0))){movePage(dir*steps);return;}try{int n=activeSources().size();int target=Math.max(0,Math.min(n-1,sourceIndex+dir*steps));if(target!=sourceIndex)move(target-sourceIndex);}catch(Exception e){notice("학습자료 이동 실패");}}
  private void buildDock(int n,boolean ready){
   LinearLayout dock=new LinearLayout(a);dock.setOrientation(1);dock.setPadding(dp(4),dp(3),dp(4),dp(3));dock.setBackground(VoiceReaderSkin.panel(a,VoiceReaderSkin.WHITE,20,true));root.addView(dock);
   TextView position=text((sourceIndex+1)+" / "+n+(pageCount>1?"   ·   "+(page+1)+" / "+pageCount+" 페이지":""),12);position.setTextColor(VoiceReaderSkin.MUTED);position.setGravity(Gravity.CENTER);position.setOnClickListener(v->sourcePicker());dock.addView(position);
   LinearLayout bar=new LinearLayout(a);dock.addView(bar);
-  VoiceReaderSkin.Symbol prev=VoiceReaderSkin.symbol(a,bar,"prev",libraryMode?"이전 표현":"이전 녹음",()->move(-1));prev.setEnabled(sourceIndex>0);
+  boolean arrows=options().getInt("swipe",1)==0||options().getBoolean("arrows",false);if(arrows){VoiceReaderSkin.Symbol prev=VoiceReaderSkin.symbol(a,bar,"prev",libraryMode?"이전 표현":"이전 녹음",()->move(-1));prev.setEnabled(sourceIndex>0);}
   playSymbol=VoiceReaderSkin.symbol(a,bar,"play","영어 재생",this::togglePlayback);playSymbol.setEnabled(ready);
   translateSymbol=VoiceReaderSkin.symbol(a,bar,"translate","한글 전체 보기",()->all(!currentAll));translateSymbol.setEnabled(ready);translateSymbol.symbol("translate",currentAll?"한글 전체 숨기기":"한글 전체 보기",currentAll);
   VoiceReaderSkin.symbol(a,bar,"list","녹음별 학습자료 목록",this::sourcePicker);
-  VoiceReaderSkin.Symbol next=VoiceReaderSkin.symbol(a,bar,"next",libraryMode?"다음 표현":"다음 녹음",()->move(1));next.setEnabled(sourceIndex+1<n);
+  if(arrows){VoiceReaderSkin.Symbol next=VoiceReaderSkin.symbol(a,bar,"next",libraryMode?"다음 표현":"다음 녹음",()->move(1));next.setEnabled(sourceIndex+1<n);}
   VoiceReaderSkin.symbol(a,bar,"more","학습 도구",this::readerTools);
-  if(pageCount>1){VoiceReaderSkin.separator(a,dock);LinearLayout pages=new LinearLayout(a);dock.addView(pages);VoiceReaderSkin.Symbol b=VoiceReaderSkin.symbol(a,pages,"prev","이전 페이지",()->movePage(-1));b.setEnabled(page>0);TextView t=text("본문 페이지",12);t.setGravity(Gravity.CENTER);pages.addView(t,new LinearLayout.LayoutParams(0,dp(48),2));VoiceReaderSkin.Symbol f=VoiceReaderSkin.symbol(a,pages,"next","다음 페이지",()->movePage(1));f.setEnabled(page+1<pageCount);}
+  if(pageCount>1&&(arrows||options().getInt("swipe",1)!=2)){VoiceReaderSkin.separator(a,dock);LinearLayout pages=new LinearLayout(a);dock.addView(pages);VoiceReaderSkin.Symbol b=VoiceReaderSkin.symbol(a,pages,"prev","이전 페이지",()->movePage(-1));b.setEnabled(page>0);TextView t=text("본문 페이지",12);t.setGravity(Gravity.CENTER);pages.addView(t,new LinearLayout.LayoutParams(0,dp(48),2));VoiceReaderSkin.Symbol f=VoiceReaderSkin.symbol(a,pages,"next","다음 페이지",()->movePage(1));f.setEnabled(page+1<pageCount);}
  }
  private void readerTools(){String[] labels={"학습 방식 · 읽기/표현/회상","부분 뜻 보기","내 단어장","저장 표현 개별 복습","녹음별 학습으로 돌아가기","읽기 화면 설정"};new AlertDialog.Builder(a).setTitle("학습 도구").setItems(labels,(d,i)->{switch(i){case 0:modeAction.run();break;case 1:if(!shown.isEmpty())pickMeaning();break;case 2:openWordbook();break;case 3:library();break;case 4:recordings();break;case 5:readerOptions();break;}}).show();}
  void readerOptions(){
-  String[] labels={"스와이프 이동 방식","영어 글자 크기","한글 글자 크기","한글 기본 표시"};new AlertDialog.Builder(a).setTitle("읽기 화면 설정").setItems(labels,(d,i)->{if(i==0){String[] modes={"끄기 · 하단 버튼만","좌우 스와이프 · 녹음 이동","좌우 스와이프 · 페이지 우선, 끝에서 녹음 이동"};new AlertDialog.Builder(a).setTitle(labels[i]).setSingleChoiceItems(modes,options().getInt("swipe",1),(dd,w)->{options().edit().putInt("swipe",w).apply();dd.dismiss();}).setNegativeButton("닫기",null).show();}else if(i==3){all(!options().getBoolean("show_ko",false));}else{boolean english=i==1;String key=english?"english_sp":"korean_sp";int[] sizes=english?new int[]{20,22,24,26,28}:new int[]{11,13,15,17};String[] sizesText=new String[sizes.length];int checked=-1;for(int j=0;j<sizes.length;j++){sizesText[j]=sizes[j]+" sp";if(sizes[j]==options().getInt(key,english?24:13))checked=j;}new AlertDialog.Builder(a).setTitle(labels[i]).setSingleChoiceItems(sizesText,checked,(dd,w)->{options().edit().putInt(key,sizes[w]).apply();dd.dismiss();if(passageView!=null){passageView.setTextSize(options().getInt("english_sp",24));rebuild();}}).setNegativeButton("닫기",null).show();}}).setNegativeButton("닫기",null).show();
+  String[] labels={"스와이프 이동 방식","영어 글자 크기","한글 글자 크기","한글 기본 표시","관성 스와이프 "+(options().getBoolean("inertia",true)?"ON":"OFF"),"하단 좌우 버튼 "+(options().getBoolean("arrows",false)?"ON":"OFF")};new AlertDialog.Builder(a).setTitle("읽기 화면 설정").setItems(labels,(d,i)->{if(i==4||i==5){String key=i==4?"inertia":"arrows";options().edit().putBoolean(key,!options().getBoolean(key,i==4)).apply();redraw();return;}if(i==0){String[] modes={"끄기 · 하단 버튼만","좌우 스와이프 · 녹음 이동","좌우 스와이프 · 페이지 우선, 끝에서 녹음 이동"};new AlertDialog.Builder(a).setTitle(labels[i]).setSingleChoiceItems(modes,options().getInt("swipe",1),(dd,w)->{options().edit().putInt("swipe",w).apply();dd.dismiss();redraw();}).setNegativeButton("닫기",null).show();}else if(i==3){all(!options().getBoolean("show_ko",false));}else{boolean english=i==1;String key=english?"english_sp":"korean_sp";int[] sizes=english?new int[]{20,22,24,26,28}:new int[]{11,12,13,15,17};String[] sizesText=new String[sizes.length];int checked=-1;for(int j=0;j<sizes.length;j++){sizesText[j]=sizes[j]+" sp";if(sizes[j]==options().getInt(key,english?22:12))checked=j;}new AlertDialog.Builder(a).setTitle(labels[i]).setSingleChoiceItems(sizesText,checked,(dd,w)->{options().edit().putInt(key,sizes[w]).apply();dd.dismiss();if(passageView!=null){passageView.setTextSize(options().getInt("english_sp",22));rebuild();}}).setNegativeButton("닫기",null).show();}}).setNegativeButton("닫기",null).show();
  }
  private void pickMeaning(){String[] labels=new String[shown.size()];for(int i=0;i<labels.length;i++){Unit u=shown.get(i);labels[i]=(isRevealed(u)?"✓ ":"")+u.en;}
   new AlertDialog.Builder(a).setTitle("뜻을 펼칠 부분").setItems(labels,(d,i)->toggle(shown.get(i))).setNegativeButton("닫기",null).show();}
@@ -101,10 +131,10 @@ final class VoiceReadingPanel {
    if(ko.length()>0)koBounds.add(new int[]{start+en.length()+1,p.display.length()});i=j;
   }
   SpannableStringBuilder rich=new SpannableStringBuilder(p.display.toString());
-  for(int[] k:koBounds){rich.setSpan(new RelativeSizeSpan((float)options().getInt("korean_sp",13)/options().getInt("english_sp",24)),k[0],k[1],Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);rich.setSpan(new ForegroundColorSpan(0xff638575),k[0],k[1],Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);}
+  for(int[] k:koBounds){rich.setSpan(new RelativeSizeSpan((float)options().getInt("korean_sp",12)/options().getInt("english_sp",22)),k[0],k[1],Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);rich.setSpan(new ForegroundColorSpan(0xff638575),k[0],k[1],Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);}
   for(int i=0;i<shown.size();i++){Unit u=shown.get(i);int[] b=bounds.get(i);JSONObject c=currentCards.optJSONObject(u.card);if(c==null)continue;Map<String,String> meanings=VoiceReadingUnits.choices(c,u.en);
    Matcher m=VoiceReadingUnits.TOKEN.matcher(u.en);while(m.find()){String w=m.group(),meaning=meanings.getOrDefault(w.toLowerCase(Locale.ROOT),"");int offset=p.speechOffset(b[0]+m.start());rich.setSpan(new ClickableSpan(){
-    public void onClick(View v){select.card(u.card);if(running&&offset>=0){startAt(offset);return;}new AlertDialog.Builder(a).setTitle(w).setItems(new String[]{isRevealed(u)?"이 부분 뜻 숨기기":"이 부분 뜻 보기","단어 체크·암기","이 부분 단어·표현","YouGlish 검색"},(d,k)->{if(k==0)toggle(u);else if(k==1)word(w,meaning);else if(k==2)choose(c,u.en);else youglish(w);}).show();}
+    public void onClick(View v){select.card(u.card);if(running&&offset>=0){startAt(offset);return;}wordPopup(w,meaning,u,c);}
     public void updateDrawState(TextPaint tp){tp.setUnderlineText(shelf.checked(w));}
    },b[0]+m.start(),b[0]+m.end(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);}
   }
@@ -123,21 +153,33 @@ final class VoiceReadingPanel {
  private void clearHighlights(){for(Map.Entry<TextView,BackgroundColorSpan> e:highlights.entrySet())if(e.getKey().getText() instanceof Spannable)((Spannable)e.getKey().getText()).removeSpan(e.getValue());highlights.clear();}
  void done(String id){a.runOnUiThread(()->{if(id.equals(passageId)){running=false;paused=false;cursor=0;passageId=null;clearHighlights();labelPlayback();}});}
  void error(String id){a.runOnUiThread(()->{if(id.equals(passageId)){running=false;paused=true;passageId=null;labelPlayback();notice("음성 재생 오류 · 이어 재생 가능");}});}
+ private String wordMeaning(String w,String contextual){VoiceLexicon.Entry entry=lexicon.lookup(w);return !contextual.trim().isEmpty()?contextual:entry.meaning;}
+ private String wordDescription(String w,String contextual){VoiceLexicon.Entry entry=lexicon.lookup(w);String s=entry.description();return contextual.trim().isEmpty()?s:"이 문장 표현: "+contextual+"\n"+s;}
+ private void wordPopup(String w,String contextual,Unit u,JSONObject c){
+  LinearLayout l=new LinearLayout(a);l.setOrientation(1);l.setPadding(dp(20),dp(4),dp(20),dp(8));
+  TextView definition=text(wordDescription(w,contextual),17);l.addView(definition);
+  AlertDialog dlg=new AlertDialog.Builder(a).setTitle(w).setView(l).setNegativeButton("닫기",null).create();
+  l.addView(button("단어장 저장 · 뜻 확인",()->{dlg.dismiss();word(w,contextual);}));
+  l.addView(button(isRevealed(u)?"문장 번역 숨기기":"문장 번역 보기",()->{dlg.dismiss();toggle(u);}));
+  l.addView(button("이 문장의 단어·표현",()->{dlg.dismiss();choose(c,u.en);}));
+  l.addView(button("원어민 영상 · 뜻 검색 · 이미지 검색",()->{dlg.dismiss();youglish(w);}));
+  dlg.show();lexicon.whenReady(()->{if(dlg.isShowing())definition.setText(wordDescription(w,contextual));});
+ }
  private void choose(JSONObject c,String en){Map<String,String> m=VoiceReadingUnits.choices(c,en);String[] words=m.keySet().toArray(new String[0]);if(words.length==0){notice("선택할 영어 표현이 없어요.");return;}
-  String[] labels=new String[words.length];for(int i=0;i<words.length;i++)labels[i]=(shelf.checked(words[i])?"✓ ":"")+words[i]+(m.get(words[i]).isEmpty()?"":" — "+m.get(words[i]));
+  String[] labels=new String[words.length];for(int i=0;i<words.length;i++)labels[i]=(shelf.checked(words[i])?"✓ ":"")+words[i]+" — "+wordDescription(words[i],m.get(words[i])).replace("\n"," · ");
   new AlertDialog.Builder(a).setTitle("이 문장의 단어·표현").setItems(labels,(d,i)->word(words[i],m.get(words[i]))).setNegativeButton("닫기",null).show();
  }
  private void word(String w,String meaning){try{
   JSONObject old=shelf.get(w);LinearLayout l=new LinearLayout(a);l.setOrientation(LinearLayout.VERTICAL);l.setPadding(dp(20),dp(6),dp(20),dp(8));
-  CheckBox check=new CheckBox(a);check.setText("모르는 단어 · 내 단어장에 저장");check.setChecked(shelf.checked(w));l.addView(check);
-  EditText ko=new EditText(a);ko.setHint("뜻 입력 (기존 뜻이 없으면 직접 추가)");ko.setText(old.optString("ko",meaning));l.addView(ko);
+  CheckBox check=new CheckBox(a);check.setText("모르는 단어 · 내 단어장에 저장");check.setChecked(true);l.addView(check);
+  TextView definition=text(wordDescription(w,meaning),16);l.addView(definition);EditText ko=new EditText(a);ko.setHint("뜻 수정 (선택)");String initial=old.optString("ko","");if(initial.isEmpty())initial=wordMeaning(w,meaning);ko.setText(initial);l.addView(ko);
   l.addView(button("YouGlish 원어민 발음·실제 용례",()->youglish(w)));
-  AlertDialog wordDialog=new AlertDialog.Builder(a).setTitle(w).setView(l).setPositiveButton("저장",(d,i)->{try{shelf.put(w,ko.getText().toString().trim(),check.isChecked());notice(check.isChecked()?"단어장 저장":"체크 해제");rebuild();}catch(Exception e){notice("단어장 저장 실패");}}).setNegativeButton("취소",null).create();wordDialog.show();if(wordDialog.getWindow()!=null){wordDialog.getWindow().setGravity(Gravity.BOTTOM);wordDialog.getWindow().setLayout(-1,-2);}
+  AlertDialog wordDialog=new AlertDialog.Builder(a).setTitle(w).setView(l).setPositiveButton("저장",(d,i)->{try{shelf.put(w,ko.getText().toString().trim(),check.isChecked());notice(check.isChecked()?"단어장 저장":"체크 해제");rebuild();}catch(Exception e){notice("단어장 저장 실패");}}).setNegativeButton("취소",null).create();wordDialog.show();lexicon.whenReady(()->{if(wordDialog.isShowing()){definition.setText(wordDescription(w,meaning));if(ko.getText().toString().isEmpty())ko.setText(wordMeaning(w,meaning));}});if(wordDialog.getWindow()!=null){wordDialog.getWindow().setGravity(Gravity.BOTTOM);wordDialog.getWindow().setLayout(-1,-2);}
  }catch(Exception e){notice("단어장 열기 실패");}}
  private void youglish(String w){EditText q=new EditText(a);q.setSingleLine(true);q.setText(w);
   new AlertDialog.Builder(a).setTitle("YouGlish 검색").setMessage("선택한 영어 검색어만 외부 사이트로 전달합니다. 개인정보가 없는지 확인하세요.").setView(q).setNegativeButton("취소",null).setPositiveButton("검색",(d,i)->{
    String v=q.getText().toString().trim();if(v.isEmpty()||v.length()>80){notice("1–80자 영어 표현을 입력하세요.");return;}
-   try{a.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://youglish.com/pronounce/"+Uri.encode(v)+"/english/us")));}catch(Exception e){notice("브라우저 열기 실패");}
+   try{resetPlayback();Class<?> viewer=Class.forName("com.juhyeon.familyjournea.ai.MoaStudyWeb769");java.lang.reflect.Method method=viewer.getDeclaredMethod("open",Activity.class,String.class);method.setAccessible(true);method.invoke(null,a,v);}catch(Exception e){notice("기존 모아 검색창 연결 실패 · 외부 브라우저는 자동으로 열지 않습니다.");}
   }).show();}
  void openWordbook(){resetPlayback();try{ArrayList<JSONObject> list=shelf.list();if(list.isEmpty()){notice("영어 단어나 표현을 눌러 모르는 단어를 체크하세요.");return;}String[] labels=new String[list.size()];for(int i=0;i<list.size();i++){JSONObject o=list.get(i);labels[i]=o.optString("word")+" · "+o.optString("ko");}new AlertDialog.Builder(a).setTitle("나의 단어장 · "+list.size()+"개").setItems(labels,(d,i)->word(list.get(i).optString("word"),list.get(i).optString("ko"))).setPositiveButton("복습 시작",(d,w)->flash(list,0)).setNegativeButton("닫기",null).show();}catch(Exception e){notice("단어장 읽기 실패");}}
  void wordbook(){resetPlayback();try{ArrayList<JSONObject> list=shelf.list();if(list.isEmpty()){notice("영어 단어나 표현을 눌러 모르는 단어를 체크하세요.");return;}flash(list,0);}catch(Exception e){notice("단어장 읽기 실패");}}

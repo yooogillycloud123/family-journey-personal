@@ -35,5 +35,5 @@ final class VoiceReaderSkin{
    }c.restore();
   }
  }
- static Symbol symbol(Context c,LinearLayout row,String kind,String label,Runnable action){Symbol v=new Symbol(c,kind,label,action);row.addView(v,new LinearLayout.LayoutParams(0,dp(c,54),1));return v;}
+ static Symbol symbol(Context c,LinearLayout row,String kind,String label,Runnable action){Symbol v=new Symbol(c,kind,label,action);row.addView(v,new LinearLayout.LayoutParams(0,dp(c,48),1));return v;}
 }
