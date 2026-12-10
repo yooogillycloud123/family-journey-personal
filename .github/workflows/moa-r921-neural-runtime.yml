@@ -19,13 +19,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: MOA_R921_R922_UNSIGNED_NOT_INSTALLABLE
-          run-id: 48558866884
+          run-id: 48560950810
           github-token: ${{ github.token }}
           path: /tmp/r911candidate
       - name: Build isolated harness using exact merged production DEX (no Gradle dependencies)
         run: |
           set -euo pipefail
-          echo "f329b961f1c60c0e53510dacf61a805087b5eb4006de7d6fa029622d35981ca2  /tmp/r911candidate/MOA_R921_CONNECTED_SPEECH_UNSIGNED.apk" | sha256sum -c -
+          echo "da76a86ad8cbf18cc99a5d60ddd7ce77b6572fa25ccca8c8b3e8dbdac1a606d4  /tmp/r911candidate/MOA_R921_CONNECTED_SPEECH_UNSIGNED.apk" | sha256sum -c -
           D=/tmp/neural-probe; mkdir -p "$D"/{classes,dex}
           E=experiments/moa-my-voice/neural-runtime921
           G=https://dl.google.com/dl/android/maven2/com/google/mediapipe
