@@ -355,6 +355,8 @@ jobs:
           play=n.split('boolean play(String text')[1].split('void stop()')[0]
           assert 'synth(' not in play and 'listener.fallback' in play and 'clipFile(key).isFile()' in play
           assert 'getNoBackupFilesDir' in n and 'AtomicFile' in n and 'Delegate.GPU' in n
+          assert '294750530L' in n and '1ef178b127ec48c737daf17eabb4cea5f6b3ffbc510aced270fe5c267bbeac52' in n and 'kokoro_int8_gpu_fp16.litertlm' in n
+          assert 'currentModelHash()' in n and 'GPU 오류 · CPU 호환 전환' in n
           assert 'prepareNearby()' in p and 'pageSpeech(' in p and '현재 학습자료 삭제' in p
           assert 'deletedRecordings917' in h and 'deletedExpressions917' in h and 'removed.contains(id)' in s
           assert 'removedExpression(s,x.getString("korean"))' in h
