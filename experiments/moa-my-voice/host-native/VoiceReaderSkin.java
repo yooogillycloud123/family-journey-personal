@@ -31,6 +31,7 @@ final class VoiceReaderSkin{
     case "meaning":c.drawRoundRect(-10,-8,10,6,4,4,p);c.drawLine(-4,6,-7,10,p);c.drawLine(-6,-2,6,-2,p);c.drawLine(-6,2,2,2,p);break;
     case "info":c.drawCircle(0,0,10,p);c.drawLine(0,-1,0,5,p);p.setStyle(Paint.Style.FILL);c.drawCircle(0,-5,1.2f,p);break;
     case "mic":c.drawRoundRect(-4,-10,4,4,4,4,p);c.drawArc(-8,-6,8,8,0,180,false,p);c.drawLine(0,8,0,11,p);break;
+    case "inertia":c.drawRoundRect(-3,-8,9,8,2,2,p);c.drawLine(-10,-5,-6,-5,p);c.drawLine(-12,0,-6,0,p);c.drawLine(-10,5,-6,5,p);break;
     case "mode":c.drawLine(-9,-6,9,-6,p);c.drawLine(-9,0,9,0,p);c.drawLine(-9,6,5,6,p);break;
    }c.restore();
   }

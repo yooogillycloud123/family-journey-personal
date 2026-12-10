@@ -16,8 +16,24 @@ final class VoiceGalleryStudy {
  static void choose(Activity a,String english,Consumer<String> send){
   if(a.isFinishing()||a.isDestroyed()||english==null||english.trim().isEmpty())return;
   Consumer<String> guarded=q->{if(!a.isFinishing()&&!a.isDestroyed()&&valid(q))send.accept(q);else notice(a,"영어 1~5단어를 선택하세요.");};
-  try{call("MoaRecommendView859","show",new Class[]{Activity.class,String.class,Consumer.class,Runnable.class},a,english,guarded,(Runnable)()->manualChoose(a,english,guarded));}
-  catch(Exception|LinkageError e){notice(a,"기존 갤러리 추천 화면 연결 실패");}
+  // Keep the original gallery recommendation layout and range selector; filter the engine's
+  // generic truncated fallback and supplement with reviewed source-matched conversational patterns.
+  LinkedHashMap<String,VoiceQuality909.Phrase> hits=new LinkedHashMap<>();
+  for(VoiceQuality909.Phrase x:VoiceQuality909.recommend(english))hits.put(x.query.toLowerCase(Locale.US),x);
+  try{for(Object o:(List<?>)call("MoaRecommend859","recommend",new Class[]{String.class},english)){
+   Class<?> k=o.getClass();String q=(String)k.getField("query").get(o),m=(String)k.getField("meaning").get(o),type=(String)k.getField("type").get(o),source=(String)k.getField("source").get(o);
+   if(VoiceQuality909.acceptExisting(q,type,m,source)&&valid(q))hits.putIfAbsent(q.toLowerCase(Locale.US),new VoiceQuality909.Phrase(q,m,type,source));
+  }}catch(Exception|LinkageError e){notice(a,"기존 추천 규칙 연결 실패");}
+  LinearLayout root=new LinearLayout(a);root.setOrientation(1);int p=Math.round(10*a.getResources().getDisplayMetrics().density);root.setPadding(p,p,p,p);
+  TextView note=new TextView(a);note.setText("실제 원문에서 확인한 재사용 가능한 생활 표현입니다. 원어민 사용 빈도 순위는 아닙니다.");note.setTextSize(12);root.addView(note);
+  Button other=new Button(a);other.setText("전체 원문 · 직접 선택");root.addView(other);other.setOnClickListener(v->manualChoose(a,english,guarded));
+  ScrollView sc=new ScrollView(a);LinearLayout list=new LinearLayout(a);list.setOrientation(1);sc.addView(list);root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
+  for(VoiceQuality909.Phrase x:hits.values()){if(!valid(x.query))continue;
+   LinearLayout row=new LinearLayout(a);row.setOrientation(1);row.setPadding(p,p,p,p);row.setBackgroundColor(0xfff0f5f1);TextView word=new TextView(a);word.setText(x.query+"  ›");word.setTextSize(18);word.setTypeface(null,1);word.setTextColor(0xff245b46);row.addView(word);TextView ko=new TextView(a);ko.setText(x.type+" · "+x.meaning);ko.setTextSize(13);row.addView(ko);
+   if(!x.source.equalsIgnoreCase(x.query)){TextView src=new TextView(a);src.setText("원문: "+x.source);src.setTextSize(12);row.addView(src);}
+   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=p/2;list.addView(row,lp);row.setClickable(true);row.setFocusable(true);row.setOnClickListener(v->guarded.accept(x.query));}
+  if(list.getChildCount()==0){TextView empty=new TextView(a);empty.setText("확인된 추천 표현이 없습니다. 전체 원문에서 직접 선택할 수 있습니다.");list.addView(empty);}
+  AlertDialog dialog=new AlertDialog.Builder(a).setTitle("원어민 표현 · 추천 학습").setView(root).setNegativeButton("닫기",null).create();dialog.show();dialog.getWindow().setLayout(-1,Math.min(a.getResources().getDisplayMetrics().heightPixels-p*5,p*76));
  }
  static void open(Activity a,String q){try{if(valid(q))call("MoaStudyWeb769","open",new Class[]{Activity.class,String.class},a,q);}catch(Exception|LinkageError e){notice(a,"기존 모아 검색창 연결 실패");}}
  static boolean valid(String q){try{return Boolean.TRUE.equals(call("MoaChunks839","valid",new Class[]{String.class},q));}catch(Exception|LinkageError e){return false;}}
@@ -53,13 +69,13 @@ final class VoiceGalleryStudy {
   final AlertDialog[] owner=new AlertDialog[1];final int[] start={-1},end={-1};final boolean[] recommend={false};final Runnable[] paint={null};
   final java.util.function.Consumer<String> send=q->{try{
    if(!valid(q)){field.setError("영어 1~5단어를 입력하세요.");return;}
-   if(owner[0]!=null)owner[0].dismiss();callback.accept(q);
+   callback.accept(q);
   }catch(Exception ignored){}};
   paint[0]=()->{
    android.text.SpannableString sp=new android.text.SpannableString(english);
    if(recommend[0]){
     for(Hit h:hits)sp.setSpan(new android.text.style.ClickableSpan(){
-     public void onClick(View v){if(owner[0]!=null)owner[0].dismiss();callback.accept(h.query);}
+     public void onClick(View v){callback.accept(h.query);}
      public void updateDrawState(android.text.TextPaint ds){ds.setColor(0xff14694d);ds.setUnderlineText(true);ds.setFakeBoldText(true);}
     },h.start,h.end,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
    }else for(int i=0;i<words.size();i++){
@@ -76,7 +92,7 @@ final class VoiceGalleryStudy {
    if(!recommend[0]&&start[0]>=0&&end[0]>=0){int lo=Math.min(start[0],end[0]),hi=Math.max(start[0],end[0]);sp.setSpan(new android.text.style.BackgroundColorSpan(0xffc9e5d6),words.get(lo).start,words.get(hi).end,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);}
    paragraph.setText(sp);
   };
-  mode.setOnClickListener(v->{recommend[0]=!recommend[0];if(owner[0]!=null)owner[0].dismiss();choose(a,english,callback);});
+  mode.setOnClickListener(v->{if(owner[0]!=null)owner[0].dismiss();});
   reset.setOnClickListener(v->{start[0]=end[0]=-1;field.setText("");paint[0].run();});
   search.setOnClickListener(v->send.accept(field.getText().toString().trim()));paint[0].run();
   owner[0]=new AlertDialog.Builder(a).setTitle("원어민 표현 · 전체 원문").setView(root).setNegativeButton("닫기",null).create();owner[0].show();owner[0].getWindow().setLayout(-1,Math.min(a.getResources().getDisplayMetrics().heightPixels-dp*6,dp*94));owner[0].getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
