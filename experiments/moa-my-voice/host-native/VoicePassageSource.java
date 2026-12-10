@@ -32,13 +32,13 @@ final class VoicePassageSource {
       else for(String chunk:VoiceQueueChunks.split(line))for(String s:chunk.split("\\n"))if(!s.trim().isEmpty())source.add(s.trim());
      }
     }
-    ArrayList<Part> matched=ordered(source,index);VoiceSituationTitle.Topic topic=VoiceSituationTitle.title(context.toString());
+    ArrayList<Part> matched=ordered(source,index);VoiceSituationTitle.Topic topic=VoiceSituationTitle.title(context.toString());String enTitle=topic.en;if(enTitle.isEmpty()){String en=matched.isEmpty()?"":cards.getJSONObject(matched.get(0).card).optString("spoken");enTitle=VoiceSituationTitle.englishFallback(en);}
     Long recorded=times.get(draft.optString("source"));String stamp=new java.text.SimpleDateFormat("MM-dd HH:mm",Locale.KOREA).format(new Date(recorded==null?file.lastModified():recorded));
     String status=HostGptInbox.recordingState(c,id);
     String coverage=matched.size()+"/"+source.size()+" 표현";
     String detail=(recorded==null?"전사 저장 ":"녹음 파일 ")+stamp+" · "+coverage+" · "+status;
     if(matched.size()<source.size())detail+=" · 미생성 표현 제외";
-    out.add(new Passage(id,topic.ko,topic.en,stamp+" · "+topic.ko+" · "+coverage,detail,matched,source.size()));
+    out.add(new Passage(id,topic.ko,enTitle,stamp+" · "+topic.ko+" · "+coverage,detail,matched,source.size()));
    }catch(Exception ignored){}
   }
   return out;
@@ -46,7 +46,7 @@ final class VoicePassageSource {
  static ArrayList<Passage> library(JSONArray cards)throws Exception{
   ArrayList<Passage> out=new ArrayList<>();
   for(int i=0;i<cards.length();i++){JSONObject card=cards.getJSONObject(i);String ko=card.getString("korean");String label=ko.length()>48?ko.substring(0,48)+"…":ko;
-   ArrayList<Part> p=new ArrayList<>();p.add(new Part(i,true));out.add(new Passage("card:"+i,label,"",label,"저장된 개별 표현 · 녹음 본문과 별도",p,1));}
+   ArrayList<Part> p=new ArrayList<>();p.add(new Part(i,true));out.add(new Passage("card:"+i,label,VoiceSituationTitle.englishFallback(card.optString("spoken")),label,"저장된 개별 표현 · 녹음 본문과 별도",p,1));}
   return out;
  }
 }

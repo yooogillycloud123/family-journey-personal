@@ -26,12 +26,15 @@ final class VoiceGalleryStudy {
  static List<Word> words(String en){ArrayList<Word> out=new ArrayList<>();try{for(Object o:(List<?>)call("MoaPhrase857","words",new Class[]{String.class},en))out.add(new Word(o));}catch(Exception ignored){}return out;}
  static List<Hit> hits(String en){ArrayList<Hit> out=new ArrayList<>();try{for(Object o:(List<?>)call("MoaPatterns843","matches",new Class[]{String.class},en))out.add(new Hit(o));}catch(Exception ignored){}return out;}
  static String range(String en,List<Word> ws,int a,int b){try{ArrayList<Object> raw=new ArrayList<>();for(Word w:ws)raw.add(w.original);return (String)call("MoaPhrase857","query",new Class[]{String.class,List.class,int.class,int.class},en,raw,a,b);}catch(Exception e){return "";}}
- static void grammar(Activity a,String en,String ko,Consumer<String> speak,Runnable stop){
+ static void grammar(Activity a,String en,String ko,String patterns,Consumer<String> speak,Runnable stop){
   if(en==null||en.isEmpty())return;
   LinearLayout root=new LinearLayout(a);root.setOrientation(1);int pad=Math.round(14*a.getResources().getDisplayMetrics().density);root.setPadding(pad,pad,pad,pad);
-  TextView source=new TextView(a);source.setText(en);source.setTextSize(17);root.addView(source);if(!ko.isEmpty()){TextView t=new TextView(a);t.setText(ko);t.setTextSize(13);root.addView(t);}
+  TextView source=new TextView(a);source.setText(en);source.setMaxLines(5);source.setTextSize(17);root.addView(source);
   Button play=new Button(a);play.setText("▶ 원문 듣기");play.setOnClickListener(v->speak.accept(en));root.addView(play);
   int before=root.getChildCount();try{call("MoaGalleryLife835","grammar",new Class[]{LinearLayout.class,Activity.class,String.class},root,a,en);}catch(Exception|LinkageError e){notice(a,"기존 표현·문법 모듈 연결 실패");}
+  for(int i=before;i<root.getChildCount();i++){View v=root.getChildAt(i);if(v instanceof LinearLayout)v.setVisibility(View.VISIBLE);if(v instanceof TextView&&((TextView)v).getText().toString().startsWith("표현·문법"))v.setVisibility(View.GONE);}
+  if(!patterns.trim().isEmpty()){TextView label=new TextView(a);label.setText("학습자료에 저장된 문맥 표현");label.setTextSize(16);root.addView(label);TextView stored=new TextView(a);stored.setText(patterns);stored.setTextSize(15);root.addView(stored);}
+  for(String line:VoiceGrammar907.explain(en)){TextView item=new TextView(a);item.setText(line);item.setTextSize(15);item.setPadding(0,pad,0,pad);root.addView(item);}
   if(root.getChildCount()==before){TextView empty=new TextView(a);empty.setText("이 원문에 대해 확인된 기존 문법 규칙이 없습니다.");root.addView(empty);}
   ScrollView sc=new ScrollView(a);sc.addView(root);AlertDialog dlg=new AlertDialog.Builder(a).setTitle("표현·문법 학습").setView(sc).setNegativeButton("닫기",null).create();dlg.setOnDismissListener(d->stop.run());dlg.show();
  }
