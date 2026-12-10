@@ -55,7 +55,7 @@ public final class Probe923 extends Instrumentation {
   first[0]=0;ranges[0]=0;last[0]=-1;failed[0]=false;latch[0]=new CountDownLatch(1);
   check((Boolean)method(cls,"practicePlay",String.class,String.class,float.class).invoke(second,spoken,"qa-fast",1.1f),"fast play accepted");
   check(latch[0].await(90,TimeUnit.SECONDS)&&!failed[0]&&ranges[0]>1,"fast neural stream / "+a.getSharedPreferences("moa_neural911",0).getString("last_diag917","")+" ranges="+ranges[0]+" failed="+failed[0]);report("FAST_NEURAL_PLAY_PASS");
-  failed[0]=false;check(!(Boolean)method(cls,"practicePlay",String.class,String.class,float.class).invoke(second,"This sentence has not been cached before.","qa-cold",1f)&&!failed[0],"cold practice must not silently use legacy TTS");report("NEURAL_ONLY_COLD_NO_FALLBACK_PASS");
+  failed[0]=false;final Object coldEngine=second;final Method coldPlay=method(cls,"practicePlay",String.class,String.class,float.class);final boolean[] accepted={true};final Throwable[] uiError={null};runOnMainSync(()->{try{accepted[0]=(Boolean)coldPlay.invoke(coldEngine,"This sentence has not been cached before.","qa-cold",1f);}catch(Throwable t){uiError[0]=t;}});check(uiError[0]==null&&!accepted[0]&&!failed[0],"cold practice must not silently use legacy TTS: "+uiError[0]);report("NEURAL_ONLY_COLD_NO_FALLBACK_PASS");
   result.putString("stream","\n"+String.join("\n",evidence)+"\nR923_RUNTIME_PASS\n");finish(-1,result);
  }catch(Throwable t){result.putString("stream","\n"+String.join("\n",evidence)+"\nR923_RUNTIME_FAIL "+android.util.Log.getStackTraceString(t));finish(0,result);}
  finally{try{if(voice!=null)method(cls,"close").invoke(voice);if(second!=null)method(cls,"close").invoke(second);}catch(Exception ignored){}if(screen!=null)screen.finish();}
