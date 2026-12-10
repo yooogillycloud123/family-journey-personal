@@ -1,0 +1,49 @@
+name: R911 actual neural synthesis and timestamp runtime QA
+on:
+  push:
+    branches: [lab/moa-r911-neural-voice-20261210]
+    paths: ['.github/workflows/moa-r911-neural-runtime.yml','experiments/moa-my-voice/neural-runtime911/**']
+permissions:
+  contents: read
+jobs:
+  synth:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Build isolated harness with exact production alignment gate
+        run: |
+          set -euo pipefail
+          E=experiments/moa-my-voice/neural-runtime911
+          mkdir -p "$E/app/src/main/java/com/juhyeon/familyjournea/myvoice"
+          cp experiments/moa-my-voice/host-native/VoiceNeural911.java "$E/app/src/main/java/com/juhyeon/familyjournea/myvoice/"
+          cd "$E"
+          gradle --no-daemon :app:assembleDebug
+      - name: Download exact pinned model (synthetic sentences only)
+        run: |
+          set -euo pipefail
+          curl -fL --retry 2 'https://huggingface.co/litert-community/Kokoro-82M/resolve/bf1c2405642aa310bd210205c22d3ae1abc253fb/kokoro_int8_fp16.litertlm' -o /tmp/kokoro.litertlm
+          echo "e7b931ee5d4b7104012a838c9eee240d19ea69cb3ca269041a3274f83dbb7fa1  /tmp/kokoro.litertlm" | sha256sum -c -
+          sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -memory 6144
+          disable-animations: true
+          script: bash experiments/moa-my-voice/neural-runtime911/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MOA_R911_NEURAL_SYNTH_RUNTIME_EVIDENCE
+          path: /tmp/moa-neural911-evidence/
+          if-no-files-found: warn

@@ -1,0 +1,1 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application android:label="MOA neural runtime probe" android:allowBackup="false"/><instrumentation android:name=".Probe" android:targetPackage="com.moa.neuraltest" android:functionalTest="true"/></manifest>
