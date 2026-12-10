@@ -1,0 +1,116 @@
+name: MOA R911 Kokoro offline neural engine candidate
+on:
+  push:
+    branches: [lab/moa-r911-neural-kokoro-20261210]
+    paths: ['.github/workflows/moa-r911-neural-kokoro.yml','experiments/moa-my-voice/host-native/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R909_R910_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48531387545
+          github-token: ${{ github.token }}
+          path: /tmp/r909
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_MYVOICE_OFFLINE_SPEAKER_DEPENDENCIES_LAB
+          run-id: 48029649269
+          github-token: ${{ github.token }}
+          path: /tmp/speaker
+      - name: Resolve pinned official MediaPipe runtime and audit ABI / class collisions
+        run: |
+          set -euo pipefail
+          E=experiments/moa-my-voice/host-native
+          A=/tmp/r909/MOA_R909_READER_QUALITY_UNSIGNED.apk
+          echo "78f81d9aaed92becc3f2c002cbf32a120295609698443088e103e853b0390823  $A" | sha256sum -c -
+          mkdir -p /tmp/neural-gradle /tmp/neural911
+          cp "$E/neural911.gradle" /tmp/neural-gradle/build.gradle
+          echo "rootProject.name='moa-neural911'" >/tmp/neural-gradle/settings.gradle
+          gradle -p /tmp/neural-gradle --no-daemon resolveNeural
+          python "$E/audit_neural911.py" "$A" /tmp/neural-gradle/build/neural /tmp/neural911
+          find /tmp/neural911/libs -name '*.so' -print -exec readelf -lW {} \;
+          python - <<'PY'
+          import pathlib,subprocess
+          for p in pathlib.Path('/tmp/neural911/libs').rglob('*.so'):
+            for line in subprocess.check_output(['readelf','-lW',str(p)],text=True).splitlines():
+              if line.strip().startswith('LOAD'): assert int(line.split()[-1],16)>=16384,('NOT_16K_ALIGNED',str(p),line)
+          PY
+      - name: Compile original host with new typed neural SDK and exact recovery
+        run: |
+          set -euo pipefail
+          D=/tmp/neural911; E=experiments/moa-my-voice; A=/tmp/r909/MOA_R909_READER_QUALITY_UNSIGNED.apk
+          mkdir -p "$D"/{classes,hostdex,dex,out}
+          BT="$ANDROID_HOME/build-tools/35.0.0"; JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          # Full Maven jars for Java type checking; filtered jars for additional DEX.
+          mkdir -p "$D/full"
+          python - <<'PY'
+          import pathlib,zipfile
+          p=pathlib.Path('/tmp/neural-gradle/build/neural');o=pathlib.Path('/tmp/neural911/full')
+          for f in p.glob('*'):
+            if f.suffix=='.jar': (o/f.name).write_bytes(f.read_bytes())
+            elif f.suffix=='.aar':
+              with zipfile.ZipFile(f) as z:
+                for n in z.namelist():
+                  if n=='classes.jar' or n.startswith('libs/') and n.endswith('.jar'):(o/(f.stem+'-'+n.replace('/','-'))).write_bytes(z.read(n))
+          PY
+          javac --release 17 -cp "$JAR:/tmp/speaker/speaker-java.jar:$D/full/*" -d "$D/classes" "$E"/android/{MyVoiceRecorderService,MoaVoiceImport,MyVoiceModel,MyVoicePcmDecoder}.java "$E/native-whisper/MoaWhisperNative.java" "$E"/host-native/*.java
+          jar cf "$D/host.jar" -C "$D/classes" .
+          "$BT/d8" --min-api 29 --lib "$JAR" --output "$D/hostdex" "$D/host.jar" /tmp/speaker/speaker-java.jar
+          "$BT/d8" --min-api 29 --lib "$JAR" --output "$D/dex" "$D"/jars/*.jar
+          python "$E/host-native/patch_r911.py" "$A" "$D/raw.apk" "$D/hostdex/classes.dex" "$D" "$D/recovery.apk"
+          C="$D/out/MOA_R911_NEURAL_UNSIGNED.apk"; R="$D/out/MOA_R912_EXACT_R909_RECOVERY_UNSIGNED.apk"
+          "$BT/zipalign" -f -P 16 4 "$D/raw.apk" "$C"
+          "$BT/zipalign" -f -P 16 4 "$D/recovery.apk" "$R"
+          "$BT/zipalign" -c -P 16 4 "$C"; "$BT/zipalign" -c -P 16 4 "$R"
+          "$BT/aapt2" dump badging "$C" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='911'"
+          "$BT/aapt2" dump badging "$R" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='912'"
+          python - <<'PY'
+          import zipfile,struct,re,pathlib
+          A='/tmp/r909/MOA_R909_READER_QUALITY_UNSIGNED.apk';C='/tmp/neural911/out/MOA_R911_NEURAL_UNSIGNED.apk';R='/tmp/neural911/out/MOA_R912_EXACT_R909_RECOVERY_UNSIGNED.apk'
+          def classes(d):
+              u=lambda x:struct.unpack_from('<I',d,x)[0]
+              so,to,cn,co=u(60),u(68),u(96),u(100)
+              def string(i):
+                  x=u(so+4*i)
+                  while d[x]&128:x+=1
+                  x+=1
+                  return d[x:d.index(b'\0',x)].decode('utf8','replace')
+              return {string(u(to+4*u(co+32*i))) for i in range(cn)}
+          with zipfile.ZipFile(A) as a,zipfile.ZipFile(C) as b,zipfile.ZipFile(R) as r:
+              assert b.testzip() is None and r.testzip() is None
+              assert set(a.namelist())<=set(b.namelist())
+              assert {n for n in a.namelist() if a.read(n)!=b.read(n)}=={'AndroidManifest.xml','classes28.dex'}
+              assert set(a.namelist())==set(r.namelist())
+              assert {n for n in a.namelist() if a.read(n)!=r.read(n)}=={'AndroidManifest.xml'}
+              seen=set()
+              for n in b.namelist():
+                  if re.fullmatch(r'classes\d*\.dex',n):
+                      c=classes(b.read(n));assert not (seen.intersection(c)-{'Lcom/android/tools/r8/annotations/LambdaMethod;'});seen.update(c)
+              assert 'Lcom/juhyeon/familyjournea/myvoice/VoiceNeural911;' in seen
+              assert 'Lcom/google/mediapipe/tasks/audio/texttospeech/TextToSpeech;' in seen
+              print('R909_PROTECTED_PAYLOAD_PASS',len(a.namelist())-2)
+              print('R912_EXACT_RECOVERY_MANIFEST_ONLY_PASS')
+          print('CANDIDATE_SIZE',pathlib.Path(C).stat().st_size)
+          PY
+          sha256sum "$C" "$R"
+          cp "$D/dependencies.json" "$D/out/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R911_R912_UNSIGNED_NEURAL_CANDIDATE
+          path: /tmp/neural911/out/
+          if-no-files-found: error
+      - name: Current raw GitHub release size gate (not runtime proof)
+        run: |
+          test "$(stat -c %s /tmp/neural911/out/MOA_R911_NEURAL_UNSIGNED.apk)" -lt 100000000
+          echo "RAW_RELEASE_SIZE_PASS; DEVICE_INFERENCE_AND_ALIGNMENT STILL REQUIRED"
