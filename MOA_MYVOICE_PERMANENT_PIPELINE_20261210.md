@@ -49,3 +49,9 @@ R899 production run 48485795002 SUCCESS; live manifest published=true 899 SHA 16
 
 ## R901 user update check 2026-12-10 15:43:45 KST
 User screenshot 27075.png shows installed R899 and server R899. Verified actual branch manifest was 899, not a device error. R901 V2 dry-run 48489056173 SUCCESS; exact previously signed artifact 16374741562 reused, no rebuild. Main publish plan commit 568c6e4099c45c4be185265a40cf1d8f5b32935e, production run 48489803338 initiated. Do not claim active until production success plus external exact URL and full APK gate. R902 recovery not active. Test instructions remain in previous R901 entry.
+
+## R901 production final confirmation
+Production run 48489803338 validate/publish SUCCESS, completed 2026-12-10 15:48:32 KST. Live manifest published=true versionCode=901 bytes=87774449 SHA256=21d48647470c373c6acbd6796302fd42dcecab1d24657051e9d7047cc8f4f036. 2026-12-10T06:47:23.3267237Z EXACT_RECOVERY_PAYLOAD_VERIFIED
+2026-12-10T06:48:12.9583256Z EXACT_PUBLIC_URL_AND_APK_VERIFIED 901
+2026-12-10T06:48:29.2637534Z CHANNEL_PUBLISHED_AND_EXTERNALLY_VERIFIED 901 d0a2d805ce744f8023ecb5acd49e90ded4ce43ad
+R902 exact R899 recovery retained. Do not rebuild or republish R901. Resume from source f3c6931aafb2cac669073a22c5d6b16edbdc9924, signed verification commit 7cb03dbf05103539da16e52a10a255c70fa8610c. Await actual user feedback on R901; physical UI not yet verified. Keep engine/DB/old actions intact. User requires detailed new-chat resume prompt and post-install test actions after actual activation.
