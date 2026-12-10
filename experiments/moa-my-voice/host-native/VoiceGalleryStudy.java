@@ -1,0 +1,82 @@
+package com.juhyeon.familyjournea.myvoice;
+import android.app.*;
+import android.view.*;
+import android.widget.*;
+import android.content.*;
+import java.util.*;
+import java.util.function.Consumer;
+/** Same installed gallery recommendation UI, phrase tokenizer/range, grammar and provider.
+ * Only the gallery-specific media identity guard is replaced by the My Voice dialog scope.
+ * Original R865 manual range UI adapted from MoaGalleryLife835.manualChoose. */
+final class VoiceGalleryStudy {
+ static final String NS="com.juhyeon.familyjournea.ai.";
+ private static Class<?> cls(String s)throws Exception{return Class.forName(NS+s);}
+ private static Object call(String type,String method,Class<?>[] sig,Object... args)throws Exception{java.lang.reflect.Method m=cls(type).getDeclaredMethod(method,sig);m.setAccessible(true);return m.invoke(null,args);}
+ private static void notice(Activity a,String s){Toast.makeText(a,s,Toast.LENGTH_SHORT).show();}
+ static void choose(Activity a,String english,Consumer<String> send){
+  if(a.isFinishing()||a.isDestroyed()||english==null||english.trim().isEmpty())return;
+  Consumer<String> guarded=q->{if(!a.isFinishing()&&!a.isDestroyed()&&valid(q))send.accept(q);else notice(a,"영어 1~5단어를 선택하세요.");};
+  try{call("MoaRecommendView859","show",new Class[]{Activity.class,String.class,Consumer.class,Runnable.class},a,english,guarded,(Runnable)()->manualChoose(a,english,guarded));}
+  catch(Exception|LinkageError e){notice(a,"기존 갤러리 추천 화면 연결 실패");}
+ }
+ static void open(Activity a,String q){try{if(valid(q))call("MoaStudyWeb769","open",new Class[]{Activity.class,String.class},a,q);}catch(Exception|LinkageError e){notice(a,"기존 모아 검색창 연결 실패");}}
+ static boolean valid(String q){try{return Boolean.TRUE.equals(call("MoaChunks839","valid",new Class[]{String.class},q));}catch(Exception|LinkageError e){return false;}}
+ static final class Word{final Object original;final int start,end;Word(Object o)throws Exception{original=o;start=o.getClass().getField("start").getInt(o);end=o.getClass().getField("end").getInt(o);}}
+ static final class Hit{final int start,end;final String query;Hit(Object o)throws Exception{start=o.getClass().getField("start").getInt(o);end=o.getClass().getField("end").getInt(o);query=(String)o.getClass().getField("query").get(o);}}
+ static List<Word> words(String en){ArrayList<Word> out=new ArrayList<>();try{for(Object o:(List<?>)call("MoaPhrase857","words",new Class[]{String.class},en))out.add(new Word(o));}catch(Exception ignored){}return out;}
+ static List<Hit> hits(String en){ArrayList<Hit> out=new ArrayList<>();try{for(Object o:(List<?>)call("MoaPatterns843","matches",new Class[]{String.class},en))out.add(new Hit(o));}catch(Exception ignored){}return out;}
+ static String range(String en,List<Word> ws,int a,int b){try{ArrayList<Object> raw=new ArrayList<>();for(Word w:ws)raw.add(w.original);return (String)call("MoaPhrase857","query",new Class[]{String.class,List.class,int.class,int.class},en,raw,a,b);}catch(Exception e){return "";}}
+ static void grammar(Activity a,String en,String ko,Consumer<String> speak,Runnable stop){
+  if(en==null||en.isEmpty())return;
+  LinearLayout root=new LinearLayout(a);root.setOrientation(1);int pad=Math.round(14*a.getResources().getDisplayMetrics().density);root.setPadding(pad,pad,pad,pad);
+  TextView source=new TextView(a);source.setText(en);source.setTextSize(17);root.addView(source);if(!ko.isEmpty()){TextView t=new TextView(a);t.setText(ko);t.setTextSize(13);root.addView(t);}
+  Button play=new Button(a);play.setText("▶ 원문 듣기");play.setOnClickListener(v->speak.accept(en));root.addView(play);
+  int before=root.getChildCount();try{call("MoaGalleryLife835","grammar",new Class[]{LinearLayout.class,Activity.class,String.class},root,a,en);}catch(Exception|LinkageError e){notice(a,"기존 표현·문법 모듈 연결 실패");}
+  if(root.getChildCount()==before){TextView empty=new TextView(a);empty.setText("이 원문에 대해 확인된 기존 문법 규칙이 없습니다.");root.addView(empty);}
+  ScrollView sc=new ScrollView(a);sc.addView(root);AlertDialog dlg=new AlertDialog.Builder(a).setTitle("표현·문법 학습").setView(sc).setNegativeButton("닫기",null).create();dlg.setOnDismissListener(d->stop.run());dlg.show();
+ }
+ private static void manualChoose(Activity a,String english,java.util.function.Consumer<String> callback){
+  // All original English words are selectable; the old reviewed patterns remain optional.
+  final java.util.List<Word> words=words(english);
+  final java.util.List<Hit> hits=hits(english);
+  LinearLayout root=new LinearLayout(a);root.setOrientation(1);
+  int dp=Math.round(8*a.getResources().getDisplayMetrics().density);root.setPadding(dp*2,dp,dp*2,dp);
+  TextView note=new TextView(a);note.setText("단어를 누르고 끝 단어를 누르면 1~5단어의 구절을 선택합니다. 선택한 표현만 외부 검색에 전송됩니다.");note.setTextSize(12);root.addView(note);
+  LinearLayout modes=new LinearLayout(a);Button mode=new Button(a);mode.setAllCaps(false);mode.setText("추천 표현으로 전환");modes.addView(mode,new LinearLayout.LayoutParams(0,-2,1));Button reset=new Button(a);reset.setText("선택 해제");modes.addView(reset);root.addView(modes);
+  LinearLayout controls=new LinearLayout(a);controls.setGravity(android.view.Gravity.CENTER_VERTICAL);
+  EditText field=new EditText(a);field.setSingleLine(true);field.setTextSize(14);field.setHint("선택한 표현 / 직접 입력");field.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(70)});controls.addView(field,new LinearLayout.LayoutParams(0,-2,1));Button search=new Button(a);search.setText("검색");controls.addView(search);root.addView(controls);
+  TextView paragraph=new TextView(a);paragraph.setTextSize(17);paragraph.setTextColor(0xff202b24);paragraph.setLineSpacing(dp/3f,1.08f);paragraph.setPadding(0,dp,0,dp);paragraph.setHighlightColor(0x22245b46);paragraph.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
+  android.widget.ScrollView sc=new android.widget.ScrollView(a);sc.addView(paragraph);root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
+  final AlertDialog[] owner=new AlertDialog[1];final int[] start={-1},end={-1};final boolean[] recommend={false};final Runnable[] paint={null};
+  final java.util.function.Consumer<String> send=q->{try{
+   if(!valid(q)){field.setError("영어 1~5단어를 입력하세요.");return;}
+   if(owner[0]!=null)owner[0].dismiss();callback.accept(q);
+  }catch(Exception ignored){}};
+  paint[0]=()->{
+   android.text.SpannableString sp=new android.text.SpannableString(english);
+   if(recommend[0]){
+    for(Hit h:hits)sp.setSpan(new android.text.style.ClickableSpan(){
+     public void onClick(View v){if(owner[0]!=null)owner[0].dismiss();callback.accept(h.query);}
+     public void updateDrawState(android.text.TextPaint ds){ds.setColor(0xff14694d);ds.setUnderlineText(true);ds.setFakeBoldText(true);}
+    },h.start,h.end,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+   }else for(int i=0;i<words.size();i++){
+    final int idx=i;Word w=words.get(i);
+    sp.setSpan(new android.text.style.ClickableSpan(){
+     public void onClick(View v){
+      if(start[0]<0||end[0]!=start[0]){start[0]=end[0]=idx;}
+      else{String q=range(english,words,start[0],idx);if(q.isEmpty())start[0]=end[0]=idx;else end[0]=idx;}
+      field.setText(range(english,words,start[0],end[0]));paint[0].run();
+     }
+     public void updateDrawState(android.text.TextPaint ds){ds.setColor(0xff245b46);ds.setUnderlineText(true);}
+    },w.start,w.end,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+   }
+   if(!recommend[0]&&start[0]>=0&&end[0]>=0){int lo=Math.min(start[0],end[0]),hi=Math.max(start[0],end[0]);sp.setSpan(new android.text.style.BackgroundColorSpan(0xffc9e5d6),words.get(lo).start,words.get(hi).end,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);}
+   paragraph.setText(sp);
+  };
+  mode.setOnClickListener(v->{recommend[0]=!recommend[0];if(owner[0]!=null)owner[0].dismiss();choose(a,english,callback);});
+  reset.setOnClickListener(v->{start[0]=end[0]=-1;field.setText("");paint[0].run();});
+  search.setOnClickListener(v->send.accept(field.getText().toString().trim()));paint[0].run();
+  owner[0]=new AlertDialog.Builder(a).setTitle("원어민 표현 · 전체 원문").setView(root).setNegativeButton("닫기",null).create();owner[0].show();owner[0].getWindow().setLayout(-1,Math.min(a.getResources().getDisplayMetrics().heightPixels-dp*6,dp*94));owner[0].getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
+ }
+
+}
