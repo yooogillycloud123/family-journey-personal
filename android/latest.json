@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 897,
-  "bytes": 87741681,
-  "sha256": "c805e8b463fc739bca5786a3d8a795e6d348c410de897600949b7fe7472d54e2",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r897.apk",
+  "versionCode": 899,
+  "bytes": 87774449,
+  "sha256": "166bcad42e63c51ce15ad95f225480f38afc3a706041bca34e97f321e3c79c41",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r899.apk",
   "published": true,
-  "notes": "R897 녹음별 독립 학습 화면, 발화 기반 상황 추정 제목, 녹음별 이전/다음 및 목록, 긴 녹음 내부 페이지 분리, 저장 표현 개별 복습, 미생성/부분생성 상태 표시. 기존 R895 자동 생성 및 데이터 보존. 상황 제목은 로컬 규칙 기반 추정. R898 exact R895 복구. 실기기 UI 및 기존 AI 실패 복구는 미검증."
+  "notes": "R899 학습 중심 UI: 읽기·표현·회상 분리, 본문만 스크롤, 재생·뜻·녹음 이동 고정, 녹음별 목록, 태블릿 분할, 단어장 목록 및 하단 뜻 팝업, 읽던 위치와 자동 갱신. 기존 R897 엔진·데이터·기능 보존, 기존 버튼 호환 메뉴 유지. R900 exact R897 복구. 실기기 UI와 기존 AI 오류 해결 미검증."
 }
