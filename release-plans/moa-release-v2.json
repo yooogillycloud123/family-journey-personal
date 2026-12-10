@@ -1,30 +1,30 @@
 {
   "publish": true,
   "artifact": {
-    "run_id": 48457265744,
-    "id": 16359463520,
-    "name": "MOA_R893_R894_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "c4922652e412fc93d4b653b7964b04606b3809ac"
+    "run_id": 48471375606,
+    "id": 16366457056,
+    "name": "MOA_R895_R896_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "fd06a83eb9dd56fb177372a68c952cb383eb227a"
   },
   "candidate": {
-    "version": 893,
-    "file": "MOA_R893_MYVOICE_PIPELINE_ORIGINAL_SIGNED.apk",
+    "version": 895,
+    "file": "MOA_R895_FULL_TRANSCRIPT_AUTO_ORIGINAL_SIGNED.apk",
     "bytes": 87741681,
-    "sha256": "59e9fb387b70d9fc1d21eaba7b842204c9deb841dbf867118fa666be220f19f1"
+    "sha256": "26e5dc6db55bd8ab37c2647af78e64a976ac0e572705a22b1f58e022a2221349"
   },
   "recovery": {
-    "version": 894,
-    "file": "MOA_R894_EXACT_R891_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 87760711,
-    "sha256": "9a060a4133fb3dff96f1dd934d44d91495e9af89f8a2ede461f15816fdf5b7a0"
+    "version": 896,
+    "file": "MOA_R896_EXACT_R893_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 87773863,
+    "sha256": "38d617a8e977fc2d46cbc2cd2ef21ff18ae9c8ee4f751e7ea2dcb9e018cc000c"
   },
   "previous": {
-    "version": 891,
-    "sha256": "4ab872967ccc2623ab4d840ca0cae65e200b1a17a2f9d6261b6f7e4007103357"
+    "version": 893,
+    "sha256": "59e9fb387b70d9fc1d21eaba7b842204c9deb841dbf867118fa666be220f19f1"
   },
   "recovery_base": {
-    "version": 891,
-    "sha256": "4ab872967ccc2623ab4d840ca0cae65e200b1a17a2f9d6261b6f7e4007103357"
+    "version": 893,
+    "sha256": "59e9fb387b70d9fc1d21eaba7b842204c9deb841dbf867118fa666be220f19f1"
   },
-  "notes": "R893 녹음 전사 우선·최근 발화 미리보기·개별/일괄 선택·긴 승인 발화 분할·대기열 오류 및 재처리 개선. 실제 생성 저장 상태 구분. 기존 원본 서명·학습자료·사진영상 기능 보존. R894 exact R891 복구. 실기기/실계정 AI 저장 및 삼성 외부 과거 녹음 전체 수집 미검증."
+  "notes": "R895 동의받은 기존·신규 생활 녹음 전체 한국어 자동 전사→기존 ChatGPT 학습 연결→영어 학습자료 저장. 화자 등록·분류·개별 확인 필수 조건 제거, 최초 1회 전체 발화 전송 동의, 개별 및 전체 생성, 충전 조건 해제, 긴 발화 분할 및 실패 재처리. 기존 서명과 데이터 보존. R896 exact R893 recovery. 실기기 AI 응답 저장과 삼성 미수집 외부 과거 파일 일괄 가져오기는 미검증."
 }
