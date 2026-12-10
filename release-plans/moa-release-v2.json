@@ -1,30 +1,30 @@
 {
   "publish": true,
   "artifact": {
-    "run_id": 48538601463,
-    "id": 16402801402,
-    "name": "MOA_R913_R914_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "f58d815704b67e673c93a9b518d2b69fd0ea3c5e"
+    "run_id": 48542200121,
+    "id": 16403761058,
+    "name": "MOA_R915_R916_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "d44400ded2c397e9bc145f689295d246b907219d"
   },
   "candidate": {
-    "version": 913,
-    "file": "MOA_R913_LARGE_UPDATER_ORIGINAL_SIGNED.apk",
-    "bytes": 88466520,
-    "sha256": "6668e6b4bafb501452e3ef4b3a38a74065718caac10247a0b17ad0fb05295572"
+    "version": 915,
+    "file": "MOA_R915_NEURAL_UPDATER_ORIGINAL_SIGNED.apk",
+    "bytes": 76745799,
+    "sha256": "45ee88ce3cfc7855a34283984ba7f4d66f0449bd21057b618fe19b255137a6f4"
   },
   "recovery": {
-    "version": 914,
-    "file": "MOA_R914_EXACT_R909_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 88451880,
-    "sha256": "4cc24abda8d2de47a4b94053abc2d24f3883047512f227cf5c6ddea8d504f7b6"
+    "version": 916,
+    "file": "MOA_R916_EXACT_R913_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 88335072,
+    "sha256": "ad112ede30220d28ad7e1998613099d3508857ef3da66826c26c3ccedcb8129a"
   },
   "previous": {
-    "version": 909,
-    "sha256": "8d75bc956df489a0ce64fac3175bd253faed1d8d9ea2cbd1a6da5424522eb6c5"
+    "version": 913,
+    "sha256": "6668e6b4bafb501452e3ef4b3a38a74065718caac10247a0b17ad0fb05295572"
   },
   "recovery_base": {
-    "version": 909,
-    "sha256": "8d75bc956df489a0ce64fac3175bd253faed1d8d9ea2cbd1a6da5424522eb6c5"
+    "version": 913,
+    "sha256": "6668e6b4bafb501452e3ef4b3a38a74065718caac10247a0b17ad0fb05295572"
   },
-  "notes": "R913 업데이트 전용: Raw/API 교차 조회, 응답 불일치 표시, 향후 대용량 GitHub Release APK 수신 및 기존 서명·해시 검증 유지. R909 학습 기능 유지. 신경망 음성 엔진 미포함. R914 exact R909 복구."
+  "notes": "R915 Kokoro-82M 실제 오프라인 신경망 음성 베타, 모델 별도 검증 다운로드, 미국 영어 Heart/Michael, 실제 단어 타임스탬프 및 기존 음성 복귀. R913 업데이트 교차조회 및 R909 학습 기능 보존. R916 exact R913 복구. 실기기 성능 미검증."
 }
