@@ -1,30 +1,30 @@
 {
   "publish": true,
   "artifact": {
-    "run_id": 48481433750,
-    "id": 16370458991,
-    "name": "MOA_R897_R898_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "007a32b58306ee5606a5196e12c832cbe1ea49d0"
+    "run_id": 48485382420,
+    "id": 16372711143,
+    "name": "MOA_R899_R900_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "a813a81ed6acccc14c38f51550a056436c841f90"
   },
   "candidate": {
-    "version": 897,
-    "file": "MOA_R897_RECORDING_STUDY_UI_ORIGINAL_SIGNED.apk",
-    "bytes": 87741681,
-    "sha256": "c805e8b463fc739bca5786a3d8a795e6d348c410de897600949b7fe7472d54e2"
+    "version": 899,
+    "file": "MOA_R899_LEARNING_FOCUS_UI_ORIGINAL_SIGNED.apk",
+    "bytes": 87774449,
+    "sha256": "166bcad42e63c51ce15ad95f225480f38afc3a706041bca34e97f321e3c79c41"
   },
   "recovery": {
-    "version": 898,
-    "file": "MOA_R898_EXACT_R895_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 87769904,
-    "sha256": "977fd89c84f05c2ceebb925357823a2b2c7d3a6cab0d1c4b66502a692508b8c5"
+    "version": 900,
+    "file": "MOA_R900_EXACT_R897_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 87762655,
+    "sha256": "029af7cc03d40f87f634d3a93ec84d160f63914900ef50f140ba73f03884a3fe"
   },
   "previous": {
-    "version": 895,
-    "sha256": "26e5dc6db55bd8ab37c2647af78e64a976ac0e572705a22b1f58e022a2221349"
+    "version": 897,
+    "sha256": "c805e8b463fc739bca5786a3d8a795e6d348c410de897600949b7fe7472d54e2"
   },
   "recovery_base": {
-    "version": 895,
-    "sha256": "26e5dc6db55bd8ab37c2647af78e64a976ac0e572705a22b1f58e022a2221349"
+    "version": 897,
+    "sha256": "c805e8b463fc739bca5786a3d8a795e6d348c410de897600949b7fe7472d54e2"
   },
-  "notes": "R897 녹음별 독립 학습 화면, 발화 기반 상황 추정 제목, 녹음별 이전/다음 및 목록, 긴 녹음 내부 페이지 분리, 저장 표현 개별 복습, 미생성/부분생성 상태 표시. 기존 R895 자동 생성 및 데이터 보존. 상황 제목은 로컬 규칙 기반 추정. R898 exact R895 복구. 실기기 UI 및 기존 AI 실패 복구는 미검증."
+  "notes": "R899 학습 중심 UI: 읽기·표현·회상 분리, 본문만 스크롤, 재생·뜻·녹음 이동 고정, 녹음별 목록, 태블릿 분할, 단어장 목록 및 하단 뜻 팝업, 읽던 위치와 자동 갱신. 기존 R897 엔진·데이터·기능 보존, 기존 버튼 호환 메뉴 유지. R900 exact R897 복구. 실기기 UI와 기존 AI 오류 해결 미검증."
 }
