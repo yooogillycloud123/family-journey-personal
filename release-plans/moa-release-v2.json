@@ -1,30 +1,30 @@
 {
   "publish": false,
   "artifact": {
-    "run_id": 48542200121,
-    "id": 16403761058,
-    "name": "MOA_R915_R916_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "d44400ded2c397e9bc145f689295d246b907219d"
+    "run_id": 48547563999,
+    "id": 16407255288,
+    "name": "MOA_R917_R918_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "a71f65f2520a536633545a06f854d0dbc20486fd"
   },
   "candidate": {
-    "version": 915,
-    "file": "MOA_R915_NEURAL_UPDATER_ORIGINAL_SIGNED.apk",
-    "bytes": 76745799,
-    "sha256": "45ee88ce3cfc7855a34283984ba7f4d66f0449bd21057b618fe19b255137a6f4"
+    "version": 917,
+    "file": "MOA_R917_NEURAL_CACHE_TRASH_ORIGINAL_SIGNED.apk",
+    "bytes": 76981462,
+    "sha256": "bc368967861e12c36e4eed5b765319e4f17d93404e72ba9226c5365058fa3c51"
   },
   "recovery": {
-    "version": 916,
-    "file": "MOA_R916_EXACT_R913_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 88335072,
-    "sha256": "ad112ede30220d28ad7e1998613099d3508857ef3da66826c26c3ccedcb8129a"
+    "version": 918,
+    "file": "MOA_R918_EXACT_R915_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 76965762,
+    "sha256": "f53e17cb50b6750f9b2159d939105559850a52837590b651303d128ef3ecfcaa"
   },
   "previous": {
-    "version": 913,
-    "sha256": "6668e6b4bafb501452e3ef4b3a38a74065718caac10247a0b17ad0fb05295572"
+    "version": 915,
+    "sha256": "45ee88ce3cfc7855a34283984ba7f4d66f0449bd21057b618fe19b255137a6f4"
   },
   "recovery_base": {
-    "version": 913,
-    "sha256": "6668e6b4bafb501452e3ef4b3a38a74065718caac10247a0b17ad0fb05295572"
+    "version": 915,
+    "sha256": "45ee88ce3cfc7855a34283984ba7f4d66f0449bd21057b618fe19b255137a6f4"
   },
-  "notes": "R915 Kokoro-82M 실제 오프라인 신경망 음성 베타, 모델 별도 검증 다운로드, 미국 영어 Heart/Michael, 실제 단어 타임스탬프 및 기존 음성 복귀. R913 업데이트 교차조회 및 R909 학습 기능 보존. R916 exact R913 복구. 실기기 성능 미검증."
+  "notes": "R917 신경망 음성 문장별 사전합성 및 지속 PCM 캐시, 전체 자료 미리 준비 및 진행 표시, 실제 스트리밍 재생 및 오류 진단, 학습자료 삭제/휴지통 복원. 실제 Android x86_64 재생/캐시 재열기/단어 탐색/휴지통 검사 성공. ARM64 실기기 미확인. R918 exact R915 recovery."
 }
