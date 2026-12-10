@@ -5,3 +5,6 @@ Actual source 36760a07e76064352b4f0bc4ce16b2f5bb5eeeac, compile CI 48537902851 S
 
 
 Official signed CI 48538601463 SUCCESS, artifact 16402801402. R913 88466520 bytes SHA256 6668e6b4bafb501452e3ef4b3a38a74065718caac10247a0b17ad0fb05295572; R914 exact R909 recovery 88451880 bytes SHA256 4cc24abda8d2de47a4b94053abc2d24f3883047512f227cf5c6ddea8d504f7b6. V2 dry-run submitted commit 223896db9da8605b092ddbfd2792c3331c0794c8. No original signer secret published. R911 actual compile preserved, not a deployed neural engine.
+
+
+V2 dry-run 48538754569 SUCCESS: APK_VERIFIED 913/914, EXACT_RECOVERY_PAYLOAD_VERIFIED, EXACT_PUBLIC_URL_AND_APK_VERIFIED 909, VALIDATION_PASS. Actual publish plan commit 68d6c06c07528af32fb06fd0a037f3978461d827; production run 48539071790 started. Resume same run and check exact live manifest/full APK, no repeated rebuild/sign/publish. R913 bridge only; not neural delivery. R911 actual large APK artifact preserved, real inference/device QA and Release asset transport gate remain. No AA changes.
