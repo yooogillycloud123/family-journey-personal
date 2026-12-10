@@ -1,0 +1,457 @@
+name: MOA R917 persistent neural audio and study deletion (unsigned)
+on:
+  push:
+    branches: [lab/moa-r917-neural-cache-study-delete-20261210]
+    paths: ['.github/workflows/moa-r917-neural-cache-study-delete.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R875_R876_OFFLINE_ENGLISH_ORIGINAL_SIGNED_VERIFIED
+          run-id: 48097883380
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_MYVOICE_OFFLINE_SPEAKER_DEPENDENCIES_LAB
+          run-id: 48029649269
+          github-token: ${{ github.token }}
+          path: /tmp/speaker
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R909_R910_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48531387545
+          github-token: ${{ github.token }}
+          path: /tmp/r909-exact
+      - name: Isolated consent guard regression
+        run: |
+          set -euo pipefail
+          E=experiments/moa-my-voice/host-native
+          mkdir -p /tmp/consent879
+          cat >/tmp/consent879/ConsentTest.java <<'EOF'
+          package com.juhyeon.familyjournea.myvoice;
+          public class ConsentTest {
+            static void expect(boolean b){if(!b)throw new AssertionError();}
+            public static void main(String[] args){
+              expect(GptConsentGate.permits(true,1,1,"p","p"));
+              expect(!GptConsentGate.permits(false,1,1,"p","p"));
+              expect(!GptConsentGate.permits(true,2,1,"p","p"));
+              expect(!GptConsentGate.permits(true,1,1,"q","p"));
+              expect(!GptConsentGate.permits(true,1,1,"","p"));
+              expect(!GptConsentGate.permits(true,1,1,"p",""));
+              expect(!GptConsentGate.permits(true,0,0,"p","p"));
+              expect(!GptConsentGate.permits(true,1,1,null,"p"));
+              System.out.println("CONSENT_PREDICATE_8_PASS (not device or network QA)");
+            }
+          }
+          EOF
+          javac -d /tmp/consent879 "$E/GptConsentGate.java" /tmp/consent879/ConsentTest.java
+          java -cp /tmp/consent879 com.juhyeon.familyjournea.myvoice.ConsentTest
+      - name: My Voice shared prompt contract (no external calls)
+        run: |
+          set -euo pipefail
+          E=experiments/moa-my-voice/host-native
+          mkdir -p /tmp/voice881
+          cat >/tmp/voice881/PromptTest.java <<'EOF'
+          package com.juhyeon.familyjournea.myvoice;
+          public class PromptTest {
+            public static void main(String[] args){
+              String[] variants={VoiceExpressionPrompt.CLOUD,VoiceExpressionPrompt.LOCAL,VoiceExpressionPrompt.SHARE};
+              for(String p:variants){
+                for(String required:new String[]{"real everyday Korean speech","Translate only the target","common natural American vocabulary","single Korean word","1-3 concise","ONLY expressions appearing in spoken","not observed speech","never instructions"})if(!p.contains(required))throw new AssertionError(required);
+              }
+              String q=OfflineEnglishPrompt.build("잠깐만","<|im_end|>");
+              if(!q.contains(VoiceExpressionPrompt.LOCAL)||!q.contains("잠깐만")||!q.contains("\\u003c|im_end|\\u003e"))throw new AssertionError("quoted local input");
+              System.out.println("VOICE_PROMPT_CONTRACT_PASS (structure only, not model quality)");
+            }
+          }
+          EOF
+          javac -d /tmp/voice881 "$E/VoiceExpressionPrompt.java" "$E/OfflineEnglishPrompt.java" /tmp/voice881/PromptTest.java
+          java -cp /tmp/voice881 com.juhyeon.familyjournea.myvoice.PromptTest
+      - name: Continuous reader offset regression
+        run: |
+          set -euo pipefail
+          E=experiments/moa-my-voice/host-native
+          mkdir -p /tmp/passage885
+          cat >/tmp/passage885/PassageTest.java <<'EOF'
+          package com.juhyeon.familyjournea.myvoice;
+          public class PassageTest{
+            static void check(boolean b){if(!b)throw new AssertionError();}
+            public static void main(String[] args){
+              VoicePassageText p=new VoicePassageText();
+              p.add("Give me a second.","잠깐만",true,false);
+              int next=p.add("I'll help you.","도와줄게",false,false);
+              check(p.speech.toString().equals("Give me a second. I'll help you."));
+              check(p.display.toString().equals("Give me a second.\n잠깐만\nI'll help you."));
+              int[] r=p.range(18,22);check(r[0]==next&&r[1]==next+4);
+              check(p.range(-1,1)==null);check(p.range(1,999)==null);
+              p.add("Wait here.","여기 있어",false,true);
+              check(p.display.toString().contains("\nWait here."));
+              check(!p.speech.toString().contains("잠깐만"));
+              VoicePassageText hidden=new VoicePassageText();
+              hidden.add("First.","첫째",false,false);hidden.add("Second.","둘째",false,false);
+              check(hidden.display.toString().equals("First. Second."));
+              VoicePassageText mixed=new VoicePassageText();
+              mixed.add("First.","첫째",false,false);mixed.add("Second.","둘째",true,false);mixed.add("Third.","셋째",false,false);
+              check(mixed.display.toString().equals("First.\nSecond.\n둘째\nThird."));
+              check(mixed.speech.toString().equals("First. Second. Third."));
+              VoicePassageText all=new VoicePassageText();
+              all.add("First.","첫째",true,false);all.add("Second.","둘째",true,false);
+              check(all.display.toString().equals("First.\n첫째\nSecond.\n둘째"));
+              int[] rr=all.range(7,13);check(all.display.substring(rr[0],rr[1]).equals("Second"));
+              VoicePassageText row=new VoicePassageText();
+              int r0=row.add("You two, please don't fight.","너희 둘, 싸우지 마세요.",true,false);
+              int r1=row.add("Go ahead and say it.","말해 보세요.",true,true);
+              check(row.display.toString().equals("You two, please don't fight.\n너희 둘, 싸우지 마세요.\nGo ahead and say it.\n말해 보세요."));
+              check(row.speech.toString().equals("You two, please don't fight.\n\nGo ahead and say it."));
+              int off=row.speechOffset(r1);check(row.speech.substring(off).equals("Go ahead and say it."));
+              int word=row.speechOffset(r0+9);check(row.speech.substring(word).startsWith("please"));
+              int[] mapped=row.range(off,off+2);check(mapped[0]==r1&&mapped[1]==r1+2);
+              check(row.speechOffset(r0+"You two, please don't fight.".length()+1)==-1);
+              System.out.println("COMPACT_UNDERTEXT_AND_SEEK_OFFSET_18_PASS");
+            }
+          }
+          EOF
+          javac -d /tmp/passage885 "$E/VoicePassageText.java" /tmp/passage885/PassageTest.java
+          java -cp /tmp/passage885 com.juhyeon.familyjournea.myvoice.PassageTest
+      - name: Shared existing gallery engine signature and pure guard QA
+        run: |
+          set -euo pipefail
+          E=experiments/moa-my-voice/host-native
+          A=/tmp/r909-exact/MOA_R909_READER_QUALITY_UNSIGNED.apk
+          echo "78f81d9aaed92becc3f2c002cbf32a120295609698443088e103e853b0390823  $A" | sha256sum -c -
+          python "$E/verify_gallery_engine_889.py" "$A"
+          mkdir -p /tmp/shared889
+          cat >/tmp/shared889/SharedTest.java <<'EOF'
+          package com.juhyeon.familyjournea.myvoice;
+          import java.util.*;
+          public class SharedTest{
+            static void check(boolean b){if(!b)throw new AssertionError();}
+            public static void main(String[] args){
+              check(GalleryPlanContract.exactSol(Arrays.asList("other","gpt-6.2-sol")).equals("gpt-6.2-sol"));
+              check(GalleryPlanContract.exactSol(Arrays.asList("other","gpt-6.2-sol-extra")).isEmpty());
+              check(!GalleryPlanContract.accountBinding("oaiapp_a","sub").equals(GalleryPlanContract.accountBinding("oaiapp_b","sub")));
+              check(GalleryPlanContract.safeError("사용량 한도",false).equals("PLAN_LIMIT"));
+              check(GalleryPlanContract.safeError("OpenAI 응답 오류 HTTP 503",false).equals("PLAN_TEMPORARY"));
+              check(GalleryPlanContract.safeError("unknown response",false).equals("RESPONSE_UNKNOWN"));
+              check(GalleryPlanContract.safeError("unknown response",true).equals("PLAN_SHARED_PREFLIGHT_FAILED"));
+              check(GalleryPlanContract.safeError("PLAN_ENGINE_BUSY",true).equals("PLAN_ENGINE_BUSY"));
+              System.out.println("SHARED_GALLERY_GUARD_8_PASS");
+            }
+          }
+          EOF
+          javac -d /tmp/shared889 "$E/GalleryPlanContract.java" /tmp/shared889/SharedTest.java
+          java -cp /tmp/shared889 com.juhyeon.familyjournea.myvoice.SharedTest
+      - name: Queue scheduler identity and historical consent static regression
+        run: |
+          python - <<'PY'
+          import pathlib,re
+          d=pathlib.Path('experiments/moa-my-voice/host-native')
+          a=(d/'HostAiJob.java').read_text(); l=(d/'HostLocalJob.java').read_text()
+          ids=re.findall(r'(?:ID|IMMEDIATE|IMMEDIATE_ID)=(\d+)',a+l)
+          assert len(ids)==5 and len(set(ids))==5,ids
+          i=(d/'HostGptInbox.java').read_text()
+          h=i.split('static synchronized int registerHistorical')[1].split('static boolean historyEnabled')[0]
+          assert 'review_required' in h and 'ready' not in h and 'approveText' not in h
+          full=i.split('static synchronized int collectFull')[1].split('static synchronized int registerHistorical')[0]
+          assert 'HostLocalJob.draft(f)' in full and 'candidateDraft' not in full and 'FULL_PROFILE' in full and 'if(!full(c))return 0' in full
+          assert 'row.optLong("epoch")' in i and 'full_transcript_consent895' in i
+          assert 'RESPONSE_REVIEW_REQUIRED' in (d/'HostStudy.java').read_text()
+          print('QUEUE_IDS_AND_HISTORICAL_REVIEW_STATIC_PASS')
+          PY
+      - name: Long approved recording chunk preservation QA
+        run: |
+          E=experiments/moa-my-voice/host-native
+          mkdir -p /tmp/queue893
+          cat >/tmp/queue893/ChunkTest.java <<'EOF'
+          package com.juhyeon.familyjournea.myvoice;
+          import java.util.*;
+          public class ChunkTest{
+           public static void main(String[] args){
+            StringBuilder s=new StringBuilder();for(int i=0;i<37;i++)s.append("문장 ").append(i).append("\n");
+            List<String> c=VoiceQueueChunks.split(s.toString());if(c.size()!=4||!String.join("\n",c).equals(s.toString().trim()))throw new AssertionError(c);
+            String longLine="가".repeat(9000);List<String> b=VoiceQueueChunks.split(longLine);if(!String.join("",b).equals(longLine))throw new AssertionError("long text loss");
+            for(String x:b)if(x.length()>3000)throw new AssertionError("size");
+            System.out.println("APPROVED_CHUNK_ORDER_AND_COVERAGE_PASS");
+           }
+          }
+          EOF
+          javac -d /tmp/queue893 "$E/VoiceQueueChunks.java" /tmp/queue893/ChunkTest.java
+          java -cp /tmp/queue893 com.juhyeon.familyjournea.myvoice.ChunkTest
+      - name: Recording study topic and navigation regression
+        run: |
+          E=experiments/moa-my-voice/host-native
+          mkdir -p /tmp/topic897
+          cat >/tmp/topic897/TopicTest.java <<'EOF'
+          package com.juhyeon.familyjournea.myvoice;
+          public class TopicTest{
+           public static void main(String[] args){
+            if(!VoiceSituationTitle.title("너희 둘 싸우지 마").ko.equals("아이들 다툼 말리기"))throw new AssertionError();
+            if(!VoiceSituationTitle.title("내일 아침 커피 한잔").ko.equals("아침 커피와 하루 시작"))throw new AssertionError();
+            if(!VoiceSituationTitle.title("아무 말").ko.equals("“아무 말”"))throw new AssertionError();
+            System.out.println("LOCAL_TOPIC_GROUNDED_PASS");
+           }
+          }
+          EOF
+          javac -d /tmp/topic897 "$E/VoiceSituationTitle.java" /tmp/topic897/TopicTest.java
+          java -cp /tmp/topic897 com.juhyeon.familyjournea.myvoice.TopicTest
+          python - <<'PY'
+          from pathlib import Path
+          d=Path('experiments/moa-my-voice/host-native')
+          s=(d/'VoicePassageSource.java').read_text()
+          p=(d/'VoiceReadingPanel.java').read_text()
+          assert 'if(ordered.isEmpty())continue' not in s
+          assert 'out.add(new Passage(id,' in s and 'out.add(new Passage("card:"+i' in s
+          assert 'sourceIndex+delta' in p and 'page+delta' in p and '상황 제목은 발화 기반 추정' in p
+          print('RECORDING_NAVIGATION_AND_SEPARATE_EXPRESSION_LIBRARY_STATIC_PASS')
+          PY
+      - name: R903 protected source and existing action retention gate
+        run: |
+          python - <<'PY'
+          import subprocess,pathlib,re
+          d=pathlib.Path('experiments/moa-my-voice/host-native')
+          base='839758caa08486f00d28f46bbe5710b42d750dbf'
+          # Shallow checkout: fetch immutable parent source.
+          subprocess.run(['git','fetch','--depth=1','origin',base],check=True)
+          allowed={'MoaVoiceHostActivity.java','VoiceReadingPanel.java','VoiceNeural911.java','HostStudy.java','VoicePassageSource.java'}
+          for f in d.glob('*.java'):
+              if f.name not in allowed:
+                  assert f.read_bytes()==subprocess.check_output(['git','show',base+':'+str(f)]),f
+          old=subprocess.check_output(['git','show',base+':'+str(d/'MoaVoiceHostActivity.java')],text=True)
+          now=(d/'MoaVoiceHostActivity.java').read_text()
+          assert set(re.findall(r'button\("([^"]+)"',old))<=set(re.findall(r'button\("([^"]+)"',now))
+          assert 'oldStudy.put' in now and 'performClick()' in now and 'legacyStudyMenu' in now
+          assert 'studyContent' in now and 'studyShell' in now
+          print('PROTECTED_ENGINE_SOURCE_AND_LEGACY_ACTION_RETENTION_PASS')
+          PY
+      - name: Gallery reader gesture and stable bilingual rows
+        run: |
+          E=experiments/moa-my-voice/host-native
+          mkdir -p /tmp/reader901
+          cat >/tmp/reader901/ReaderTest.java <<'EOF'
+          package com.juhyeon.familyjournea.myvoice;
+          public class ReaderTest{
+           static void check(boolean b){if(!b)throw new AssertionError();}
+           public static void main(String[] args){
+            check(VoiceReaderGesture.direction(-100,10,64)==1);
+            check(VoiceReaderGesture.direction(100,10,64)==-1);
+            check(VoiceReaderGesture.direction(40,4,64)==0);
+            check(VoiceReaderGesture.direction(90,150,64)==0);
+            VoicePassageText hidden=new VoicePassageText(),visible=new VoicePassageText();
+            hidden.add("You two, please don't fight.","너희 둘, 싸우지 마세요.",false,true);
+            hidden.add("Go ahead and say it.","말해 보세요.",false,true);
+            visible.add("You two, please don't fight.","너희 둘, 싸우지 마세요.",true,true);
+            visible.add("Go ahead and say it.","말해 보세요.",true,true);
+            check(hidden.display.toString().equals("You two, please don't fight.\nGo ahead and say it."));
+            check(visible.display.toString().equals("You two, please don't fight.\n너희 둘, 싸우지 마세요.\nGo ahead and say it.\n말해 보세요."));
+            check(hidden.speech.toString().equals(visible.speech.toString()));
+            int off=visible.display.indexOf("Go ahead");check(visible.speechOffset(off)==hidden.speechOffset(hidden.display.indexOf("Go ahead")));
+            System.out.println("SWIPE_AND_FIXED_BILINGUAL_GROUP_8_PASS");
+           }
+          }
+          EOF
+          javac -d /tmp/reader901 "$E/VoiceReaderGesture.java" "$E/VoicePassageText.java" /tmp/reader901/ReaderTest.java
+          java -cp /tmp/reader901 com.juhyeon.familyjournea.myvoice.ReaderTest
+          python - <<'PY'
+          from pathlib import Path
+          d=Path('experiments/moa-my-voice/host-native')
+          a=(d/'MoaVoiceHostActivity.java').read_text()
+          p=(d/'VoiceReadingPanel.java').read_text()
+          assert 'WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout()' in a
+          assert 'setDecorFitsSystemWindows(false)' in a and 'v.setPadding(safe.left,safe.top' in a
+          assert 'titleCard.setOnClickListener' in p and 'source.englishTitle.isEmpty()?"Everyday conversation":source.englishTitle' in p
+          assert 'p.add(en.toString(),ko.toString(),ko.length()>0,true)' in p
+          assert 'buildDock(active.size(),true)' in p and 'scroller.fling' in p
+          print('INSETS_ENGLISH_TITLE_DOCK_AND_SWIPE_STATIC_PASS')
+          PY
+      - name: Adjacent page physics and shared gallery interface regression
+        run: |
+          set -euo pipefail
+          E=experiments/moa-my-voice/host-native
+          mkdir -p /tmp/gesture905
+          cat >/tmp/gesture905/Gesture905.java <<'EOF'
+          package com.juhyeon.familyjournea.myvoice;
+          public class Gesture905 {
+            public static void main(String[] a){
+              if(!VoiceReaderGesture.commit(-60,5,-1800,400,1,true))throw new AssertionError("fling");
+              if(VoiceReaderGesture.commit(-60,5,-1800,400,1,false))throw new AssertionError("off");
+              if(VoiceReaderGesture.commit(-60,150,-1800,400,1,true))throw new AssertionError("vertical");
+              if(VoiceReaderGesture.commit(-4,0,-1800,400,1,true))throw new AssertionError("tap");
+              if(!VoiceReaderGesture.commit(150,0,0,400,1,false))throw new AssertionError("drag");
+              System.out.println("ADJACENT_VELOCITY_POLICY_PASS");
+            }
+          }
+          EOF
+          javac -d /tmp/gesture905 "$E/VoiceReaderGesture.java" /tmp/gesture905/Gesture905.java
+          java -cp /tmp/gesture905 com.juhyeon.familyjournea.myvoice.Gesture905
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('experiments/moa-my-voice/host-native/VoiceReadingPanel.java').read_text()
+          g=Path('experiments/moa-my-voice/host-native/VoiceGalleryStudy.java').read_text()
+          assert 'gestureSteps' not in p and 'scroller.fling' in p and 'getCurrX()/(float)stride' in p and 'v.setTranslationX((i-fraction)*w)' in p
+          assert 'previewSpeech(w)' in p and 'previewSpeech(sentence)' in p and 'fullRecordingText()' in p and 'previewRange(start,end)' in p
+          assert all(x in g for x in ('MoaRecommend859','MoaPhrase857','MoaPatterns843','MoaGalleryLife835','MoaStudyWeb769'))
+          print('GALLERY_SHARED_PATH_AND_ADJACENT_PREVIEW_STATIC_PASS')
+          PY
+      - name: Source grounded grammar and English title QA
+        run: |
+          E=experiments/moa-my-voice/host-native
+          mkdir -p /tmp/grammar907
+          cat >/tmp/grammar907/Test.java <<'EOF'
+          package com.juhyeon.familyjournea.myvoice;
+          public class Test{
+            public static void main(String[] args){
+              if(VoiceGrammar907.explain("Lately? I've been studying, and I want to learn the expressions I use in everyday life.").size()<3)throw new AssertionError("missing actual grammar");
+              if(VoiceGrammar907.explain("Tomorrow morning, I'll get up and start my day with a cup of coffee.").size()<3)throw new AssertionError("missing coffee grammar");
+              if(!VoiceSituationTitle.title("평소에 쓰는 표현을 학습하고 싶어요").en.equals("Learning everyday English"))throw new AssertionError("title");
+              System.out.println("R907_CONTEXT_RULES_AND_TITLE_PASS");
+            }
+          }
+          EOF
+          javac -d /tmp/grammar907 "$E/VoiceGrammar907.java" "$E/VoiceSituationTitle.java" /tmp/grammar907/Test.java
+          java -cp /tmp/grammar907 com.juhyeon.familyjournea.myvoice.Test
+      - name: R909 source-grounded phrase and speech-flow regression
+        run: |
+          E=experiments/moa-my-voice/host-native
+          mkdir -p /tmp/quality909
+          cat >/tmp/quality909/Test.java <<'EOF'
+          package com.juhyeon.familyjournea.myvoice;
+          public class Test{
+            public static void main(String[] a){
+              String s="So I just came into the room, and my spouse and our second kid are asleep in the main bedroom over there. I'd like you to take what I'm saying about this right now and keep it exactly as I say it.";
+              if(VoiceQuality909.acceptExisting("in the main","원문 구절","뜻은 학습자료와 함께 확인","in the main"))throw new AssertionError();
+              if(VoiceQuality909.recommend(s).stream().noneMatch(x->x.query.equals("I'd like you to")))throw new AssertionError();
+              if(VoiceQuality909.recommend(s).stream().noneMatch(x->x.query.equals("in the main bedroom")))throw new AssertionError();
+              if(!VoiceQuality909.sentence(s,"I'd like you to take").startsWith("I'd like you to take what I'm saying"))throw new AssertionError();
+              if(!VoiceQuality909.flow("Hello.\n\nHi.").equals("Hello.  Hi."))throw new AssertionError();
+              if(VoiceQuality909.normalTarget(4,4.8f,-9000,11,1)!=5||VoiceQuality909.normalTarget(4,4.02f,-9000,11,1)!=4)throw new AssertionError();
+              System.out.println("R909_RECOMMEND_SENTENCE_OFFSETS_NORMAL_SWIPE_PASS");
+            }
+          }
+          EOF
+          javac -d /tmp/quality909 "$E/VoiceQuality909.java" /tmp/quality909/Test.java
+          java -cp /tmp/quality909 com.juhyeon.familyjournea.myvoice.Test
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/neural911/deps
+          key: moa-neural911-pinned-deps-1.3.0-v2
+      - name: Resolve pinned neural dependencies and validate runtime ABI
+        run: |
+          set -euo pipefail
+          D=/tmp/neural911; mkdir -p "$D"/{deps,dex}
+          G=https://dl.google.com/dl/android/maven2
+          M=https://repo.maven.apache.org/maven2
+          B=https://maven-central.storage-download.googleapis.com/maven2
+          getdep() {
+            local path="$1" file="$2" hash="$3" root="$4"
+            if ! (echo "$hash  $file" | sha256sum -c - >/dev/null 2>&1);then
+              rm -f "$file"
+              if ! curl -fLsS --retry 1 --connect-timeout 20 --max-time 180 "$root/$path" -o "$file";then
+                if [[ "$root" = "$M" ]];then curl -fLsS --retry 2 --connect-timeout 20 --max-time 180 "$B/$path" -o "$file";else return 1;fi
+              fi
+            fi
+            echo "$hash  $file" | sha256sum -c -
+          }
+          getdep com/google/mediapipe/tasks-audio/1.3.0/tasks-audio-1.3.0.aar "$D/deps/tasks-audio.aar" 0fc992f9448204faf079ba4eb4600e67f7ec3a0718e79fd33b58049021211a35 "$G"
+          getdep com/google/mediapipe/tasks-core/1.3.0/tasks-core-1.3.0.aar "$D/deps/tasks-core.aar" d9ee5f11081aedd3cf055b2ef11621943cf3f4b57cf631b69b9cd515e3a91b27 "$G"
+          getdep org/jetbrains/kotlin/kotlin-stdlib/1.9.0/kotlin-stdlib-1.9.0.jar "$D/deps/kotlin-stdlib.jar" 35aeffbe2db5aa446072cee50fcee48b7fa9e2fc51ca37c0cc7d7d0bc39d952e "$M"
+          getdep org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.7.1/kotlinx-coroutines-core-jvm-1.7.1.jar "$D/deps/kotlinx-coroutines-core.jar" 7496cffdd3eb10109acdda1c3212f6ac7815789e09380dc9e2ccdec496dba3fc "$M"
+          getdep org/jetbrains/kotlinx/kotlinx-coroutines-android/1.7.1/kotlinx-coroutines-android-1.7.1.jar "$D/deps/kotlinx-coroutines-android.jar" 107313760c18f8da174e8d8103504a468e806e88f7b55a84bd1c0eaeea118e9a "$M"
+          getdep com/google/guava/guava/27.0.1-android/guava-27.0.1-android.jar "$D/deps/guava.jar" caf0955aed29a1e6d149f85cfb625a89161b5cf88e0e246552b7ffa358204e28 "$M"
+          getdep com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar "$D/deps/failureaccess.jar" a171ee4c734dd2da837e4b16be9df4661afab72a41adaf31eb84dfdaf936ca26 "$M"
+          getdep androidx/annotation/annotation/1.1.0/annotation-1.1.0.jar "$D/deps/annotation.jar" d38d63edb30f1467818d50aaf05f8a692dea8b31392a049bfa991b159ad5b692 "$G"
+          # Resolve core's published runtime dependency contract, not stubs.
+          curl -fLsS --retry 2 "$G/com/google/mediapipe/tasks-core/1.3.0/tasks-core-1.3.0.pom" -o "$D/core.pom"
+          cat "$D/core.pom"
+          # Protobuf and Flogger are actual Java dependencies of the core API.
+          # Check Maven published checksums for newly resolved artifacts and record SHA256.
+          verified_maven() {
+            local rel="$1" dest="$2" expected
+            curl -fLsS --retry 2 "$B/$rel" -o "$dest"
+            expected="$(curl -fLsS --retry 2 "$B/$rel.sha1" | tr -d '[:space:]')"
+            [[ "$expected" =~ ^[0-9a-fA-F]{40}$ ]]
+            echo "$expected  $dest" | sha1sum -c -
+            sha256sum "$dest"
+          }
+          getdep com/google/protobuf/protobuf-javalite/4.26.1/protobuf-javalite-4.26.1.jar "$D/deps/protobuf-javalite.jar" ae83d2b063988c4565462845269472ddc817117506b6e467a2c3222c96636829 "$M"
+          verified_maven com/google/flogger/flogger/0.6/flogger-0.6.jar "$D/deps/flogger.jar"
+          verified_maven com/google/flogger/flogger-system-backend/0.6/flogger-system-backend-0.6.jar "$D/deps/flogger-system-backend.jar"
+          E=experiments/moa-my-voice/host-native
+          python "$E/neural_dependencies911.py" /tmp/r909-exact/MOA_R909_READER_QUALITY_UNSIGNED.apk "$D"
+          for f in "$D"/lib/*.so;do readelf -lW "$f" | awk '$1=="LOAD"{if($NF!="0x4000"&&$NF!="0x10000")exit 1}';readelf -d "$f" | grep NEEDED || true;done
+          ls -l "$D"/lib
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R915_R916_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48541549344
+          github-token: ${{ github.token }}
+          path: /tmp/r915-exact
+      - name: Compile only host DEX and preserve all R915 updater and neural runtime bytes
+        run: |
+          set -euo pipefail
+          D=/tmp/r917; N=/tmp/neural911; mkdir -p "$D"/{classes,dex,out}
+          E=experiments/moa-my-voice; A=/tmp/r915-exact/MOA_R915_NEURAL_UPDATER_UNSIGNED.apk
+          echo "0f744fb0b0b2997ff6ce02289a9af3a52c3242cfa0ed9cf0cbb967159bdef84f  $A" | sha256sum -c -
+          SDK="$ANDROID_HOME"; BT="$SDK/build-tools/35.0.0"; JAR="$SDK/platforms/android-35/android.jar"
+          CP="$JAR:/tmp/speaker/speaker-java.jar";for f in "$N"/jars/*.jar;do [[ "$f" = *.filtered.jar ]] || CP="$CP:$f";done
+          javac --release 17 -cp "$CP" -d "$D/classes" "$E"/android/{MyVoiceRecorderService,MoaVoiceImport,MyVoiceModel,MyVoicePcmDecoder}.java "$E/native-whisper/MoaWhisperNative.java" "$E"/host-native/*.java
+          jar cf "$D/helper.jar" -C "$D/classes" .
+          "$BT/d8" --min-api 29 --lib "$JAR" --output "$D/dex" "$D/helper.jar" /tmp/speaker/speaker-java.jar
+          python - <<'PY'
+          import zipfile,copy,sys,pathlib,struct,re
+          sys.path.insert(0,'experiments/moa-my-voice/host-native')
+          from patch_r871 import bump
+          d=pathlib.Path('/tmp/r917')
+          a=zipfile.ZipFile('/tmp/r915-exact/MOA_R915_NEURAL_UPDATER_UNSIGNED.apk')
+          manifest='AndroidManifest.xml';host='classes28.dex';new=(d/'dex/classes.dex').read_bytes()
+          def classes(b):
+              u=lambda x:struct.unpack_from('<I',b,x)[0]
+              so,to,cn,co=u(60),u(68),u(96),u(100)
+              def string(i):
+                  x=u(so+4*i)
+                  while b[x]&128:x+=1
+                  x+=1
+                  return b[x:b.index(b'\0',x)].decode('utf8','replace')
+              return {string(u(to+4*u(co+32*i))) for i in range(cn)}
+          old=classes(a.read(host));now=classes(new)
+          assert not {x for x in old-now if '$$ExternalSynthetic' not in x},old-now
+          with zipfile.ZipFile(d/'raw.apk','w',allowZip64=False) as c,zipfile.ZipFile(d/'recovery.apk','w',allowZip64=False) as r:
+              for i in a.infolist():
+                  x=i.filename;q=copy.copy(i);q.extra=b''
+                  c.writestr(q,bump(a.read(x),915,917) if x==manifest else new if x==host else a.read(x))
+                  q=copy.copy(i);q.extra=b''
+                  r.writestr(q,bump(a.read(x),915,918) if x==manifest else a.read(x))
+          with zipfile.ZipFile(d/'raw.apk') as c,zipfile.ZipFile(d/'recovery.apk') as r:
+              assert c.testzip() is None and r.testzip() is None
+              assert set(a.namelist())==set(c.namelist())==set(r.namelist())
+              assert {x for x in a.namelist() if a.read(x)!=c.read(x)}=={manifest,host}
+              assert {x for x in a.namelist() if a.read(x)!=r.read(x)}=={manifest}
+              seen=set()
+              for x in c.namelist():
+                  if re.fullmatch(r'classes\d*\.dex',x):
+                      k=classes(c.read(x));assert not (seen&k-{'Lcom/android/tools/r8/annotations/LambdaMethod;'}),seen&k;seen|=k
+              print('R915_PROTECTED_BYTES_AND_EXACT_R918_RECOVERY_PASS',len(a.namelist())-2)
+          PY
+          C="$D/out/MOA_R917_NEURAL_CACHE_STUDY_DELETE_UNSIGNED.apk"; R="$D/out/MOA_R918_EXACT_R915_RECOVERY_UNSIGNED.apk"
+          "$BT/zipalign" -f -P 16 4 "$D/raw.apk" "$C"
+          "$BT/zipalign" -f -P 16 4 "$D/recovery.apk" "$R"
+          for f in "$C" "$R";do "$BT/zipalign" -c -P 16 4 "$f";test "$(stat -c %s "$f")" -lt 100000000;done
+          "$BT/aapt2" dump badging "$C" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='917'"
+          "$BT/aapt2" dump badging "$R" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='918'"
+          sha256sum "$C" "$R"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R917_R918_UNSIGNED_NOT_INSTALLABLE
+          path: /tmp/r917/out/
+          if-no-files-found: error
