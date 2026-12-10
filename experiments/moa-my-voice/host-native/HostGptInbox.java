@@ -13,7 +13,8 @@ final class HostGptInbox {
   HostPlan.require(e.commit(),"INBOX_SETTINGS");
  }
  static final String FULL_PROFILE="full_transcript895";
- static boolean full(Context c){return automatic(c)&&prefs(c).getBoolean("full_transcript_consent895",false);}
+ static boolean fullConsent(Context c){return prefs(c).getBoolean("full_transcript_consent895",false);}
+ static boolean full(Context c){return automatic(c)&&fullConsent(c);}
  static void enableFull(Context c)throws Exception{
   long epoch=System.currentTimeMillis();HostPlan.require(prefs(c).edit().putBoolean("automatic",true).putBoolean("full_transcript_consent895",true).putLong("since",epoch).commit(),"INBOX_SETTINGS");
  }
@@ -84,14 +85,14 @@ final class HostGptInbox {
   for(int k=0;k<children.length();k++){JSONObject child=rows.optJSONObject(children.getString(k));if(child==null||!"approved".equals(child.optString("stage"))||!HostStudy.completed(c,child.optString("job")))return false;}return true;
  }
  static synchronized String recordingState(Context c,String id)throws Exception{
-  JSONObject rows=load(c),r=full(c)?rows.optJSONObject(fullKey(id)):rows.optJSONObject(id);if(completedSource(c,rows,r))return "학습자료 저장 완료";
+  JSONObject rows=load(c),r=rows.optJSONObject(fullKey(id));if(r==null&&!fullConsent(c))r=rows.optJSONObject(id);if(completedSource(c,rows,r))return "학습자료 저장 완료";
   if(r!=null){String s=r.optString("stage");if("ready".equals(s))return "전송 대기";if("batch".equals(s)){JSONArray children=r.optJSONArray("children");if(children!=null)for(int k=0;k<children.length();k++){JSONObject child=rows.optJSONObject(children.getString(k));if(child!=null&&"approved".equals(child.optString("stage"))&&HostStudy.failed(c,child.optString("job")))return "일부 요청 확인 필요";}return "분할 요청 진행";}
    if("approved".equals(s))return HostStudy.failed(c,r.optString("job"))?"요청 확인 필요":"요청 등록"; }
   File f=new File(HostLocalJob.dir(c),id+".json");if(!f.isFile())return "미전사";return HostLocalJob.draft(f).trim().isEmpty()?"발화 없음":"전사 완료 · 생성 가능";
  }
  static synchronized String recordingProgress(Context c)throws Exception{
  JSONObject rows=load(c);Set<String> ids=new HashSet<>();int total=0,done=0,registered=0,review=0,notAnalyzed=0,noCandidate=0;
- for(File f:HostLocalJob.recordings(c)){String id=HostLocalJob.recordingId(f);if(!ids.add(id))continue;total++;JSONObject row=full(c)?rows.optJSONObject(fullKey(id)):rows.optJSONObject(id);File draft=new File(HostLocalJob.dir(c),id+".json");
+ for(File f:HostLocalJob.recordings(c)){String id=HostLocalJob.recordingId(f);if(!ids.add(id))continue;total++;JSONObject row=rows.optJSONObject(fullKey(id));if(row==null&&!fullConsent(c))row=rows.optJSONObject(id);File draft=new File(HostLocalJob.dir(c),id+".json");
  if(completedSource(c,rows,row))done++;
  else if(row!=null&&("batch".equals(row.optString("stage"))||"ready".equals(row.optString("stage"))||"approved".equals(row.optString("stage"))&&!HostStudy.needsOwnerReview(c,row.optString("job"))))registered++;
  else if(!draft.isFile())notAnalyzed++;else if(HostLocalJob.draft(draft).trim().isEmpty())noCandidate++;else review++;}
@@ -104,6 +105,7 @@ final class HostGptInbox {
   return ids.toArray(new String[0]);
  }
  static File draft(Context c,String id)throws Exception{HostPlan.require(id.matches("[a-f0-9]{64}"),"INBOX_ID");File f=new File(HostLocalJob.dir(c),id+".json");HostPlan.require(f.isFile(),"DRAFT_MISSING");return f;}
+ static synchronized void approveSelectedFull(Context c,String id,String text)throws Exception{if(id!=null&&id.matches("[a-f0-9]{64}"))approveText(c,fullKey(id),text);else approveText(c,id,text);}
  static synchronized void approveText(Context c,String id,String text)throws Exception{
   text=text.trim();HostPlan.require(!text.isEmpty()&&text.length()<=500000,"TEXT_LIMIT");
   JSONObject rows=load(c);String k=id!=null&&id.matches("[a-f0-9]{64}")?id:HostStudy.hash("manual\n"+text);

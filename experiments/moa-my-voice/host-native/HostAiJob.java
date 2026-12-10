@@ -11,20 +11,20 @@ public final class HostAiJob extends JobService{
  private static final ExecutorService EXEC=Executors.newSingleThreadExecutor();
  private volatile Future<?> future;
  private static JobInfo.Builder builder(Context c,int id){
-  JobInfo.Builder b=new JobInfo.Builder(id,new ComponentName(c,HostAiJob.class)).setRequiresBatteryNotLow(true).setRequiresCharging(GalleryPlanBridge.charge(c)).setPersisted(true);
+  JobInfo.Builder b=new JobInfo.Builder(id,new ComponentName(c,HostAiJob.class)).setRequiresBatteryNotLow(true).setRequiresCharging(!HostGptInbox.full(c)&&GalleryPlanBridge.charge(c)).setPersisted(true);
   if(GalleryPlanBridge.wifi(c))b.setRequiredNetwork(new NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build());else b.setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY);
   return b;
  }
  public static void schedule(Context c)throws Exception{
   if(!automaticAllowed(c)){cancel(c);return;}
   JobScheduler s=c.getSystemService(JobScheduler.class);
-  if(s.getPendingJob(ID)==null||!s.getPendingJob(ID).getService().equals(new ComponentName(c,HostAiJob.class)))HostPlan.require(s.schedule(builder(c,ID).setPeriodic(15*60*1000L).build())==JobScheduler.RESULT_SUCCESS,"SCHEDULE_FAILED");
+  JobInfo old=s.getPendingJob(ID);if(old==null||!old.getService().equals(new ComponentName(c,HostAiJob.class))||old.isRequireCharging()!=(!HostGptInbox.full(c)&&GalleryPlanBridge.charge(c)))HostPlan.require(s.schedule(builder(c,ID).setPeriodic(15*60*1000L).build())==JobScheduler.RESULT_SUCCESS,"SCHEDULE_FAILED");
   kick(c);
  }
  static void kick(Context c)throws Exception{
   String a=new HostPlan(c).readyAccount();if(a.isEmpty())return;
   long due=HostGptInbox.hasReady(c)?0:HostStudy.nextDue(c,a);if(due==Long.MAX_VALUE)return;
-  JobScheduler s=c.getSystemService(JobScheduler.class);if(s.getPendingJob(IMMEDIATE)!=null)return;
+  JobScheduler s=c.getSystemService(JobScheduler.class);JobInfo old=s.getPendingJob(IMMEDIATE);if(old!=null){if(old.isRequireCharging()==(!HostGptInbox.full(c)&&GalleryPlanBridge.charge(c)))return;s.cancel(IMMEDIATE);}
   long delay=Math.max(1000,Math.min(21600000L,due-System.currentTimeMillis()));
   HostPlan.require(s.schedule(builder(c,IMMEDIATE).setMinimumLatency(delay).build())==JobScheduler.RESULT_SUCCESS,"SCHEDULE_FAILED");
  }

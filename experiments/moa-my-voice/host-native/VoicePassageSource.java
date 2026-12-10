@@ -16,11 +16,11 @@ final class VoicePassageSource {
   ArrayList<Passage> out=new ArrayList<>();HashMap<String,Integer> index=new HashMap<>();
   for(int i=0;i<cards.length();i++)index.putIfAbsent(cards.getJSONObject(i).getString("korean").trim(),i);
   String rev=HostOwnerVoice.currentRevision(c);
-  if(HostGptInbox.full(c)||!rev.isEmpty())for(File file:HostLocalJob.drafts(c)){
+  if(HostGptInbox.fullConsent(c)||!rev.isEmpty())for(File file:HostLocalJob.drafts(c)){
    if(Thread.currentThread().isInterrupted())break;
    try{
     JSONArray parts=HostLocalJob.read(file).getJSONArray("parts");ArrayList<String> source=new ArrayList<>();
-    for(int i=0;i<parts.length();i++){JSONObject p=parts.getJSONObject(i);source.add(HostGptInbox.full(c)||"self_candidate".equals(p.optString("speaker"))&&rev.equals(p.optString("ownerProfileRevision"))?p.optString("text").trim():null);}
+    for(int i=0;i<parts.length();i++){JSONObject p=parts.getJSONObject(i);source.add(HostGptInbox.fullConsent(c)||"self_candidate".equals(p.optString("speaker"))&&rev.equals(p.optString("ownerProfileRevision"))?p.optString("text").trim():null);}
     ArrayList<Part> ordered=ordered(source,index);if(ordered.isEmpty())continue;
     String stamp=new java.text.SimpleDateFormat("MM-dd HH:mm",Locale.KOREA).format(new Date(file.lastModified()));
     out.add(new Passage("녹음 분석 "+stamp+" · 일치 표현 "+ordered.size()+"개",ordered));if(out.size()>=100)break;
