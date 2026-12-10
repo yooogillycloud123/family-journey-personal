@@ -1,30 +1,30 @@
 {
   "publish": false,
   "artifact": {
-    "run_id": 48563117611,
-    "id": 16413033336,
-    "name": "MOA_R923_R924_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "c54f5fa5f02fcbed15c526cda1dd6a5c3fd52e6e"
+    "run_id": 48572647091,
+    "id": 16418111125,
+    "name": "MOA_R927_R928_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "b4a388010f0c6d804718a7fa7fc9b689eee9779f"
   },
   "candidate": {
-    "version": 923,
-    "file": "MOA_R923_CONNECTED_SPEECH_SPEEDFIX_ORIGINAL_SIGNED.apk",
-    "bytes": 76995606,
-    "sha256": "db41497520b37defc5fac38a2161dd65677d3ced56c7bf1c2793c1bc34f2d866"
+    "version": 927,
+    "file": "MOA_R927_GPU_ACCESS_CONTINUOUS_STUDY_ORIGINAL_SIGNED.apk",
+    "bytes": 77011682,
+    "sha256": "927c91f7a355d7a8291626a0af88fa492e323d8ba6e3f38cb80d80c334106072"
   },
   "recovery": {
-    "version": 924,
-    "file": "MOA_R924_EXACT_R921_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 76995202,
-    "sha256": "2313f106bcf88b77cfe52a688eb0d99a598fe0fef5607af07648367df0d44c9f"
+    "version": 928,
+    "file": "MOA_R928_EXACT_R923_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 76995606,
+    "sha256": "fc83ecc083de37da283e52ec67782cf6a4d2ff463f991eea8144a10a8d4809ab"
   },
   "previous": {
-    "version": 921,
-    "sha256": "589d99db7a579e050ac423240a0dc3eb2cb0ee7a2da2339da69c1c32dcdcb54f"
+    "version": 923,
+    "sha256": "db41497520b37defc5fac38a2161dd65677d3ced56c7bf1c2793c1bc34f2d866"
   },
   "recovery_base": {
-    "version": 921,
-    "sha256": "589d99db7a579e050ac423240a0dc3eb2cb0ee7a2da2339da69c1c32dcdcb54f"
+    "version": 923,
+    "sha256": "db41497520b37defc5fac38a2161dd65677d3ced56c7bf1c2793c1bc34f2d866"
   },
-  "notes": "R923 원문·미국식 연결 발음 비교, 0.8/1.0/1.1배속 재생, 문장별 사전 합성·캐시, 빠른 재생 버퍼 수정. Android 에뮬레이터에서 원문/회화/3배속/캐시 재실행/미준비 신경망 비교/휴지통 복원 실제 시험 PASS. R919 GPU 전용 모델·20음성 유지. 실기기 GPU 및 자연스러운 음질 미검증. R924 exact R921 recovery."
+  "notes": "R927 R925 연속 신경망 재생·학습 보관함 전체 보존, 미국식 20종 CPU 합성 및 실제 문법 저장 UI 시험 통과. Android GPU vendor library 선택 접근 선언 추가 (OpenCL/vndksupport). GPU 에뮬레이터 초기화 실패, 실제 Galaxy GPU 가속과 음질은 미검증. R928 exact R923 recovery."
 }
