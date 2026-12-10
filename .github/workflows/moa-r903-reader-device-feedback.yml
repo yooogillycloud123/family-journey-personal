@@ -283,7 +283,8 @@ jobs:
           U=https://raw.githubusercontent.com/jhseo1211/open-english-korean-dict/92cbfe63deee1ccead2c42677027d8b4a305b2c7
           curl --fail --location --retry 3 "$U/dict/words.json" -o /tmp/dict903/words.json
           curl --fail --location --retry 3 "$U/CREDITS.md" -o /tmp/dict903/CREDITS.md
-          python "$E/build_dictionary903.py" /tmp/dict903/words.json /tmp/dict903/CREDITS.md /tmp/dict903/words.tsv /tmp/dict903/NOTICE.txt
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/nltk/nltk_data/550b6625bcef1f2abff2ff770a5a0d272c9c6b2a/packages/corpora/wordnet.zip -o /tmp/dict903/wordnet.zip
+          python "$E/build_dictionary903.py" /tmp/dict903/words.json /tmp/dict903/CREDITS.md /tmp/dict903/wordnet.zip /tmp/dict903/words.tsv /tmp/dict903/NOTICE.txt
           sha256sum /tmp/dict903/*
           cat >/tmp/dict903/GestureTest.java <<'EOF'
           package com.juhyeon.familyjournea.myvoice;
