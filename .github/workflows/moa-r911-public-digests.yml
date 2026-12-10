@@ -1,0 +1,56 @@
+name: R911 R912 exact APK public signing data
+on:
+  push:
+    branches: [lab/moa-r911-neural-voice-20261210]
+    paths: ['.github/workflows/moa-r911-public-digests.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  digest:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R911_R912_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48539100194
+          github-token: ${{ github.token }}
+          path: /tmp/raw
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R909_R910_ORIGINAL_SIGNED_VERIFIED
+          run-id: 48534575399
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - name: Compute public APK v2 signed data
+        run: |
+          python - <<'PY'
+          import pathlib, hashlib, struct, base64
+          p=lambda x:struct.pack('<I',x)
+          h=lambda x:hashlib.sha256(x).digest()
+          def eocd(b):
+              e=b.rfind(b'PK\x05\x06',max(0,len(b)-65557))
+              assert e>=0 and e+22+struct.unpack_from('<H',b,e+20)[0]==len(b)
+              return e,struct.unpack_from('<I',b,e+16)[0]
+          def lp(b,o=0):
+              n=struct.unpack_from('<I',b,o)[0]
+              return b[o+4:o+4+n],o+4+n
+          base=pathlib.Path('/tmp/base/MOA_R909_READER_QUALITY_ORIGINAL_SIGNED.apk').read_bytes()
+          assert h(base).hex()=='8d75bc956df489a0ce64fac3175bd253faed1d8d9ea2cbd1a6da5424522eb6c5'
+          e,c=eocd(base); n=struct.unpack_from('<Q',base,c-24)[0]; block=base[c-n-8:c]
+          assert block[-16:]==b'APK Sig Block 42'
+          value=block[20:16+struct.unpack_from('<Q',block,8)[0]]
+          ss,_=lp(value); s,_=lp(ss); sd,_=lp(s); ds,_=lp(sd); d,_=lp(ds)
+          assert d[:4]==p(0x103)
+          old,_=lp(d,4)
+          for v,name,expected in [(911,'MOA_R911_NEURAL_VOICE_UNSIGNED.apk','a02e098c58477c772f669caef5a276b721f5c4936a58a510f90a3c365c27ae48'),(912,'MOA_R912_EXACT_R909_RECOVERY_UNSIGNED.apk','ea9f6d221dd5f1747c5d41d71bbf683fcc6bb035e4ae925c84a1574104e0dad4')]:
+              b=pathlib.Path('/tmp/raw',name).read_bytes()
+              assert h(b).hex()==expected
+              e,c=eocd(b); chunks=[]
+              for section in (b[:c],b[c:e],b[e:]):
+                  for i in range(0,len(section),1048576):
+                      ch=section[i:i+1048576]; chunks.append(h(b'\xa5'+p(len(ch))+ch))
+              dg=h(b'\x5a'+p(len(chunks))+b''.join(chunks))
+              assert sd.count(old)==1
+              print('SIGN_DATA',v,dg.hex(),base64.b64encode(sd.replace(old,dg)).decode(),len(b)+len(block))
+          PY
