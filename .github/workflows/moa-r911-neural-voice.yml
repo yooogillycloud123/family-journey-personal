@@ -342,21 +342,35 @@ jobs:
           EOF
           javac -d /tmp/quality909 "$E/VoiceQuality909.java" /tmp/quality909/Test.java
           java -cp /tmp/quality909 com.juhyeon.familyjournea.myvoice.Test
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/neural911/deps
+          key: moa-neural911-pinned-deps-1.3.0-v1
       - name: Resolve pinned neural dependencies and validate runtime ABI
         run: |
           set -euo pipefail
           D=/tmp/neural911; mkdir -p "$D"/{deps,dex}
           G=https://dl.google.com/dl/android/maven2
           M=https://repo.maven.apache.org/maven2
-          curl -fL --retry 2 "$G/com/google/mediapipe/tasks-audio/1.3.0/tasks-audio-1.3.0.aar" -o "$D/deps/tasks-audio.aar"
-          echo "0fc992f9448204faf079ba4eb4600e67f7ec3a0718e79fd33b58049021211a35  $D/deps/tasks-audio.aar" | sha256sum -c -
-          curl -fL --retry 2 "$G/com/google/mediapipe/tasks-core/1.3.0/tasks-core-1.3.0.aar" -o "$D/deps/tasks-core.aar"
-          curl -fL --retry 2 "$M/org/jetbrains/kotlin/kotlin-stdlib/1.9.0/kotlin-stdlib-1.9.0.jar" -o "$D/deps/kotlin-stdlib.jar"
-          curl -fL --retry 2 "$M/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.7.1/kotlinx-coroutines-core-jvm-1.7.1.jar" -o "$D/deps/kotlinx-coroutines-core.jar"
-          curl -fL --retry 2 "$M/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.7.1/kotlinx-coroutines-android-1.7.1.jar" -o "$D/deps/kotlinx-coroutines-android.jar"
-          curl -fL --retry 2 "$M/com/google/guava/guava/27.0.1-android/guava-27.0.1-android.jar" -o "$D/deps/guava.jar"
-          curl -fL --retry 2 "$M/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar" -o "$D/deps/failureaccess.jar"
-          curl -fL --retry 2 "$G/androidx/annotation/annotation/1.1.0/annotation-1.1.0.jar" -o "$D/deps/annotation.jar"
+          B=https://maven-central.storage-download.googleapis.com/maven2
+          getdep() {
+            local path="$1" file="$2" hash="$3" root="$4"
+            if ! (echo "$hash  $file" | sha256sum -c - >/dev/null 2>&1);then
+              rm -f "$file"
+              if ! curl -fLsS --retry 1 --connect-timeout 20 --max-time 180 "$root/$path" -o "$file";then
+                if [[ "$root" = "$M" ]];then curl -fLsS --retry 2 --connect-timeout 20 --max-time 180 "$B/$path" -o "$file";else return 1;fi
+              fi
+            fi
+            echo "$hash  $file" | sha256sum -c -
+          }
+          getdep com/google/mediapipe/tasks-audio/1.3.0/tasks-audio-1.3.0.aar "$D/deps/tasks-audio.aar" 0fc992f9448204faf079ba4eb4600e67f7ec3a0718e79fd33b58049021211a35 "$G"
+          getdep com/google/mediapipe/tasks-core/1.3.0/tasks-core-1.3.0.aar "$D/deps/tasks-core.aar" d9ee5f11081aedd3cf055b2ef11621943cf3f4b57cf631b69b9cd515e3a91b27 "$G"
+          getdep org/jetbrains/kotlin/kotlin-stdlib/1.9.0/kotlin-stdlib-1.9.0.jar "$D/deps/kotlin-stdlib.jar" 35aeffbe2db5aa446072cee50fcee48b7fa9e2fc51ca37c0cc7d7d0bc39d952e "$M"
+          getdep org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.7.1/kotlinx-coroutines-core-jvm-1.7.1.jar "$D/deps/kotlinx-coroutines-core.jar" 7496cffdd3eb10109acdda1c3212f6ac7815789e09380dc9e2ccdec496dba3fc "$M"
+          getdep org/jetbrains/kotlinx/kotlinx-coroutines-android/1.7.1/kotlinx-coroutines-android-1.7.1.jar "$D/deps/kotlinx-coroutines-android.jar" 107313760c18f8da174e8d8103504a468e806e88f7b55a84bd1c0eaeea118e9a "$M"
+          getdep com/google/guava/guava/27.0.1-android/guava-27.0.1-android.jar "$D/deps/guava.jar" caf0955aed29a1e6d149f85cfb625a89161b5cf88e0e246552b7ffa358204e28 "$M"
+          getdep com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar "$D/deps/failureaccess.jar" a171ee4c734dd2da837e4b16be9df4661afab72a41adaf31eb84dfdaf936ca26 "$M"
+          getdep androidx/annotation/annotation/1.1.0/annotation-1.1.0.jar "$D/deps/annotation.jar" d38d63edb30f1467818d50aaf05f8a692dea8b31392a049bfa991b159ad5b692 "$G"
           E=experiments/moa-my-voice/host-native
           python "$E/neural_dependencies911.py" /tmp/r909-exact/MOA_R909_READER_QUALITY_UNSIGNED.apk "$D"
           for f in "$D"/lib/*.so;do readelf -lW "$f" | awk '$1=="LOAD"{if($NF!="0x4000"&&$NF!="0x10000")exit 1}';readelf -d "$f" | grep NEEDED || true;done
@@ -376,7 +390,7 @@ jobs:
           C="$D/out/MOA_R911_NEURAL_VOICE_UNSIGNED.apk"; R="$D/out/MOA_R912_EXACT_R909_RECOVERY_UNSIGNED.apk"
           "$BT/zipalign" -f -P 16 4 "$D/raw.apk" "$C"
           "$BT/zipalign" -f -P 16 4 "$D/recovery.apk" "$R"
-          for f in "$C" "$R";do "$BT/zipalign" -c -P 16 4 "$f";test "$(stat -c %s "$f")" -lt 100000000;done
+          for f in "$C" "$R";do stat -c "APK_BYTES %s %n" "$f"; "$BT/zipalign" -c -P 16 4 "$f";test "$(stat -c %s "$f")" -lt 100000000;done
           "$BT/aapt2" dump badging "$C" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='911'"
           "$BT/aapt2" dump badging "$R" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='912'"
           "$BT/aapt2" dump xmltree "$C" --file AndroidManifest.xml | grep -E 'extractNativeLibs|versionCode'
