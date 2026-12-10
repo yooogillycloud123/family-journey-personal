@@ -55,3 +55,7 @@ Production run 48489803338 validate/publish SUCCESS, completed 2026-12-10 15:48:
 2026-12-10T06:48:12.9583256Z EXACT_PUBLIC_URL_AND_APK_VERIFIED 901
 2026-12-10T06:48:29.2637534Z CHANNEL_PUBLISHED_AND_EXTERNALLY_VERIFIED 901 d0a2d805ce744f8023ecb5acd49e90ded4ce43ad
 R902 exact R899 recovery retained. Do not rebuild or republish R901. Resume from source f3c6931aafb2cac669073a22c5d6b16edbdc9924, signed verification commit 7cb03dbf05103539da16e52a10a255c70fa8610c. Await actual user feedback on R901; physical UI not yet verified. Keep engine/DB/old actions intact. User requires detailed new-chat resume prompt and post-install test actions after actual activation.
+
+
+## R903 user device feedback — signed pair verified, production pending
+See `MOA_R903_READER_DEVICE_FEEDBACK_20261210.md` for actual source, tests, exact signed artifacts and device instructions. R903 source 8d55d8d4044dd36756a34ed06db63b89ccb13175; build 48502276749 SUCCESS; original signed verification 48503224890 SUCCESS, artifact 16381770476. R904 exact R901 recovery. V2 predeployment 48503379451 pending. Preserve current R901 production until actual verified publication. Never rebuild the already verified pair merely to resume. Reader-level changes only; existing AI failures, contextual POS inference, and real-device gesture/viewer/audio validation remain outside verified scope. Do not upload private media/transcripts or signing credentials. No AA changes.
