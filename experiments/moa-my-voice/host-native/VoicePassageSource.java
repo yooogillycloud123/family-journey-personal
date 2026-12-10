@@ -16,14 +16,14 @@ final class VoicePassageSource {
   return out;
  }
  static ArrayList<Passage> load(Context c,JSONArray cards)throws Exception{
-  ArrayList<Passage> out=new ArrayList<>();HashMap<String,Integer> index=new HashMap<>();
+  ArrayList<Passage> out=new ArrayList<>();Set<String> removed=HostStudy.removedRecordings(c);HashMap<String,Integer> index=new HashMap<>();
   for(int i=0;i<cards.length();i++)index.putIfAbsent(cards.getJSONObject(i).getString("korean").trim(),i);
   HashMap<String,Long> times=new HashMap<>();for(File f:HostLocalJob.recordings(c))times.put(f.getName(),f.lastModified());
   boolean full=HostGptInbox.fullConsent(c);String rev="";try{if(!full)rev=HostOwnerVoice.currentRevision(c);}catch(Exception ignored){}
   for(File file:HostLocalJob.drafts(c)){
    if(Thread.currentThread().isInterrupted())break;
    try{
-    JSONObject draft=HostLocalJob.read(file);String id=draft.optString("id");if(!id.matches("[a-f0-9]{64}"))continue;
+    JSONObject draft=HostLocalJob.read(file);String id=draft.optString("id");if(!id.matches("[a-f0-9]{64}")||removed.contains(id))continue;
     JSONArray parts=draft.getJSONArray("parts");ArrayList<String> source=new ArrayList<>();StringBuilder context=new StringBuilder();
     for(int i=0;i<parts.length();i++){JSONObject p=parts.getJSONObject(i);String line=p.optString("text").trim();if(line.isEmpty())continue;
      if(full||"self_candidate".equals(p.optString("speaker"))&&rev.equals(p.optString("ownerProfileRevision"))&&!rev.isEmpty()){
