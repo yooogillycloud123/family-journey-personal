@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 927,
-  "bytes": 77011682,
-  "sha256": "927c91f7a355d7a8291626a0af88fa492e323d8ba6e3f38cb80d80c334106072",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r927.apk",
+  "versionCode": 929,
+  "bytes": 77028470,
+  "sha256": "18d61d71796b07f86c896823b2e57b55536df66d75f500cb0e6eddf3661c1694",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r929.apk",
   "published": true,
-  "notes": "R927 R925 연속 신경망 재생·학습 보관함 전체 보존, 미국식 20종 CPU 합성 및 실제 문법 저장 UI 시험 통과. Android GPU vendor library 선택 접근 선언 추가 (OpenCL/vndksupport). GPU 에뮬레이터 초기화 실패, 실제 Galaxy GPU 가속과 음질은 미검증. R928 exact R923 recovery."
+  "notes": "R929 신경망 선택 시 미준비 상태에서도 기존 TTS 자동 재생 금지, 한 번 누르면 합성 후 자동 재생. 인접 페이지 미리 준비. I mean/you know 등 검토된 실전 표현 개별 저장, 사용법·새 예문·변형 연습·정답 및 다시 듣기. 본문 내 학습 보관함 바로가기. 기존 R927 데이터 및 GPU 모델 유지. R930 exact R927 recovery."
 }
