@@ -128,12 +128,12 @@ final class VoiceReadingPanel {
       float v=0;if(velocity!=null){velocity.computeCurrentVelocity(1000);v=velocity.getXVelocity();}recycleVelocity();
       int width=getWidth();boolean inertial=options().getBoolean("inertia",true);
       boolean accept=action==MotionEvent.ACTION_UP&&target!=null&&VoiceReaderGesture.commit(dx,dy,v,width,dp(1),inertial);
-      final int[] dest=accept?target.clone():null;final LinearLayout body=readerBody;final FrameLayout frame=swipeFrame;final View preview=swipePreview;final int dir=previewDir;
+      final ScrollView gestureOwner=this;final int[] dest=accept?target.clone():null;final LinearLayout body=readerBody;final FrameLayout frame=swipeFrame;final View preview=swipePreview;final int dir=previewDir;
       axis=0;if(body==null||width<=0){clearPreview();return true;}
       float from=body.getTranslationX(),to=accept?-dir*width:0;
       locked=true;settling=android.animation.ValueAnimator.ofFloat(from,to);settling.setDuration(VoiceReaderGesture.duration(from,to,v,width,inertial));settling.setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f));
       settling.addUpdateListener(anim->{if(readingScroll==this&&swipeFrame==frame)drawOffset((Float)anim.getAnimatedValue());});
-      settling.addListener(new android.animation.AnimatorListenerAdapter(){boolean cancelled;@Override public void onAnimationCancel(android.animation.Animator a){cancelled=true;}@Override public void onAnimationEnd(android.animation.Animator a){locked=false;if(readingScroll!=this||swipeFrame!=frame||cancelled)return;if(dest!=null){sourceIndex=dest[0];page=dest[1];redraw();}else{body.setTranslationX(0);clearPreview();}}});
+      settling.addListener(new android.animation.AnimatorListenerAdapter(){boolean cancelled;@Override public void onAnimationCancel(android.animation.Animator a){cancelled=true;}@Override public void onAnimationEnd(android.animation.Animator a){locked=false;if(readingScroll!=gestureOwner||swipeFrame!=frame||cancelled)return;if(dest!=null){sourceIndex=dest[0];page=dest[1];redraw();}else{body.setTranslationX(0);clearPreview();}}});
       settling.start();return true;
      }
      return true;
