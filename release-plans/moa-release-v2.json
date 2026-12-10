@@ -1,30 +1,30 @@
 {
   "publish": true,
   "artifact": {
-    "run_id": 48488924749,
-    "id": 16374741562,
-    "name": "MOA_R901_R902_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "7cb03dbf05103539da16e52a10a255c70fa8610c"
+    "run_id": 48503224890,
+    "id": 16381770476,
+    "name": "MOA_R903_R904_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "dfa77b046d652c7bf98cb18e0b747d1f8a341604"
   },
   "candidate": {
-    "version": 901,
-    "file": "MOA_R901_GALLERY_READER_ORIGINAL_SIGNED.apk",
-    "bytes": 87774449,
-    "sha256": "21d48647470c373c6acbd6796302fd42dcecab1d24657051e9d7047cc8f4f036"
+    "version": 903,
+    "file": "MOA_R903_READER_ORIGINAL_SIGNED.apk",
+    "bytes": 88402728,
+    "sha256": "91b5f8570d0418751ade149e00475ed79f99a20c31fd1550e8cfbb4ebb8cb965"
   },
   "recovery": {
-    "version": 902,
-    "file": "MOA_R902_EXACT_R899_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 87807795,
-    "sha256": "c01bca5b1e286f3b9caf763923d8ed0807be1e64d7a5213511d3155d11ac2432"
+    "version": 904,
+    "file": "MOA_R904_EXACT_R901_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 87774449,
+    "sha256": "e120396b77c7593b3622a2c62db305e2940fc48a334cfb63a4873d6cfd9ddb20"
   },
   "previous": {
-    "version": 899,
-    "sha256": "166bcad42e63c51ce15ad95f225480f38afc3a706041bca34e97f321e3c79c41"
+    "version": 901,
+    "sha256": "21d48647470c373c6acbd6796302fd42dcecab1d24657051e9d7047cc8f4f036"
   },
   "recovery_base": {
-    "version": 899,
-    "sha256": "166bcad42e63c51ce15ad95f225480f38afc3a706041bca34e97f321e3c79c41"
+    "version": 901,
+    "sha256": "21d48647470c373c6acbd6796302fd42dcecab1d24657051e9d7047cc8f4f036"
   },
-  "notes": "R901 갤러리형 학습 화면: 시스템 안전 영역, 영어 제목 우선, 제목 탭 세부정보, 하단 심볼, 좌우 스와이프 옵션, 고정 의미단위 한영 배치, 글자크기 설정. 기존 R899 엔진 및 데이터 보존. R902 exact R899 복구. 실기기 UI 미검증."
+  "notes": "R903 My Voice 실기기 피드백: 오프라인 단어 뜻·품사·단어장, 기존 갤러리 검색 연결, 고품질 오프라인 음성 선택, 본문 전체 스와이프 및 관성 옵션, 미생성 녹음 학습 탐색 제외, 컴팩트 제목·글자 크기·선택형 좌우 버튼. R904 exact R901 복구. 실기기 UI 미검증."
 }
