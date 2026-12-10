@@ -1,0 +1,131 @@
+name: R909 R910 original signed pair verification
+on:
+  push:
+    branches: [lab/moa-r909-reader-quality-20261210]
+    paths: ['.github/workflows/moa-r909-signed-verify.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R909_R910_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48531387545
+          github-token: ${{ github.token }}
+          path: /tmp/raw
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R907_R908_ORIGINAL_SIGNED_VERIFIED
+          run-id: 48520410627
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - name: Attach original public signatures to exact verified artifacts
+        run: |
+          python - <<'PY'
+          import pathlib,struct,hashlib,base64,zipfile
+          h=lambda b:hashlib.sha256(b).hexdigest()
+          u=lambda b,o:struct.unpack_from('<I',b,o)[0]
+          def eocd(b):
+              e=b.rfind(b'PK\x05\x06',max(0,len(b)-65557))
+              assert e>=0 and e+22+struct.unpack_from('<H',b,e+20)[0]==len(b)
+              return e,u(b,e+16)
+          def lp(b,o=0):return b[o+4:o+4+u(b,o)],o+4+u(b,o)
+          base=pathlib.Path('/tmp/base/MOA_R907_REAL_INERTIA_ORIGINAL_SIGNED.apk').read_bytes()
+          assert h(base)=='e9234e663d673ada30b8430c18004a95faa59d80e4a136efbf241f29b1eb87a2'
+          e,c=eocd(base); n=struct.unpack_from('<Q',base,c-24)[0]; block=base[c-n-8:c]
+          assert block[-16:]==b'APK Sig Block 42'
+          value=block[20:16+struct.unpack_from('<Q',block,8)[0]]
+          ss,_=lp(value);s,_=lp(ss);sd,k=lp(s);sigs,k=lp(s,k);ds,_=lp(sd);d,_=lp(ds);sg,_=lp(sigs)
+          assert d[:4]==sg[:4]==struct.pack('<I',0x103)
+          olddg,_=lp(d,4);oldsig,_=lp(sg,4)
+          assert block.count(olddg)==block.count(oldsig)==1
+          out=pathlib.Path('/tmp/signed-pair');out.mkdir()
+          pairs=[
+          ('MOA_R909_READER_QUALITY_UNSIGNED.apk','MOA_R909_READER_QUALITY_ORIGINAL_SIGNED.apk','78f81d9aaed92becc3f2c002cbf32a120295609698443088e103e853b0390823','548ed4332d75877e56618181b6ef519f68faeffca583f70fefd66ecd3338c8ef','e8AUwvwJzesNCzqqOw97uRYxyvvm64dQytmakIVE3KeUN6U7LZXZx7xttKgKK9gk9BCLRH46VkUeG22d2PVKslhZ3TwgHFP3FztHFwrvJo9JVgPvrWEerlVTzjZ6aUWTXpHUPD/IouMQpJcLkOVunQUGAUO8+fBid/6+6P00f6lSKWQ+8SWP2263JMZLHp5xQiX4ckoY74I+dZ17NkT/g7yJwEGG9yF26W1dfZWy5JOfjzODr/mb6HTtTYenPZq91ZBZI0SZYiD7uL5H83SRFvnRgvzdl9flWRfJA0K5A/L9m5CvkHQNXgMmu3/A0eiJRghzjYR5Kss/p7zpGokFOGN8Sick4Sp2pCbXdco1pw+grz8QS0FfSdDxF4IVVgid70KrHcHE6vyw3lxjVro00NhfUGw4/43rvL4xLeh1EmCEdbmCEvegx2fGJDnuHjqjSYiVPp04hzJMQneEdQRUBqsHC0N0qhYtON2OOUfumefdc63ahzhDTz20EDizCMeC',88451880),
+          ('MOA_R910_EXACT_R907_RECOVERY_UNSIGNED.apk','MOA_R910_EXACT_R907_RECOVERY_ORIGINAL_SIGNED.apk','7daafbf1a38ac2fa9946966339ca501adcd589ff40d9e52e3cbb93a9b3956553','820c9e0b9f812fd65b0375849d9dc235273686381dea2e3b79e3fb2c0ae8a1a1','PqrWuBgOpKnNs87xago4a3m+dwOV8TpLo4nj86u6abf3iza3M2vEOhTpWMZdd5zZm9DA3pA7qSemhiODE2IvOtvmvLN9zcY+gp51KKPy+CiCK+5CebUFCEcOa2157IT3mQhiDtDolhF8GMm49FQyZ7NwkEX6fBs1MZ7DoPIAJ1x7W9vVKHHGGoYrQwTl2+lCMMyfubrNpXfHqLjt/8UXcrcBT3NcgIN+b+7u4HYOp9Lhw2bCoUR6mBlhlh0fnnGy3uzhDYR3FcimnCc3YWmaUVS3J8GkOa+QYZKmtXCKcDTqNckOXDben+pv4sJasOsAYkz4aX+sGnhnCHoDu4a7rD91nBK45y2g6b8lUaPk3aUqfmnG0tYO6DJPg1yhj9w58Zj5YNiDNpcT2RRfvNoKXk63kFShfbQZCL/qt1fkcLCXWF51o223nQFsrNAqIstUJQDEYmGzSLkrdY13O3t3xg4heaLYZsoJPNp7EMq61D2WOEb6WZUHjCsmSHQT3O7k',88435496)]
+          for src,dst,expected,dg,sig,size in pairs:
+              b=pathlib.Path('/tmp/raw',src).read_bytes();assert h(b)==expected
+              e,c=eocd(b);assert c+u(b,e+12)==e
+              new=block.replace(olddg,bytes.fromhex(dg)).replace(oldsig,base64.b64decode(sig));assert len(new)==len(block)
+              tail=bytearray(b[e:]);struct.pack_into('<I',tail,16,c+len(new))
+              data=b[:c]+new+b[c:e]+tail;assert len(data)==size
+              (out/dst).write_bytes(data)
+              with zipfile.ZipFile(out/dst) as z:assert z.testzip() is None
+              print('SIGNED_APK',dst,len(data),h(data))
+          with zipfile.ZipFile('/tmp/base/MOA_R907_REAL_INERTIA_ORIGINAL_SIGNED.apk') as a,zipfile.ZipFile(out/pairs[1][1]) as b:
+              assert a.namelist()==b.namelist() and [n for n in a.namelist() if a.read(n)!=b.read(n)]==['AndroidManifest.xml']
+          print('EXACT_RECOVERY_PAYLOAD_VERIFIED')
+          PY
+      - name: Official Android signer and package gates
+        run: |
+          set -euo pipefail
+          BT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/build-tools/35.0.0"
+          for a in /tmp/signed-pair/*.apk; do
+            "$BT/apksigner" verify --verbose --print-certs "$a" | tee "$a.verify.txt"
+            grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' "$a.verify.txt"
+            grep -F 'Signer #1 certificate SHA-256 digest: 5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15' "$a.verify.txt"
+            "$BT/zipalign" -c -P 16 4 "$a"
+            v=909; [[ "$a" != *R910* ]] || v=910
+            "$BT/aapt2" dump badging "$a" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='$v'"
+          done
+          sha256sum /tmp/signed-pair/*.apk
+      - name: Verify reused gallery methods are actually defined in the installed DEX
+        run: |
+          python - <<'PY'
+          import zipfile,struct,re
+          targets={
+            ('MoaRecommend859','recommend'):('Ljava/lang/String;',),
+            ('MoaPhrase857','words'):('Ljava/lang/String;',),
+            ('MoaPhrase857','query'):('Ljava/lang/String;','Ljava/util/List;','I','I'),
+            ('MoaPatterns843','matches'):('Ljava/lang/String;',),
+            ('MoaGalleryLife835','grammar'):('Landroid/widget/LinearLayout;','Landroid/app/Activity;','Ljava/lang/String;'),
+            ('MoaChunks839','valid'):('Ljava/lang/String;',),
+            ('MoaStudyWeb769','open'):('Landroid/app/Activity;','Ljava/lang/String;')
+          }
+          found=set()
+          with zipfile.ZipFile('/tmp/signed-pair/MOA_R909_READER_QUALITY_ORIGINAL_SIGNED.apk') as z:
+            for n in z.namelist():
+              if not re.fullmatch(r'classes\d*\.dex',n):continue
+              d=z.read(n);u=lambda o:struct.unpack_from('<I',d,o)[0];h=lambda o:struct.unpack_from('<H',d,o)[0]
+              so,to,po,mo,cc,co=u(60),u(68),u(76),u(92),u(96),u(100)
+              def leb(o):
+                v=0;s=0
+                while True:
+                  x=d[o];o+=1;v|=(x&127)<<s
+                  if x<128:return v,o
+                  s+=7
+              def string(i):
+                _,x=leb(u(so+4*i));return d[x:d.index(b'\0',x)].decode('utf8','replace')
+              def typ(i):return string(u(to+4*i))
+              def params(p):
+                off=u(po+12*p+8)
+                return tuple(typ(h(off+4+2*j)) for j in range(u(off))) if off else ()
+              for i in range(cc):
+                c=co+32*i;t=typ(u(c))
+                if not t.startswith('Lcom/juhyeon/familyjournea/ai/'):continue
+                owner=t.rsplit('/',1)[1][:-1]
+                if owner not in {x[0] for x in targets}:continue
+                o=u(c+24)
+                if not o:continue
+                counts=[]
+                for _ in range(4):v,o=leb(o);counts.append(v)
+                for _ in range(counts[0]+counts[1]):
+                  _,o=leb(o);_,o=leb(o)
+                for count in counts[2:]:
+                  m=0
+                  for _ in range(count):
+                    diff,o=leb(o);m+=diff;flags,o=leb(o);code,o=leb(o)
+                    q=mo+8*m;name=string(u(q+4));key=(owner,name)
+                    if key in targets and params(h(q+2))==targets[key] and flags&8 and code:
+                      found.add(key);print('EXACT_SHARED_STATIC_METHOD_DEFINED',owner,name)
+          assert found==set(targets),set(targets)-found
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R909_R910_ORIGINAL_SIGNED_VERIFIED
+          path: /tmp/signed-pair/
+          if-no-files-found: error
