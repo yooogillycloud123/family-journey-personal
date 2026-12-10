@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 923,
-  "bytes": 76995606,
-  "sha256": "db41497520b37defc5fac38a2161dd65677d3ced56c7bf1c2793c1bc34f2d866",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r923.apk",
+  "versionCode": 927,
+  "bytes": 77011682,
+  "sha256": "927c91f7a355d7a8291626a0af88fa492e323d8ba6e3f38cb80d80c334106072",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r927.apk",
   "published": true,
-  "notes": "R923 원문·미국식 연결 발음 비교, 0.8/1.0/1.1배속 재생, 문장별 사전 합성·캐시, 빠른 재생 버퍼 수정. Android 에뮬레이터에서 원문/회화/3배속/캐시 재실행/미준비 신경망 비교/휴지통 복원 실제 시험 PASS. R919 GPU 전용 모델·20음성 유지. 실기기 GPU 및 자연스러운 음질 미검증. R924 exact R921 recovery."
+  "notes": "R927 R925 연속 신경망 재생·학습 보관함 전체 보존, 미국식 20종 CPU 합성 및 실제 문법 저장 UI 시험 통과. Android GPU vendor library 선택 접근 선언 추가 (OpenCL/vndksupport). GPU 에뮬레이터 초기화 실패, 실제 Galaxy GPU 가속과 음질은 미검증. R928 exact R923 recovery."
 }
