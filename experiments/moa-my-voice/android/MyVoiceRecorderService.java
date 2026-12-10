@@ -70,14 +70,14 @@ public final class MyVoiceRecorderService extends Service {
           if(out==null)out=new Wav(dir,gptSoloEpoch);
           int count=Math.min(n-offset,LIMIT-out.size);
           out.write(buf,offset,count);offset+=count;
-          if(out.size==LIMIT){out.finish();saved++;lastSaved=out.done.getName();out=null;}
+          if(out.size==LIMIT){out.finish();saved++;lastSaved=out.done.getName();com.juhyeon.familyjournea.myvoice.HostLocalJob.noteSaved(this,lastSaved);out=null;}
         }
       }
     }catch(Exception e){status="interrupted:"+e.getMessage();}
     finally {
       live=false;activeRecorder=null;
       if(rec!=null){try{rec.stop();}catch(Exception ignored){}rec.release();}
-      if(out!=null)try{out.finish();if(out.size>0){saved++;lastSaved=out.done.getName();}}catch(Exception e){status="segment_finalize_failed";}
+      if(out!=null)try{out.finish();if(out.size>0){saved++;lastSaved=out.done.getName();com.juhyeon.familyjournea.myvoice.HostLocalJob.noteSaved(this,lastSaved);}}catch(Exception e){status="segment_finalize_failed";}
       if(lock!=null&&lock.isHeld())lock.release();
       android.content.SharedPreferences.Editor result=getSharedPreferences("myvoice_state",0).edit().putString("status",status).putString("last_result",saved>0?"녹음 저장 완료 · "+saved+"개 파일 · 한국어 전사 예정":"저장된 녹음 없음").putInt("last_saved_segments",saved);if(saved>0)result.putString("last_saved_file",lastSaved);result.commit();main.post(()->{worker=null;stopForeground(STOP_FOREGROUND_REMOVE);
         // Same automatic analysis conditions as the native host; no extra forced charging.

@@ -162,7 +162,7 @@ jobs:
           ids=re.findall(r'(?:ID|IMMEDIATE|IMMEDIATE_ID)=(\d+)',a+l)
           assert len(ids)==5 and len(set(ids))==5,ids
           i=(d/'HostGptInbox.java').read_text()
-          h=i.split('static synchronized int registerHistorical')[1].split('static synchronized String recordingProgress')[0]
+          h=i.split('static synchronized int registerHistorical')[1].split('static boolean historyEnabled')[0]
           assert 'review_required' in h and 'ready' not in h and 'approveText' not in h
           assert 'RESPONSE_REVIEW_REQUIRED' in (d/'HostStudy.java').read_text()
           print('QUEUE_IDS_AND_HISTORICAL_REVIEW_STATIC_PASS')
