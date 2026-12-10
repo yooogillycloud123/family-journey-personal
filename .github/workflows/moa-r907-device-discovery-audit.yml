@@ -1,0 +1,52 @@
+name: R907 stale device response audit (read only)
+on:
+  push:
+    branches: [lab/moa-r907-real-inertia-20261210]
+    paths: ['.github/workflows/moa-r907-device-discovery-audit.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Compare real raw CDN and independent GitHub API public views
+        run: |
+          python - <<'PY'
+          import urllib.request,json,uuid,base64,concurrent.futures
+          root='https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/'
+          urls={'exact':root+'moa-update-channel/android/latest.json','app_nonce':root+'moa-update-channel/android/latest.json?moa_check='+str(uuid.uuid4()),'immutable':root+'1f4dc3c4a8c3ce4cc8133c3d9fb3fe2c687ca408/android/latest.json','api':'https://api.github.com/repos/yooogillycloud123/family-journey-personal/contents/android/latest.json?ref=moa-update-channel'}
+          def get(item):
+            name,url=item
+            try:
+              req=urllib.request.Request(url,headers={'Cache-Control':'no-cache, max-age=0','Pragma':'no-cache','Accept-Encoding':'identity','User-Agent':'MOA-release-diagnostic'})
+              with urllib.request.urlopen(req,timeout=20) as r:
+                j=json.loads(r.read(131072));j=json.loads(base64.b64decode(j['content'])) if name=='api' else j
+                print('PUBLIC_VIEW',name,r.status,j['versionCode'],j['sha256'],{k:r.headers.get(k) for k in ['Date','Age','Cache-Control','ETag','X-Cache','Via']},flush=True)
+                return j['versionCode']==907 and j['sha256']=='e9234e663d673ada30b8430c18004a95faa59d80e4a136efbf241f29b1eb87a2'
+            except Exception as e:print('PUBLIC_VIEW_ERROR',name,str(e),flush=True);return False
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex: results=dict(zip(urls,ex.map(get,urls.items())))
+          print('AUDIT_RESULTS',results)
+          assert results['exact'] and results['app_nonce'] and results['immutable']
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R905_R906_ORIGINAL_SIGNED_VERIFIED
+          run-id: 48509106285
+          github-token: ${{ github.token }}
+          path: /tmp/audit905
+      - name: Confirm installed R905 actual updater DEX strings
+        run: |
+          python - <<'PY'
+          import zipfile,hashlib,pathlib,struct
+          p=pathlib.Path('/tmp/audit905/MOA_R905_GALLERY_PARITY_ORIGINAL_SIGNED.apk')
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='cd030bf0c03107797f86b0001d14c3d8cd8106a202b5a8861c3e4a50778096a7'
+          with zipfile.ZipFile(p) as z:
+            for n in z.namelist():
+              if not n.endswith('.dex'):continue
+              d=z.read(n)
+              if b'MoaUpdate731;' in d or b'MoaUpdate723;' in d:
+                for s in [b'android/latest.json',b'moa_check=',b'no-cache, max-age=0',b'MoaUpdate731;',b'MoaUpdate723;',b'MoaUpdate869;']:
+                  if s in d:print('DEX_STRING_PRESENT',n,s.decode())
+          PY
