@@ -79,3 +79,7 @@ Production run 48521002298 validate and publish SUCCESS. User screenshot 27128.p
 
 ## R909 2026-12-10 owner correction
 Read `MOA_R909_READER_QUALITY_20261210.md`. R907 actual inertia success (owner + video frames). Title and body must move as one; initial normal swipe, bottom inertia toggle ON/OFF persist last selection; child dialogs back returns parent, not body. Reject generic chopped chunks (in the main); full source-grounded meaningful useful expressions, not arbitrary frequency claim. Improve natural American conversational writing and actual vocal prosody separately, full sentence input, continuous audio, range callbacks and seek; retain current voice/recording/AI/storage, no new charges. Neural TTS evaluated offline only with real device quality and timing gate. R909 source 839758caa08486f00d28f46bbe5710b42d750dbf CI 48531387545 pending, R910 exact R907 recovery. No AA change. Updater stale-discovery fix remains separate pending task.
+
+
+## R911 offline neural candidate
+Read `MOA_R911_NEURAL_KOKORO_20261210.md`. R909 V2 production 48535229304 SUCCESS, active R909. R911 actual typed MediaPipe Kokoro integration ecc14b322175ca8bc0fea0a2cf5fe3c7be3eb92c, CI 48536988002. No release until dependency, actual inference, alignment, original signer and V2 gates. R912 exact R909 recovery candidate. Preserve prior voice and data. No private text transmission; separate updater issue remains open.
