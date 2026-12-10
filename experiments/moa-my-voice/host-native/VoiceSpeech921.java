@@ -8,7 +8,7 @@ final class VoiceSpeech921 {
   Lesson(String original,String spoken,String note){this.original=original;this.spoken=spoken;this.note=note;}
   boolean changed(){return !original.equals(spoken);}
  }
- private static final String VERBS="do|go|get|have|make|take|see|call|ask|tell|say|eat|drink|sleep|leave|come|help|try|play|watch|read|learn|study|wait|start|finish|buy|bring|pick|check|look|meet|drive|talk|work|stay|find|open|close|wash|clean|cook|give|put|move|send|show|use|keep|stop|walk|run|be";
+ private static final String VERBS="do|go|get|have|make|take|see|call|ask|tell|say|eat|drink|sleep|leave|come|help|try|play|watch|read|learn|study|wait|start|finish|buy|bring|pick|check|look|meet|drive|talk|stay|find|open|close|wash|clean|cook|give|put|move|send|show|use|keep|stop|walk|run|be";
  private static final Pattern GOING=Pattern.compile("(?i)\\b(am|is|are|was|were|I'm|you're|we're|they're|he's|she's|it's)\\s+going\\s+to\\s+(?=("+VERBS+")\\b)");
  private static final Pattern QUESTION=Pattern.compile("(?i)^(What|When|Where|How|Why)\\s+(are|is|am|was|were)\\s+(you|we|they|he|she|I|it)\\s+going\\s+to\\s+(?=("+VERBS+")\\b)");
  private static final Pattern WANT=Pattern.compile("(?i)\\b(I|you|we|they)\\s+want\\s+to\\s+(?=("+VERBS+")\\b)");
@@ -29,6 +29,8 @@ final class VoiceSpeech921 {
    if(!next.equals(spoken)){notes.add("want to + 동사 → wanna: 자연스러운 회화 축약의 한 예시입니다.");spoken=next;}
    next=GOT.matcher(spoken).replaceAll("$1've gotta ");
    if(!next.equals(spoken)){notes.add("have got to → gotta: 의무를 표현하는 비격식 회화의 축약입니다.");spoken=next;}
+   if(Pattern.compile("(?i)\\bwhat\\s+are\\s+you\\b").matcher(original).find())notes.add("what are you: 기능어 are와 you가 약해지고 앞뒤 소리가 이어질 수 있어요. 강세는 문맥에 따라 달라집니다.");
+   if(Pattern.compile("(?i)\\b(did|would|could)\\s+you\\b").matcher(original).find())notes.add("did you / would you / could you: /d/와 /j/가 만나 /dʒ/에 가까워질 수 있어요. 원래 철자는 유지합니다.");
    if(HAVE.matcher(spoken).find())notes.add("have to: /v/가 약해져 /f/처럼 들릴 수 있어요. 철자는 유지합니다.");
   }
   if(notes.isEmpty())notes.add("이 문장은 철자를 임의로 바꾸지 않습니다. 의미 단위로 이어 듣고, 중요 단어와 약한 기능어의 차이를 들어 보세요.");
