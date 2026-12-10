@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 913,
-  "bytes": 88466520,
-  "sha256": "6668e6b4bafb501452e3ef4b3a38a74065718caac10247a0b17ad0fb05295572",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r913.apk",
+  "versionCode": 915,
+  "bytes": 76745799,
+  "sha256": "45ee88ce3cfc7855a34283984ba7f4d66f0449bd21057b618fe19b255137a6f4",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r915.apk",
   "published": true,
-  "notes": "R913 업데이트 전용: Raw/API 교차 조회, 응답 불일치 표시, 향후 대용량 GitHub Release APK 수신 및 기존 서명·해시 검증 유지. R909 학습 기능 유지. 신경망 음성 엔진 미포함. R914 exact R909 복구."
+  "notes": "R915 Kokoro-82M 실제 오프라인 신경망 음성 베타, 모델 별도 검증 다운로드, 미국 영어 Heart/Michael, 실제 단어 타임스탬프 및 기존 음성 복귀. R913 업데이트 교차조회 및 R909 학습 기능 보존. R916 exact R913 복구. 실기기 성능 미검증."
 }
