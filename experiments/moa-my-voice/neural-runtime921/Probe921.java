@@ -54,7 +54,7 @@ public final class Probe921 extends Instrumentation {
   check(first[0]>0&&first[0]-start<5000,"variant cache reopen start");report("VARIANT_NEURAL_REOPEN_PASS first_ms="+(first[0]-start));
   first[0]=0;ranges[0]=0;last[0]=-1;failed[0]=false;latch[0]=new CountDownLatch(1);
   check((Boolean)method(cls,"practicePlay",String.class,String.class,float.class).invoke(second,spoken,"qa-fast",1.1f),"fast play accepted");
-  check(latch[0].await(90,TimeUnit.SECONDS)&&!failed[0]&&ranges[0]>1,"fast neural stream");report("FAST_NEURAL_PLAY_PASS");
+  check(latch[0].await(90,TimeUnit.SECONDS)&&!failed[0]&&ranges[0]>1,"fast neural stream / "+a.getSharedPreferences("moa_neural911",0).getString("last_diag917","")+" / ranges="+ranges[0]);report("FAST_NEURAL_PLAY_PASS");
   failed[0]=false;check(!(Boolean)method(cls,"practicePlay",String.class,String.class,float.class).invoke(second,"This sentence has not been cached before.","qa-cold",1f)&&!failed[0],"cold practice must not silently use legacy TTS");report("NEURAL_ONLY_COLD_NO_FALLBACK_PASS");
   result.putString("stream","\n"+String.join("\n",evidence)+"\nR921_RUNTIME_PASS\n");finish(-1,result);
  }catch(Throwable t){result.putString("stream","\n"+String.join("\n",evidence)+"\nR921_RUNTIME_FAIL "+android.util.Log.getStackTraceString(t));finish(0,result);}
