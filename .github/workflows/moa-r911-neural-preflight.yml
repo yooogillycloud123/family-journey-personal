@@ -1,0 +1,53 @@
+name: R911 neural speech dependency and APK budget preflight
+on:
+  push:
+    branches: [lab/moa-r911-neural-voice-20261210]
+    paths: ['.github/workflows/moa-r911-neural-preflight.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R909_R910_ORIGINAL_SIGNED_VERIFIED
+          run-id: 48534575399
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - name: Inspect official pinned runtime and real APK capacity
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/neural
+          U=https://dl.google.com/dl/android/maven2/com/google/mediapipe/tasks-audio/1.3.0/tasks-audio-1.3.0
+          curl -fL --retry 2 "$U.pom" -o /tmp/neural/audio.pom
+          cat /tmp/neural/audio.pom
+          curl -fL --retry 2 "$U.aar" -o /tmp/neural/audio.aar
+          sha256sum /tmp/neural/audio.aar
+          python - <<'PY'
+          import zipfile,pathlib,hashlib
+          a=pathlib.Path('/tmp/base/MOA_R909_READER_QUALITY_ORIGINAL_SIGNED.apk')
+          assert hashlib.sha256(a.read_bytes()).hexdigest()=='8d75bc956df489a0ce64fac3175bd253faed1d8d9ea2cbd1a6da5424522eb6c5'
+          with zipfile.ZipFile(a) as z:
+              print('BASE_APK',a.stat().st_size)
+              for n in z.infolist():
+                  if n.filename.startswith('lib/') or n.file_size>2000000:print('BASE_ENTRY',n.filename,n.file_size,n.compress_size)
+          with zipfile.ZipFile('/tmp/neural/audio.aar') as z:
+              for n in z.infolist():
+                  if n.filename.startswith('jni/') or n.filename.endswith('.jar'):print('RUNTIME_ENTRY',n.filename,n.file_size,n.compress_size)
+              z.extract('classes.jar','/tmp/neural')
+              z.extractall('/tmp/neural/aar')
+          PY
+          for c in TextToSpeech TextToSpeechOptions SynthesisOptions AudioResult WordTimestamp VoiceInfo; do javap -classpath /tmp/neural/classes.jar "com.google.mediapipe.tasks.audio.texttospeech.$c"; done
+          find /tmp/neural/aar/jni -type f -name '*.so' -exec sh -c 'echo "$1"; readelf -lW "$1" | grep LOAD' sh {} \;
+      - name: Verify official model artifact hash
+        run: |
+          curl -fL --retry 2 'https://huggingface.co/litert-community/Kokoro-82M/resolve/bf1c2405642aa310bd210205c22d3ae1abc253fb/kokoro_int8_fp16.litertlm' -o /tmp/neural/kokoro.litertlm
+          echo 'e7b931ee5d4b7104012a838c9eee240d19ea69cb3ca269041a3274f83dbb7fa1  /tmp/neural/kokoro.litertlm' | sha256sum -c -
+          stat -c 'MODEL_BYTES %s' /tmp/neural/kokoro.litertlm
