@@ -1,0 +1,196 @@
+name: MOA R921 connected speech learning (unsigned)
+on:
+  push:
+    branches: [lab/moa-r921-connected-speech-20261210]
+    paths: ['.github/workflows/moa-r921-connected-speech.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R875_R876_OFFLINE_ENGLISH_ORIGINAL_SIGNED_VERIFIED
+          run-id: 48097883380
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_MYVOICE_OFFLINE_SPEAKER_DEPENDENCIES_LAB
+          run-id: 48029649269
+          github-token: ${{ github.token }}
+          path: /tmp/speaker
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R909_R910_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48531387545
+          github-token: ${{ github.token }}
+          path: /tmp/r909-exact
+      - name: Source preservation and exact connected speech regression
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import pathlib,subprocess
+          base='274e3ff1c82cb7f42f98f84e21a92d4b3e5f9d89'
+          subprocess.run(['git','fetch','--depth=1','origin',base],check=True)
+          d=pathlib.Path('experiments/moa-my-voice/host-native')
+          allowed={'VoiceNeural911.java','VoiceReadingPanel.java','MoaVoiceHostActivity.java','VoiceSpeech921.java'}
+          for f in d.glob('*.java'):
+              if f.name not in allowed:
+                  assert f.read_bytes()==subprocess.check_output(['git','show',base+':'+str(f)]),f
+          n=(d/'VoiceNeural911.java').read_text()
+          p=(d/'VoiceReadingPanel.java').read_text()
+          assert 'Delegate.GPU' in n and 'Delegate.CPU' in n and 'GPU_HASH' in n
+          assert 'VoiceSpeech921.preparation(texts)' in n and 'setPitch(1f)' in n
+          assert 'if(neuralOnly||heard||!listener.fallback' in n
+          assert 'case 12:chooseSpeech921()' in p and 'practicePlay(value,previewId,rate)' in p
+          assert 'trashCurrent()' in p and 'trashList()' in p and 'prepareAllAudio()' in p
+          print('R919_PROTECTED_SOURCE_AND_NEURAL_COMPARISON_STATIC_PASS')
+          PY
+          E=experiments/moa-my-voice/host-native
+          mkdir -p /tmp/speech921
+          cat >/tmp/speech921/Test.java <<'EOF'
+          package com.juhyeon.familyjournea.myvoice;
+          import java.util.*;
+          public class Test {
+            static void eq(String a,String b){if(!a.equals(b))throw new AssertionError(a+" != "+b);}
+            public static void main(String[] args){
+              VoiceSpeech921.Lesson l=VoiceSpeech921.lesson("What are you going to do?");
+              eq(l.original,"What are you going to do?");eq(l.spoken,"What are you gonna do?");
+              eq(VoiceSpeech921.lesson("I am going to school.").spoken,"I am going to school.");
+              eq(VoiceSpeech921.lesson("I'm going to work.").spoken,"I'm going to work.");
+              eq(VoiceSpeech921.lesson("I'm going to get some coffee.").spoken,"I'm gonna get some coffee.");
+              eq(VoiceSpeech921.lesson("Do you want to play?").spoken,"Do you wanna play?");
+              eq(VoiceSpeech921.lesson("I've got to go.").spoken,"I've gotta go.");
+              eq(VoiceSpeech921.lesson("I want you to go.").spoken,"I want you to go.");
+              eq(VoiceSpeech921.lesson("She said \"I am going to go.\"").spoken,"She said \"I am going to go.\"");
+              eq(VoiceSpeech921.lesson("I have to go.").spoken,"I have to go.");
+              LinkedHashSet<String> p=VoiceSpeech921.preparation(Arrays.asList("What are you going to do?","What are you going to do?","I am going to school."));
+              if(!new ArrayList<>(p).equals(Arrays.asList("What are you going to do?","I am going to school.","What are you gonna do?")))throw new AssertionError(p);
+              System.out.println("R921_CONNECTED_SPEECH_ORIGINAL_AND_VARIANT_CACHE_DEDUP_PASS (text rules, not acoustic QA)");
+            }
+          }
+          EOF
+          javac -d /tmp/speech921 "$E/VoiceAudio917.java" "$E/VoiceSpeech921.java" /tmp/speech921/Test.java
+          java -cp /tmp/speech921 com.juhyeon.familyjournea.myvoice.Test
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/neural911/deps
+          key: moa-neural911-pinned-deps-1.3.0-v2
+      - name: Resolve pinned neural dependencies and validate runtime ABI
+        run: |
+          set -euo pipefail
+          D=/tmp/neural911; mkdir -p "$D"/{deps,dex}
+          G=https://dl.google.com/dl/android/maven2
+          M=https://repo.maven.apache.org/maven2
+          B=https://maven-central.storage-download.googleapis.com/maven2
+          getdep() {
+            local path="$1" file="$2" hash="$3" root="$4"
+            if ! (echo "$hash  $file" | sha256sum -c - >/dev/null 2>&1);then
+              rm -f "$file"
+              if ! curl -fLsS --retry 1 --connect-timeout 20 --max-time 180 "$root/$path" -o "$file";then
+                if [[ "$root" = "$M" ]];then curl -fLsS --retry 2 --connect-timeout 20 --max-time 180 "$B/$path" -o "$file";else return 1;fi
+              fi
+            fi
+            echo "$hash  $file" | sha256sum -c -
+          }
+          getdep com/google/mediapipe/tasks-audio/1.3.0/tasks-audio-1.3.0.aar "$D/deps/tasks-audio.aar" 0fc992f9448204faf079ba4eb4600e67f7ec3a0718e79fd33b58049021211a35 "$G"
+          getdep com/google/mediapipe/tasks-core/1.3.0/tasks-core-1.3.0.aar "$D/deps/tasks-core.aar" d9ee5f11081aedd3cf055b2ef11621943cf3f4b57cf631b69b9cd515e3a91b27 "$G"
+          getdep org/jetbrains/kotlin/kotlin-stdlib/1.9.0/kotlin-stdlib-1.9.0.jar "$D/deps/kotlin-stdlib.jar" 35aeffbe2db5aa446072cee50fcee48b7fa9e2fc51ca37c0cc7d7d0bc39d952e "$M"
+          getdep org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.7.1/kotlinx-coroutines-core-jvm-1.7.1.jar "$D/deps/kotlinx-coroutines-core.jar" 7496cffdd3eb10109acdda1c3212f6ac7815789e09380dc9e2ccdec496dba3fc "$M"
+          getdep org/jetbrains/kotlinx/kotlinx-coroutines-android/1.7.1/kotlinx-coroutines-android-1.7.1.jar "$D/deps/kotlinx-coroutines-android.jar" 107313760c18f8da174e8d8103504a468e806e88f7b55a84bd1c0eaeea118e9a "$M"
+          getdep com/google/guava/guava/27.0.1-android/guava-27.0.1-android.jar "$D/deps/guava.jar" caf0955aed29a1e6d149f85cfb625a89161b5cf88e0e246552b7ffa358204e28 "$M"
+          getdep com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar "$D/deps/failureaccess.jar" a171ee4c734dd2da837e4b16be9df4661afab72a41adaf31eb84dfdaf936ca26 "$M"
+          getdep androidx/annotation/annotation/1.1.0/annotation-1.1.0.jar "$D/deps/annotation.jar" d38d63edb30f1467818d50aaf05f8a692dea8b31392a049bfa991b159ad5b692 "$G"
+          # Resolve core's published runtime dependency contract, not stubs.
+          curl -fLsS --retry 2 "$G/com/google/mediapipe/tasks-core/1.3.0/tasks-core-1.3.0.pom" -o "$D/core.pom"
+          cat "$D/core.pom"
+          # Protobuf and Flogger are actual Java dependencies of the core API.
+          # Check Maven published checksums for newly resolved artifacts and record SHA256.
+          verified_maven() {
+            local rel="$1" dest="$2" expected
+            curl -fLsS --retry 2 "$B/$rel" -o "$dest"
+            expected="$(curl -fLsS --retry 2 "$B/$rel.sha1" | tr -d '[:space:]')"
+            [[ "$expected" =~ ^[0-9a-fA-F]{40}$ ]]
+            echo "$expected  $dest" | sha1sum -c -
+            sha256sum "$dest"
+          }
+          getdep com/google/protobuf/protobuf-javalite/4.26.1/protobuf-javalite-4.26.1.jar "$D/deps/protobuf-javalite.jar" ae83d2b063988c4565462845269472ddc817117506b6e467a2c3222c96636829 "$M"
+          verified_maven com/google/flogger/flogger/0.6/flogger-0.6.jar "$D/deps/flogger.jar"
+          verified_maven com/google/flogger/flogger-system-backend/0.6/flogger-system-backend-0.6.jar "$D/deps/flogger-system-backend.jar"
+          E=experiments/moa-my-voice/host-native
+          python "$E/neural_dependencies911.py" /tmp/r909-exact/MOA_R909_READER_QUALITY_UNSIGNED.apk "$D"
+          for f in "$D"/lib/*.so;do readelf -lW "$f" | awk '$1=="LOAD"{if($NF!="0x4000"&&$NF!="0x10000")exit 1}';readelf -d "$f" | grep NEEDED || true;done
+          ls -l "$D"/lib
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R919_R920_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48555659341
+          github-token: ${{ github.token }}
+          path: /tmp/r919-exact
+      - name: Compile only host DEX and preserve all R919 updater and neural runtime bytes
+        run: |
+          set -euo pipefail
+          D=/tmp/r921; N=/tmp/neural911; mkdir -p "$D"/{classes,dex,out}
+          E=experiments/moa-my-voice; A=/tmp/r919-exact/MOA_R919_GPU_MULTIVOICE_UNSIGNED.apk
+          echo "f0e1fb5216fe026063ca00937e2dc274ef188b70d5feb21fb48889af774bf566  $A" | sha256sum -c -
+          SDK="$ANDROID_HOME"; BT="$SDK/build-tools/35.0.0"; JAR="$SDK/platforms/android-35/android.jar"
+          CP="$JAR:/tmp/speaker/speaker-java.jar";for f in "$N"/jars/*.jar;do [[ "$f" = *.filtered.jar ]] || CP="$CP:$f";done
+          javac --release 17 -cp "$CP" -d "$D/classes" "$E"/android/{MyVoiceRecorderService,MoaVoiceImport,MyVoiceModel,MyVoicePcmDecoder}.java "$E/native-whisper/MoaWhisperNative.java" "$E"/host-native/*.java
+          jar cf "$D/helper.jar" -C "$D/classes" .
+          "$BT/d8" --min-api 29 --lib "$JAR" --output "$D/dex" "$D/helper.jar" /tmp/speaker/speaker-java.jar
+          python - <<'PY'
+          import zipfile,copy,sys,pathlib,struct,re
+          sys.path.insert(0,'experiments/moa-my-voice/host-native')
+          from patch_r871 import bump
+          d=pathlib.Path('/tmp/r921')
+          a=zipfile.ZipFile('/tmp/r919-exact/MOA_R919_GPU_MULTIVOICE_UNSIGNED.apk')
+          manifest='AndroidManifest.xml';host='classes28.dex';new=(d/'dex/classes.dex').read_bytes()
+          def classes(b):
+              u=lambda x:struct.unpack_from('<I',b,x)[0]
+              so,to,cn,co=u(60),u(68),u(96),u(100)
+              def string(i):
+                  x=u(so+4*i)
+                  while b[x]&128:x+=1
+                  x+=1
+                  return b[x:b.index(b'\0',x)].decode('utf8','replace')
+              return {string(u(to+4*u(co+32*i))) for i in range(cn)}
+          old=classes(a.read(host));now=classes(new)
+          assert not {x for x in old-now if '$$ExternalSynthetic' not in x},old-now
+          with zipfile.ZipFile(d/'raw.apk','w',allowZip64=False) as c,zipfile.ZipFile(d/'recovery.apk','w',allowZip64=False) as r:
+              for i in a.infolist():
+                  x=i.filename;q=copy.copy(i);q.extra=b''
+                  c.writestr(q,bump(a.read(x),919,921) if x==manifest else new if x==host else a.read(x))
+                  q=copy.copy(i);q.extra=b''
+                  r.writestr(q,bump(a.read(x),919,922) if x==manifest else a.read(x))
+          with zipfile.ZipFile(d/'raw.apk') as c,zipfile.ZipFile(d/'recovery.apk') as r:
+              assert c.testzip() is None and r.testzip() is None
+              assert set(a.namelist())==set(c.namelist())==set(r.namelist())
+              assert {x for x in a.namelist() if a.read(x)!=c.read(x)}=={manifest,host}
+              assert {x for x in a.namelist() if a.read(x)!=r.read(x)}=={manifest}
+              seen=set()
+              for x in c.namelist():
+                  if re.fullmatch(r'classes\d*\.dex',x):
+                      k=classes(c.read(x));assert not (seen&k-{'Lcom/android/tools/r8/annotations/LambdaMethod;'}),seen&k;seen|=k
+              print('R919_PROTECTED_BYTES_AND_EXACT_R922_RECOVERY_PASS',len(a.namelist())-2)
+          PY
+          C="$D/out/MOA_R921_CONNECTED_SPEECH_UNSIGNED.apk"; R="$D/out/MOA_R922_EXACT_R919_RECOVERY_UNSIGNED.apk"
+          "$BT/zipalign" -f -P 16 4 "$D/raw.apk" "$C"
+          "$BT/zipalign" -f -P 16 4 "$D/recovery.apk" "$R"
+          for f in "$C" "$R";do "$BT/zipalign" -c -P 16 4 "$f";test "$(stat -c %s "$f")" -lt 100000000;done
+          "$BT/aapt2" dump badging "$C" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='921'"
+          "$BT/aapt2" dump badging "$R" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='922'"
+          sha256sum "$C" "$R"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R921_R922_UNSIGNED_NOT_INSTALLABLE
+          path: /tmp/r921/out/
+          if-no-files-found: error
