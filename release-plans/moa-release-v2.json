@@ -1,30 +1,30 @@
 {
   "publish": false,
   "artifact": {
-    "run_id": 48561786614,
-    "id": 16413655674,
+    "run_id": 48563117611,
+    "id": 16413033336,
     "name": "MOA_R923_R924_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "96055e9276db4ba344e7a59b1242f154596895ac"
+    "head_sha": "c54f5fa5f02fcbed15c526cda1dd6a5c3fd52e6e"
   },
   "candidate": {
     "version": 923,
-    "file": "MOA_R923_CONNECTED_SPEECH_ORIGINAL_SIGNED.apk",
-    "bytes": 76995478,
-    "sha256": "90577b7f7ecb8fcf3f63b8998547d51bea65e665f81fe13356ccfe0895035341"
+    "file": "MOA_R923_CONNECTED_SPEECH_SPEEDFIX_ORIGINAL_SIGNED.apk",
+    "bytes": 76995606,
+    "sha256": "db41497520b37defc5fac38a2161dd65677d3ced56c7bf1c2793c1bc34f2d866"
   },
   "recovery": {
     "version": 924,
-    "file": "MOA_R924_EXACT_R919_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 76982682,
-    "sha256": "dce5a781dc1765f1aae0d1852544e28fc2e8e291b0414ece4f41f5098f540a3c"
+    "file": "MOA_R924_EXACT_R921_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 76995202,
+    "sha256": "2313f106bcf88b77cfe52a688eb0d99a598fe0fef5607af07648367df0d44c9f"
   },
   "previous": {
     "version": 921,
     "sha256": "589d99db7a579e050ac423240a0dc3eb2cb0ee7a2da2339da69c1c32dcdcb54f"
   },
   "recovery_base": {
-    "version": 919,
-    "sha256": "0ef55c214d0648a5d5af322c7348b88172e49d43391ae20f51ece87f2e784a63"
+    "version": 921,
+    "sha256": "589d99db7a579e050ac423240a0dc3eb2cb0ee7a2da2339da69c1c32dcdcb54f"
   },
-  "notes": "R923 원문·미국식 회화 축약 신경망 비교, 0.8/1.0/1.1배속, 1.1배속 AudioTrack 추가 버퍼 수정, 사전합성/캐시, GPU 전용 모델 및 미국 영어 20종 유지, 삭제/복원 유지. ARM64 실기기 GPU 및 음질 미검증. R924 exact R919 recovery."
+  "notes": "R923 원문·미국식 연결 발음 비교, 0.8/1.0/1.1배속 재생, 문장별 사전 합성·캐시, 빠른 재생 버퍼 수정. Android 에뮬레이터에서 원문/회화/3배속/캐시 재실행/미준비 신경망 비교/휴지통 복원 실제 시험 PASS. R919 GPU 전용 모델·20음성 유지. 실기기 GPU 및 자연스러운 음질 미검증. R924 exact R921 recovery."
 }
