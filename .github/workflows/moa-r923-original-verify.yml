@@ -36,7 +36,7 @@ jobs:
           def offsets(b):
               e=b.rfind(b'PK\x05\x06');assert e>=0
               return e,struct.unpack_from('<I',b,e+16)[0]
-          prior=next(p for p in pathlib.Path('/tmp/prior').glob('*.apk') if 'R919_GPU' in p.name)
+          prior=next(p for p in pathlib.Path('/tmp/prior').glob('*.apk') if 'R921_CONNECTED_SPEECH' in p.name)
           b=prior.read_bytes();assert hashlib.sha256(b).hexdigest()=='589d99db7a579e050ac423240a0dc3eb2cb0ee7a2da2339da69c1c32dcdcb54f'
           e,cd=offsets(b);size=struct.unpack_from('<Q',b,cd-24)[0];block=b[cd-size-8:cd]
           p=8
