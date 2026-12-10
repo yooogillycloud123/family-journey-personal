@@ -49,7 +49,7 @@ jobs:
           n=(d/'VoiceNeural911.java').read_text()
           p=(d/'VoiceReadingPanel.java').read_text()
           assert 'Delegate.GPU' in n and 'Delegate.CPU' in n and 'GPU_HASH' in n
-          assert 'VoiceSpeech921.preparation(texts)' in n and 'setPitch(1f)' in n
+          assert 'VoiceSpeech921.preparation(texts)' in n and 'setPitch(1f)' in n and 'Math.max(9600,2*Math.max(4800' in n and 'PLAYBACK_SPEED' in n
           assert 'if(neuralOnly||heard||!listener.fallback' in n
           assert 'case 12:chooseSpeech921()' in p and 'practicePlay(value,previewId,rate)' in p
           assert 'trashCurrent()' in p and 'trashList()' in p and 'prepareAllAudio()' in p
