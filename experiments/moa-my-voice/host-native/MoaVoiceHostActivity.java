@@ -220,8 +220,8 @@ public final class MoaVoiceHostActivity extends Activity{
   button("한영 함께 읽기 / 기존 회상 학습",()->{inlineReading=!inlineReading;showKorean=false;showCard();});
   button("한글 전체 보기 / 숨기기",()->{if(!inlineReading||showVoiceDetails){inlineReading=true;showVoiceDetails=false;showCard();}voiceReading.toggleAll();});
   button("내 단어장 · 모르는 단어 암기",()->voiceReading.wordbook());
-  button("이전 본문",()->{if(inlineReading&&!showVoiceDetails)voiceReading.move(-1);else{cardIndex=Math.max(0,cardIndex-1);showCard();}});
-  button("다음 본문",()->{if(inlineReading&&!showVoiceDetails)voiceReading.move(1);else{if(cardIndex+1<cards.length())cardIndex++;showCard();}});
+  button("이전 녹음 / 표현",()->{if(inlineReading&&!showVoiceDetails)voiceReading.move(-1);else{cardIndex=Math.max(0,cardIndex-1);showCard();}});
+  button("다음 녹음 / 표현",()->{if(inlineReading&&!showVoiceDetails)voiceReading.move(1);else{if(cardIndex+1<cards.length())cardIndex++;showCard();}});
   button("단어·표현 / 추가 학습 펼치기·숨기기",()->{inlineReading=true;showVoiceDetails=!showVoiceDetails;showCard();});
   button("영어 정답 보기 / 숨기기",()->{inlineReading=false;reveal=!reveal;showCard();});
   button("다음 복습 카드",()->{if(cards.length()>0){cardIndex=(cardIndex+1)%cards.length();inlineReading=false;reveal=false;showKorean=false;showVoiceDetails=false;showCard();}});
