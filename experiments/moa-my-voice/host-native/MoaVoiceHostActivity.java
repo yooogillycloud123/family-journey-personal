@@ -141,8 +141,14 @@ public final class MoaVoiceHostActivity extends Activity{
   d.show();d.getButton(-1).setOnClickListener(v->{ArrayList<Uri> list=new ArrayList<>();for(int i=0;i<chosen.length;i++)if(chosen[i])list.add(Uri.fromFile(eligible.get(i)));if(list.isEmpty()||list.size()>3){Toast.makeText(this,"1~3개를 선택하세요",Toast.LENGTH_SHORT).show();return;}d.dismiss();new AlertDialog.Builder(this).setMessage("선택한 파일은 모두 본인만 말한 녹음인가요? 기존 등록은 유지하고 중복은 건너뜁니다.").setNegativeButton("취소",null).setPositiveButton("등록",(x,w)->run("선택 녹음 등록 중",()->enrollFiles(list.toArray(new Uri[0])),false)).show();});
  }
  @Override public void onCreate(Bundle b){super.onCreate(b);setTitle("My Voice · 생활 녹음 영어");
-  appShell=new LinearLayout(this);appShell.setOrientation(1);appShell.setBackgroundColor(0xfff9faf7);setContentView(appShell);
-  topNav=new LinearLayout(this);topNav.setGravity(android.view.Gravity.CENTER_VERTICAL);topNav.setPadding(dp(8),dp(4),dp(8),dp(4));appShell.addView(topNav);
+  appShell=new LinearLayout(this);appShell.setOrientation(1);appShell.setBackgroundColor(VoiceReaderSkin.PAPER);
+  // Explicitly own the system-bar safe area, including enforced Android 15+ edge-to-edge.
+  getWindow().getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+  if(android.os.Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
+  getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);getWindow().setNavigationBarColor(android.graphics.Color.TRANSPARENT);
+  appShell.setOnApplyWindowInsetsListener((v,insets)->{if(android.os.Build.VERSION.SDK_INT>=30){android.graphics.Insets safe=insets.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout());android.graphics.Insets ime=insets.getInsets(android.view.WindowInsets.Type.ime());v.setPadding(safe.left,safe.top,safe.right,Math.max(safe.bottom,ime.bottom));return android.view.WindowInsets.CONSUMED;}v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());return insets.consumeSystemWindowInsets();});
+  setContentView(appShell);appShell.requestApplyInsets();
+  topNav=new LinearLayout(this);topNav.setGravity(android.view.Gravity.CENTER_VERTICAL);topNav.setPadding(dp(10),0,dp(10),0);topNav.setBackgroundColor(VoiceReaderSkin.WHITE);appShell.addView(topNav);
   scroll=new ScrollView(this);root=new LinearLayout(this);root.setOrientation(1);root.setPadding(dp(16),dp(12),dp(16),dp(20));scroll.addView(root);appShell.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
   TextView title=new TextView(this);title.setText("My Voice · 생활 녹음");title.setTextSize(22);root.addView(title);
   TextView info=new TextView(this);info.setText("동의받은 생활 녹음만 수집. 업무·통화 제외. 음성은 기기 내부에서 처리. 전체 자동 학습 동의 시 전체 전사 텍스트만 ChatGPT로 전송. 별도 API 키 없음. 유료 크레딧 설정 확인 필수.");root.addView(info);
@@ -249,15 +255,19 @@ public final class MoaVoiceHostActivity extends Activity{
  private void navButton(LinearLayout row,String label,Runnable r,boolean selected){LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.setMargins(dp(2),0,dp(2),0);row.addView(compact(label,r,selected),lp);}
  private void originalStudy(String key){Button b=oldStudy.get(key);if(b!=null)b.performClick();else msg("기존 기능 연결 확인 필요");}
  private void openStudy(int mode){inlineReading=mode!=2;showVoiceDetails=mode==1;showKorean=false;reveal=false;goGroup("learn");showCard();loadCards();}
- private void updateNav(){if(topNav==null)return;topNav.removeAllViews();navButton(topNav,"‹ 모아",this::finish,false);navButton(topNav,"녹음",()->goGroup("record"),"record".equals(activeGroup));navButton(topNav,"학습",()->openStudy(0),"learn".equals(activeGroup));navButton(topNav,"관리",()->goGroup("settings"),"settings".equals(activeGroup)||"review".equals(activeGroup));navButton(topNav,"⋯",this::mainMenu,false);}
- private void mainMenu(){String[] labels={"녹음·학습 홈","내 발화 기록 / 생성 관리","ChatGPT 대기열 · 처리 상태","실패 요청 확인 · 다시 처리","설정 / 모델 관리","기타 기능 · 고급 설정","기존 모아로 돌아가기","개인정보 및 사용량 안내"};new AlertDialog.Builder(this).setTitle("My Voice 메뉴").setItems(labels,(d,i)->{switch(i){case 0:goGroup("home");break;case 1:goGroup("review");break;case 2:goGroup("review");gptStatus();break;case 3:goGroup("review");retryVisible();break;case 4:goGroup("settings");break;case 5:goGroup("advanced");break;case 6:finish();break;case 7:new AlertDialog.Builder(this).setTitle("개인정보 및 사용량 안내").setMessage(studyReadNotice).setPositiveButton("확인",null).show();break;}}).show();}
+ private void updateNav(){if(topNav==null)return;topNav.removeAllViews();
+  VoiceReaderSkin.Symbol back=new VoiceReaderSkin.Symbol(this,"back","기존 모아로 돌아가기",this::finish);topNav.addView(back,new LinearLayout.LayoutParams(dp(52),dp(52)));
+  TextView name=new TextView(this);name.setText("learn".equals(activeGroup)?"Life English":"My Voice");name.setTextColor(VoiceReaderSkin.INK);name.setTextSize(15);name.setTypeface(null,android.graphics.Typeface.BOLD);name.setGravity(android.view.Gravity.CENTER);topNav.addView(name,new LinearLayout.LayoutParams(0,dp(52),1));
+  VoiceReaderSkin.Symbol menu=new VoiceReaderSkin.Symbol(this,"more","메뉴 및 설정",this::mainMenu);topNav.addView(menu,new LinearLayout.LayoutParams(dp(52),dp(52)));
+ }
+ private void mainMenu(){String[] labels={"녹음·학습 홈","내 발화 기록 / 생성 관리","ChatGPT 대기열 · 처리 상태","실패 요청 확인 · 다시 처리","설정 / 모델 관리","기타 기능 · 고급 설정","기존 모아로 돌아가기","개인정보 및 사용량 안내","생활영어 학습","읽기 화면 설정","학습 도구","녹음 시작 화면"};new AlertDialog.Builder(this).setTitle("My Voice 메뉴").setItems(labels,(d,i)->{switch(i){case 0:goGroup("home");break;case 1:goGroup("review");break;case 2:goGroup("review");gptStatus();break;case 3:goGroup("review");retryVisible();break;case 4:goGroup("settings");break;case 5:goGroup("advanced");break;case 6:finish();break;case 7:new AlertDialog.Builder(this).setTitle("개인정보 및 사용량 안내").setMessage(studyReadNotice).setPositiveButton("확인",null).show();break;case 8:openStudy(0);break;case 9:voiceReading.readerOptions();break;case 10:studyMenu();break;case 11:goGroup("record");break;}}).show();}
  private void studyMenu(){String[] labels={"학습자료 새로고침","녹음별 학습자료 목록","저장 표현 개별 복습","내 단어장 · 모르는 단어 암기","내 발화에서 학습자료 만들기","기존 학습 버튼 전체 (호환 보기)"};new AlertDialog.Builder(this).setTitle("학습 도구").setItems(labels,(d,i)->{switch(i){case 0:loadCards();break;case 1:inlineReading=true;showVoiceDetails=false;showCard();voiceReading.openSourcePicker();break;case 2:inlineReading=true;showVoiceDetails=false;showCard();voiceReading.library();break;case 3:voiceReading.openWordbook();break;case 4:goGroup("review");break;case 5:legacyStudyMenu();break;}}).show();}
  private void legacyStudyMenu(){String[] labels=oldStudy.keySet().toArray(new String[0]);new AlertDialog.Builder(this).setTitle("기존 학습 기능").setItems(labels,(d,i)->originalStudy(labels[i])).setNegativeButton("닫기",null).show();}
  private void buildStudyShell(){
   LinearLayout old=sections.get("learn");for(int i=0;i<old.getChildCount();i++){View v=old.getChildAt(i);if(v instanceof Button)oldStudy.put(((Button)v).getText().toString(),(Button)v);}
   old.removeView(cardView);old.removeView(voiceReadingRoot);
-  studyShell=new LinearLayout(this);studyShell.setOrientation(1);studyShell.setPadding(dp(12),dp(2),dp(12),dp(8));studyShell.setVisibility(View.GONE);
-  appShell.addView(studyShell,new LinearLayout.LayoutParams(-1,0,1));studyModes=new LinearLayout(this);studyShell.addView(studyModes);
+  studyShell=new LinearLayout(this);studyShell.setOrientation(1);studyShell.setPadding(dp(12),dp(8),dp(12),dp(6));studyShell.setVisibility(View.GONE);
+  appShell.addView(studyShell,new LinearLayout.LayoutParams(-1,0,1));studyModes=new LinearLayout(this);studyShell.addView(studyModes);studyModes.setVisibility(View.GONE);
   studyContent=new FrameLayout(this);studyShell.addView(studyContent,new LinearLayout.LayoutParams(-1,0,1));
   studyContent.addView(voiceReadingRoot,new FrameLayout.LayoutParams(-1,-1));
   studyDetail=new ScrollView(this);studyDetail.setFillViewport(true);studyDetail.addView(cardView,new ScrollView.LayoutParams(-1,-2));cardView.setPadding(dp(10),dp(12),dp(10),dp(12));cardView.setTextColor(0xff202a24);cardView.setTextSize(21);cardView.setLineSpacing(dp(4),1.15f);studyContent.addView(studyDetail,new FrameLayout.LayoutParams(-1,-1));
@@ -266,12 +276,11 @@ public final class MoaVoiceHostActivity extends Activity{
  }
  private void updateStudyActions(){
   if(!studyBuilt)return;studyModes.removeAllViews();studyActions.removeAllViews();
-  navButton(studyModes,"읽기",()->{inlineReading=true;showVoiceDetails=false;showCard();},inlineReading&&!showVoiceDetails);
-  navButton(studyModes,"표현",()->{inlineReading=true;showVoiceDetails=true;showCard();},inlineReading&&showVoiceDetails);
-  navButton(studyModes,"회상",()->{inlineReading=false;showVoiceDetails=false;reveal=false;showCard();},!inlineReading);
-  navButton(studyModes,"단어장",()->voiceReading.openWordbook(),false);
-  navButton(studyModes,"⋯",this::studyMenu,false);
-  if(inlineReading&&!showVoiceDetails)return;
+  if(inlineReading&&!showVoiceDetails){voiceReading.setModeAction(this::modePicker);return;}
+  LinearLayout modeBar=new LinearLayout(this);modeBar.setBackground(VoiceReaderSkin.panel(this,VoiceReaderSkin.WHITE,18,true));studyActions.addView(modeBar);
+  VoiceReaderSkin.symbol(this,modeBar,"book","읽기",()->switchStudyMode(0));
+  VoiceReaderSkin.symbol(this,modeBar,"mode","학습 방식 선택",this::modePicker);
+  VoiceReaderSkin.symbol(this,modeBar,"more","학습 도구",this::studyMenu);
   LinearLayout controls=new LinearLayout(this);studyActions.addView(controls);
   if(inlineReading){
    navButton(controls,"‹ 이전 표현",()->moveDetail(-1),false);
@@ -281,6 +290,8 @@ public final class MoaVoiceHostActivity extends Activity{
   }else if(!reveal){navButton(controls,"영어 정답 보기",()->originalStudy("영어 정답 보기 / 숨기기"),true);navButton(controls,"다음 카드",()->originalStudy("다음 복습 카드"),false);}
   else{navButton(controls,"어려움",()->originalStudy("어려움"),false);navButton(controls,"듣기",()->originalStudy("미국식 영어 듣기"),false);navButton(controls,"기억함",()->originalStudy("기억함"),true);navButton(controls,"다음",()->originalStudy("다음 복습 카드"),false);}
  }
+ private void switchStudyMode(int n){voiceReading.savePosition();inlineReading=n!=2;showVoiceDetails=n==1;reveal=false;showCard();}
+ private void modePicker(){new AlertDialog.Builder(this).setTitle("학습 방식").setItems(new String[]{"읽기 · 본문","표현 · 문어체 및 질문","회상 · 영어 떠올리기","단어장","학습 도구","읽기 화면 설정"},(d,i)->{if(i<3)switchStudyMode(i);else if(i==3)voiceReading.openWordbook();else if(i==4)studyMenu();else voiceReading.readerOptions();}).show();}
  private void moveDetail(int delta){int next=voiceReading.adjacentCard(cardIndex,delta);if(next>=0){cardIndex=next;showCard();}else msg("이 녹음의 표현 끝");}
  private void showCard(){try{if(studyBuilt){updateStudyActions();if(!inlineReading||showVoiceDetails)studyDetail.post(()->studyDetail.scrollTo(0,0));}
   if(cards.length()==0){if(studyBuilt&&inlineReading&&!showVoiceDetails){studyDetail.setVisibility(View.GONE);voiceReadingRoot.setVisibility(View.VISIBLE);voiceReading.render(cards,0,false);}else{voiceReadingRoot.setVisibility(View.GONE);cardView.setVisibility(View.VISIBLE);if(studyBuilt)studyDetail.setVisibility(View.VISIBLE);cardView.setText("학습자료 없음");}return;}
