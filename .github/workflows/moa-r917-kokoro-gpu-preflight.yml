@@ -1,0 +1,46 @@
+name: MOA official Kokoro GPU bundle preflight (no publication)
+on:
+  push:
+    branches: [lab/moa-r917-neural-cache-study-delete-20261210]
+    paths: ['.github/workflows/moa-r917-kokoro-gpu-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  gpu-model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Verify pinned official model variants and original file names
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/gpu-proof
+          python - <<'PY'
+          import json,urllib.request,pathlib,hashlib
+          root='https://huggingface.co/litert-community/Kokoro-82M'
+          rev='bf1c2405642aa310bd210205c22d3ae1abc253fb'
+          url='https://huggingface.co/api/models/litert-community/Kokoro-82M/revision/'+rev+'?blobs=true'
+          with urllib.request.urlopen(url,timeout=45) as r: data=json.load(r)
+          assert data['sha']==rev
+          proof={}
+          for file in ['kokoro_int8_gpu_fp16.litertlm','kokoro_int8_fp16.litertlm']:
+              info=next(f for f in data['siblings'] if f['rfilename']==file)
+              size=info['lfs']['size']; expected=info['lfs']['sha256']
+              assert 250_000_000<size<350_000_000 and len(expected)==64
+              h=hashlib.sha256();n=0
+              with urllib.request.urlopen(root+'/resolve/'+rev+'/'+file,timeout=120) as resp:
+                  while True:
+                      b=resp.read(1024*1024)
+                      if not b:break
+                      h.update(b);n+=len(b)
+                      assert n<=size
+              assert n==size and h.hexdigest()==expected
+              proof[file]={'size':n,'sha256':expected,'revision':rev}
+              print(file,n,expected)
+          assert proof['kokoro_int8_fp16.litertlm']['sha256']=='e7b931ee5d4b7104012a838c9eee240d19ea69cb3ca269041a3274f83dbb7fa1'
+          pathlib.Path('/tmp/gpu-proof/model-proof.json').write_text(json.dumps(proof,indent=2))
+          print('OFFICIAL_GPU_MODEL_BYTES_PASS (not hardware acceleration)')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R917_KOKORO_GPU_MODEL_PROOF
+          path: /tmp/gpu-proof/
