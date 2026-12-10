@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 917,
-  "bytes": 76981462,
-  "sha256": "bc368967861e12c36e4eed5b765319e4f17d93404e72ba9226c5365058fa3c51",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r917.apk",
+  "versionCode": 919,
+  "bytes": 76982682,
+  "sha256": "0ef55c214d0648a5d5af322c7348b88172e49d43391ae20f51ece87f2e784a63",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r919.apk",
   "published": true,
-  "notes": "R917 신경망 음성 문장별 사전합성 및 지속 PCM 캐시, 전체 자료 미리 준비 및 진행 표시, 실제 스트리밍 재생 및 오류 진단, 학습자료 삭제/휴지통 복원. 실제 Android x86_64 재생/캐시 재열기/단어 탐색/휴지통 검사 성공. ARM64 실기기 미확인. R918 exact R915 recovery."
+  "notes": "R919 GPU 최적화 Kokoro 선택 설치, 미국 영어 20종, 캐시 재생 경로 합성 대기열 분리, 기존 R917 휴지통/복원 및 사전 생성 유지. GPU 실기기 성능/음질 미검증. R920 exact R917 recovery."
 }
