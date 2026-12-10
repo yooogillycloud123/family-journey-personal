@@ -83,3 +83,7 @@ Read `MOA_R909_READER_QUALITY_20261210.md`. R907 actual inertia success (owner +
 
 ## R911 offline neural candidate
 Read `MOA_R911_NEURAL_KOKORO_20261210.md`. R909 V2 production 48535229304 SUCCESS, active R909. R911 actual typed MediaPipe Kokoro integration ecc14b322175ca8bc0fea0a2cf5fe3c7be3eb92c, CI 48536988002. No release until dependency, actual inference, alignment, original signer and V2 gates. R912 exact R909 recovery candidate. Preserve prior voice and data. No private text transmission; separate updater issue remains open.
+
+
+## R911/R913 actual checkpoint — raw distribution blocker
+R911 typed Kokoro engine actual APK compiled, source 473999e5f9ad97962dbd44381fd373093db0497e, build 48537260512 artifact 16402810239; 123849123 bytes, raw size gate FAIL, no signature/publication. R913 updater-only bridge source 36760a07e76064352b4f0bc4ce16b2f5bb5eeeac, build 48537902851 SUCCESS, original signed 48538601463 SUCCESS artifact 16402801402, R914 exact R909 recovery. V2 dry-run 48538754569 submitted. See `MOA_R911_NEURAL_KOKORO_20261210.md` and `MOA_R913_LARGE_UPDATER_20261210.md`. R915+ neural integration requires actual model inference, alignment, seek and playback tests; signed GitHub Release asset delivery with original manifest and backwards-compatible R913 bridge. No rebuild of already verified artifacts, no claim of actual device PASS. R909 live until exact verified activation. No AA change.
