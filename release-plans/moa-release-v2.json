@@ -1,30 +1,30 @@
 {
   "publish": true,
   "artifact": {
-    "run_id": 48503224890,
-    "id": 16381770476,
-    "name": "MOA_R903_R904_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "dfa77b046d652c7bf98cb18e0b747d1f8a341604"
+    "run_id": 48509106285,
+    "id": 16383729343,
+    "name": "MOA_R905_R906_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "77497c8988c9f8df8ae598da41e8e074d2f7ad37"
   },
   "candidate": {
-    "version": 903,
-    "file": "MOA_R903_READER_ORIGINAL_SIGNED.apk",
-    "bytes": 88402728,
-    "sha256": "91b5f8570d0418751ade149e00475ed79f99a20c31fd1550e8cfbb4ebb8cb965"
+    "version": 905,
+    "file": "MOA_R905_GALLERY_PARITY_ORIGINAL_SIGNED.apk",
+    "bytes": 88419112,
+    "sha256": "cd030bf0c03107797f86b0001d14c3d8cd8106a202b5a8861c3e4a50778096a7"
   },
   "recovery": {
-    "version": 904,
-    "file": "MOA_R904_EXACT_R901_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 87774449,
-    "sha256": "e120396b77c7593b3622a2c62db305e2940fc48a334cfb63a4873d6cfd9ddb20"
+    "version": 906,
+    "file": "MOA_R906_EXACT_R903_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 88402728,
+    "sha256": "6a0ce702b6b7cd92f6a1ae0ade59159816fa9b37999cfe6acbebb395b6b83970"
   },
   "previous": {
-    "version": 901,
-    "sha256": "21d48647470c373c6acbd6796302fd42dcecab1d24657051e9d7047cc8f4f036"
+    "version": 903,
+    "sha256": "91b5f8570d0418751ade149e00475ed79f99a20c31fd1550e8cfbb4ebb8cb965"
   },
   "recovery_base": {
-    "version": 901,
-    "sha256": "21d48647470c373c6acbd6796302fd42dcecab1d24657051e9d7047cc8f4f036"
+    "version": 903,
+    "sha256": "91b5f8570d0418751ade149e00475ed79f99a20c31fd1550e8cfbb4ebb8cb965"
   },
-  "notes": "R903 My Voice 실기기 피드백: 오프라인 단어 뜻·품사·단어장, 기존 갤러리 검색 연결, 고품질 오프라인 음성 선택, 본문 전체 스와이프 및 관성 옵션, 미생성 녹음 학습 탐색 제외, 컴팩트 제목·글자 크기·선택형 좌우 버튼. R904 exact R901 복구. 실기기 UI 미검증."
+  "notes": "R905 My Voice: 인접 실제 본문 동반 슬라이드·속도 기반 감속(다중 건너뛰기 제거), 기존 갤러리 추천 화면·원문 범위 선택·내부 검색 및 문법 재사용, 단어/원문 발음 및 문맥 학습. R906 exact R903 복구. 실기기 제스처/UI 미검증."
 }
