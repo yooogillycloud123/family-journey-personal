@@ -13,7 +13,7 @@ import java.util.*;
 import java.util.regex.*;
 
 final class VoiceReadingPanel {
- interface Speak {boolean play(String text,String id);default boolean playFrom(String text,int offset,String id){return play(text.substring(offset),id);}void stop();default void choose(){}default void prepare(String text){}default void deleteStudy(String key,String ko){}}
+ interface Speak {boolean play(String text,String id);default boolean playFrom(String text,int offset,String id){return play(text.substring(offset),id);}void stop();default void choose(){}default void prepare(String text){}default void preparePlan(List<String> texts){}default String preparationStatus(String text){return "";}default void deleteStudy(String key,String ko){}}
  interface Select {void card(int index);}
  private final Activity a;private final LinearLayout root;private final Speak speak;private final Select select;private final VoiceWordShelf shelf;private final VoiceLexicon lexicon;
  private final HashMap<String,TextView> playing=new HashMap<>();
@@ -29,7 +29,7 @@ final class VoiceReadingPanel {
  private void notice(String s){Toast.makeText(a,s,Toast.LENGTH_SHORT).show();}
  private ArrayList<VoicePassageSource.Passage> sources=new ArrayList<>();
  private JSONArray currentCards;private int sourceIndex,page,pageCount;private int rememberedScroll;private String rememberedKey="";private int rememberedPage;private boolean firstSources=true;private ScrollView readingScroll;private LinearLayout readerBody;private FrameLayout swipeFrame;private LinearLayout currentPage;private View swipePreview;private String previewId;private TextView previewText;private String previewValue="";private int previewBase;private boolean moving;private BackgroundColorSpan previewHighlight;private boolean currentAll,libraryMode;
- private TextView passageView;private VoicePassageText passageText;private String passageId;private Button playButton;private boolean running,paused;private int cursor,baseOffset;private long playbackSerial;
+ private TextView preparationLabel;private TextView passageView;private VoicePassageText passageText;private String passageId;private Button playButton;private boolean running,paused;private int cursor,baseOffset;private long playbackSerial;
  private final ArrayList<Unit> shown=new ArrayList<>();
  private static final class Unit{final int card;final String en,ko,key;final boolean paragraph,first;Unit(int c,String e,String k,String id,boolean p,boolean first){card=c;en=e;ko=k;key=id;paragraph=p;this.first=first;}}
  void setSources(ArrayList<VoicePassageSource.Passage> list){remember();resetPlayback();String key=!libraryMode&&sourceIndex<sources.size()?sources.get(sourceIndex).key:"";int oldPage=page;if(firstSources){android.content.SharedPreferences pref=a.getSharedPreferences("myvoice_reader_ui899",0);key=pref.getString("source","");oldPage=pref.getInt("page",0);rememberedKey=key;rememberedPage=oldPage;rememberedScroll=pref.getInt("scroll",0);firstSources=false;}sources=new ArrayList<>();for(VoicePassageSource.Passage item:list)if(!item.parts.isEmpty())sources.add(item);libraryMode=false;sourceIndex=0;page=0;boolean found=false;for(int i=0;i<sources.size();i++)if(sources.get(i).key.equals(key)){sourceIndex=i;page=oldPage;found=true;break;}if(!found){revealed.clear();currentAll=false;}}
@@ -47,7 +47,7 @@ final class VoiceReadingPanel {
  private void sourcePicker(){try{ArrayList<VoicePassageSource.Passage> active=activeSources();String[] labels=new String[active.size()];for(int i=0;i<labels.length;i++)labels[i]=active.get(i).label;
   new AlertDialog.Builder(a).setTitle(libraryMode?"개별 저장 표현":"녹음별 학습자료").setSingleChoiceItems(labels,sourceIndex,(d,i)->{sourceIndex=i;page=0;d.dismiss();redraw();}).setNegativeButton("닫기",null).show();}catch(Exception e){notice("목록 조회 실패");}}
  void render(JSONArray cards,int index,boolean all)throws Exception{
-  remember();resetPlayback();moving=false;swipeFrame=null;currentPage=null;swipePreview=null;currentCards=cards;root.removeAllViews();playing.clear();highlights.clear();serial++;passageView=null;passageText=null;shown.clear();playButton=null;allButton=null;playSymbol=null;translateSymbol=null;
+  remember();resetPlayback();moving=false;swipeFrame=null;currentPage=null;swipePreview=null;currentCards=cards;root.removeAllViews();playing.clear();highlights.clear();serial++;preparationLabel=null;passageView=null;passageText=null;shown.clear();playButton=null;allButton=null;playSymbol=null;translateSymbol=null;
   ArrayList<VoicePassageSource.Passage> active=activeSources();
   if(active.isEmpty()){root.addView(text("저장된 영어 학습자료가 없습니다. 녹음 관리에서 생성 상태를 확인하세요.",16));root.addView(button("저장 표현 개별 복습",this::library));return;}
   sourceIndex=Math.max(0,Math.min(sourceIndex,active.size()-1));VoicePassageSource.Passage source=active.get(sourceIndex);
@@ -58,8 +58,11 @@ final class VoiceReadingPanel {
   readingScroll=new ScrollView(a);readingScroll.setFillViewport(true);readingScroll.setClickable(true);swipeFrame=createKineticFrame();swipeFrame.setClipChildren(true);readingArea.addView(swipeFrame,new LinearLayout.LayoutParams(0,-1,1));currentPage=pagePane(source,readingScroll,true);swipeFrame.addView(currentPage,new FrameLayout.LayoutParams(-1,-1));readerBody=new LinearLayout(a);readerBody.setOrientation(1);readerBody.setPadding(dp(12),dp(8),dp(12),dp(12));readingScroll.addView(readerBody);
   passageView=text("",options().getInt("english_sp",22));passageView.setTextColor(VoiceReaderSkin.INK);passageView.setLineSpacing(dp(3),1.18f);passageView.setTextIsSelectable(false);passageView.setMovementMethod(LinkMovementMethod.getInstance());passageView.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE);passageView.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);readerBody.addView(passageView);
   currentAll=options().getBoolean("show_ko",false);rebuild();if(!libraryMode&&source.key.equals(rememberedKey)&&page==rememberedPage){int pos=rememberedScroll;readingScroll.post(()->{if(readingScroll!=null)readingScroll.scrollTo(0,pos);});}
-  buildDock(active.size(),true);if(passageText!=null)speak.prepare(VoiceQuality909.flow(passageText.speech.toString()));
+  buildDock(active.size(),true);refreshPreparation();prepareNearby();
  }
+ private String pageSpeech(ArrayList<Unit> units){VoicePassageText p=new VoicePassageText();for(int i=0;i<units.size();){int j=i+1;while(j<units.size()&&!units.get(j).first)j++;StringBuilder en=new StringBuilder();for(int k=i;k<j;k++){if(en.length()>0)en.append(' ');en.append(units.get(k).en);}p.add(en.toString(),"",false,true);i=j;}return VoiceQuality909.flow(p.speech.toString());}
+ void prepareNearby(){if(passageText==null||currentCards==null)return;try{LinkedHashSet<String> texts=new LinkedHashSet<>();String current=VoiceQuality909.flow(passageText.speech.toString());texts.add(current);ArrayList<VoicePassageSource.Passage> list=activeSources();for(int distance=0;distance<list.size()&&texts.size()<24;distance++){int[] indexes=distance==0?new int[]{sourceIndex}:new int[]{sourceIndex+distance,sourceIndex-distance};for(int index:indexes){if(index<0||index>=list.size())continue;ArrayList<ArrayList<Unit>> pages=pagesFor(list.get(index),currentCards);for(ArrayList<Unit> units:pages){if(texts.size()>=24)break;String value=pageSpeech(units);if(!value.isEmpty()&&value.length()<=6000)texts.add(value);}}}speak.preparePlan(new ArrayList<>(texts));speak.prepare(current);}catch(Exception ignored){}}
+ void refreshPreparation(){if(preparationLabel!=null&&passageText!=null){String status=speak.preparationStatus(VoiceQuality909.flow(passageText.speech.toString()));preparationLabel.setText(status);preparationLabel.setVisibility(status.isEmpty()?View.GONE:View.VISIBLE);}}
  private LinearLayout titleCard(VoicePassageSource.Passage source,boolean interactive){
   LinearLayout titleCard=new LinearLayout(a);titleCard.setOrientation(1);titleCard.setPadding(dp(12),dp(5),dp(12),dp(5));titleCard.setBackground(VoiceReaderSkin.panel(a,VoiceReaderSkin.WHITE,18,true));
   TextView title=text(source.englishTitle.isEmpty()?"Everyday conversation":source.englishTitle,20);title.setTextColor(VoiceReaderSkin.INK);title.setTypeface(android.graphics.Typeface.create("sans-serif-medium",0));title.setMaxLines(3);titleCard.addView(title);
@@ -166,7 +169,7 @@ final class VoiceReadingPanel {
  };}
  private void buildDock(int n,boolean ready){
   LinearLayout dock=new LinearLayout(a);dock.setOrientation(1);dock.setPadding(dp(4),dp(3),dp(4),dp(3));dock.setBackground(VoiceReaderSkin.panel(a,VoiceReaderSkin.WHITE,20,true));root.addView(dock);
-  TextView position=text((sourceIndex+1)+" / "+n+(pageCount>1?"   ·   "+(page+1)+" / "+pageCount+" 페이지":""),12);position.setTextColor(VoiceReaderSkin.MUTED);position.setGravity(Gravity.CENTER);position.setOnClickListener(v->sourcePicker());dock.addView(position);
+  TextView position=text((sourceIndex+1)+" / "+n+(pageCount>1?"   ·   "+(page+1)+" / "+pageCount+" 페이지":""),12);position.setTextColor(VoiceReaderSkin.MUTED);position.setGravity(Gravity.CENTER);position.setOnClickListener(v->sourcePicker());dock.addView(position);preparationLabel=text("",11);preparationLabel.setTextColor(VoiceReaderSkin.MUTED);preparationLabel.setGravity(Gravity.CENTER);dock.addView(preparationLabel);
   LinearLayout bar=new LinearLayout(a);dock.addView(bar);
   boolean arrows=options().getInt("swipe",1)==0||options().getBoolean("arrows",false);if(arrows){VoiceReaderSkin.Symbol prev=VoiceReaderSkin.symbol(a,bar,"prev",libraryMode?"이전 표현":"이전 녹음",()->move(-1));prev.setEnabled(sourceIndex>0);}
   playSymbol=VoiceReaderSkin.symbol(a,bar,"play","영어 재생",this::togglePlayback);playSymbol.setEnabled(ready);
