@@ -1,0 +1,111 @@
+name: MOA R913 independent discovery and large APK update (unsigned lab)
+on:
+  push:
+    branches: [lab/moa-r913-large-updater-20261210]
+    paths: ['experiments/moa-updater-913/**','.github/workflows/moa-updater-913.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R909_R910_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48531387545
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - name: Patch only original updater entry and add isolated progress worker
+        run: |
+          set -euo pipefail
+          D=/tmp/r913;mkdir -p "$D"/{lib,classes,dex,out}
+          A=/tmp/base/MOA_R909_READER_QUALITY_UNSIGNED.apk
+          echo "78f81d9aaed92becc3f2c002cbf32a120295609698443088e103e853b0390823  $A" | sha256sum -c -
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          BT="$SDK/build-tools/35.0.0";JAR="$SDK/platforms/android-35/android.jar"
+          javac --release 17 -cp "$JAR" -d "$D/classes" experiments/moa-updater-913/*.java
+          jar cf "$D/helper.jar" -C "$D/classes" .
+          "$BT/d8" --min-api 29 --lib "$JAR" --output "$D/dex" "$D/helper.jar"
+          unzip -p "$A" classes24.dex > "$D/original.dex"
+          cat > "$D/deps.txt" <<'EOF'
+          org/smali/baksmali/2.5.2/baksmali-2.5.2.jar
+          org/smali/smali/2.5.2/smali-2.5.2.jar
+          org/smali/dexlib2/2.5.2/dexlib2-2.5.2.jar
+          org/smali/util/2.5.2/util-2.5.2.jar
+          com/beust/jcommander/1.64/jcommander-1.64.jar
+          org/antlr/antlr/3.5.2/antlr-3.5.2.jar
+          org/antlr/antlr-runtime/3.5.2/antlr-runtime-3.5.2.jar
+          org/antlr/stringtemplate/3.2.1/stringtemplate-3.2.1.jar
+          antlr/antlr/2.7.7/antlr-2.7.7.jar
+          com/google/guava/guava/27.1-android/guava-27.1-android.jar
+          com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar
+          com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar
+          EOF
+          export D
+          fetchdep(){
+            local p="$1" n="${1##*/}"
+            if [ -s "$HOME/.m2/repository/$p" ]; then cp "$HOME/.m2/repository/$p" "$D/lib/$n";return;fi
+            for host in https://maven-central.storage-download.googleapis.com/maven2 https://repo.maven.apache.org/maven2 https://repo1.maven.org/maven2; do
+              if curl -fsSL --connect-timeout 5 --max-time 20 "$host/$p" -o "$D/lib/$n" &&
+                 curl -fsSL --connect-timeout 5 --max-time 10 "$host/$p.sha1" -o "$D/lib/$n.sha1" &&
+                 printf '%s  %s\n' "$(head -c40 "$D/lib/$n.sha1")" "$D/lib/$n" | sha1sum -c -; then return;fi
+            done
+            return 1
+          }
+          export -f fetchdep
+          xargs -P 2 -n 1 bash -c 'fetchdep "$1"' _ < "$D/deps.txt"
+          java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/original.dex" -o "$D/smali"
+          cp -a "$D/smali" "$D/before"
+          python - <<'PY'
+          import pathlib,re
+          p=pathlib.Path('/tmp/r913/smali/com/juhyeon/familyjournea/MoaUpdate731.smali')
+          s=p.read_text()
+          pat=r'(?ms)^([.]method [^\n]*\bopen\(Landroid/app/Activity;\)V)\n.*?^[.]end method'
+          s,n=re.subn(pat,lambda m:m.group(1)+'\n    .locals 0\n    invoke-static {p0}, Lcom/juhyeon/familyjournea/MoaManifest913;->open(Landroid/app/Activity;)V\n    return-void\n.end method',s)
+          assert n==1,n
+          p.write_text(s)
+          PY
+          java -cp "$D/lib/*" org.jf.smali.Main assemble "$D/smali" -o "$D/patched.dex"
+          java -cp "$D/lib/*" org.jf.baksmali.Main disassemble "$D/patched.dex" -o "$D/check"
+          python - <<'PY'
+          import pathlib
+          d=pathlib.Path('/tmp/r913');a=d/'before';b=d/'check'
+          x={str(f.relative_to(a)):f.read_bytes() for f in a.rglob('*.smali')};y={str(f.relative_to(b)):f.read_bytes() for f in b.rglob('*.smali')}
+          assert x.keys()==y.keys()
+          assert {k for k in x if x[k]!=y[k]}=={'com/juhyeon/familyjournea/MoaUpdate731.smali'}
+          print('EXACT_ONE_UPDATER_CLASS_CHANGED')
+          PY
+          python experiments/moa-updater-913/patch913.py
+          C="$D/out/MOA_R913_LARGE_UPDATER_UNSIGNED.apk";R="$D/out/MOA_R914_EXACT_R909_RECOVERY_UNSIGNED.apk"
+          "$BT/zipalign" -f -P 16 4 "$D/candidate.apk" "$C"
+          "$BT/zipalign" -f -P 16 4 "$D/recovery.apk" "$R"
+          "$BT/zipalign" -c -P 16 4 "$C";"$BT/zipalign" -c -P 16 4 "$R"
+          "$BT/aapt2" dump badging "$C" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='913'"
+          "$BT/aapt2" dump badging "$R" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='914'"
+          python - <<'PY'
+          import zipfile,pathlib
+          A='/tmp/base/MOA_R909_READER_QUALITY_UNSIGNED.apk';C='/tmp/r913/out/MOA_R913_LARGE_UPDATER_UNSIGNED.apk';R='/tmp/r913/out/MOA_R914_EXACT_R909_RECOVERY_UNSIGNED.apk'
+          with zipfile.ZipFile(A) as a,zipfile.ZipFile(C) as b,zipfile.ZipFile(R) as r:
+              assert b.testzip() is None and r.testzip() is None
+              assert set(a.namelist())<=set(b.namelist())
+              assert len(set(b.namelist())-set(a.namelist()))==1
+              assert {n for n in a.namelist() if a.read(n)!=b.read(n)}=={'AndroidManifest.xml','classes24.dex'}
+              assert set(a.namelist())==set(r.namelist())
+              assert {n for n in a.namelist() if a.read(n)!=r.read(n)}=={'AndroidManifest.xml'}
+              assert pathlib.Path(C).stat().st_size<100000000
+              print('R913_PROTECTED_PAYLOAD_PASS',len(a.namelist())-2)
+              print('R914_EXACT_RECOVERY_MANIFEST_ONLY_PASS')
+          PY
+          sha256sum "$C" "$R"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R913_R914_UNSIGNED_NOT_INSTALLABLE
+          path: /tmp/r913/out/
+          if-no-files-found: error
