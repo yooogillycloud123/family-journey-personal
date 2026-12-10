@@ -1,30 +1,30 @@
 {
   "publish": false,
   "artifact": {
-    "run_id": 48485382420,
-    "id": 16372711143,
-    "name": "MOA_R899_R900_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "a813a81ed6acccc14c38f51550a056436c841f90"
+    "run_id": 48488924749,
+    "id": 16374741562,
+    "name": "MOA_R901_R902_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "7cb03dbf05103539da16e52a10a255c70fa8610c"
   },
   "candidate": {
-    "version": 899,
-    "file": "MOA_R899_LEARNING_FOCUS_UI_ORIGINAL_SIGNED.apk",
+    "version": 901,
+    "file": "MOA_R901_GALLERY_READER_ORIGINAL_SIGNED.apk",
     "bytes": 87774449,
-    "sha256": "166bcad42e63c51ce15ad95f225480f38afc3a706041bca34e97f321e3c79c41"
+    "sha256": "21d48647470c373c6acbd6796302fd42dcecab1d24657051e9d7047cc8f4f036"
   },
   "recovery": {
-    "version": 900,
-    "file": "MOA_R900_EXACT_R897_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 87762655,
-    "sha256": "029af7cc03d40f87f634d3a93ec84d160f63914900ef50f140ba73f03884a3fe"
+    "version": 902,
+    "file": "MOA_R902_EXACT_R899_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 87807795,
+    "sha256": "c01bca5b1e286f3b9caf763923d8ed0807be1e64d7a5213511d3155d11ac2432"
   },
   "previous": {
-    "version": 897,
-    "sha256": "c805e8b463fc739bca5786a3d8a795e6d348c410de897600949b7fe7472d54e2"
+    "version": 899,
+    "sha256": "166bcad42e63c51ce15ad95f225480f38afc3a706041bca34e97f321e3c79c41"
   },
   "recovery_base": {
-    "version": 897,
-    "sha256": "c805e8b463fc739bca5786a3d8a795e6d348c410de897600949b7fe7472d54e2"
+    "version": 899,
+    "sha256": "166bcad42e63c51ce15ad95f225480f38afc3a706041bca34e97f321e3c79c41"
   },
-  "notes": "R899 학습 중심 UI: 읽기·표현·회상 분리, 본문만 스크롤, 재생·뜻·녹음 이동 고정, 녹음별 목록, 태블릿 분할, 단어장 목록 및 하단 뜻 팝업, 읽던 위치와 자동 갱신. 기존 R897 엔진·데이터·기능 보존, 기존 버튼 호환 메뉴 유지. R900 exact R897 복구. 실기기 UI와 기존 AI 오류 해결 미검증."
+  "notes": "R901 갤러리형 학습 화면: 시스템 안전 영역, 영어 제목 우선, 제목 탭 세부정보, 하단 심볼, 좌우 스와이프 옵션, 고정 의미단위 한영 배치, 글자크기 설정. 기존 R899 엔진 및 데이터 보존. R902 exact R899 복구. 실기기 UI 미검증."
 }
