@@ -26,6 +26,14 @@ public final class Probe921 extends Instrumentation {
   method(study,"restoreStudy",Context.class,String.class).invoke(null,a,key);check(((JSONArray)method(study,"cards",Context.class).invoke(null,a)).length()==2,"restore");
   String rec="recording:"+String.join("",Collections.nCopies(64,"a"));method(study,"trashStudy",Context.class,String.class,String.class).invoke(null,a,rec,"recording");
   check(((JSONObject)method(study,"trashed",Context.class).invoke(null,a)).has(rec),"recording tombstone");check(((JSONArray)method(study,"cards",Context.class).invoke(null,a)).length()==2,"recording trash preserves shared cards");method(study,"restoreStudy",Context.class,String.class).invoke(null,a,rec);report("TRASH_ATOMIC_RESTORE_PASS");
+  Class<?> saved925=Class.forName("com.juhyeon.familyjournea.myvoice.VoiceSaved925");Constructor<?> shelfCtor=saved925.getDeclaredConstructor(Context.class);shelfCtor.setAccessible(true);Object shelf=shelfCtor.newInstance(a);Method save925=method(saved925,"save",String.class,String.class,String.class,String.class),list925=method(saved925,"list",String.class);
+  String g=(String)save925.invoke(shelf,"문법","I mean","I mean, it takes time.","A phrase to clarify.");
+  check(g.equals(save925.invoke(shelf,"문법","I mean","I mean, it takes time.","A phrase to clarify.")),"idempotent save");
+  save925.invoke(shelf,"회화 표현","I mean","I mean","Clarify.");
+  save925.invoke(shelf,"발음 학습","What are you going to do?","What are you going to do?","What are you gonna do?");
+  Object reopenedShelf=shelfCtor.newInstance(a);check(((List<?>)list925.invoke(reopenedShelf,"")).size()==3&&((List<?>)list925.invoke(reopenedShelf,"문법")).size()==1,"saved category persistence");
+  check((Boolean)method(saved925,"remove",String.class).invoke(reopenedShelf,g)&&((List<?>)list925.invoke(shelf,"문법")).isEmpty(),"explicit saved item removal");
+  check(((JSONArray)method(study,"cards",Context.class).invoke(null,a)).length()==2,"shelf separate from source");report("R925_SAVED_STUDY_DEDUP_PERSISTENCE_AND_CATEGORY_PASS");
   cls=Class.forName("com.juhyeon.familyjournea.myvoice.VoiceNeural911");Class<?> listener=Class.forName(cls.getName()+"$Listener");
   a.getSharedPreferences("moa_neural911",0).edit().putBoolean("enabled",true).putString("voice","af_heart").commit();
   Constructor<?> ctor=cls.getDeclaredConstructor(Activity.class,listener);ctor.setAccessible(true);
@@ -55,9 +63,15 @@ public final class Probe921 extends Instrumentation {
   first[0]=0;ranges[0]=0;last[0]=-1;failed[0]=false;latch[0]=new CountDownLatch(1);
   check((Boolean)method(cls,"practicePlay",String.class,String.class,float.class).invoke(second,spoken,"qa-fast",1.1f),"fast play accepted");
   check(latch[0].await(90,TimeUnit.SECONDS)&&!failed[0]&&ranges[0]>1,"fast neural stream / "+a.getSharedPreferences("moa_neural911",0).getString("last_diag917","")+" / ranges="+ranges[0]);report("FAST_NEURAL_PLAY_PASS");
+  // Exact production cached clips: combine two previously prepared sentences into one output track.
+  String multi=text+" "+spoken;first[0]=0;ranges[0]=0;last[0]=-1;failed[0]=false;latch[0]=new CountDownLatch(1);start=SystemClock.elapsedRealtime();
+  check((Boolean)method(cls,"practicePlay",String.class,String.class,float.class).invoke(second,multi,"qa-continuous",1f),"continuous multi-sentence accepted");
+  check(latch[0].await(90,TimeUnit.SECONDS)&&!failed[0]&&ranges[0]>3&&last[0]>text.length(),"multi sentence continuous audio and offsets");
+  SharedPreferences diag925=a.getSharedPreferences("moa_neural911",0);check(diag925.getInt("segments925",0)==2&&diag925.getString("last_diag917","").startsWith("CONTINUOUS_PLAYBACK_OK"),"one continuous stream");
+  report("R925_MULTI_SENTENCE_CONTINUOUS_PASS first_ms="+(first[0]-start)+" underrun="+diag925.getInt("underrun925",-1));
   failed[0]=false;final Object coldVoice=second;final Method coldPlay=method(cls,"practicePlay",String.class,String.class,float.class);final boolean[] coldAccepted={true};final Throwable[] coldFailure={null};runOnMainSync(()->{try{coldAccepted[0]=(Boolean)coldPlay.invoke(coldVoice,"This sentence has not been cached before.","qa-cold",1f);}catch(Throwable t){coldFailure[0]=t;}});if(coldFailure[0]!=null)throw new AssertionError("cold UI invocation",coldFailure[0]);check(!coldAccepted[0]&&!failed[0],"cold practice must not silently use legacy TTS");report("NEURAL_ONLY_COLD_NO_FALLBACK_PASS");
-  result.putString("stream","\n"+String.join("\n",evidence)+"\nR921_RUNTIME_PASS\n");finish(-1,result);
- }catch(Throwable t){result.putString("stream","\n"+String.join("\n",evidence)+"\nR921_RUNTIME_FAIL "+android.util.Log.getStackTraceString(t));finish(0,result);}
+  result.putString("stream","\n"+String.join("\n",evidence)+"\nR925_RUNTIME_PASS\n");finish(-1,result);
+ }catch(Throwable t){result.putString("stream","\n"+String.join("\n",evidence)+"\nR925_RUNTIME_FAIL "+android.util.Log.getStackTraceString(t));finish(0,result);}
  finally{try{if(voice!=null)method(cls,"close").invoke(voice);if(second!=null)method(cls,"close").invoke(second);}catch(Exception ignored){}if(screen!=null)screen.finish();}
  }
 }
