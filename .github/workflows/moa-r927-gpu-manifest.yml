@@ -1,0 +1,81 @@
+name: R927 GPU manifest access on exact R925 and R928 recovery
+on:
+  push:
+    branches: [lab/moa-r927-gpu-manifest-20261210]
+    paths: ['.github/workflows/moa-r927-gpu-manifest.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R925_R926_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48567757000
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - name: Add only documented optional GPU libraries and advance versions
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/r927/out
+          python - <<'PY'
+          import pathlib,zipfile,copy,hashlib,sys
+          sys.path.insert(0,'experiments/moa-my-voice/host-native')
+          from patch_r871 import bump
+          from patch_gpu_manifest927 import add_libraries
+          specs=[('MOA_R925_CONTINUOUS_STUDY_UNSIGNED.apk','c64d07a634ac7f066da8ba04cb53775e230ebd2b419895484ce8fd8e9bec1caa',925,927),('MOA_R926_EXACT_R923_RECOVERY_UNSIGNED.apk','7b42c606e7a83be1226c7d62e9536195b8e96eac46f9ed150fedd9ea3424cdc6',926,928)]
+          for name,h,old,new in specs:
+              src=pathlib.Path('/tmp/base')/name
+              assert hashlib.sha256(src.read_bytes()).hexdigest()==h
+              dst=f'/tmp/r927/raw{new}.apk'
+              with zipfile.ZipFile(src) as a,zipfile.ZipFile(dst,'w',allowZip64=False) as z:
+                  for i in a.infolist():
+                      q=copy.copy(i);q.extra=b'';b=a.read(i.filename)
+                      if i.filename=='AndroidManifest.xml':
+                          b=bump(b,old,new)
+                          if new==927:b=add_libraries(b)
+                      z.writestr(q,b)
+              with zipfile.ZipFile(src) as a,zipfile.ZipFile(dst) as z:
+                  assert z.testzip() is None and a.namelist()==z.namelist()
+                  assert [n for n in a.namelist() if a.read(n)!=z.read(n)]==['AndroidManifest.xml']
+                  print('EXACT_NON_MANIFEST_PAYLOAD_PASS',new,len(a.namelist())-1)
+          PY
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          C=/tmp/r927/out/MOA_R927_GPU_ACCESS_CONTINUOUS_STUDY_UNSIGNED.apk
+          R=/tmp/r927/out/MOA_R928_EXACT_R923_RECOVERY_UNSIGNED.apk
+          "$BT/zipalign" -f -P 16 4 /tmp/r927/raw927.apk "$C"
+          "$BT/zipalign" -f -P 16 4 /tmp/r927/raw928.apk "$R"
+          for f in "$C" "$R";do "$BT/zipalign" -c -P 16 4 "$f";done
+          "$BT/aapt2" dump badging "$C" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='927'"
+          "$BT/aapt2" dump badging "$R" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='928'"
+          "$BT/aapt2" dump xmltree /tmp/base/MOA_R925_CONTINUOUS_STUDY_UNSIGNED.apk --file AndroidManifest.xml > /tmp/r927/before.xml
+          "$BT/aapt2" dump xmltree "$C" --file AndroidManifest.xml > /tmp/r927/after.xml
+          python - <<'PY'
+          import re,pathlib
+          a,b=[pathlib.Path('/tmp/r927/'+n+'.xml').read_text().splitlines() for n in ('before','after')]
+          def normalize(lines):
+              out=[];i=0;libs=[]
+              while i<len(lines):
+                  l=lines[i]
+                  if re.search(r'^\s*A:\s+(?:android:|http://schemas\.android\.com/apk/res/android:)version(?:Code|Name)\b',l):i+=1;continue
+                  if 'E: uses-native-library' in l:
+                      attrs=lines[i+1:i+3]
+                      assert len(attrs)==2 and any('required(0x0101028e)' in s and ('0x0' in s or 'false' in s) for s in attrs),attrs
+                      name=next(s for s in attrs if 'name(0x01010003)' in s)
+                      libs.append(next(x for x in ('libOpenCL.so','libvndksupport.so') if x in name));i+=3;continue
+                  out.append(l);i+=1
+              return out,libs
+          x,l0=normalize(a);y,l1=normalize(b)
+          assert x==y and not l0 and sorted(l1)==['libOpenCL.so','libvndksupport.so'],(l0,l1)
+          print('AAPT2_EXACT_MANIFEST_DELTA_PASS optional GPU libraries')
+          PY
+          sha256sum "$C" "$R"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R927_R928_UNSIGNED_NOT_INSTALLABLE
+          path: /tmp/r927/out/
+          if-no-files-found: error
