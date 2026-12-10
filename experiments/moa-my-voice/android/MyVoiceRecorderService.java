@@ -45,7 +45,7 @@ public final class MyVoiceRecorderService extends Service {
     return (pct>=0 && pct<=20) || dir.getUsableSpace()<128L*1024*1024;
   }
   private void capture(){
-    AudioRecord rec=null; Wav out=null; String status="stopped";int saved=0;
+    AudioRecord rec=null; Wav out=null; String status="stopped";int saved=0;String lastSaved="";
     try{
       File dir=new File(getNoBackupFilesDir(),"myvoice_capture");
       if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("directory");
@@ -70,18 +70,18 @@ public final class MyVoiceRecorderService extends Service {
           if(out==null)out=new Wav(dir,gptSoloEpoch);
           int count=Math.min(n-offset,LIMIT-out.size);
           out.write(buf,offset,count);offset+=count;
-          if(out.size==LIMIT){out.finish();saved++;out=null;}
+          if(out.size==LIMIT){out.finish();saved++;lastSaved=out.done.getName();out=null;}
         }
       }
     }catch(Exception e){status="interrupted:"+e.getMessage();}
     finally {
       live=false;activeRecorder=null;
       if(rec!=null){try{rec.stop();}catch(Exception ignored){}rec.release();}
-      if(out!=null)try{out.finish();if(out.size>0)saved++;}catch(Exception e){status="segment_finalize_failed";}
+      if(out!=null)try{out.finish();if(out.size>0){saved++;lastSaved=out.done.getName();}}catch(Exception e){status="segment_finalize_failed";}
       if(lock!=null&&lock.isHeld())lock.release();
-      getSharedPreferences("myvoice_state",0).edit().putString("status",status).putString("last_result",saved>0?"녹음 저장 완료 · "+saved+"개 파일 · 영어 생성은 별도 처리":"저장된 녹음 없음").putInt("last_saved_segments",saved).apply();main.post(()->{worker=null;stopForeground(STOP_FOREGROUND_REMOVE);
+      android.content.SharedPreferences.Editor result=getSharedPreferences("myvoice_state",0).edit().putString("status",status).putString("last_result",saved>0?"녹음 저장 완료 · "+saved+"개 파일 · 한국어 전사 예정":"저장된 녹음 없음").putInt("last_saved_segments",saved);if(saved>0)result.putString("last_saved_file",lastSaved);result.commit();main.post(()->{worker=null;stopForeground(STOP_FOREGROUND_REMOVE);
         // Same automatic analysis conditions as the native host; no extra forced charging.
-        com.juhyeon.familyjournea.myvoice.HostLocalJob.kick(this);
+        com.juhyeon.familyjournea.myvoice.HostLocalJob.kickAfterSave(this);com.juhyeon.familyjournea.myvoice.HostLocalJob.kick(this);
         stopSelf();});
     }
   }

@@ -60,9 +60,15 @@ final class HostGptInbox {
   JSONArray children=row.optJSONArray("children");if(children==null||children.length()==0)return false;
   for(int k=0;k<children.length();k++){JSONObject child=rows.optJSONObject(children.getString(k));if(child==null||!"approved".equals(child.optString("stage"))||!HostStudy.completed(c,child.optString("job")))return false;}return true;
  }
+ static synchronized String recordingState(Context c,String id)throws Exception{
+  JSONObject rows=load(c),r=rows.optJSONObject(id);if(completedSource(c,rows,r))return "학습자료 저장 완료";
+  if(r!=null){String s=r.optString("stage");if("ready".equals(s))return "전송 대기";if("batch".equals(s)){JSONArray children=r.optJSONArray("children");if(children!=null)for(int k=0;k<children.length();k++){JSONObject child=rows.optJSONObject(children.getString(k));if(child!=null&&"approved".equals(child.optString("stage"))&&HostStudy.failed(c,child.optString("job")))return "일부 요청 확인 필요";}return "분할 요청 진행";}
+   if("approved".equals(s))return HostStudy.failed(c,r.optString("job"))?"요청 확인 필요":"요청 등록"; }
+  File f=new File(HostLocalJob.dir(c),id+".json");if(!f.isFile())return "미전사";return HostLocalJob.draft(f).trim().isEmpty()?"발화 없음":"전사 완료 · 생성 가능";
+ }
  static synchronized String recordingProgress(Context c)throws Exception{
  JSONObject rows=load(c);Set<String> ids=new HashSet<>();int total=0,done=0,registered=0,review=0,notAnalyzed=0,noCandidate=0;
- for(File f:HostLocalJob.recordings(c)){String id=HostLocalJob.hash(f);if(!ids.add(id))continue;total++;JSONObject row=rows.optJSONObject(id);File draft=new File(HostLocalJob.dir(c),id+".json");
+ for(File f:HostLocalJob.recordings(c)){String id=HostLocalJob.recordingId(f);if(!ids.add(id))continue;total++;JSONObject row=rows.optJSONObject(id);File draft=new File(HostLocalJob.dir(c),id+".json");
  if(completedSource(c,rows,row))done++;
  else if(row!=null&&("batch".equals(row.optString("stage"))||"ready".equals(row.optString("stage"))||"approved".equals(row.optString("stage"))&&!HostStudy.needsOwnerReview(c,row.optString("job"))))registered++;
  else if(!draft.isFile())notAnalyzed++;else if(HostLocalJob.candidateDraft(c,draft).trim().isEmpty())noCandidate++;else review++;}

@@ -160,7 +160,7 @@ jobs:
           d=pathlib.Path('experiments/moa-my-voice/host-native')
           a=(d/'HostAiJob.java').read_text(); l=(d/'HostLocalJob.java').read_text()
           ids=re.findall(r'(?:ID|IMMEDIATE|IMMEDIATE_ID)=(\d+)',a+l)
-          assert len(ids)==4 and len(set(ids))==4,ids
+          assert len(ids)==5 and len(set(ids))==5,ids
           i=(d/'HostGptInbox.java').read_text()
           h=i.split('static synchronized int registerHistorical')[1].split('static synchronized String recordingProgress')[0]
           assert 'review_required' in h and 'ready' not in h and 'approveText' not in h

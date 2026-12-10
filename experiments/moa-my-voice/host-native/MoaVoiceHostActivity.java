@@ -16,9 +16,9 @@ import java.util.concurrent.*;
 import org.json.*;
 /** Dependency-free host candidate, local audio and editable drafts only. */
 public final class MoaVoiceHostActivity extends Activity{
- private LinearLayout root,body,section;private ScrollView scroll;private boolean quickAction;private String resultAll="",resultOwn="",displayedResult="";private boolean hasResult,showingOwn;private TextView reviewHint,setupHint;private final Map<String,LinearLayout> sections=new LinkedHashMap<>();private final Map<String,Button> sectionHeaders=new LinkedHashMap<>();private TextView state,notice;private EditText draft;private CheckBox approve;private volatile Uri selected;private HostPlan plan;private String selectedModel;private TextView cardView;private LinearLayout voiceReadingRoot;private VoiceReadingPanel voiceReading;private JSONArray cards=new JSONArray();private int cardIndex;private boolean reveal,showKorean,inlineReading=true,showVoiceDetails;private long gptSoloEpoch;private String gptDraftId="";private android.speech.tts.TextToSpeech tts;private boolean ttsReady;
+ private LinearLayout root,body,section;private ScrollView scroll;private boolean quickAction;private String resultAll="",resultOwn="",displayedResult="";private boolean hasResult,showingOwn;private TextView reviewHint,setupHint;private final Map<String,LinearLayout> sections=new LinkedHashMap<>();private final Map<String,Button> sectionHeaders=new LinkedHashMap<>();private TextView state,notice;private EditText draft;private CheckBox approve;private volatile Uri selected;private HostPlan plan;private String selectedModel;private TextView cardView;private LinearLayout voiceReadingRoot;private VoiceReadingPanel voiceReading;private JSONArray cards=new JSONArray();private int cardIndex;private boolean reveal,showKorean,inlineReading=true,showVoiceDetails;private long gptSoloEpoch;private String gptDraftId="";private android.speech.tts.TextToSpeech tts;private boolean ttsReady;private TextView latestTranscript;private String lastPreviewKey="";private boolean previewBusy;
  private final ExecutorService worker=Executors.newSingleThreadExecutor();private volatile boolean busy;private final Handler h=new Handler(Looper.getMainLooper());
- private final Runnable tick=new Runnable(){public void run(){if(isDestroyed())return;SharedPreferences p=getSharedPreferences("myvoice_state",0);String st=p.getString("status","stopped");String label="recording".equals(st)?"녹음 중":"saving".equals(st)?"녹음 저장 중":"stopped".equals(st)?p.getString("last_result","녹음 대기"):"녹음 상태: "+st;state.setText(label+" · ChatGPT 자동 학습 "+(HostGptInbox.automatic(MoaVoiceHostActivity.this)?"ON":"OFF")+" · "+(HostAiJob.automaticAllowed(MoaVoiceHostActivity.this)?"연결 시험 완료":"연결 확인 필요")+"\n기본 녹음: "+(soloMode()?"본인 단독 자동 학습":"일반 녹음 · 발화 검토"));h.postDelayed(this,2000);}};
+ private final Runnable tick=new Runnable(){public void run(){if(isDestroyed())return;SharedPreferences p=getSharedPreferences("myvoice_state",0);String st=p.getString("status","stopped");String label="recording".equals(st)?"녹음 중":"saving".equals(st)?"녹음 저장 중":"stopped".equals(st)?p.getString("last_result","녹음 대기"):"녹음 상태: "+st;state.setText(label+" · ChatGPT 자동 학습 "+(HostGptInbox.automatic(MoaVoiceHostActivity.this)?"ON":"OFF")+" · "+(HostAiJob.automaticAllowed(MoaVoiceHostActivity.this)?"연결 시험 완료":"연결 확인 필요")+"\n기본 녹음: "+(soloMode()?"본인 단독 자동 학습":"일반 녹음 · 발화 검토"));refreshLatestTranscript();h.postDelayed(this,2000);}};
  private interface Task{String run()throws Exception;}
  private void run(String label,Task job,boolean text){
   if(busy){msg("처리 중");return;}busy=true;notice.setText(label);
@@ -42,14 +42,21 @@ public final class MoaVoiceHostActivity extends Activity{
   for(String k:sections.keySet()){sectionHeaders.get(k).setVisibility(advanced||k.equals(id)||(home&&Arrays.asList("record","review","learn","settings").contains(k))?View.VISIBLE:View.GONE);setGroup(k,k.equals(id));}
   scroll.post(()->scroll.smoothScrollTo(0,0));
  }
- private void pickAnalyze(){
-  if(busy){msg("분석 진행 중");return;}
-  File[] f=HostLocalJob.recordings(this);if(f.length==0){msg("완료된 녹음이 없습니다");return;}
-  String[] names=new String[f.length];for(int i=0;i<f.length;i++){File v=f[i];names[i]=new java.text.SimpleDateFormat("MM-dd HH:mm:ss",Locale.KOREA).format(new Date(v.lastModified()))+" · "+(v.getParentFile().getName().equals("myvoice_capture")?String.format(Locale.KOREA,"모아 %.1f초",Math.max(0,v.length()-44)/32000.0):"가져온 녹음");}
-  new AlertDialog.Builder(this).setTitle("분석할 녹음 선택").setItems(names,(d,i)->{
-    Uri chosen=Uri.fromFile(f[i]);selected=chosen;gptDraftId="";run("기기에서 음성 분석 중 · 긴 녹음은 시간이 걸립니다",()->{JSONObject v=HostLocalJob.result(this,chosen);String id=HostLocalJob.hash(new File(chosen.getPath()));h.post(()->{if(!isDestroyed()){gptDraftId=id;showAnalysis(v.optString("all"),v.optString("own"),v.optString("profileError"));}});return "분석 완료 · 본인 발화 확인 후 영어 자동 생성 요청";},false);
-  }).show();
+ private void refreshLatestTranscript(){
+  if(latestTranscript==null||previewBusy||busy||quickAction)return;
+  String name=getSharedPreferences("myvoice_state",0).getString("last_saved_file","");if(name.isEmpty())return;
+  String state=HostLocalJob.prefs(this).getString("save_transcript_status","전사 대기");
+  String key=name+":"+state;if(key.equals(lastPreviewKey)&&"전사 완료".equals(state))return;
+  previewBusy=true;worker.execute(()->{try{JSONObject v=HostLocalJob.latestSavedDraft(this);String all=v.optString("all"),own=v.optString("own");h.post(()->{if(!isDestroyed()){latestTranscript.setText(v.has("all")?"최근 녹음 · 한국어 전사 완료\n"+(own.isEmpty()?all:own):"최근 녹음 · "+state);if(v.has("all"))lastPreviewKey=key;}});}catch(Exception e){h.post(()->{if(!isDestroyed())latestTranscript.setText("최근 녹음 · 전사 결과 조회 실패");});}finally{previewBusy=false;}});
  }
+ private void pickAnalyze(){
+  run("녹음 목록 및 저장 상태 확인",()->{File[] f=HostLocalJob.recordings(this);String[] names=new String[f.length];for(int i=0;i<f.length;i++){File v=f[i];names[i]=new java.text.SimpleDateFormat("MM-dd HH:mm:ss",Locale.KOREA).format(new Date(v.lastModified()))+" · "+HostGptInbox.recordingState(this,HostLocalJob.recordingId(v));}
+  h.post(()->{if(isDestroyed()||f.length==0)return;new AlertDialog.Builder(this).setTitle("학습할 녹음 개별 선택").setItems(names,(d,i)->analyzeFile(f[i])).setNegativeButton("닫기",null).show();});return f.length==0?"완료된 녹음 없음":HostGptInbox.recordingProgress(this);},false);
+ }
+ private void analyzeFile(File f){Uri chosen=Uri.fromFile(f);selected=chosen;gptDraftId="";
+  run("기기 내 발화 확인 · 기존 전사 우선 재사용",()->{JSONObject v=HostLocalJob.result(this,chosen);String id=HostLocalJob.recordingId(f);h.post(()->{if(!isDestroyed()){gptDraftId=id;showAnalysis(v.optString("all"),v.optString("own"),v.optString("profileError"));}});return "전사 완료 · 본인 발화 검토 후 영어 생성";},false);
+ }
+ private void openLatest(){String name=getSharedPreferences("myvoice_state",0).getString("last_saved_file","");if(!name.matches("[0-9]+_[a-f0-9-]+\\.wav")){msg("최근 녹음 없음");return;}File f=new File(getNoBackupFilesDir(),"myvoice_capture/"+name);if(f.isFile())analyzeFile(f);else msg("녹음 원본 없음");}
  private void showAnalysis(String all,String own,String error){
   showKorean=false;
   resultAll=all;resultOwn=own;hasResult=true;goGroup("review");
@@ -138,7 +145,7 @@ public final class MoaVoiceHostActivity extends Activity{
   TextView info=new TextView(this);info.setText("동의받은 생활 녹음만 수집. 업무·통화 제외. 음성은 기기 내부에서 처리. 승인된 본인 발화만 ChatGPT로 전송. 별도 API 키 없음. 유료 크레딧 설정 확인 필수.");root.addView(info);
   state=new TextView(this);root.addView(state);notice=new TextView(this);root.addView(notice);
   body=root;group("record","녹음 및 파일 선택");button("녹음 시작",this::captureConsent);
-  button("녹음 종료 · 저장",this::stopConsent);
+  button("녹음 종료 · 저장",this::stopConsent);latestTranscript=new TextView(this);latestTranscript.setText("최근 녹음의 한국어 발화가 여기에 표시됩니다.");latestTranscript.setMaxLines(8);section.addView(latestTranscript);button("최근 녹음 전체 발화 확인 · 학습자료 만들기",this::openLatest);
   button("녹음 방식 설정",this::recordingMode);
   button("삼성 음성 녹음 가져오기",()->startActivityForResult(MoaVoiceImport.picker(),41));
   button("모아 녹음 선택",this::pickRecording);
@@ -166,17 +173,17 @@ public final class MoaVoiceHostActivity extends Activity{
   group("review","내 발화 기록");
   button("미생성 기존 녹음 전체 찾기 · 일괄 검토",this::historicalReview);
   button("실패 요청 확인 · 다시 처리",this::retryVisible);
-  button("기존 녹음으로 영어 학습자료 만들기",this::pickAnalyze);
-  button("분석 완료 기록 보기",this::openReviewed);
+  button("녹음 개별 선택 · 영어 학습자료 만들기",this::pickAnalyze);
+  button("한국어 전사 완료 기록 보기",this::openReviewed);
   button("ChatGPT 자동 등록된 발화 검토",this::openGptInbox);
   button("ChatGPT 대기열 · 처리 상태",this::gptStatus);
   LinearLayout modes=new LinearLayout(this);modes.setOrientation(0);
   Button own=new Button(this),all=new Button(this);own.setText("내 목소리 후보");all.setText("전체 발화");own.setAllCaps(false);all.setAllCaps(false);own.setOnClickListener(v->switchResult(true));all.setOnClickListener(v->switchResult(false));modes.addView(own,new LinearLayout.LayoutParams(0,dp(48),1));modes.addView(all,new LinearLayout.LayoutParams(0,dp(48),1));section.addView(modes);
   reviewHint=new TextView(this);reviewHint.setText("한 번 분석하면 두 보기로 전환할 수 있습니다.");section.addView(reviewHint);
-  draft=new EditText(this);draft.setHint("내 한국어 발화 · 검토 초안");draft.setMinLines(5);section.addView(draft);
+  draft=new EditText(this);draft.setHint("내 한국어 발화 · 검토 초안");draft.setMinLines(5);
   approve=new CheckBox(this);approve.setText("본인 발화와 개인정보 제거 확인 · 텍스트 공유 동의");section.addView(approve);
   draft.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int before,int c){approve.setChecked(false);}public void afterTextChanged(android.text.Editable e){}});
-  button("확인한 발화로 영어 학습자료 자동 생성",this::approveGptText);
+  button("확인한 발화로 영어 학습자료 생성",this::approveGptText);section.addView(draft);
   button("기타 수동 기능",()->goGroup("manualReview"));
   group("manualReview","고급 수동 학습 기능");
   button("검토 초안 로컬 저장",()->{String t=draft.getText().toString();if(t.trim().isEmpty()){msg("초안 없음");return;}run("저장 중",()->{File dir=new File(getNoBackupFilesDir(),"myvoice_host_v1");if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("DIR");android.util.AtomicFile a=new android.util.AtomicFile(new File(dir,"draft.txt"));FileOutputStream out=a.startWrite();try{out.write(t.getBytes(java.nio.charset.StandardCharsets.UTF_8));a.finishWrite(out);}catch(Exception e){a.failWrite(out);throw e;}return "로컬 저장 완료";},false);});
@@ -230,7 +237,7 @@ public final class MoaVoiceHostActivity extends Activity{
   button("자동 전사 · 내 목소리 후보만 검토",()->run("본인 발화 후보 조회",()->{File[] f=HostLocalJob.candidateDrafts(this);String[] names=new String[f.length];for(int i=0;i<f.length;i++)names[i]=new java.text.SimpleDateFormat("MM-dd HH:mm",Locale.KOREA).format(new Date(f[i].lastModified()))+" · "+f[i].getName().substring(0,10);h.post(()->{if(!isDestroyed()&&f.length>0)new AlertDialog.Builder(this).setItems(names,(d,i)->run("본인 발화 후보 로드",()->HostLocalJob.candidateDraft(this,f[i]),true)).show();});return "후보 검토 · "+f.length+"개 · 자동 신원 확정 아님";},false));
   section=null;button("녹음 · 학습 홈",()->goGroup("home"));button("기타 기능 · 고급 설정",()->goGroup("advanced"));button("기존 모아로 돌아가기",this::finish);
   File saved=new File(getNoBackupFilesDir(),"myvoice_host_v1/draft.txt");if(saved.isFile())try(BufferedReader r=new BufferedReader(new FileReader(saved))){StringBuilder s=new StringBuilder();String line;while((line=r.readLine())!=null&&s.length()<500000)s.append(line).append('\n');draft.setText(s.toString());}catch(IOException ignored){}
-  String mode=getIntent().getStringExtra("voice_section");if(mode==null)mode="record";quickAction="start".equals(mode)||"stop".equals(mode);goGroup("advanced".equals(mode)||sections.containsKey(mode)?mode:"record");if("learn".equals(mode))h.post(()->loadCards());worker.execute(()->{try{HostLocalJob.refreshConstraints(this);if(HostAiJob.automaticAllowed(this))HostAiJob.schedule(this);}catch(Exception e){HostAiJob.status(this,"SCHEDULE_FAILED");}});if("settings".equals(mode))h.post(()->run("초기 설정 상태 조회",()->{String status="Whisper: "+(MyVoiceModel.available(this)?"설치됨":"미설치")+"\n본인 목소리: "+HostOwnerVoice.count(this)+"/3\n자동 분석: "+(HostLocalJob.enabled(this)?"ON":"OFF")+"\n설치 및 등록이 완료되었다면 다시 설정할 필요 없습니다.";h.post(()->{if(!isDestroyed())setupHint.setText(status);});return "설정 상태 확인 완료";},false));if("start".equals(mode))h.post(()->captureConsent());if("stop".equals(mode))h.post(()->stopConsent());
+  String mode=getIntent().getStringExtra("voice_section");if(mode==null)mode="record";quickAction="start".equals(mode)||"stop".equals(mode);goGroup("advanced".equals(mode)||sections.containsKey(mode)?mode:"record");if("learn".equals(mode))h.post(()->loadCards());worker.execute(()->{try{HostLocalJob.refreshConstraints(this);HostLocalJob.kickAfterSave(this);if(HostAiJob.automaticAllowed(this))HostAiJob.schedule(this);}catch(Exception e){HostAiJob.status(this,"SCHEDULE_FAILED");}});if("settings".equals(mode))h.post(()->run("초기 설정 상태 조회",()->{String status="Whisper: "+(MyVoiceModel.available(this)?"설치됨":"미설치")+"\n본인 목소리: "+HostOwnerVoice.count(this)+"/3\n자동 분석: "+(HostLocalJob.enabled(this)?"ON":"OFF")+"\n설치 및 등록이 완료되었다면 다시 설정할 필요 없습니다.";h.post(()->{if(!isDestroyed())setupHint.setText(status);});return "설정 상태 확인 완료";},false));if("start".equals(mode))h.post(()->captureConsent());if("stop".equals(mode))h.post(()->stopConsent());
   h.post(tick);if(!HostAiJob.automaticAllowed(this))HostAiJob.cancel(this);else worker.execute(()->{try{HostAiJob.schedule(this);}catch(Exception ignored){}});
  }
  private void showCard(){try{
@@ -267,17 +274,17 @@ public final class MoaVoiceHostActivity extends Activity{
  LinearLayout panel=new LinearLayout(this);panel.setOrientation(1);ScrollView sc=new ScrollView(this);sc.addView(panel);TextView info=new TextView(this);info.setText(progress+"\n본인 발화 및 개인정보 제거를 확인한 녹음만 체크하세요. 한 번에 최대 30개. 긴 녹음은 자동 분할. 최대 입력 제한 초과 "+longCount+"건은 별도 검토.");panel.addView(info);
  ArrayList<CheckBox> checks=new ArrayList<>();for(int i=0;i<keys.size();i++){CheckBox cb=new CheckBox(this);cb.setText("녹음 "+(i+1)+" · 본인 발화 확인 · 공유 동의");panel.addView(cb);checks.add(cb);EditText tv=new EditText(this);tv.setText(texts.get(i));tv.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int c,int f){}public void onTextChanged(CharSequence s,int a,int b,int c){cb.setChecked(false);}public void afterTextChanged(android.text.Editable e){}});panel.addView(tv);}
  ArrayList<EditText> edits=new ArrayList<>();for(int i=0;i<panel.getChildCount();i++)if(panel.getChildAt(i) instanceof EditText)edits.add((EditText)panel.getChildAt(i));
- new AlertDialog.Builder(this).setTitle("기존 녹음 일괄 검토").setView(sc).setNegativeButton("취소",null).setPositiveButton("선택한 발화 생성",(d,w)->{ArrayList<Integer> selected=new ArrayList<>();ArrayList<String> approvedTexts=new ArrayList<>();for(int i=0;i<checks.size();i++)if(checks.get(i).isChecked()){selected.add(i);approvedTexts.add(edits.get(i).getText().toString());}if(selected.isEmpty()){msg("승인한 녹음 없음");return;}run("선택한 녹음 등록 중",()->{for(int k=0;k<selected.size();k++)HostGptInbox.approveText(this,keys.get(selected.get(k)),approvedTexts.get(k));if(HostAiJob.automaticAllowed(this)){HostAiJob.schedule(this);String result=HostAiJob.runOne(this);return result+" · "+HostGptInbox.summary(this);}return "승인 저장 · 계정 확인 필요";},false);}).show();});return "기존 "+n+"건 신규 검토 등록 · "+progress;},false);
+ new AlertDialog.Builder(this).setTitle("기존 녹음 일괄 검토").setView(sc).setNegativeButton("취소",null).setPositiveButton("선택한 발화 생성",(d,w)->{ArrayList<Integer> selected=new ArrayList<>();ArrayList<String> approvedTexts=new ArrayList<>();for(int i=0;i<checks.size();i++)if(checks.get(i).isChecked()){selected.add(i);approvedTexts.add(edits.get(i).getText().toString());}if(selected.isEmpty()){msg("승인한 녹음 없음");return;}run("선택한 녹음 등록 중",()->{for(int k=0;k<selected.size();k++)HostGptInbox.approveText(this,keys.get(selected.get(k)),approvedTexts.get(k));if(HostAiJob.automaticAllowed(this)){HostAiJob.schedule(this);return "백그라운드 요청 등록 · "+HostGptInbox.summary(this);}return "승인 저장 · 계정 확인 필요";},false);}).show();});return "기존 "+n+"건 신규 검토 등록 · "+progress;},false);
  }
  private void retryVisible(){
- run("미완료 요청 조회",()->{String a=new HostPlan(this).readyAccount();String details=HostStudy.details(this,a);h.post(()->{if(isDestroyed())return;new AlertDialog.Builder(this).setTitle("실패·미완료 요청").setMessage(details+"\n응답 미확인 요청은 이미 처리됐을 수 있습니다. 재요청하면 구독 사용량이 중복될 수 있습니다.").setNegativeButton("닫기",null).setPositiveButton("현재 계정 재시도 승인",(d,w)->run("실패 작업 재등록",()->{HostPlan p=new HostPlan(this);HostPlan.require(HostAiJob.automaticAllowed(this),"PLUS_COST_VERIFICATION_REQUIRED");String account=p.account();HostPlan.require(p.verified(account),"PLAN_ACCOUNT_CHANGED");HostStudy.retry(this,account);HostAiJob.schedule(this);String result=HostAiJob.runOne(this);return result+" · "+HostGptInbox.summary(this);},false)).show();});return HostGptInbox.summary(this);},false);
+ run("미완료 요청 조회",()->{String a=new HostPlan(this).readyAccount();String details=HostStudy.details(this,a);h.post(()->{if(isDestroyed())return;new AlertDialog.Builder(this).setTitle("실패·미완료 요청").setMessage(details+"\n응답 미확인 요청은 이미 처리됐을 수 있습니다. 재요청하면 구독 사용량이 중복될 수 있습니다.").setNegativeButton("닫기",null).setPositiveButton("현재 계정 재시도 승인",(d,w)->run("실패 작업 재등록",()->{HostPlan p=new HostPlan(this);HostPlan.require(HostAiJob.automaticAllowed(this),"PLUS_COST_VERIFICATION_REQUIRED");String account=p.account();HostPlan.require(p.verified(account),"PLAN_ACCOUNT_CHANGED");HostStudy.retry(this,account);HostAiJob.schedule(this);return "백그라운드 요청 등록 · "+HostGptInbox.summary(this);},false)).show();});return HostGptInbox.summary(this);},false);
  }
  private void gptStatus(){run("ChatGPT 대기열 확인",()->HostGptInbox.summary(this)+HostStudy.details(this,new HostPlan(this).readyAccount())+"\n최근 처리: "+HostGptInbox.prefs(this).getString("last_run889","대기")+(HostAiJob.automaticAllowed(this)?"\n연결 시험 기록 있음 · 실제 요청 시 현재 계정 재검증":"\n기존 ChatGPT 연결·사용량 설정·가상 문장 시험 확인 필요 · 전송 보류"),false);}
  private void approveGptText(){
   if(!approve.isChecked()){msg("본인 발화 및 개인정보 확인에 체크하세요.");return;}
   String text=draft.getText().toString().trim(),id=gptDraftId;
   if(text.isEmpty()){msg("선택한 발화 없음");return;}
-  run("승인 발화 영어 생성 요청",()->{HostGptInbox.approveText(this,id,text);if(HostAiJob.automaticAllowed(this)){String result=HostAiJob.runOne(this);HostAiJob.schedule(this);if("COMMITTED".equals(result))h.post(()->{if(!isDestroyed()){goGroup("learn");h.postDelayed(()->loadCards(),500);}});return ("COMMITTED".equals(result)?"영어 학습자료 실제 저장 완료":result)+" · "+HostGptInbox.summary(this);}h.post(()->{if(!isDestroyed())goGroup("aiAdvanced");});return "아직 영어 생성 안 됨 · 기존 사진·영상 ChatGPT 연결 확인 및 최초 1회 사용량 설정 필요 · 승인 발화 대기열 보존";},false);
+  run("승인 발화 영어 생성 요청",()->{HostGptInbox.approveText(this,id,text);if(HostAiJob.automaticAllowed(this)){HostAiJob.schedule(this);return "승인 저장 · 백그라운드 생성 요청 등록 (학습자료 저장 전) · "+HostGptInbox.summary(this);}h.post(()->{if(!isDestroyed())goGroup("aiAdvanced");});return "아직 영어 생성 안 됨 · 기존 사진·영상 ChatGPT 연결 확인 및 최초 1회 사용량 설정 필요 · 승인 발화 대기열 보존";},false);
  }
  private void openGptInbox(){run("자동 등록 발화 조회",()->{String[] ids=HostGptInbox.pending(this);String[] labels=new String[ids.length];for(int i=0;i<ids.length;i++){File f=HostGptInbox.draft(this,ids[i]);String t=HostLocalJob.candidateDraft(this,f).replace('\n',' ');labels[i]=t.substring(0,Math.min(60,t.length()));}h.post(()->{if(!isDestroyed()&&ids.length>0)new AlertDialog.Builder(this).setTitle("ChatGPT 검토 대기").setItems(labels,(d,i)->run("발화 불러오기",()->{File f=HostGptInbox.draft(this,ids[i]);String all=HostLocalJob.draft(f),own=HostLocalJob.candidateDraft(this,f);h.post(()->{if(!isDestroyed()){gptDraftId=ids[i];showAnalysis(all,own,"");}});return "본인 발화 확인 후 학습자료 생성";},false)).show();});return "검토 대기 "+ids.length+"건";},false);}
 
