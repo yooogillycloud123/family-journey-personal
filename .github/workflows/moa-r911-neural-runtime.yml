@@ -5,6 +5,7 @@ on:
     paths: ['.github/workflows/moa-r911-neural-runtime.yml','experiments/moa-my-voice/neural-runtime911/**']
 permissions:
   contents: read
+  actions: read
 jobs:
   synth:
     runs-on: ubuntu-24.04
@@ -18,12 +19,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: MOA_R911_R912_UNSIGNED_NOT_INSTALLABLE
-          run-id: 48539100194
+          run-id: 48540682034
           github-token: ${{ github.token }}
           path: /tmp/r911candidate
       - name: Build isolated harness using exact merged production DEX (no Gradle dependencies)
         run: |
           set -euo pipefail
+          echo "0a67ab07e5ae51206601bed2843e7f1ace952d090419eacc7e9e4e5ac4a5f044  /tmp/r911candidate/MOA_R911_NEURAL_VOICE_UNSIGNED.apk" | sha256sum -c -
           D=/tmp/neural-probe; mkdir -p "$D"/{classes,dex}
           E=experiments/moa-my-voice/neural-runtime911
           G=https://dl.google.com/dl/android/maven2/com/google/mediapipe
