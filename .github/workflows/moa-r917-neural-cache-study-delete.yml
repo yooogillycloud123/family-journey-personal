@@ -342,6 +342,24 @@ jobs:
           EOF
           javac -d /tmp/quality909 "$E/VoiceQuality909.java" /tmp/quality909/Test.java
           java -cp /tmp/quality909 com.juhyeon.familyjournea.myvoice.Test
+      - name: Immediate playback and deletion source contract
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          d=Path('experiments/moa-my-voice/host-native')
+          n=(d/'VoiceNeural911.java').read_text()
+          p=(d/'VoiceReadingPanel.java').read_text()
+          h=(d/'HostStudy.java').read_text()
+          s=(d/'VoicePassageSource.java').read_text()
+          assert 'playback.execute' in n and 'MODE_STREAM' in n and 'WRITE_NON_BLOCKING' in n
+          play=n.split('boolean play(String text')[1].split('void stop()')[0]
+          assert 'synth(' not in play and 'listener.fallback' in play and 'clipFile(key).isFile()' in play
+          assert 'getNoBackupFilesDir' in n and 'AtomicFile' in n and 'Delegate.GPU' in n
+          assert 'prepareNearby()' in p and 'pageSpeech(' in p and '현재 학습자료 삭제' in p
+          assert 'deletedRecordings917' in h and 'deletedExpressions917' in h and 'removed.contains(id)' in s
+          assert 'removedExpression(s,x.getString("korean"))' in h
+          print('IMMEDIATE_PLAYBACK_PERSISTENCE_AND_SCOPED_DELETION_SOURCE_PASS (not device QA)')
+          PY
       - uses: actions/cache@v4
         with:
           path: /tmp/neural911/deps
