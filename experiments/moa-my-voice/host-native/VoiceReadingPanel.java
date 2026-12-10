@@ -13,7 +13,7 @@ import java.util.*;
 import java.util.regex.*;
 
 final class VoiceReadingPanel {
- interface Speak {boolean play(String text,String id);void stop();default void choose(){}}
+ interface Speak {boolean play(String text,String id);default boolean playFrom(String text,int offset,String id){return play(text.substring(offset),id);}void stop();default void choose(){}}
  interface Select {void card(int index);}
  private final Activity a;private final LinearLayout root;private final Speak speak;private final Select select;private final VoiceWordShelf shelf;private final VoiceLexicon lexicon;
  private final HashMap<String,TextView> playing=new HashMap<>();
@@ -208,7 +208,7 @@ final class VoiceReadingPanel {
  void resetPlayback(){if(running||paused||previewId!=null){running=false;paused=false;passageId=null;previewId=null;speak.stop();}cursor=0;baseOffset=0;clearHighlights();labelPlayback();}
  private void togglePlayback(){if(running){running=false;paused=true;passageId=null;speak.stop();labelPlayback();return;}startAt(paused?cursor:0);}
  private void startAt(int offset){previewId=null;if(passageText==null||offset<0||offset>=passageText.speech.length())return;running=false;passageId=null;speak.stop();cursor=baseOffset=offset;passageId="voice891-"+(++playbackSerial);running=true;paused=false;
-  if(!speak.play(VoiceQuality909.flow(passageText.speech.substring(offset)),passageId)){running=false;paused=false;passageId=null;notice("영어 음성 재생 불가");}labelPlayback();}
+  if(!speak.playFrom(VoiceQuality909.flow(passageText.speech.toString()),offset,passageId)){running=false;paused=false;passageId=null;notice("영어 음성 재생 불가");}labelPlayback();}
  private void highlight(int start,int end){if(passageText==null||passageView==null||!(passageView.getText() instanceof Spannable))return;int[] range=passageText.range(start,end);if(range==null)return;clearHighlights();Spannable s=(Spannable)passageView.getText();if(range[1]<=s.length()){BackgroundColorSpan bg=new BackgroundColorSpan(0xffe4b83b);s.setSpan(bg,range[0],range[1],Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);highlights.put(passageView,bg);if(running&&readingScroll!=null&&passageView.getLayout()!=null){int line=passageView.getLayout().getLineForOffset(range[0]);int y=passageView.getTop()+passageView.getLayout().getLineTop(line);if(y<readingScroll.getScrollY()||y>readingScroll.getScrollY()+readingScroll.getHeight()-dp(64))readingScroll.smoothScrollTo(0,Math.max(0,y-dp(24)));}}}
  void toggleAll(){all(!currentAll);}
  void all(boolean on){currentAll=on;options().edit().putBoolean("show_ko",on).apply();revealed.clear();if(allButton!=null)allButton.setText(on?"한글 전체 숨기기":"한글 전체 보기");if(translateSymbol!=null)translateSymbol.symbol("translate",on?"한글 전체 숨기기":"한글 전체 보기",on);rebuild();}
@@ -219,7 +219,7 @@ final class VoiceReadingPanel {
  private String wordMeaning(String w,String contextual){VoiceLexicon.Entry entry=lexicon.lookup(w);return !contextual.trim().isEmpty()?contextual:entry.meaning;}
  private String wordDescription(String w,String contextual){VoiceLexicon.Entry entry=lexicon.lookup(w);String s=entry.description();return contextual.trim().isEmpty()?s:"이 문장 표현: "+contextual+"\n"+s;}
  private void previewSpeech(String value){previewSpeechAt(value,0);}
- private void previewSpeechAt(String value,int offset){if(value==null||value.trim().isEmpty())return;if(running){running=false;paused=true;passageId=null;labelPlayback();}speak.stop();previewValue=value;previewBase=Math.max(0,Math.min(value.length()-1,offset));previewId="voice907-preview-"+(++playbackSerial);if(!speak.play(VoiceQuality909.flow(value.substring(previewBase)),previewId)){previewId=null;notice("영어 음성 재생 불가");}}
+ private void previewSpeechAt(String value,int offset){if(value==null||value.trim().isEmpty())return;if(running){running=false;paused=true;passageId=null;labelPlayback();}speak.stop();previewValue=value;previewBase=Math.max(0,Math.min(value.length()-1,offset));previewId="voice907-preview-"+(++playbackSerial);if(!speak.playFrom(VoiceQuality909.flow(value),previewBase,previewId)){previewId=null;notice("영어 음성 재생 불가");}}
  private void stopPreview(){if(previewId!=null){previewId=null;speak.stop();}clearPreviewHighlight();previewText=null;previewValue="";}
  private void clearPreviewHighlight(){if(previewText!=null&&previewHighlight!=null&&previewText.getText() instanceof Spannable)((Spannable)previewText.getText()).removeSpan(previewHighlight);previewHighlight=null;}
  private TextView interactivePreview(String en){TextView v=text("",17);SpannableString sp=new SpannableString(en);Matcher m=VoiceReadingUnits.TOKEN.matcher(en);while(m.find()){final int off=m.start();sp.setSpan(new ClickableSpan(){public void onClick(View x){previewText=v;previewSpeechAt(en,off);}public void updateDrawState(TextPaint paint){paint.setUnderlineText(false);}},m.start(),m.end(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);}v.setText(sp,TextView.BufferType.SPANNABLE);v.setMovementMethod(LinkMovementMethod.getInstance());return v;}
