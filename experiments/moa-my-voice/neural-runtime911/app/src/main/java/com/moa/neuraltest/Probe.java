@@ -7,6 +7,10 @@ import java.util.*;
 import com.google.mediapipe.tasks.core.*;
 import com.google.mediapipe.tasks.audio.texttospeech.*;
 public final class Probe extends Instrumentation {
+ static void writeWav(OutputStream out,float[] pcm,int rate)throws IOException{
+  java.nio.ByteBuffer h=java.nio.ByteBuffer.allocate(44).order(java.nio.ByteOrder.LITTLE_ENDIAN);h.put("RIFF".getBytes(java.nio.charset.StandardCharsets.US_ASCII)).putInt(36+pcm.length*2).put("WAVEfmt ".getBytes(java.nio.charset.StandardCharsets.US_ASCII)).putInt(16).putShort((short)1).putShort((short)1).putInt(rate).putInt(rate*2).putShort((short)2).putShort((short)16).put("data".getBytes(java.nio.charset.StandardCharsets.US_ASCII)).putInt(pcm.length*2);out.write(h.array());
+  java.nio.ByteBuffer b=java.nio.ByteBuffer.allocate(pcm.length*2).order(java.nio.ByteOrder.LITTLE_ENDIAN);for(float x:pcm)b.putShort((short)Math.round(Math.max(-1f,Math.min(1f,x))*32767f));out.write(b.array());
+ }
  @Override public void onCreate(Bundle b){super.onCreate(b);start();}
  @Override public void onStart(){Bundle result=new Bundle();try {
   File model=new File(getTargetContext().getFilesDir(),"kokoro.litertlm");
@@ -22,7 +26,7 @@ public final class Probe extends Instrumentation {
     // Invoke the exact production alignment gate, not a reimplementation.
     java.lang.reflect.Method m=Class.forName("com.juhyeon.familyjournea.myvoice.VoiceNeural911").getDeclaredMethod("validate",String.class,AudioResult.class);m.setAccessible(true);m.invoke(null,text,audio);
     if(audio.getDurationSeconds()<=0||audio.getWordTimestamps().size()<3)throw new AssertionError("empty");
-    try(FileOutputStream out=new FileOutputStream(new File(getTargetContext().getFilesDir(),"sample"+i+".wav"))){out.write(audio.toWavBytes());}
+    try(FileOutputStream out=new FileOutputStream(new File(getTargetContext().getFilesDir(),"sample"+i+".wav"))){writeWav(out,audio.getSamples(),audio.getSampleRateHz());}
     String line="NEURAL_AUDIO_PASS "+i+" ms="+ms+" duration="+audio.getDurationSeconds()+" rate="+audio.getSampleRateHz()+" words="+audio.getWordTimestamps().size()+" rtf="+(ms/1000.0/audio.getDurationSeconds());evidence.add(line);android.util.Log.i("MOA_NEURAL911",line);
    }
    evidence.add("MODEL_LOAD_MS "+loaded);result.putString("stream","\n"+String.join("\n",evidence)+"\nNEURAL_RUNTIME_PASS\n");
