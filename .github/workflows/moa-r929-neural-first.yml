@@ -34,7 +34,7 @@ jobs:
           run-id: 48531387545
           github-token: ${{ github.token }}
           path: /tmp/r909-exact
-      - name: Scope and practical lesson tests
+      - name: Scope and practical lesson tests (contraction match corrected)
         run: |
           set -euo pipefail
           E=experiments/moa-my-voice/host-native
