@@ -1,0 +1,62 @@
+name: R923 version-forward exact corrected R921 and R924 live recovery
+on:
+  push:
+    branches: [lab/moa-r923-connected-speech-speedfix-20261210]
+    paths: ['.github/workflows/moa-r923-exact-forward.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R921_R922_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48560950810
+          github-token: ${{ github.token }}
+          path: /tmp/fixed
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R921_R922_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48558866884
+          github-token: ${{ github.token }}
+          path: /tmp/live
+      - name: Version forward only; immutable exact DEX and live recovery
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/r923/out
+          python - <<'PY'
+          import pathlib,zipfile,copy,hashlib,sys
+          sys.path.insert(0,'experiments/moa-my-voice/host-native')
+          from patch_r871 import bump
+          specs=[('/tmp/fixed/MOA_R921_CONNECTED_SPEECH_UNSIGNED.apk','da76a86ad8cbf18cc99a5d60ddd7ce77b6572fa25ccca8c8b3e8dbdac1a606d4',923),('/tmp/live/MOA_R921_CONNECTED_SPEECH_UNSIGNED.apk','f329b961f1c60c0e53510dacf61a805087b5eb4006de7d6fa029622d35981ca2',924)]
+          for src,h,v in specs:
+              assert hashlib.sha256(pathlib.Path(src).read_bytes()).hexdigest()==h
+              dst=f'/tmp/r923/raw{v}.apk'
+              with zipfile.ZipFile(src) as a,zipfile.ZipFile(dst,'w',allowZip64=False) as z:
+                  for i in a.infolist():
+                      q=copy.copy(i);q.extra=b''
+                      z.writestr(q,bump(a.read(i.filename),921,v) if i.filename=='AndroidManifest.xml' else a.read(i.filename))
+              with zipfile.ZipFile(src) as a,zipfile.ZipFile(dst) as z:
+                  assert z.testzip() is None
+                  assert a.namelist()==z.namelist()
+                  assert [n for n in a.namelist() if a.read(n)!=z.read(n)]==['AndroidManifest.xml']
+                  print('EXACT_MANIFEST_ONLY_FORWARD_PASS',v, len(a.namelist())-1)
+          PY
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          C=/tmp/r923/out/MOA_R923_CONNECTED_SPEECH_SPEEDFIX_UNSIGNED.apk
+          R=/tmp/r923/out/MOA_R924_EXACT_R921_RECOVERY_UNSIGNED.apk
+          "$BT/zipalign" -f -P 16 4 /tmp/r923/raw923.apk "$C"
+          "$BT/zipalign" -f -P 16 4 /tmp/r923/raw924.apk "$R"
+          for f in "$C" "$R";do "$BT/zipalign" -c -P 16 4 "$f";done
+          "$BT/aapt2" dump badging "$C" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='923'"
+          "$BT/aapt2" dump badging "$R" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='924'"
+          sha256sum "$C" "$R"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R923_R924_UNSIGNED_NOT_INSTALLABLE
+          path: /tmp/r923/out/
+          if-no-files-found: error
