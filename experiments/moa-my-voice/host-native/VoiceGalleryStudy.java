@@ -31,7 +31,7 @@ final class VoiceGalleryStudy {
   for(VoiceQuality909.Phrase x:hits.values()){if(!valid(x.query))continue;
    LinearLayout row=new LinearLayout(a);row.setOrientation(1);row.setPadding(p,p,p,p);row.setBackgroundColor(0xfff0f5f1);TextView word=new TextView(a);word.setText(x.query+"  ›");word.setTextSize(18);word.setTypeface(null,1);word.setTextColor(0xff245b46);row.addView(word);TextView ko=new TextView(a);ko.setText(x.type+" · "+x.meaning);ko.setTextSize(13);row.addView(ko);
    if(!x.source.equalsIgnoreCase(x.query)){TextView src=new TextView(a);src.setText("원문: "+x.source);src.setTextSize(12);row.addView(src);}
-   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=p/2;list.addView(row,lp);row.setClickable(true);row.setFocusable(true);row.setOnClickListener(v->guarded.accept(x.query));}
+   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=p/2;list.addView(row,lp);row.setClickable(true);row.setFocusable(true);row.setOnClickListener(v->guarded.accept(x.query));row.addView(VoiceSaved925.button(a,"회화 표현",x.query,x.query,x.type+" · "+x.meaning+"\n원문: "+x.source));}
   if(list.getChildCount()==0){TextView empty=new TextView(a);empty.setText("확인된 추천 표현이 없습니다. 전체 원문에서 직접 선택할 수 있습니다.");list.addView(empty);}
   AlertDialog dialog=new AlertDialog.Builder(a).setTitle("원어민 표현 · 추천 학습").setView(root).setNegativeButton("닫기",null).create();dialog.show();dialog.getWindow().setLayout(-1,Math.min(a.getResources().getDisplayMetrics().heightPixels-p*5,p*76));
  }
@@ -45,15 +45,21 @@ final class VoiceGalleryStudy {
  static void grammar(Activity a,String en,String ko,String patterns,Consumer<String> speak,Runnable stop){
   if(en==null||en.isEmpty())return;
   LinearLayout root=new LinearLayout(a);root.setOrientation(1);int pad=Math.round(14*a.getResources().getDisplayMetrics().density);root.setPadding(pad,pad,pad,pad);
-  TextView source=new TextView(a);source.setText(en);source.setMaxLines(5);source.setTextSize(17);root.addView(source);
+  TextView source=new TextView(a);source.setText(en);source.setTextIsSelectable(true);source.setTextSize(17);root.addView(source);
   Button play=new Button(a);play.setText("▶ 원문 듣기");play.setOnClickListener(v->speak.accept(en));root.addView(play);
   int before=root.getChildCount();try{call("MoaGalleryLife835","grammar",new Class[]{LinearLayout.class,Activity.class,String.class},root,a,en);}catch(Exception|LinkageError e){notice(a,"기존 표현·문법 모듈 연결 실패");}
   for(int i=before;i<root.getChildCount();i++){View v=root.getChildAt(i);if(v instanceof LinearLayout)v.setVisibility(View.VISIBLE);if(v instanceof TextView&&((TextView)v).getText().toString().startsWith("표현·문법"))v.setVisibility(View.GONE);}
-  if(!patterns.trim().isEmpty()){TextView label=new TextView(a);label.setText("학습자료에 저장된 문맥 표현");label.setTextSize(16);root.addView(label);TextView stored=new TextView(a);stored.setText(patterns);stored.setTextSize(15);root.addView(stored);}
-  for(String line:VoiceGrammar907.explain(en)){TextView item=new TextView(a);item.setText(line);item.setTextSize(15);item.setPadding(0,pad,0,pad);root.addView(item);}
+  int legacyEnd=root.getChildCount();ArrayList<String> all=new ArrayList<>();
+  // Snapshot the actual legacy rendered text. Never save control labels or fabricate explanations.
+  for(int i=legacyEnd-1;i>=before;i--){View v=root.getChildAt(i);String detail=visibleText(v);if(detail.trim().isEmpty())continue;all.add(0,detail);String title=firstLine(detail);root.addView(VoiceSaved925.button(a,"문법",title,en,detail),i+1);}
+  if(!patterns.trim().isEmpty()){TextView label=new TextView(a);label.setText("학습자료에 저장된 문맥 표현");label.setTextSize(16);root.addView(label);for(String line:patterns.split("\\r?\\n")){if(line.trim().isEmpty())continue;TextView stored=new TextView(a);stored.setText(line);stored.setTextSize(15);root.addView(stored);all.add(line);root.addView(VoiceSaved925.button(a,"문법",firstLine(line),en,line));}}
+  for(String line:VoiceGrammar907.explain(en)){TextView item=new TextView(a);item.setText(line);item.setTextSize(15);item.setPadding(0,pad,0,pad);root.addView(item);all.add(line);root.addView(VoiceSaved925.button(a,"문법",firstLine(line),en,line));}
+  if(!all.isEmpty()){Button saveAll=VoiceSaved925.button(a,"문법","전체 표현·문법 학습",en,String.join("\n\n",all));saveAll.setText("＋ 전체 표현·문법 저장");root.addView(saveAll,1);}
   if(root.getChildCount()==before){TextView empty=new TextView(a);empty.setText("이 원문에 대해 확인된 기존 문법 규칙이 없습니다.");root.addView(empty);}
   ScrollView sc=new ScrollView(a);sc.addView(root);AlertDialog dlg=new AlertDialog.Builder(a).setTitle("표현·문법 학습").setView(sc).setNegativeButton("닫기",null).create();dlg.setOnDismissListener(d->stop.run());dlg.show();
  }
+ private static String firstLine(String text){String t=text.split("\\r?\\n",2)[0].trim();return t.length()>65?t.substring(0,65)+"…":t;}
+ private static String visibleText(View v){if(v.getVisibility()!=View.VISIBLE||v instanceof Button)return "";if(v instanceof TextView)return ((TextView)v).getText().toString().trim();if(v instanceof ViewGroup){ArrayList<String> lines=new ArrayList<>();ViewGroup g=(ViewGroup)v;for(int i=0;i<g.getChildCount();i++){String s=visibleText(g.getChildAt(i));if(!s.isEmpty())lines.add(s);}return String.join("\n",lines);}return "";}
  private static void manualChoose(Activity a,String english,java.util.function.Consumer<String> callback){
   // All original English words are selectable; the old reviewed patterns remain optional.
   final java.util.List<Word> words=words(english);
@@ -94,7 +100,7 @@ final class VoiceGalleryStudy {
   };
   mode.setOnClickListener(v->{if(owner[0]!=null)owner[0].dismiss();});
   reset.setOnClickListener(v->{start[0]=end[0]=-1;field.setText("");paint[0].run();});
-  search.setOnClickListener(v->send.accept(field.getText().toString().trim()));paint[0].run();
+  Button save=new Button(a);save.setText("＋ 선택 표현 저장");root.addView(save,3);save.setOnClickListener(v->{String q=field.getText().toString().trim();if(!valid(q)){field.setError("영어 1~5단어를 선택하세요.");return;}try{new VoiceSaved925(a).save("회화 표현",q,q,"원문 문맥:\n"+english);notice(a,"내 학습 보관함에 저장했습니다.");}catch(Exception e){notice(a,"저장 실패");}});search.setOnClickListener(v->send.accept(field.getText().toString().trim()));paint[0].run();
   owner[0]=new AlertDialog.Builder(a).setTitle("원어민 표현 · 전체 원문").setView(root).setNegativeButton("닫기",null).create();owner[0].show();owner[0].getWindow().setLayout(-1,Math.min(a.getResources().getDisplayMetrics().heightPixels-dp*6,dp*94));owner[0].getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
  }
 
