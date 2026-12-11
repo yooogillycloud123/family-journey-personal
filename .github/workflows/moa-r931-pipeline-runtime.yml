@@ -1,0 +1,71 @@
+name: R931 actual local pipeline fixture QA
+on:
+  push:
+    branches: [lab/moa-r931-recording-pipeline-status-20261211]
+    paths: ['.github/workflows/moa-r931-pipeline-runtime.yml','experiments/moa-my-voice/pipeline-runtime931/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  synth:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R931_R932_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48734894585
+          github-token: ${{ github.token }}
+          path: /tmp/r911candidate
+      - name: Build isolated harness using exact merged production DEX (no Gradle dependencies)
+        run: |
+          set -euo pipefail
+          echo "aee30ec66eed484a0add4cff8537e4c734b425b8a6a3837a55980e330e19be27  /tmp/r911candidate/MOA_R931_RECORDING_PIPELINE_UNSIGNED.apk" | sha256sum -c -
+          D=/tmp/neural-probe; mkdir -p "$D"/{classes,dex}
+          E=experiments/moa-my-voice/pipeline-runtime931
+          JAR="$ANDROID_HOME/platforms/android-35/android.jar"; BT="$ANDROID_HOME/build-tools/35.0.0"
+          javac --release 17 -cp "$JAR" -d "$D/classes" "$E/Probe931.java"
+          jar cf "$D/probe.jar" -C "$D/classes" .
+          "$BT/d8" --min-api 29 --lib "$JAR" --output "$D/dex" "$D/probe.jar"
+          cat > "$D/AndroidManifest.xml" <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.moa.pipelineqa" android:versionCode="1" android:versionName="1"><uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/><application android:label="MOA neural runtime probe" android:debuggable="true" android:allowBackup="false" android:extractNativeLibs="true"><activity android:name="com.moa.pipelineqa.Probe931$Screen" android:exported="true"/></application><instrumentation android:name="com.moa.pipelineqa.Probe931" android:targetPackage="com.moa.pipelineqa" android:functionalTest="true"/></manifest>
+          EOF
+          "$BT/aapt2" link -I "$JAR" --manifest "$D/AndroidManifest.xml" -o "$D/base.apk"
+          python - <<'PY'
+          import zipfile,re,pathlib
+          d=pathlib.Path('/tmp/neural-probe')
+          candidate='/tmp/r911candidate/MOA_R931_RECORDING_PIPELINE_UNSIGNED.apk'
+          with zipfile.ZipFile(d/'base.apk') as a,zipfile.ZipFile(candidate) as c,zipfile.ZipFile(d/'raw.apk','w') as z:
+              for n in a.infolist():z.writestr(n,a.read(n.filename))
+              names=[n for n in c.namelist() if re.fullmatch(r'classes\d*\.dex',n)]
+              for n in names:z.writestr(n,c.read(n))
+              ix=max(int(re.fullmatch(r'classes(\d+)\.dex',n).group(1)) for n in names if n!='classes.dex')+1
+              z.write(d/'dex/classes.dex',f'classes{ix}.dex')
+              print('EXACT_PRODUCTION_DEX_COPIED',len(names))
+          PY
+          "$BT/zipalign" -f -P 16 4 "$D/raw.apk" "$D/aligned.apk"
+          keytool -genkeypair -keystore "$D/debug.jks" -storepass android -keypass android -alias debug -keyalg RSA -keysize 2048 -validity 1 -dname 'CN=Isolated neural QA'
+          "$BT/apksigner" sign --ks "$D/debug.jks" --ks-pass pass:android --key-pass pass:android --out "$D/probe.apk" "$D/aligned.apk"
+          "$BT/apksigner" verify "$D/probe.apk"
+      - name: Enable isolated emulator
+        run: sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          emulator-options: -no-window -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 6144
+          disable-animations: true
+          script: bash experiments/moa-my-voice/pipeline-runtime931/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MOA_R931_PIPELINE_FIXTURE_EVIDENCE
+          path: /tmp/moa-neural921-evidence/
+          if-no-files-found: warn
