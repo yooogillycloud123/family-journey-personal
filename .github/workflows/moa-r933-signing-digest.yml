@@ -1,0 +1,33 @@
+name: R933 exact unsigned APK content digest (public data only)
+on:
+  push:
+    branches: [lab/moa-r933-auto-learning-recovery-20261211]
+    paths: ['.github/workflows/moa-r933-signing-digest.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  digest:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R933_R934_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48747103702
+          github-token: ${{ github.token }}
+          path: /tmp/unsigned
+      - name: Compute APK v2 public content digests without keys
+        run: |
+          python - <<'PY'
+          import pathlib,hashlib,struct,json
+          u32=lambda n:struct.pack('<I',n)
+          for f in sorted(pathlib.Path('/tmp/unsigned').glob('*.apk')):
+              b=f.read_bytes();e=b.rfind(b'PK\x05\x06');assert e>=0
+              cd=struct.unpack_from('<I',b,e+16)[0];assert b[cd-16:cd]!=b'APK Sig Block 42'
+              ds=[]
+              for part in (memoryview(b)[:cd],memoryview(b)[cd:e],memoryview(b)[e:]):
+                  for pos in range(0,len(part),1048576):
+                      ch=part[pos:pos+1048576];h=hashlib.sha256(b'\xa5'+u32(len(ch)));h.update(ch);ds.append(h.digest())
+              digest=hashlib.sha256(b'\x5a'+u32(len(ds))+b''.join(ds)).hexdigest()
+              print('SIGNING_DIGEST933',json.dumps({'name':f.name,'unsigned_sha':hashlib.sha256(b).hexdigest(),'digest':digest,'bytes':len(b)}))
+          PY
