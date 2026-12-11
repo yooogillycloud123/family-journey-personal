@@ -42,9 +42,9 @@ public final class HostAiJob extends JobService{
    String id=job.getString("id");status(c,"SENDING");
    try{
     if(!p.verified(a))throw new IOException("PLAN_PAUSED");if(!HostGptInbox.authorized(c,job))throw new IOException("PLAN_OWNER_REVIEW_REQUIRED");
-    String result=p.generate(a,job.getString("model"),job.getString("text"),()->{HostPlan.require(p.verified(a),"PLAN_PAUSED");HostPlan.require(HostGptInbox.authorized(c,job),"PLAN_OWNER_REVIEW_REQUIRED");});
-    HostStudy.commit(c,id,result);status(c,"COMMITTED");return "COMMITTED";
-   }catch(Exception e){String code=e.getMessage();if(code==null||!code.matches("[A-Z_0-9]+"))code="RESPONSE_UNKNOWN";if("PLAN_LIMIT".equals(code))p.pause();HostStudy.fail(c,id,code);status(c,code);return code;}
+    String result=p.generate(a,job.getString("model"),job.getString("text"),()->{HostPlan.require(p.verified(a),"PLAN_PAUSED");HostPlan.require(HostGptInbox.authorized(c,job),"PLAN_OWNER_REVIEW_REQUIRED");HostStudy.markSendStarted933(c,id);});
+    HostStudy.stageResponse933(c,id,result);HostStudy.commit(c,id,result);status(c,"COMMITTED");return "COMMITTED";
+   }catch(Exception e){String code=e.getMessage();if(code==null||!code.matches("[A-Z_0-9]+"))code="RESPONSE_UNKNOWN";if(HostStudy.responsePending933(c,id)){status(c,"LOCAL_SAVE_PENDING");return "LOCAL_SAVE_PENDING";}if("PLAN_LIMIT".equals(code))p.pause();HostStudy.fail(c,id,code);status(c,code);return code;}
   }
  }
  @Override public boolean onStartJob(JobParameters p){
@@ -53,11 +53,11 @@ public final class HostAiJob extends JobService{
   future=EXEC.submit(()->{String result="";try{result=runOne(this);}catch(Exception e){status(this,"LOCAL_QUEUE_FAILED");}
    finally{if(!Thread.currentThread().isInterrupted()){
     jobFinished(p,false);
-    if(automaticAllowed(this)&&!result.isEmpty()&&!java.util.Arrays.asList("PLAN_ACCOUNT_CHANGED","PLAN_SHARED_PREFLIGHT_FAILED","PLAN_AUTH_REQUIRED","PLAN_NOT_ELIGIBLE","PLAN_PAUSED","PLAN_LIMIT").contains(result)){
+    if(automaticAllowed(this)&&!result.isEmpty()&&!java.util.Arrays.asList("PLAN_ACCOUNT_CHANGED","PLAN_AUTH_REQUIRED","PLAN_NOT_ELIGIBLE","PLAN_PAUSED","PLAN_LIMIT").contains(result)){
      Context c=getApplicationContext();new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(()->{try{kick(c);}catch(Exception e){status(c,"SCHEDULE_FAILED");}},2000);
     }
    }}
   });return true;
  }
- @Override public boolean onStopJob(JobParameters p){Future<?> f=future;if(f!=null)f.cancel(true);return false;}
+ @Override public boolean onStopJob(JobParameters p){Future<?> f=future;if(f!=null)f.cancel(true);return automaticAllowed(this);}
 }

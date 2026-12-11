@@ -96,11 +96,12 @@ final class HostGptInbox {
   if(row==null)return "전사 완료 · 자동 등록 대기";
   JSONArray children=row.optJSONArray("children");ArrayList<JSONObject> entries=new ArrayList<>();
   if(children!=null){for(int i=0;i<children.length();i++){JSONObject child=rows.optJSONObject(children.optString(i));if(child!=null)entries.add(child);}}else entries.add(row);
-  JSONObject jobs=HostStudy.load(c).getJSONObject("jobs");int done=0,waiting=0,sending=0,blocked=0;String reason="";
+  JSONObject jobs=HostStudy.load(c).getJSONObject("jobs");int done=0,waiting=0,sending=0,blocked=0,received=0;String reason="";
   for(JSONObject item:entries){JSONObject j=jobs.optJSONObject(item.optString("job"));if(j==null){waiting++;continue;}
-   String stage=j.optString("stage");if("done".equals(stage))done++;else if("sending".equals(stage))sending++;else if("blocked".equals(stage)||"uncertain".equals(stage)){blocked++;String e=j.optString("error");if(e.matches("[A-Z0-9_]{1,80}"))reason=e;}else waiting++;}
+   String stage=j.optString("stage");if("done".equals(stage))done++;else if("sending".equals(stage))sending++;else if("response_ready".equals(stage))received++;else if("blocked".equals(stage)||"uncertain".equals(stage)){blocked++;String e=j.optString("error");if(e.matches("[A-Z0-9_]{1,80}"))reason=e;}else waiting++;}
   String counts=" · 저장 "+done+"/"+entries.size();
   if(blocked>0)return "ChatGPT 요청 확인 필요 "+blocked+"건"+counts+(reason.isEmpty()?"":" · "+reason);
+  if(received>0)return "영어 결과 수신 · 자동 저장 재처리 중"+counts;
   if(sending>0)return "ChatGPT 학습자료 생성 중"+counts;
   return "ChatGPT 자동 생성 대기 "+waiting+"건"+counts;
  }
