@@ -84,6 +84,26 @@ final class HostGptInbox {
   JSONArray children=row.optJSONArray("children");if(children==null||children.length()==0)return false;
   for(int k=0;k<children.length();k++){JSONObject child=rows.optJSONObject(children.getString(k));if(child==null||!"approved".equals(child.optString("stage"))||!HostStudy.completed(c,child.optString("job")))return false;}return true;
  }
+ /** Read-only recording-specific status: no text, account identifiers or secrets. */
+ static synchronized String pipelineState931(Context c,String id)throws Exception{
+  if(id==null||!id.matches("[a-f0-9]{64}"))return "최근 녹음 없음";
+  File draft=new File(HostLocalJob.dir(c),id+".json");if(!draft.isFile())return "한국어 전사 대기/진행";
+  if(HostLocalJob.draft(draft).trim().isEmpty())return "전사 완료 · 인식된 발화 없음";
+  JSONObject rows=load(c),row=rows.optJSONObject(fullKey(id));if(row==null&&!fullConsent(c))row=rows.optJSONObject(id);
+  if(completedSource(c,rows,row))return "영어 학습자료 저장 완료";
+  if(!full(c))return "전사 완료 · ChatGPT 전체 자동 학습 OFF / 동의 필요";
+  if(!HostAiJob.automaticAllowed(c))return "전사 완료 · ChatGPT 계정/사용량 설정/연결 시험 확인 필요";
+  if(row==null)return "전사 완료 · 자동 등록 대기";
+  JSONArray children=row.optJSONArray("children");ArrayList<JSONObject> entries=new ArrayList<>();
+  if(children!=null){for(int i=0;i<children.length();i++){JSONObject child=rows.optJSONObject(children.optString(i));if(child!=null)entries.add(child);}}else entries.add(row);
+  JSONObject jobs=HostStudy.load(c).getJSONObject("jobs");int done=0,waiting=0,sending=0,blocked=0;String reason="";
+  for(JSONObject item:entries){JSONObject j=jobs.optJSONObject(item.optString("job"));if(j==null){waiting++;continue;}
+   String stage=j.optString("stage");if("done".equals(stage))done++;else if("sending".equals(stage))sending++;else if("blocked".equals(stage)||"uncertain".equals(stage)){blocked++;String e=j.optString("error");if(e.matches("[A-Z0-9_]{1,80}"))reason=e;}else waiting++;}
+  String counts=" · 저장 "+done+"/"+entries.size();
+  if(blocked>0)return "ChatGPT 요청 확인 필요 "+blocked+"건"+counts+(reason.isEmpty()?"":" · "+reason);
+  if(sending>0)return "ChatGPT 학습자료 생성 중"+counts;
+  return "ChatGPT 자동 생성 대기 "+waiting+"건"+counts;
+ }
  static synchronized String recordingState(Context c,String id)throws Exception{
   JSONObject rows=load(c),r=rows.optJSONObject(fullKey(id));if(r==null&&!fullConsent(c))r=rows.optJSONObject(id);if(completedSource(c,rows,r))return "학습자료 저장 완료";
   if(r!=null){String s=r.optString("stage");if("ready".equals(s))return "전송 대기";if("batch".equals(s)){JSONArray children=r.optJSONArray("children");if(children!=null)for(int k=0;k<children.length();k++){JSONObject child=rows.optJSONObject(children.getString(k));if(child!=null&&"approved".equals(child.optString("stage"))&&HostStudy.failed(c,child.optString("job")))return "일부 요청 확인 필요";}return "분할 요청 진행";}
