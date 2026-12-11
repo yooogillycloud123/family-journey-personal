@@ -1,22 +1,22 @@
 {
   "publish": false,
   "artifact": {
-    "run_id": 48735492399,
-    "id": 16496770711,
-    "name": "MOA_R931_R932_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "a4aa8687ef2d06de408ae0d6e6c09f90c7eec464"
+    "run_id": 48748249047,
+    "id": 16502562246,
+    "name": "MOA_R933_R934_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "c9ce4072860b83932e9fed6302482d2a8929b712"
   },
   "candidate": {
-    "version": 931,
-    "file": "MOA_R931_RECORDING_PIPELINE_ORIGINAL_SIGNED.apk",
-    "bytes": 77031322,
-    "sha256": "7ef1c3987d4be8eb9826eb29b5df2fd0cab6270160a5697dd2bd453dfe3e28d9"
+    "version": 933,
+    "file": "MOA_R933_AUTO_LEARNING_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 77036130,
+    "sha256": "c8f2195ff079f14d41a7c36395279a77f2a6791b903a5ca3389e2f54d5a91895"
   },
   "recovery": {
-    "version": 932,
-    "file": "MOA_R932_EXACT_R929_RECOVERY_ORIGINAL_SIGNED.apk",
+    "version": 934,
+    "file": "MOA_R934_EXACT_R929_RECOVERY_ORIGINAL_SIGNED.apk",
     "bytes": 77028470,
-    "sha256": "2417c40e922889abae15787c74564e0134ecf08ccbb81d35085d7336b767ebf0"
+    "sha256": "a4c9dbb5d1caaebfc8b7946ce5d548a70377f152726c6effd742305b5e893e1b"
   },
   "previous": {
     "version": 929,
@@ -26,5 +26,5 @@
     "version": 929,
     "sha256": "18d61d71796b07f86c896823b2e57b55536df66d75f500cb0e6eddf3661c1694"
   },
-  "notes": "R931 녹음 종료 후 최신 한국어 전사 자동 표시, 기기 내 전사와 ChatGPT 전체 자동 학습 ON/OFF 및 연결 상태 별도 표시, 녹음별 실제 학습 저장/대기/확인 필요 상태와 영속 큐 재점검. 기존 동의·계정·과금 보호 및 R929 음성/문법/학습자료 보존. 실기기 실제 ChatGPT 생성 미검증. R932 exact R929 recovery."
+  "notes": "R933 생활 녹음 ChatGPT ON/OFF를 기기 전사와 동일한 스위치로 통일. 전송 전 중단 자동 재등록, 검증된 AI 응답 영속 보관 후 중복 요청 없는 저장 복구, 안전한 전송 전 오류 자동 재시도. 이전 응답 미확인 요청은 중복 사용량 방지를 위해 확인 필요 유지. 기존 R931 녹음/학습 UI·TTS·자료 보존. R934 exact R929 recovery. 실기기 ChatGPT 응답 미검증."
 }
