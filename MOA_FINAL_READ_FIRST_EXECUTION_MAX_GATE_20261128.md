@@ -1,3 +1,5 @@
+> **2026-12-12 사용자 최신 Golden R951 / R953 자동 복구:** [R951 사용자 Golden 고정](MOA_R951_USER_GOLDEN_LOCK_20261212.md), [R953 자동 복구 최신 체크포인트](MOA_R953_AUTO_RECOVERY_CHECKPOINT_20261212.md) 우선 확인. 기존 R937 등 모든 역사적 Golden 불변. R951 실제 production 48985820373 SUCCESS. R953 전송 전 안전 자동 재시도와 별도 동의 시 응답 미확인 1회 재요청, 기존 성공 건 재요청 금지. Build 48986636187, DEX fixture 48986775720 SUCCESS, signed verify 48987069226 확인 후 V2 dry-run 및 production 검증. R954 exact R951 복구, 신규 버전>=955. 아래 기존 지침 및 기록 보존.
+
 > **2026-12-12 최우선 사용자 지정 Golden R937:** 먼저 [MOA_R937_USER_GOLDEN_LOCK_20261212.md](MOA_R937_USER_GOLDEN_LOCK_20261212.md) 및 [새 채팅 이어가기](MOA_NEW_CHAT_RESUME_R937_GOLDEN_20261212.md)를 읽는다. R937 원본/골든 브랜치 수정 금지. R931 실기기 성공 근거와 R937 빌드·합성 fixture 검증을 분리. 녹음 1개=학습자료 1개, 기존 세로 스크롤 및 녹음 간 스와이프 유지, 강제 페이지 우선 금지, 연속 처리·실패 구간 복구와 선택적 기기 내 화자 학습 보존. V2 dry-run 48939650681 SUCCESS, 공개 R929 마지막 확인, R937 production 미확인. 기존 signed artifact 16601931817/plan 9b138222 재사용 후 actual publish gate 완료. 새 기능 >=941. Library APK 추가 저장 용량 부족, 기존 파일 삭제 금지. 아래 이전 Golden 및 역사 기록은 삭제하지 않고 보존한다.
 
 ## R917 — 2026-12-10 R915 physical neural failure, persistent audio and study trash
