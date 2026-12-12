@@ -23,7 +23,7 @@ public final class HostAiJob extends JobService{
  }
  static void kick(Context c)throws Exception{
   String a=new HostPlan(c).readyAccount();if(a.isEmpty())return;
-  long due=HostGptInbox.hasReady(c)?0:HostStudy.nextDue(c,a);if(due==Long.MAX_VALUE)return;
+  long due=HostGptInbox.hasReady(c)?0:HostStudy.nextDue(c,a);if(due==Long.MAX_VALUE)return;due=Math.max(due,VoiceRecovery953.accountDue(c,a));
   JobScheduler s=c.getSystemService(JobScheduler.class);JobInfo old=s.getPendingJob(IMMEDIATE);if(old!=null){if(old.isRequireCharging()==(!HostGptInbox.full(c)&&GalleryPlanBridge.charge(c)))return;s.cancel(IMMEDIATE);}
   long delay=Math.max(1000,Math.min(21600000L,due-System.currentTimeMillis()));
   HostPlan.require(s.schedule(builder(c,IMMEDIATE).setMinimumLatency(delay).build())==JobScheduler.RESULT_SUCCESS,"SCHEDULE_FAILED");
@@ -34,10 +34,9 @@ public final class HostAiJob extends JobService{
  public static String runOne(Context c)throws Exception{
   if(!automaticAllowed(c))return "PLUS_COST_VERIFICATION_REQUIRED";
   synchronized(RUN){
-   HostStudy.recover(c);HostPlan p=new HostPlan(c);String a;
-   try{a=p.account();}catch(Exception e){String code=GalleryPlanContract.safeError(e.getMessage(),true);status(c,code);return code;}
+   HostStudy.recover(c);HostPlan p=new HostPlan(c);String a,ready=p.readyAccount();if(ready.isEmpty())return "PLUS_COST_VERIFICATION_REQUIRED";if(VoiceRecovery953.accountDue(c,ready)>System.currentTimeMillis()){status(c,"WAIT_ENGINE_RETRY");return "WAIT_ENGINE_RETRY";}try{a=p.account();VoiceRecovery953.accountReady(c);}catch(Exception e){String code=GalleryPlanContract.safeError(e.getMessage(),true);VoiceAi943Diag.save(c,"PREFLIGHT_ACCOUNT",e);if(VoiceRecovery953.safeCode(code))VoiceRecovery953.accountFailed(c,ready);status(c,code);return code;}
    if(!p.verified(a)){status(c,"PLAN_ACCOUNT_CHANGED");return "PLAN_ACCOUNT_CHANGED";}
-   if(HostGptInbox.full(c))HostGptInbox.collectFull(c);HostGptInbox.dispatch(c,a,p.chosenModel());
+   HostStudy.reconcile953(c,a);if(HostGptInbox.full(c))HostGptInbox.collectFull(c);HostGptInbox.dispatch(c,a,p.chosenModel());
    JSONObject job=HostStudy.claim(c,a);if(job==null){String state=HostStudy.idleState(c,a);status(c,state);return state;}
    String id=job.getString("id");status(c,"SENDING");final boolean[] sent949={false};
    try{

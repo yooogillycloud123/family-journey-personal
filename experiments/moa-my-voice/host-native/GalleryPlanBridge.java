@@ -21,18 +21,16 @@ final class GalleryPlanBridge {
  private static Method method(String name,Class<?>... params)throws Exception{Method m=type().getDeclaredMethod(name,params);m.setAccessible(true);return m;}
  private static Object invoke(Object o,String name,Class<?>[] types,Object... args)throws Exception{
   try{return method(name,types).invoke(o,args);}
-  catch(InvocationTargetException e){Throwable t=e.getCause();if(t instanceof Exception)throw(Exception)t;throw new IOException("PLAN_SHARED_ENGINE_UNAVAILABLE");}
+  catch(InvocationTargetException e){Throwable t=e.getCause();if(t instanceof Exception)throw(Exception)t;throw new IOException("PLAN_SHARED_ENGINE_UNAVAILABLE",t); }
  }
  private static Object invoke(Object o,String name)throws Exception{return invoke(o,name,new Class<?>[0]);}
  private static AtomicBoolean lock()throws Exception{return(AtomicBoolean)field("AI785").get(null);}
  private static final class Lease implements AutoCloseable{
   final WebView view;final Object engine;
   Lease(Context c)throws Exception{
-   FutureTask<WebView> task=new FutureTask<>(()->new WebView(c.getApplicationContext()));
-   if(Looper.myLooper()==Looper.getMainLooper())task.run();else MAIN.post(task);
-   try{view=task.get(10,TimeUnit.SECONDS);}catch(Exception e){task.cancel(false);throw new IOException("PLAN_SHARED_ENGINE_UNAVAILABLE");}
+   java.util.concurrent.atomic.AtomicReference<WebView> created=new java.util.concurrent.atomic.AtomicReference<>();FutureTask<WebView> task=new FutureTask<>(()->{WebView w=new WebView(c.getApplicationContext());created.set(w);return w;});if(Looper.myLooper()==Looper.getMainLooper())task.run();else if(!MAIN.post(task))throw new IOException("PLAN_SHARED_ENGINE_UNAVAILABLE");try{view=task.get(20,TimeUnit.SECONDS);}catch(Exception e){MAIN.post(()->{WebView w=created.getAndSet(null);if(w!=null)try{w.destroy();}catch(Exception ignored){}});if(e instanceof InterruptedException)Thread.currentThread().interrupt();throw new IOException("PLAN_SHARED_ENGINE_UNAVAILABLE",e);}
    try{Constructor<?> ct=type().getDeclaredConstructor(WebView.class);ct.setAccessible(true);engine=ct.newInstance(view);}
-   catch(Exception e){MAIN.post(view::destroy);throw e;}
+   catch(Exception e){MAIN.post(view::destroy);throw new IOException("PLAN_SHARED_ENGINE_UNAVAILABLE",e); }
   }
   String identity()throws Exception{
    JSONObject saved=(JSONObject)invoke(engine,"load");
@@ -54,12 +52,12 @@ final class GalleryPlanBridge {
  }
  static String account(Context c)throws Exception{
   try(Lease l=new Lease(c)){return l.identity();}
-  catch(Exception e){throw new IOException(GalleryPlanContract.safeError(e.getMessage(),true));}
+  catch(Exception e){throw new IOException(GalleryPlanContract.safeError(e.getMessage(),true),e);}
  }
  static JSONArray models(Context c)throws Exception{
   AtomicBoolean a=lock();if(!a.compareAndSet(false,true))throw new IOException("PLAN_ENGINE_BUSY");
   try(Lease l=new Lease(c)){l.identity();JSONArray list=new JSONArray();for(String s:l.catalog())list.put(new JSONObject().put("slug",s).put("display_name",s));return list;}
-  catch(Exception e){throw new IOException(GalleryPlanContract.safeError(e.getMessage(),true));}
+  catch(Exception e){throw new IOException(GalleryPlanContract.safeError(e.getMessage(),true),e);}
   finally{a.set(false);}
  }
  static String generate(Context c,String account,String model,String text,HostPlan.SendGate gate)throws Exception{
