@@ -96,11 +96,11 @@ final class HostGptInbox {
   if(row==null)return "전사 완료 · 자동 등록 대기";
   JSONArray children=row.optJSONArray("children");ArrayList<JSONObject> entries=new ArrayList<>();
   if(children!=null){for(int i=0;i<children.length();i++){JSONObject child=rows.optJSONObject(children.optString(i));if(child!=null)entries.add(child);}}else entries.add(row);
-  JSONObject jobs=HostStudy.load(c).getJSONObject("jobs");int done=0,waiting=0,sending=0,blocked=0,received=0;String reason="";
+  JSONObject jobs=HostStudy.load(c).getJSONObject("jobs");int done=0,waiting=0,sending=0,blocked=0,received=0;String reason="",detail949="";
   for(JSONObject item:entries){JSONObject j=jobs.optJSONObject(item.optString("job"));if(j==null){waiting++;continue;}
-   String stage=j.optString("stage");if("done".equals(stage))done++;else if("sending".equals(stage))sending++;else if("response_ready".equals(stage))received++;else if("blocked".equals(stage)||"uncertain".equals(stage)){blocked++;String e=j.optString("error");if(e.matches("[A-Z0-9_]{1,80}"))reason=e;}else waiting++;}
+   String stage=j.optString("stage");if("done".equals(stage))done++;else if("sending".equals(stage))sending++;else if("response_ready".equals(stage))received++;else if("blocked".equals(stage)||"uncertain".equals(stage)){blocked++;String e=j.optString("error");if(e.matches("[A-Z0-9_]{1,80}")){reason=e;String dg=j.optString("diagnostic949");detail949=dg.matches("[A-Z0-9_]{1,140}")?dg:"";}}else waiting++;}
   String counts=" · 녹음 1개 · 내부 구간 저장 "+done+"/"+entries.size();
-  if(blocked>0)return "ChatGPT 요청 확인 필요 "+blocked+"건"+counts+(reason.isEmpty()?"":" · "+reason);
+  if(blocked>0)return "ChatGPT 요청 확인 필요 "+blocked+"건"+counts+(reason.isEmpty()?"":" · "+reason)+("RESPONSE_UNKNOWN".equals(reason)?" · "+(detail949.isEmpty()?"응답 미확인(상세 기록 없음)":detail949.replace("AFTER_SEND_GATE_","전송 후 · ").replace("PREFLIGHT_","전송 전 · ").replace("_UNLOCKED"," · 잠금 해제 상태").replace("_LOCKED"," · 잠금 상태"))+" · 확인 없이 재전송하지 않음":"");
   if(received>0)return "영어 결과 수신 · 자동 저장 재처리 중"+counts;
   if(sending>0)return "ChatGPT 학습자료 생성 중"+counts;
   return "ChatGPT 자동 생성 대기 "+waiting+"건"+counts;

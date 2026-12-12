@@ -3,7 +3,7 @@ import android.app.*;import android.content.*;import android.graphics.*;import a
 /** Isolated activity running the exact existing MoaNativeGallery engine for local MediaStore media. */
 public final class VoiceGallery947 extends Activity {
  static final String NATIVE="com.juhyeon.familyjourney.MoaNativeGallery";
- private Object gallery;private FrameLayout host;private LinearLayout dock;private TextView choose,save,info,fast;private final Handler ui=new Handler(Looper.getMainLooper());private final ArrayList<Uri> uris=new ArrayList<>();private final HashSet<Integer> selected=new HashSet<>();private String key;private boolean opened,closing,saving;private int last=-1;private Fast scrub;
+ private Object gallery;private FrameLayout host;private LinearLayout dock;private GalleryGlyph949 choose,save,fast;private final Handler ui=new Handler(Looper.getMainLooper());private final ArrayList<Uri> uris=new ArrayList<>();private final HashSet<Integer> selected=new HashSet<>();private String key;private boolean opened,closing,saving;private int last=-1;private Fast scrub;
  static Field field(Class<?> c,String n)throws Exception{for(Class<?> t=c;t!=null;t=t.getSuperclass())try{Field f=t.getDeclaredField(n);f.setAccessible(true);return f;}catch(NoSuchFieldException ignored){}throw new NoSuchFieldException(n);}
  static Object value(Object g,String n)throws Exception{return field(g.getClass(),n).get(g);}
  static Object call(Object g,String n,Class<?>[] types,Object...args)throws Exception{Method m=g.getClass().getDeclaredMethod(n,types);m.setAccessible(true);return m.invoke(g,args);}
@@ -16,19 +16,19 @@ public final class VoiceGallery947 extends Activity {
  }
  private int dp(int n){return VoiceReaderSkin.dp(this,n);}
  private int current(){try{return Math.max(0,Math.min(uris.size()-1,field(gallery.getClass(),"index").getInt(gallery)));}catch(Exception e){return 0;}}
- private TextView symbol(LinearLayout row,String glyph,String desc,Runnable action){TextView v=new TextView(this);v.setText(glyph);v.setTextSize(21);v.setTextColor(Color.WHITE);v.setGravity(Gravity.CENTER);v.setContentDescription(desc);v.setBackground(VoiceReaderSkin.panel(this,0x22222222,12,false));row.addView(v,new LinearLayout.LayoutParams(0,dp(44),1));v.setOnClickListener(w->action.run());return v;}
+ private GalleryGlyph949 symbol(LinearLayout row,String glyph,String desc,Runnable action){GalleryGlyph949 v=new GalleryGlyph949(this,glyph,desc,action);row.addView(v,new LinearLayout.LayoutParams(0,dp(42),1));return v;}
  private void installDock()throws Exception{
   // Native gallery's own rail, zoom, video controls, back and metadata remain. Add only a context-specific capsule.
-  dock=new LinearLayout(this);dock.setGravity(Gravity.CENTER_VERTICAL);dock.setPadding(dp(4),0,dp(4),0);dock.setBackground(VoiceReaderSkin.panel(this,0xf0242529,26,false));
-  symbol(dock,"|‹","첫 사진",()->jump(0));symbol(dock,"‹","이전",()->jump(current()-1));symbol(dock,"»","관성 빠른 넘기기",this::toggleFast);fast=(TextView)dock.getChildAt(2);
-  if(key!=null){choose=symbol(dock,"□","현재 사진 선택",()->{int n=current();if(!selected.add(n))selected.remove(n);update();});save=symbol(dock,"✓","선택한 사진 연결",this::commit);}
-  else{symbol(dock,"↗","현재 사진 공유",()->{try{call(gallery,"shareOriginal",new Class<?>[0]);}catch(Exception e){notice("공유할 수 없습니다.");}});symbol(dock,"ⓘ","사진 정보",this::details);}
-  symbol(dock,"›","다음",()->jump(current()+1));symbol(dock,"›|","마지막 사진",()->jump(uris.size()-1));symbol(dock,"×","닫기",this::finish);
+  dock=new LinearLayout(this);dock.setGravity(Gravity.CENTER_VERTICAL);dock.setPadding(dp(4),0,dp(4),0);dock.setBackground(VoiceReaderSkin.panel(this,0xf5222326,22,false));
+  symbol(dock,"first","첫 사진",()->jump(0));symbol(dock,"prev","이전",()->jump(current()-1));symbol(dock,"fast","관성 빠른 넘기기",this::toggleFast);fast=(GalleryGlyph949)dock.getChildAt(2);
+  if(key!=null){choose=symbol(dock,"check","현재 사진 선택",()->{int n=current();if(!selected.add(n))selected.remove(n);update();});save=symbol(dock,"save","선택한 사진 연결",this::commit);}
+  else{symbol(dock,"share","현재 사진 공유",()->{try{call(gallery,"shareOriginal",new Class<?>[0]);}catch(Exception e){notice("공유할 수 없습니다.");}});symbol(dock,"info","사진 정보",this::details);}
+  symbol(dock,"next","다음",()->jump(current()+1));symbol(dock,"last","마지막 사진",()->jump(uris.size()-1));symbol(dock,"close","닫기",this::finish);
   // Place next to the native lower control group, not over video or thumbnail rail.
-  LinearLayout lower=(LinearLayout)value(gallery,"lowerControls");lower.addView(dock,new LinearLayout.LayoutParams(-1,dp(48)));dock.setTag("moa.context947.native.actions");update();
+  LinearLayout lower=(LinearLayout)value(gallery,"lowerControls");LinearLayout.LayoutParams dockLp=new LinearLayout.LayoutParams(-1,dp(42));dockLp.setMargins(dp(6),dp(4),dp(6),dp(3));lower.addView(dock,dockLp);dock.setTag("moa.context947.native.actions");update();
  }
  private void notice(String text){Toast.makeText(this,text,0).show();}
- private void update(){if(choose!=null){boolean on=selected.contains(current());choose.setText(on?"☑":"□");choose.setTextColor(on?0xff91e0bd:Color.WHITE);save.setText("✓"+selected.size());save.setContentDescription("선택 "+selected.size()+"개 연결");}if(fast!=null)fast.setTextColor(scrub==null?Color.WHITE:0xff91e0bd);}
+ private void update(){if(choose!=null){boolean on=selected.contains(current());choose.state("check",on,0,on?"현재 사진 선택됨":"현재 사진 선택");save.state("save",!selected.isEmpty(),selected.size(),"선택 "+selected.size()+"개 연결");}if(fast!=null)fast.state("fast",scrub!=null,0,scrub!=null?"관성 빠른 넘기기 켜짐":"관성 빠른 넘기기");}
  private final Runnable tick=new Runnable(){public void run(){if(closing||isFinishing())return;try{if(opened&&!Boolean.TRUE.equals(call(gallery,"isOpen",new Class<?>[0]))){finish();return;}int n=current();if(n!=last){last=n;update();}}catch(Exception e){finish();return;}ui.postDelayed(this,120);}};
  private void jump(int n){try{n=Math.max(0,Math.min(uris.size()-1,n));call(gallery,"r203CancelFling",new Class<?>[0]);call(gallery,"r203ReleaseWithVelocity",new Class<?>[]{float.class,float.class,float.class},(float)n,0f,1f);ui.postDelayed(this::update,180);}catch(Exception e){notice("이동할 수 없습니다.");}}
  private void details(){Uri u=uris.get(current());String text="사진·영상 "+(current()+1)+" / "+uris.size();try(android.database.Cursor c=getContentResolver().query(u,new String[]{"_display_name","datetaken","width","height"},null,null,null)){if(c!=null&&c.moveToFirst()){text+="\n"+c.getString(0)+"\n"+c.getInt(2)+" × "+c.getInt(3);if(!c.isNull(1)&&c.getLong(1)>0)text+="\n"+new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.KOREA).format(new Date(c.getLong(1)));}}catch(Exception ignored){}new AlertDialog.Builder(this).setTitle("미디어 정보").setMessage(text).setPositiveButton("닫기",null).show();}

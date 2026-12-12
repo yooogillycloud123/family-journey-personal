@@ -39,12 +39,12 @@ public final class HostAiJob extends JobService{
    if(!p.verified(a)){status(c,"PLAN_ACCOUNT_CHANGED");return "PLAN_ACCOUNT_CHANGED";}
    if(HostGptInbox.full(c))HostGptInbox.collectFull(c);HostGptInbox.dispatch(c,a,p.chosenModel());
    JSONObject job=HostStudy.claim(c,a);if(job==null){String state=HostStudy.idleState(c,a);status(c,state);return state;}
-   String id=job.getString("id");status(c,"SENDING");
+   String id=job.getString("id");status(c,"SENDING");final boolean[] sent949={false};
    try{
     if(!p.verified(a))throw new IOException("PLAN_PAUSED");if(!HostGptInbox.authorized(c,job))throw new IOException("PLAN_OWNER_REVIEW_REQUIRED");
-    String result=p.generate(a,job.getString("model"),job.getString("text"),()->{HostPlan.require(p.verified(a),"PLAN_PAUSED");HostPlan.require(HostGptInbox.authorized(c,job),"PLAN_OWNER_REVIEW_REQUIRED");HostStudy.markSendStarted933(c,id);});
+    String result=p.generate(a,job.getString("model"),job.getString("text"),()->{HostPlan.require(p.verified(a),"PLAN_PAUSED");HostPlan.require(HostGptInbox.authorized(c,job),"PLAN_OWNER_REVIEW_REQUIRED");HostStudy.markSendStarted933(c,id);sent949[0]=true;});
     HostStudy.stageResponse933(c,id,result);HostStudy.commit(c,id,result);status(c,"COMMITTED");return "COMMITTED";
-   }catch(Exception e){if(!(e.getCause()!=null&&"RESPONSE_UNKNOWN".equals(e.getMessage())))VoiceAi943Diag.save(c,"AI_JOB",e);String code=e.getMessage();if(code==null||!code.matches("[A-Z_0-9]+"))code="RESPONSE_UNKNOWN";if(HostStudy.responsePending933(c,id)){status(c,"LOCAL_SAVE_PENDING");return "LOCAL_SAVE_PENDING";}if("PLAN_LIMIT".equals(code))p.pause();HostStudy.fail(c,id,code);status(c,code);return code;}
+   }catch(Exception e){if(!(e.getCause()!=null&&"RESPONSE_UNKNOWN".equals(e.getMessage())))VoiceAi943Diag.save(c,"AI_JOB",e);String code=e.getMessage();if(code==null||!code.matches("[A-Z_0-9]+"))code="RESPONSE_UNKNOWN";if(HostStudy.responsePending933(c,id)){status(c,"LOCAL_SAVE_PENDING");return "LOCAL_SAVE_PENDING";}if("PLAN_LIMIT".equals(code))p.pause();android.app.KeyguardManager kg=c.getSystemService(android.app.KeyguardManager.class);String lock=(kg!=null&&kg.isDeviceLocked())?"LOCKED":"UNLOCKED";String diag=(sent949[0]?"AFTER_SEND_GATE_":"PREFLIGHT_")+VoiceAi943Diag.classify(e)+"_"+lock;HostStudy.fail949(c,id,code,diag);status(c,code);return code;}
   }
  }
  @Override public boolean onStartJob(JobParameters p){

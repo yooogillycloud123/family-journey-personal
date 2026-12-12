@@ -26,8 +26,8 @@ final class VoiceReaderSkin{
     case "pause":p.setStyle(Paint.Style.FILL);c.drawRoundRect(-7,-9,-2,9,1,1,p);c.drawRoundRect(2,-9,7,9,1,1,p);break;
     case "list":for(int i=-7;i<=7;i+=7){c.drawCircle(-8,i,1,p);c.drawLine(-3,i,9,i,p);}break;
     case "more":p.setStyle(Paint.Style.FILL);for(int i=-7;i<=7;i+=7)c.drawCircle(i,0,1.9f,p);break;
-    case "photoadd":c.drawRoundRect(-11,-9,9,9,2,2,p);c.drawCircle(-5,-3,1.7f,p);c.drawLine(-9,6,-3,0,p);c.drawLine(-3,0,2,5,p);p.setColor(ACCENT);c.drawLine(7,-8,7,0,p);c.drawLine(3,-4,11,-4,p);break;
-    case "photos":c.drawRoundRect(-11,-7,7,10,2,2,p);c.drawLine(-8,-10,10,-10,p);c.drawLine(10,-10,10,6,p);c.drawCircle(-5,-1,1.7f,p);c.drawLine(-9,7,-3,1,p);c.drawLine(-3,1,4,7,p);break;
+    case "photoadd":c.drawRoundRect(-9,-8,5,8,2,2,p);c.drawCircle(-4,-3,1.4f,p);c.drawLine(-8,5,-3,0,p);c.drawLine(-3,0,2,5,p);c.drawLine(8,-8,8,0,p);c.drawLine(4,-4,12,-4,p);break;
+    case "photos":c.drawRoundRect(-9,-5,6,8,2,2,p);c.drawLine(-6,-9,10,-9,p);c.drawLine(10,-9,10,5,p);c.drawCircle(-4,-1,1.4f,p);c.drawLine(-8,5,-3,0,p);c.drawLine(-3,0,4,5,p);break;
     case "book":c.drawRoundRect(-9,-9,9,9,2,2,p);c.drawLine(0,-8,0,8,p);break;
     case "translate":p.setStyle(Paint.Style.FILL);p.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));p.setTextSize(13);p.setTextAlign(Paint.Align.CENTER);c.drawText("A가",0,5,p);break;
     case "meaning":c.drawRoundRect(-10,-8,10,6,4,4,p);c.drawLine(-4,6,-7,10,p);c.drawLine(-6,-2,6,-2,p);c.drawLine(-6,2,2,2,p);break;
