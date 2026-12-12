@@ -15,6 +15,7 @@ final class QuickRecord941Access {
    .setNeutralButton("홈 바로가기",(d,w)->pin(a))
    .setNegativeButton("위젯 · 알림 · 제스처",(d,w)->QuickRecord943Controls.settings(a)).show();
  }
+ static boolean publish945(Activity a){try{ShortcutManager sm=a.getSystemService(ShortcutManager.class);if(sm==null)return false;Intent main=a.getPackageManager().getLaunchIntentForPackage(a.getPackageName());ShortcutInfo.Builder builder=new ShortcutInfo.Builder(a,"moa_myvoice_quick941").setShortLabel("MOA 녹음 시작·종료").setLongLabel("MOA 빠른 생활 녹음 시작 · 종료 저장").setIcon(Icon.createWithResource(a,android.R.drawable.ic_btn_speak_now)).setIntent(intent(a,"toggle"));if(main!=null&&main.getComponent()!=null)builder.setActivity(main.getComponent());return sm.addDynamicShortcuts(java.util.Collections.singletonList(builder.build()));}catch(Exception e){return false;}}
  private static void pin(Activity a){
   try{
    ShortcutManager sm=a.getSystemService(ShortcutManager.class);
