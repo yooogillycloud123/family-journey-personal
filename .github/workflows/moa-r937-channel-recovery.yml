@@ -1,0 +1,55 @@
+name: R937 exact published R929 forward recovery preparation
+on:
+  push:
+    branches: [lab/moa-r937-speaker-dialogue-preserve-reader-20261212]
+    paths: ['.github/workflows/moa-r937-channel-recovery.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recovery:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R929_R930_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48659350613
+          github-token: ${{ github.token }}
+          path: /tmp/r929
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R937_R938_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48938663314
+          github-token: ${{ github.token }}
+          path: /tmp/r937
+      - name: Preserve candidate and create manifest-only exact published R929 recovery
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/out
+          echo "7ebbdcd105d60146c3dd6689c0d9667f329d9b83c8d629b7511f45b55dfb0812  /tmp/r937/MOA_R937_AUTO_LEARNING_RECOVERY_UNSIGNED.apk" | sha256sum -c -
+          cp /tmp/r937/MOA_R937_AUTO_LEARNING_RECOVERY_UNSIGNED.apk /tmp/out/
+          echo "8c6ff62e802a0587e1ecd7b45fb1d1b91c2d9065f898122d1eed8509defdeb42  /tmp/r929/MOA_R929_NEURAL_FIRST_PRACTICAL_GRAMMAR_UNSIGNED.apk" | sha256sum -c -
+          python - <<'PY'
+          import zipfile,copy,sys
+          sys.path.insert(0,'experiments/moa-my-voice/host-native')
+          from patch_r871 import bump
+          with zipfile.ZipFile('/tmp/r929/MOA_R929_NEURAL_FIRST_PRACTICAL_GRAMMAR_UNSIGNED.apk') as a,zipfile.ZipFile('/tmp/r940-raw.apk','w',allowZip64=False) as r:
+              for i in a.infolist():
+                  q=copy.copy(i);q.extra=b''
+                  r.writestr(q,bump(a.read(i.filename),929,940) if i.filename=='AndroidManifest.xml' else a.read(i.filename))
+          with zipfile.ZipFile('/tmp/r929/MOA_R929_NEURAL_FIRST_PRACTICAL_GRAMMAR_UNSIGNED.apk') as a,zipfile.ZipFile('/tmp/r940-raw.apk') as r:
+              assert r.testzip() is None
+              assert set(a.namelist())==set(r.namelist())
+              assert {x for x in a.namelist() if a.read(x)!=r.read(x)}=={'AndroidManifest.xml'}
+          PY
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          "$BT/zipalign" -f -P 16 4 /tmp/r940-raw.apk /tmp/out/MOA_R940_EXACT_R929_CHANNEL_RECOVERY_UNSIGNED.apk
+          "$BT/zipalign" -c -P 16 4 /tmp/out/MOA_R940_EXACT_R929_CHANNEL_RECOVERY_UNSIGNED.apk
+          "$BT/aapt2" dump badging /tmp/out/MOA_R940_EXACT_R929_CHANNEL_RECOVERY_UNSIGNED.apk | grep -F "package: name='com.juhyeon.familyjournea' versionCode='940'"
+          sha256sum /tmp/out/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R937_R940_CHANNEL_PAIR_UNSIGNED
+          path: /tmp/out/
+          if-no-files-found: error
