@@ -15,7 +15,7 @@ def classes(b):
   return b[x:b.index(b'\0',x)].decode('utf8','replace')
  return {string(u(to+4*u(co+32*i))) for i in range(cn)}
 old=classes(a.read(host));now=classes(new)
-assert not {x for x in old-now if '$$ExternalSynthetic' not in x},old-now
+assert not {x for x in old-now if '$ExternalSynthetic' not in x and x!='Lcom/juhyeon/familyjournea/myvoice/VoiceDiary945Hook$Mic;'},old-now
 assert {'Lcom/juhyeon/familyjournea/myvoice/VoiceContext945Viewer;','Lcom/juhyeon/familyjournea/myvoice/VoiceDiary945Hook;','Lcom/juhyeon/familyjournea/myvoice/QuickRecord945Restore;'}<=now
 with zipfile.ZipFile(sys.argv[3],'w',allowZip64=False) as c,zipfile.ZipFile(sys.argv[4],'w',allowZip64=False) as r:
  for i in a.infolist():

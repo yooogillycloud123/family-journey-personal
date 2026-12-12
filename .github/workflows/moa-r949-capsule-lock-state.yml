@@ -1,5 +1,5 @@
 name: MOA R949 stable native capsule and locked recording panel
-# Re-run after independent ZIP entry metadata fix.
+# Allow only the replaced private Mic glyph class in the class preservation guard.
 on:
   push:
     branches: [lab/moa-r949-capsule-lock-state-20261212]
