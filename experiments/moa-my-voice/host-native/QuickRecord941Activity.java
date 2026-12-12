@@ -66,7 +66,7 @@ public final class QuickRecord941Activity extends Activity {
     if(MyVoiceRecorderService.isSessionBusy941()||MyVoiceRecorderService.isRecording()){say("이미 처리 중입니다.");closeSoon();return;}
     starting=true;
     try{
-      startForegroundService(new Intent(this,MyVoiceRecorderService.class).setAction(MyVoiceRecorderService.START).putExtra("consent",true).putExtra("gpt_solo_epoch",0L));
+      startForegroundService(new Intent(this,MyVoiceRecorderService.class).setAction(MyVoiceRecorderService.START).putExtra("consent",true).putExtra("gpt_solo_epoch",0L).putExtra("context943",getIntent().getStringExtra("context943")));
       status.setText("마이크 시작 확인 중");observe(SystemClock.elapsedRealtime()+5000);
     }catch(Exception e){say("녹음 시작 실패 · "+e.getClass().getSimpleName());}
   }

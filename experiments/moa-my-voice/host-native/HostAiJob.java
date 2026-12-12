@@ -43,8 +43,8 @@ public final class HostAiJob extends JobService{
    try{
     if(!p.verified(a))throw new IOException("PLAN_PAUSED");if(!HostGptInbox.authorized(c,job))throw new IOException("PLAN_OWNER_REVIEW_REQUIRED");
     String result=p.generate(a,job.getString("model"),job.getString("text"),()->{HostPlan.require(p.verified(a),"PLAN_PAUSED");HostPlan.require(HostGptInbox.authorized(c,job),"PLAN_OWNER_REVIEW_REQUIRED");HostStudy.markSendStarted933(c,id);});
-    HostStudy.stageResponse933(c,id,result);HostStudy.commit(c,id,result);status(c,"COMMITTED");return "COMMITTED";
-   }catch(Exception e){String code=e.getMessage();if(code==null||!code.matches("[A-Z_0-9]+"))code="RESPONSE_UNKNOWN";if(HostStudy.responsePending933(c,id)){status(c,"LOCAL_SAVE_PENDING");return "LOCAL_SAVE_PENDING";}if("PLAN_LIMIT".equals(code))p.pause();HostStudy.fail(c,id,code);status(c,code);return code;}
+    HostStudy.stageResponse933(c,id,result);HostStudy.commit(c,id,result);VoiceAi943Diag.clear(c);status(c,"COMMITTED");return "COMMITTED";
+   }catch(Exception e){if(!(e.getCause()!=null&&"RESPONSE_UNKNOWN".equals(e.getMessage())))VoiceAi943Diag.save(c,"AI_JOB",e);String code=e.getMessage();if(code==null||!code.matches("[A-Z_0-9]+"))code="RESPONSE_UNKNOWN";if(HostStudy.responsePending933(c,id)){status(c,"LOCAL_SAVE_PENDING");return "LOCAL_SAVE_PENDING";}if("PLAN_LIMIT".equals(code))p.pause();HostStudy.fail(c,id,code);status(c,code);return code;}
   }
  }
  @Override public boolean onStartJob(JobParameters p){

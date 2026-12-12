@@ -13,7 +13,7 @@ final class QuickRecord941Access {
    .setMessage("빠른 설정 타일 또는 홈 화면 바로가기를 추가하세요. 시작 후 다른 앱이나 화면 잠금 상태에서도 기존 녹음 서비스를 사용합니다. 녹음 중 알림의 종료 · 저장을 누르면 기존 자동 학습으로 연결됩니다. 삼성 측면 버튼의 바로가기 지원은 기기 설정에 따라 다릅니다.")
    .setPositiveButton("빠른 설정 타일",(d,w)->addTile(a))
    .setNeutralButton("홈 바로가기",(d,w)->pin(a))
-   .setNegativeButton("닫기",null).show();
+   .setNegativeButton("위젯 · 알림 · 제스처",(d,w)->QuickRecord943Controls.settings(a)).show();
  }
  private static void pin(Activity a){
   try{

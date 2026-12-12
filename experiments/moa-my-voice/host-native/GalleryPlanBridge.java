@@ -74,7 +74,7 @@ final class GalleryPlanBridge {
    if(Thread.currentThread().isInterrupted())throw new IOException("PLAN_PAUSED");
    gate.check();called=true;
    return(String)invoke(l.engine,"infer",new Class<?>[]{JSONObject.class},body);
-  }catch(Exception e){throw new IOException(GalleryPlanContract.safeError(e.getMessage(),!called));}
+  }catch(Exception e){VoiceAi943Diag.save(c,called?"AFTER_SEND_GATE":"PREFLIGHT",e);throw new IOException(GalleryPlanContract.safeError(e.getMessage(),!called),e);}
   finally{a.set(false);}
  }
  static SharedPreferences background(Context c){return c.getSharedPreferences("moa.study.scheduler.v785",Context.MODE_PRIVATE);}

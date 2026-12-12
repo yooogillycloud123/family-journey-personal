@@ -1,0 +1,10 @@
+package com.juhyeon.familyjournea.myvoice;
+import android.content.*;
+import java.net.*;
+/** Only fixed stage/type codes, never request text, account, token or raw response. */
+final class VoiceAi943Diag{
+ static String classify(Throwable e){for(Throwable t=e;t!=null;t=t.getCause()){if(t instanceof java.net.SocketTimeoutException)return "SOCKET_TIMEOUT";if(t instanceof java.net.UnknownHostException)return "DNS";if(t instanceof javax.net.ssl.SSLException)return "TLS";if(t instanceof java.io.InterruptedIOException||t instanceof InterruptedException)return "INTERRUPTED";if(t instanceof java.net.SocketException)return "SOCKET";if(t instanceof java.io.EOFException)return "STREAM_EOF";if(t instanceof org.json.JSONException)return "JSON_PARSE";if(t.getCause()==t)break;}return "UNCLASSIFIED";}
+ static void save(Context c,String stage,Throwable e){c.getSharedPreferences("myvoice_ai_diag943",0).edit().putString("stage",stage).putString("kind",classify(e)).putLong("at",System.currentTimeMillis()).apply();}
+ static void clear(Context c){c.getSharedPreferences("myvoice_ai_diag943",0).edit().clear().apply();}
+ static String describe(Context c){android.content.SharedPreferences p=c.getSharedPreferences("myvoice_ai_diag943",0);String s=p.getString("stage","");return s.isEmpty()?"이전 응답 미확인 건은 상세 원인 기록 없음":s+" · "+p.getString("kind","UNCLASSIFIED");}
+}

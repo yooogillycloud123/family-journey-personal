@@ -155,11 +155,13 @@ public final class MoaVoiceHostActivity extends Activity{
   state=new TextView(this);root.addView(state);notice=new TextView(this);root.addView(notice);
   body=root;group("record","녹음 및 파일 선택");button("녹음 시작",this::captureConsent);
   button("녹음 종료 · 저장",this::stopConsent);latestTranscript=new TextView(this);latestTranscript.setText("최근 녹음의 한국어 발화가 여기에 표시됩니다.");latestTranscript.setMaxLines(18);latestTranscript.setTextIsSelectable(true);section.addView(latestTranscript);button("최근 녹음 전체 발화 확인 · 학습자료 만들기",this::openLatest);
-  button("최근 녹음 미완료 구간 다시 처리",this::retryLatest935);button("전체 발화 자동 학습 설정",this::enableFullVoice);
+  button("최근 녹음 미완료 구간 다시 처리",this::retryLatest935);button("최근 녹음에 사진·영상 연결",()->VoiceContext943.recent(this));button("사진·영상으로 말하기",()->VoiceContext943.fromPhoto(this,null));button("ChatGPT 응답 오류 상세",()->new AlertDialog.Builder(this).setTitle("최근 응답 진단").setMessage(VoiceAi943Diag.describe(this)+"\n응답 미확인 건은 이미 처리되었을 수 있어 승인 없이 재전송하지 않습니다.").setPositiveButton("확인",null).show());button("전체 발화 자동 학습 설정",this::enableFullVoice);
   button("삼성 음성 녹음 가져오기",()->startActivityForResult(MoaVoiceImport.picker(),41));
   button("모아 녹음 선택",this::pickRecording);
   group("settings","녹음 설정");
   button("앱 밖에서 빠른 녹음 설정",()->QuickRecord941Access.settings(this));
+  button("위젯 · 알림창 · 삼성 제스처 설정",()->QuickRecord943Controls.settings(this));
+  QuickRecord943Controls.refresh(this);
   setupHint=new TextView(this);setupHint.setText("설정 상태 확인 중");section.addView(setupHint);
   button("전체 발화 자동 학습 설정",this::enableFullVoice);
   button("음성 인식 모델 관리",()->goGroup("setupDetail"));

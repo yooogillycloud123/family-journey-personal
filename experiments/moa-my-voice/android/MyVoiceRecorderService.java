@@ -14,7 +14,7 @@ public final class MyVoiceRecorderService extends Service {
   public static final String START="moa.myvoice.START", STOP="moa.myvoice.STOP";
   private static final int RATE=16000, LIMIT=RATE*300*2, NOTIFY=8127;
   private volatile boolean stop;private static volatile boolean live,session941;public static boolean isRecording(){return live;}public static boolean isSessionBusy941(){return session941;}
-  private Thread worker; private long gptSoloEpoch;
+  private Thread worker; private long gptSoloEpoch;private String context943="";
   private volatile AudioRecord activeRecorder;
   private PowerManager.WakeLock lock;
   private final Handler main=new Handler(Looper.getMainLooper());
@@ -36,7 +36,7 @@ public final class MyVoiceRecorderService extends Service {
         .setContentTitle("모아 생활 녹음 중").setContentText("종료 · 저장 버튼으로 녹음 파일 확정")
         .setOngoing(true).addAction(new Notification.Action.Builder(null,"종료 · 저장",end).build()).build();
       if(Build.VERSION.SDK_INT>=30) startForeground(NOTIFY,n,ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE); else startForeground(NOTIFY,n);
-      gptSoloEpoch=i.getLongExtra("gpt_solo_epoch",0);stop=false; worker=new Thread(this::capture,"myvoice-capture");worker.start();
+      gptSoloEpoch=i.getLongExtra("gpt_solo_epoch",0);context943=i.getStringExtra("context943");com.juhyeon.familyjournea.myvoice.QuickRecord943Controls.refresh(this);stop=false; worker=new Thread(this::capture,"myvoice-capture");worker.start();
     }catch(Exception e){session941=false;state("start_failed:"+e.getClass().getSimpleName());stopSelf();}
     return START_NOT_STICKY;
   }
@@ -58,7 +58,7 @@ public final class MyVoiceRecorderService extends Service {
       rec=new AudioRecord(MediaRecorder.AudioSource.MIC,RATE,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,Math.max(min*2,8192));
       if(rec.getState()!=AudioRecord.STATE_INITIALIZED)throw new IOException("microphone");
       activeRecorder=rec;rec.startRecording();if(rec.getRecordingState()!=AudioRecord.RECORDSTATE_RECORDING)throw new IOException("recording_not_started");
-      long start=SystemClock.elapsedRealtime();live=true;getSharedPreferences("myvoice_state",0).edit().putString("status","recording").putLong("started_elapsed",start).apply(); byte[] buf=new byte[3200];long check=0;
+      long start=SystemClock.elapsedRealtime();live=true;main.post(()->com.juhyeon.familyjournea.myvoice.QuickRecord943Controls.refresh(this));getSharedPreferences("myvoice_state",0).edit().putString("status","recording").putLong("started_elapsed",start).apply(); byte[] buf=new byte[3200];long check=0;
       while(!stop){
         long now=SystemClock.elapsedRealtime();
         if(now-start>=16L*60*60*1000){status="session_limit";break;}
@@ -71,16 +71,16 @@ public final class MyVoiceRecorderService extends Service {
           if(out==null)out=new Wav(dir,gptSoloEpoch);
           int count=Math.min(n-offset,LIMIT-out.size);
           out.write(buf,offset,count);offset+=count;
-          if(out.size==LIMIT){out.finish();saved++;lastSaved=out.done.getName();com.juhyeon.familyjournea.myvoice.HostLocalJob.noteSaved(this,lastSaved);out=null;}
+          if(out.size==LIMIT){out.finish();saved++;lastSaved=out.done.getName();com.juhyeon.familyjournea.myvoice.VoiceContext943.recorded(this,lastSaved,context943);com.juhyeon.familyjournea.myvoice.HostLocalJob.noteSaved(this,lastSaved);out=null;}
         }
       }
     }catch(Exception e){status="interrupted:"+e.getMessage();}
     finally {
       live=false;activeRecorder=null;
       if(rec!=null){try{rec.stop();}catch(Exception ignored){}rec.release();}
-      if(out!=null)try{out.finish();if(out.size>0){saved++;lastSaved=out.done.getName();com.juhyeon.familyjournea.myvoice.HostLocalJob.noteSaved(this,lastSaved);}}catch(Exception e){status="segment_finalize_failed";}
+      if(out!=null)try{out.finish();if(out.size>0){saved++;lastSaved=out.done.getName();com.juhyeon.familyjournea.myvoice.VoiceContext943.recorded(this,lastSaved,context943);com.juhyeon.familyjournea.myvoice.HostLocalJob.noteSaved(this,lastSaved);}}catch(Exception e){status="segment_finalize_failed";}
       if(lock!=null&&lock.isHeld())lock.release();
-      android.content.SharedPreferences.Editor result=getSharedPreferences("myvoice_state",0).edit().putString("status",status).putString("last_result",saved>0?"녹음 저장 완료 · "+saved+"개 파일 · 한국어 전사 예정":"저장된 녹음 없음").putInt("last_saved_segments",saved);if(saved>0)result.putString("last_saved_file",lastSaved);result.commit();main.post(()->{worker=null;session941=false;stopForeground(STOP_FOREGROUND_REMOVE);
+      android.content.SharedPreferences.Editor result=getSharedPreferences("myvoice_state",0).edit().putString("status",status).putString("last_result",saved>0?"녹음 저장 완료 · "+saved+"개 파일 · 한국어 전사 예정":"저장된 녹음 없음").putInt("last_saved_segments",saved);if(saved>0)result.putString("last_saved_file",lastSaved);result.commit();main.post(()->{worker=null;session941=false;stopForeground(STOP_FOREGROUND_REMOVE);com.juhyeon.familyjournea.myvoice.QuickRecord943Controls.refresh(this);
         // Same automatic analysis conditions as the native host; no extra forced charging.
         com.juhyeon.familyjournea.myvoice.HostLocalJob.kickAfterSave(this);com.juhyeon.familyjournea.myvoice.HostLocalJob.kick(this);
         stopSelf();});
