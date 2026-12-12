@@ -1,4 +1,5 @@
 name: MOA R941 external recording entry (unsigned)
+# Re-run after independent ZIP entry metadata fix.
 on:
   push:
     branches: [lab/moa-r941-external-record-controls-20261212]

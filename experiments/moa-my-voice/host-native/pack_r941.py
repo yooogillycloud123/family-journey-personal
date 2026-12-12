@@ -19,9 +19,11 @@ with zipfile.ZipFile(sys.argv[3],'w',allowZip64=False) as c,zipfile.ZipFile(sys.
  for i in a.infolist():
   x=i.filename;q=copy.copy(i);q.extra=b''
   c.writestr(q,candidate(a.read(x)) if x==manifest else new if x==host else a.read(x))
-  r.writestr(q,bump(a.read(x),937,942) if x==manifest else a.read(x))
+  rq=copy.copy(i);rq.extra=b''
+  r.writestr(rq,bump(a.read(x),937,942) if x==manifest else a.read(x))
 with zipfile.ZipFile(sys.argv[3]) as c,zipfile.ZipFile(sys.argv[4]) as r:
- assert c.testzip() is None and r.testzip() is None
+ assert c.testzip() is None, c.testzip()
+ assert r.testzip() is None, r.testzip()
  assert set(a.namelist())==set(c.namelist())==set(r.namelist())
  assert {x for x in a.namelist() if a.read(x)!=c.read(x)}=={manifest,host}
  assert {x for x in a.namelist() if a.read(x)!=r.read(x)}=={manifest}
