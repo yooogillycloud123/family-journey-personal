@@ -20,7 +20,7 @@ final class VoicePassageSource {
   for(int i=0;i<cards.length();i++)index.putIfAbsent(cards.getJSONObject(i).getString("korean").trim(),i);
   HashMap<String,Long> times=new HashMap<>();for(File f:HostLocalJob.recordings(c))times.put(f.getName(),f.lastModified());
   boolean full=HostGptInbox.fullConsent(c);String rev="";try{if(!full)rev=HostOwnerVoice.currentRevision(c);}catch(Exception ignored){}
-  JSONObject trash=HostStudy.trashed(c);for(File file:HostLocalJob.drafts(c)){
+  JSONObject trash=HostStudy.trashed(c);Set<String> seenRecording935=new HashSet<>();for(File file:HostLocalJob.drafts(c)){
    if(Thread.currentThread().isInterrupted())break;
    try{
     JSONObject draft=HostLocalJob.read(file);String id=draft.optString("id");if(!id.matches("[a-f0-9]{64}")||trash.has("recording:"+id))continue;
@@ -38,7 +38,7 @@ final class VoicePassageSource {
     String coverage=matched.size()+"/"+source.size()+" 표현";
     String detail=(recorded==null?"전사 저장 ":"녹음 파일 ")+stamp+" · "+coverage+" · "+status;
     if(matched.size()<source.size())detail+=" · 미생성 표현 제외";
-    out.add(new Passage(id,topic.ko,enTitle,stamp+" · "+topic.ko+" · "+coverage,detail,matched,source.size()));
+    if(seenRecording935.add(id))out.add(new Passage(id,topic.ko,enTitle,stamp+" · "+topic.ko+" · "+coverage,detail,matched,source.size()));
    }catch(Exception ignored){}
   }
   return out;

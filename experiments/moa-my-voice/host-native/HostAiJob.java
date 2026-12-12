@@ -50,11 +50,11 @@ public final class HostAiJob extends JobService{
  @Override public boolean onStartJob(JobParameters p){
   if(!automaticAllowed(this))return false;
   if(future!=null&&!future.isDone())return false;
-  future=EXEC.submit(()->{String result="";try{result=runOne(this);}catch(Exception e){status(this,"LOCAL_QUEUE_FAILED");}
+  future=EXEC.submit(()->{String result="";try{long deadline=android.os.SystemClock.elapsedRealtime()+90000L;for(int i=0;i<4&&!Thread.currentThread().isInterrupted();i++){result=runOne(this);if(!java.util.Arrays.asList("COMMITTED","RESPONSE_UNKNOWN","INVALID_CARD","INVALID_CARD_TRANSLATION").contains(result)||android.os.SystemClock.elapsedRealtime()>=deadline||!automaticAllowed(this))break;}}catch(Exception e){status(this,"LOCAL_QUEUE_FAILED");}
    finally{if(!Thread.currentThread().isInterrupted()){
     jobFinished(p,false);
     if(automaticAllowed(this)&&!result.isEmpty()&&!java.util.Arrays.asList("PLAN_ACCOUNT_CHANGED","PLAN_AUTH_REQUIRED","PLAN_NOT_ELIGIBLE","PLAN_PAUSED","PLAN_LIMIT").contains(result)){
-     Context c=getApplicationContext();new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(()->{try{kick(c);}catch(Exception e){status(c,"SCHEDULE_FAILED");}},2000);
+     Context c=getApplicationContext();new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(()->{try{kick(c);}catch(Exception e){status(c,"SCHEDULE_FAILED");}},250);
     }
    }}
   });return true;

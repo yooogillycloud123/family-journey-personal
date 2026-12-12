@@ -99,7 +99,7 @@ final class HostGptInbox {
   JSONObject jobs=HostStudy.load(c).getJSONObject("jobs");int done=0,waiting=0,sending=0,blocked=0,received=0;String reason="";
   for(JSONObject item:entries){JSONObject j=jobs.optJSONObject(item.optString("job"));if(j==null){waiting++;continue;}
    String stage=j.optString("stage");if("done".equals(stage))done++;else if("sending".equals(stage))sending++;else if("response_ready".equals(stage))received++;else if("blocked".equals(stage)||"uncertain".equals(stage)){blocked++;String e=j.optString("error");if(e.matches("[A-Z0-9_]{1,80}"))reason=e;}else waiting++;}
-  String counts=" · 저장 "+done+"/"+entries.size();
+  String counts=" · 녹음 1개 · 내부 구간 저장 "+done+"/"+entries.size();
   if(blocked>0)return "ChatGPT 요청 확인 필요 "+blocked+"건"+counts+(reason.isEmpty()?"":" · "+reason);
   if(received>0)return "영어 결과 수신 · 자동 저장 재처리 중"+counts;
   if(sending>0)return "ChatGPT 학습자료 생성 중"+counts;
@@ -142,6 +142,12 @@ final class HostGptInbox {
    rows.put(k,new JSONObject().put("stage","batch").put("created",System.currentTimeMillis()).put("children",children));
   }
   HostLocalJob.write(file(c),rows);
+ }
+ static synchronized Set<String> failedRecordingJobs935(Context c,String id)throws Exception{
+  Set<String> out=new LinkedHashSet<>();if(id==null||!id.matches("[a-f0-9]{64}"))return out;
+  JSONObject rows=load(c),r=rows.optJSONObject(fullKey(id));if(r==null)r=rows.optJSONObject(id);if(r==null)return out;
+  JSONArray children=r.optJSONArray("children");if(children==null){String j=r.optString("job");if(HostStudy.failed(c,j))out.add(j);}else for(int i=0;i<children.length();i++){JSONObject child=rows.optJSONObject(children.optString(i));if(child!=null){String j=child.optString("job");if(HostStudy.failed(c,j))out.add(j);}}
+  return out;
  }
  static synchronized boolean hasReady(Context c)throws Exception{JSONObject rows=load(c);for(Iterator<String> it=rows.keys();it.hasNext();)if("ready".equals(rows.getJSONObject(it.next()).optString("stage")))return true;return false;}
  static synchronized boolean dispatch(Context c,String account,String model)throws Exception{

@@ -187,8 +187,8 @@ public final class HostLocalJob extends JobService {
  static File[] candidateDrafts(Context c)throws Exception{ArrayList<File> out=new ArrayList<>();for(File f:drafts(c))if(!candidateDraft(c,f).trim().isEmpty())out.add(f);return out.toArray(new File[0]);}
  @Override public boolean onStartJob(JobParameters p){
   if((p.getJobId()!=SAVE_ID&&!enabled(this))||future!=null&&!future.isDone()){if(p.getJobId()==SAVE_ID&&future!=null&&!future.isDone()){Context c=getApplicationContext();new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(()->kickAfterSave(c),5000);}return false;}activeId=p.getJobId();
-  future=EXEC.submit(()->{boolean progressed=false;try{progressed=p.getJobId()==SAVE_ID?processSaved(this):process(this);}catch(Exception|LinkageError e){String code=e.getMessage();prefs(this).edit().putString(p.getJobId()==SAVE_ID?"save_transcript_status":"last_error",code!=null&&code.matches("[A-Z_0-9]+")?code:"LOCAL_JOB_FAILED").commit();}finally{
-   if(!Thread.currentThread().isInterrupted()){jobFinished(p,false);if(progressed){Context c=getApplicationContext();new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(()->{kickAfterSave(c);if(enabled(c))kick(c);},5000);}}
+  future=EXEC.submit(()->{boolean progressed=false;try{if(p.getJobId()==SAVE_ID){long deadline=android.os.SystemClock.elapsedRealtime()+90000L;for(int i=0;i<4&&!Thread.currentThread().isInterrupted();i++){boolean one=processSaved(this);progressed|=one;if(!one||android.os.SystemClock.elapsedRealtime()>=deadline)break;}}else progressed=process(this);}catch(Exception|LinkageError e){String code=e.getMessage();prefs(this).edit().putString(p.getJobId()==SAVE_ID?"save_transcript_status":"last_error",code!=null&&code.matches("[A-Z_0-9]+")?code:"LOCAL_JOB_FAILED").commit();}finally{
+   if(!Thread.currentThread().isInterrupted()){jobFinished(p,false);if(progressed){Context c=getApplicationContext();new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(()->{kickAfterSave(c);if(enabled(c))kick(c);},250);}}
    activeId=-1;
   }});return true;
  }
