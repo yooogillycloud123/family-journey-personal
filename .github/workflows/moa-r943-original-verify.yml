@@ -13,7 +13,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: MOA_R943_R944_UNSIGNED_NOT_INSTALLABLE
-          run-id: 48960783040
+          run-id: 48961735668
           github-token: ${{ github.token }}
           path: /tmp/unsigned
       - uses: actions/download-artifact@v4
@@ -46,7 +46,7 @@ jobs:
                   seq,_=rd(block[p+12:p+8+n],0);signer,_=rd(seq,0);sd,q=rd(signer,0);_,q=rd(signer,q);pub,_=rd(signer,q);_,q=rd(sd,0);certs,_=rd(sd,q);cert,_=rd(certs,0);break
               p+=8+n
           assert hashlib.sha256(cert).hexdigest()=='5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15'
-          specs=[["MOA_R943_CONTEXT_QUICK_RECORD_UNSIGNED.apk","c2e5dc4ab06d63e9a373ae0ba4938e7442fb093fb21193a38cc8c1ed5345c228","716cb71a229d497093a9ac89d2a77f530d3521392303b8f97c9b7ade583ae00c","Mv7lM1UxigB8DM+1nlWhvVkVRQM27wbunQ1Gxc903A9C6LuRjxVJgVbnnGKvYW4dYWwuuBVYqqo0lNvH+ix3N/Nn2X7tVFMku1rhFPzoGJ4DpGDODRgvtyrEWxspKZHQ1ji05zr7byoWxaV2WBk6e8dyEQsw5PbR7f84/t3SaKPxQhhvx9AHyzIbsuZbsvgE2x61406YtE5d3KVyQnxKj2EUvFV4iHYZBIOdhF0rvCx0oeKpmE2b4Vn+qE47TmqDZo0jIec8gp6V6NLPrchgSEQie8EERRR3K1g2kVPyLthdCfGXTVzZo4t3Ob6tQkWhFZv0l1Ix3B5wMaM3699OjRvIqy0g282NZCLTxW82Sfpl3oJBJip8BStKGtCSxjRM4vYwHzRC7GG9yIC3UnK6e29c9sjPbSWZZDvjhvB5CkEE6PAHzXvPywLM6WSe5vTJjVfbL+Hxp1OJ15m473vufA1LTUYsWf8VvrTyzrDzC/awHoVQ6qGkqWWS8nnlirJq"],["MOA_R944_EXACT_R941_RECOVERY_UNSIGNED.apk","9cdda665e5837950b131551a208ebbd570acc550c31b6f3bd518b3176f484e0c","28dd4aca69b74c7bd33f97c7ece606b312d4767bfb0f3b02aa8ecf771c353946","Q9emt+J5/DISHl//SFOAPAjv1+T9qlcZ0uldKnWCS0uxuay/Cz77JsbgTCS9z4F8rn/uABs/4A4bPj7+t3zqcCPasOPqcSHKH3JZEleH7BcZ4YtnN305GwL9pOJm4ClXui3hTWtHmSHUGklS8U6oD1EI5DqXlSbfbvt8Yyp8xUtgpynBX6aJhgxm7/w+ybE868YUvKObXlr35b01gwU/SoS7rd9iCF4eCF/IhZQ4W/ATPNGLUKzDi8yABr54EZF+uJudHVPB4pp9ZIVDgsM4kI06dyQ3R04tGB9NgBKXRaOLdyme5ZzFdPjwuuRqF9zeuA/ZEEI3wvhd6+ucINQChYlWwHsW4/W350MwgIn5SkGN45A5Vz+lTqYyxubGyKTpmjR9XB0w11art8MhUoABo/JdtHgTftq1OU+BzrFruFwINM1ITmA5VyMr7QsW9Y2UIydUpPrLiKGlc4Q5zJhSmNh6OVoomDMEYtde65tb5yu3wa9p2gti6ZXRW+CLztfx"]]
+          specs=[["MOA_R943_CONTEXT_QUICK_RECORD_UNSIGNED.apk","86a1646f2d2a2d6a99343942c00f1c69427a80a61d222da5917510f3a299a049","c6addba0ba8550dfdd9d2473e3d525528bb4fe6e3cf00cfbb23b34d14a07534f","Dt9y0SaXqBf6HDHZh9UG7IZQJwf5/HX12XIJQCqhGah3QdFvGgY8vZvjOH/jr/jVRU8l6QbuSG2mz3nHjS7NEG2a/HpG5aP5C9MPzC9b41vhReKr9ikMAKhstByJFiBQVfqNIk9GF+JxwozfNwz305jijqTc5FFTOJ49SoG9de8Wamnr/aOv9dNzd6nJnSfKQ+4n9fLjGuEPl3jrmgTdsPRaoGxRe1TaiTzSWIOVDBbROV5A7O4NoliOkMBpEfRBdadelRW2VaF4fnJETMCcaNcBFPx5+wXO/3qYeJEGDmpHU3OIOOWobSd79o9Y5xv0nhtGxdYMfyIM87AGzj6SowURtr5pLCTE4sJufHqXX2pwNj4KdVPdZicYtp8htms2vgzTKOxO/LMl68ExQGswyUDXBlxg/zxRY2zb+kXmkgNzv7MuvP11WXCeZGA3RfrBOsOX4zKT3E1n2PlIq0I8Blj8AZWhQGq0h9gGKVgkwhkvQu1vUTTfdtclDJaO51Vp"],["MOA_R944_EXACT_R941_RECOVERY_UNSIGNED.apk","9cdda665e5837950b131551a208ebbd570acc550c31b6f3bd518b3176f484e0c","28dd4aca69b74c7bd33f97c7ece606b312d4767bfb0f3b02aa8ecf771c353946","Q9emt+J5/DISHl//SFOAPAjv1+T9qlcZ0uldKnWCS0uxuay/Cz77JsbgTCS9z4F8rn/uABs/4A4bPj7+t3zqcCPasOPqcSHKH3JZEleH7BcZ4YtnN305GwL9pOJm4ClXui3hTWtHmSHUGklS8U6oD1EI5DqXlSbfbvt8Yyp8xUtgpynBX6aJhgxm7/w+ybE868YUvKObXlr35b01gwU/SoS7rd9iCF4eCF/IhZQ4W/ATPNGLUKzDi8yABr54EZF+uJudHVPB4pp9ZIVDgsM4kI06dyQ3R04tGB9NgBKXRaOLdyme5ZzFdPjwuuRqF9zeuA/ZEEI3wvhd6+ucINQChYlWwHsW4/W350MwgIn5SkGN45A5Vz+lTqYyxubGyKTpmjR9XB0w11art8MhUoABo/JdtHgTftq1OU+BzrFruFwINM1ITmA5VyMr7QsW9Y2UIydUpPrLiKGlc4Q5zJhSmNh6OVoomDMEYtde65tb5yu3wa9p2gti6ZXRW+CLztfx"]]
           for name,uh,expected_digest,sig in specs:
               b=(pathlib.Path('/tmp/unsigned')/name).read_bytes();assert hashlib.sha256(b).hexdigest()==uh
               e,cd=offsets(b);dig=[]
@@ -63,7 +63,7 @@ jobs:
               end=bytearray(b[e:]);struct.pack_into('<I',end,16,cd+len(block))
               out=b[:cd]+block+b[cd:e]+end
               sh=hashlib.sha256(out).hexdigest()
-              assert (len(out),sh)==((77100718,'c002c061c595a47d7ac50c7ef722e3de9f1d8b3c13122d3ab9bd8b78aa508db5') if 'R943_' in name else (77066230,'d6f38d0e0110ebe6ca494bcf2f084b43e58193c5d5d3b16e49786b27f57602c3'))
+              assert (len(out),sh)==((77102202,'ab68e20a21ecc1aaaf6479ba41d74a890915b8ae3ce4bd291767d034d7402962') if 'R943_' in name else (77066230,'d6f38d0e0110ebe6ca494bcf2f084b43e58193c5d5d3b16e49786b27f57602c3'))
               f=pathlib.Path('/tmp/signed')/name.replace('UNSIGNED','ORIGINAL_SIGNED');f.write_bytes(out);print('SIGNED943',f.name,len(out),sh)
           with zipfile.ZipFile(prior) as old:
               for f in pathlib.Path('/tmp/signed').glob('*.apk'):
