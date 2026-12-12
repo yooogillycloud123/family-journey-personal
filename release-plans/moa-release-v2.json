@@ -1,30 +1,30 @@
 {
   "publish": true,
   "artifact": {
-    "run_id": 48961989624,
-    "id": 16611157764,
-    "name": "MOA_R943_R944_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "a500ddd360d79edfb4d0b2fa3653b247e4a4f42c"
+    "run_id": 48972195179,
+    "id": 16616271840,
+    "name": "MOA_R945_R946_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "6de2964aea65f7fe84bdfc563463ba0bc2b7868a"
   },
   "candidate": {
-    "version": 943,
-    "file": "MOA_R943_CONTEXT_QUICK_RECORD_ORIGINAL_SIGNED.apk",
-    "bytes": 77102202,
-    "sha256": "ab68e20a21ecc1aaaf6479ba41d74a890915b8ae3ce4bd291767d034d7402962"
+    "version": 945,
+    "file": "MOA_R945_CONTEXT_GALLERY_QUICK_CONTROLS_ORIGINAL_SIGNED.apk",
+    "bytes": 77129970,
+    "sha256": "e3897677a86fcec7536ada41ea119e6cb27482407312cc62ebd4ce33ab6ec64a"
   },
   "recovery": {
-    "version": 944,
-    "file": "MOA_R944_EXACT_R941_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 77066230,
-    "sha256": "d6f38d0e0110ebe6ca494bcf2f084b43e58193c5d5d3b16e49786b27f57602c3"
+    "version": 946,
+    "file": "MOA_R946_EXACT_R943_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 77102202,
+    "sha256": "3393f7ea5d72abfe15d10f03565effb64ccd63f26bd81fc018108a38a4562b2d"
   },
   "previous": {
-    "version": 941,
-    "sha256": "ffa55256fed19d38c682eb8953a973bbdb65d0c0b00b40339d2867551f883d9e"
+    "version": 943,
+    "sha256": "ab68e20a21ecc1aaaf6479ba41d74a890915b8ae3ce4bd291767d034d7402962"
   },
   "recovery_base": {
-    "version": 941,
-    "sha256": "ffa55256fed19d38c682eb8953a973bbdb65d0c0b00b40339d2867551f883d9e"
+    "version": 943,
+    "sha256": "ab68e20a21ecc1aaaf6479ba41d74a890915b8ae3ce4bd291767d034d7402962"
   },
-  "notes": "R943: optional recording/photo-video links, capture-time suggestions with confirmation, recall recording from current diary media or picker, utterance-specific links; widget and opt-in notification plus optional Samsung gesture launch target. Existing My Voice queue and media learning preserved; RESPONSE_UNKNOWN diagnostic only, no uncertain automatic resend. R944 exact R941 recovery. Physical device QA pending. Corrected: registration-time fallback explicitly labeled, automatic candidate count on context screen, durable document grant check, recent diagnostic retained."
+  "notes": "R945: internal read-only context gallery, two Life English dock icons, diary selected photo recall entry, shortcut registration and opt-in notification recovery. R946 exact R943 recovery. Existing AI queue and native diary gallery preserved. Samsung physical verification pending."
 }
