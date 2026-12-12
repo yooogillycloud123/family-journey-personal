@@ -13,7 +13,7 @@ import java.util.UUID;
 public final class MyVoiceRecorderService extends Service {
   public static final String START="moa.myvoice.START", STOP="moa.myvoice.STOP";
   private static final int RATE=16000, LIMIT=RATE*300*2, NOTIFY=8127;
-  private volatile boolean stop;private static volatile boolean live;public static boolean isRecording(){return live;}
+  private volatile boolean stop;private static volatile boolean live,session941;public static boolean isRecording(){return live;}public static boolean isSessionBusy941(){return session941;}
   private Thread worker; private long gptSoloEpoch;
   private volatile AudioRecord activeRecorder;
   private PowerManager.WakeLock lock;
@@ -27,6 +27,7 @@ public final class MyVoiceRecorderService extends Service {
       (Build.VERSION.SDK_INT>=33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)){
       if(worker==null){state("permission_or_consent_required");stopSelf();}return START_NOT_STICKY;}
     if(worker!=null)return START_NOT_STICKY;
+    session941=true;
     try {
       NotificationManager nm=getSystemService(NotificationManager.class);
       nm.createNotificationChannel(new NotificationChannel("myvoice_record","My Voice 녹음 상태",NotificationManager.IMPORTANCE_LOW));
@@ -36,7 +37,7 @@ public final class MyVoiceRecorderService extends Service {
         .setOngoing(true).addAction(new Notification.Action.Builder(null,"종료 · 저장",end).build()).build();
       if(Build.VERSION.SDK_INT>=30) startForeground(NOTIFY,n,ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE); else startForeground(NOTIFY,n);
       gptSoloEpoch=i.getLongExtra("gpt_solo_epoch",0);stop=false; worker=new Thread(this::capture,"myvoice-capture");worker.start();
-    }catch(Exception e){state("start_failed:"+e.getClass().getSimpleName());stopSelf();}
+    }catch(Exception e){session941=false;state("start_failed:"+e.getClass().getSimpleName());stopSelf();}
     return START_NOT_STICKY;
   }
   private boolean protectedStop(File dir){
@@ -79,7 +80,7 @@ public final class MyVoiceRecorderService extends Service {
       if(rec!=null){try{rec.stop();}catch(Exception ignored){}rec.release();}
       if(out!=null)try{out.finish();if(out.size>0){saved++;lastSaved=out.done.getName();com.juhyeon.familyjournea.myvoice.HostLocalJob.noteSaved(this,lastSaved);}}catch(Exception e){status="segment_finalize_failed";}
       if(lock!=null&&lock.isHeld())lock.release();
-      android.content.SharedPreferences.Editor result=getSharedPreferences("myvoice_state",0).edit().putString("status",status).putString("last_result",saved>0?"녹음 저장 완료 · "+saved+"개 파일 · 한국어 전사 예정":"저장된 녹음 없음").putInt("last_saved_segments",saved);if(saved>0)result.putString("last_saved_file",lastSaved);result.commit();main.post(()->{worker=null;stopForeground(STOP_FOREGROUND_REMOVE);
+      android.content.SharedPreferences.Editor result=getSharedPreferences("myvoice_state",0).edit().putString("status",status).putString("last_result",saved>0?"녹음 저장 완료 · "+saved+"개 파일 · 한국어 전사 예정":"저장된 녹음 없음").putInt("last_saved_segments",saved);if(saved>0)result.putString("last_saved_file",lastSaved);result.commit();main.post(()->{worker=null;session941=false;stopForeground(STOP_FOREGROUND_REMOVE);
         // Same automatic analysis conditions as the native host; no extra forced charging.
         com.juhyeon.familyjournea.myvoice.HostLocalJob.kickAfterSave(this);com.juhyeon.familyjournea.myvoice.HostLocalJob.kick(this);
         stopSelf();});

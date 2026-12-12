@@ -159,6 +159,7 @@ public final class MoaVoiceHostActivity extends Activity{
   button("삼성 음성 녹음 가져오기",()->startActivityForResult(MoaVoiceImport.picker(),41));
   button("모아 녹음 선택",this::pickRecording);
   group("settings","녹음 설정");
+  button("앱 밖에서 빠른 녹음 설정",()->QuickRecord941Access.settings(this));
   setupHint=new TextView(this);setupHint.setText("설정 상태 확인 중");section.addView(setupHint);
   button("전체 발화 자동 학습 설정",this::enableFullVoice);
   button("음성 인식 모델 관리",()->goGroup("setupDetail"));
