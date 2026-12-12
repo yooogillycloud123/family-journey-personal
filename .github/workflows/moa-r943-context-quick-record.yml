@@ -2,7 +2,7 @@ name: MOA R943 local context and external recording (unsigned)
 # Re-run after independent ZIP entry metadata fix.
 on:
   push:
-    branches: [lab/lab/moa-r943-context-quick-record-20261212]
+    branches: [lab/moa-r943-context-quick-record-20261212]
     paths: ['.github/workflows/moa-r943-context-quick-record.yml']
 permissions:
   contents: read
@@ -94,7 +94,7 @@ jobs:
           python "$E/neural_dependencies911.py" /tmp/r909-exact/MOA_R909_READER_QUALITY_UNSIGNED.apk "$D"
           for f in "$D"/lib/*.so;do readelf -lW "$f" | awk '$1=="LOAD"{if($NF!="0x4000"&&$NF!="0x10000")exit 1}';readelf -d "$f" | grep NEEDED || true;done
           ls -l "$D"/lib
-      - name: Compile R941 host only, preserve exact R937 payload and R942 recovery
+      - name: Compile R943 host, preserve R941 payload and exact R944 recovery
         run: |
           set -euo pipefail
           D=/tmp/r943; N=/tmp/neural911; mkdir -p "$D"/{classes,dex,out}
