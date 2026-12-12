@@ -221,23 +221,6 @@ public final class Probe933 extends Instrumentation{
     m(slotClass,"close").invoke(slot);ok(mic.getParent()==null&&capsule949.getChildCount()==9&&capsule949.getPaddingRight()==0,"cleanup restores padding and retains book");
     web.destroy();log("R951_ORIGINAL_BOOK_ONE_CHILD_DECK_EIGHT_CHILD_ROW_AND_MIC_SLOT_PASS");
    }catch(Throwable t){uiError.set(t);}});if(uiError.get()!=null)throw new Exception(uiError.get());
-   Class<?> controls=cl("QuickRecord943Controls"),access=cl("QuickRecord941Access");
-   // Dynamic shortcut registration does not change normal launcher and needs no additional APK.
-   boolean[] published={false};runOnMainSync(()->{try{published[0]=(Boolean)m(access,"publish945",Activity.class).invoke(null,screen);}catch(Throwable t){uiError.set(t);}});
-   if(uiError.get()!=null)throw new Exception(uiError.get());ok(published[0],"publish dynamic shortcut");
-   android.content.pm.ShortcutManager sm=a.getSystemService(android.content.pm.ShortcutManager.class);boolean foundShortcut=false;for(android.content.pm.ShortcutInfo si:sm.getDynamicShortcuts()){if("moa_myvoice_quick941".equals(si.getId()))foundShortcut=true;}
-   ok(foundShortcut,"registered MOA shortcut");log("R945_DYNAMIC_SHORTCUT_REGISTERED_PASS");
-   // Notification restore action in the actual candidate class, with explicit fixture opt-in.
-   a.getSharedPreferences("myvoice_quick943",0).edit().putBoolean("idle",true).putBoolean("restore945",true).commit();
-   Method refresh=m(controls,"refresh",Context.class);refresh.invoke(null,a);
-   android.app.NotificationManager nm=a.getSystemService(android.app.NotificationManager.class);android.app.Notification nfy=null;for(android.service.notification.StatusBarNotification n:nm.getActiveNotifications())if(n.getId()==9431)nfy=n.getNotification();
-   ok(nfy!=null&&nfy.deleteIntent!=null,"idle notification and restoration intent");android.app.PendingIntent restore=nfy.deleteIntent;nm.cancel(9431);restore.send();android.os.SystemClock.sleep(700);boolean back=false;for(android.service.notification.StatusBarNotification n:nm.getActiveNotifications())if(n.getId()==9431)back=true;ok(back,"notification restored via explicit intent");
-   a.getSharedPreferences("myvoice_quick943",0).edit().putBoolean("idle",false).putBoolean("restore945",false).commit();refresh.invoke(null,a);restore.send();android.os.SystemClock.sleep(300);for(android.service.notification.StatusBarNotification n:nm.getActiveNotifications())ok(n.getId()!=9431,"notification opt out honored");log("R945_NOTIFICATION_RESTORE_AND_OPT_OUT_PASS");
-
-  }finally{a.getContentResolver().delete(image,null,null);}
-  ok("SOCKET_TIMEOUT".equals(m(diag,"classify",Throwable.class).invoke(null,new java.io.IOException("private example",new java.net.SocketTimeoutException("private example")))),"fixed safe timeout code");
-  ok("UNCLASSIFIED".equals(m(diag,"classify",Throwable.class).invoke(null,new Exception("secret fixture text"))),"no raw message");
-  log("R943_SANITIZED_DIAGNOSTIC_PASS");
   final Screen readerScreen=a;final java.util.concurrent.atomic.AtomicReference<Throwable> readerError=new java.util.concurrent.atomic.AtomicReference<>();
   runOnMainSync(()->{try{
    Class<?> panel=cl("VoiceReadingPanel"),passage=cl("VoicePassageSource$Passage"),sp=cl("VoiceReadingPanel$Speak"),sel=cl("VoiceReadingPanel$Select");
@@ -265,6 +248,24 @@ public final class Probe933 extends Instrumentation{
    }
    log("R955_READER_PREVIEW_ACTIVE_HEADER_SHORTCUT_BODY_GEOMETRY_PASS");
   }catch(Throwable t){readerError.set(t);}});if(readerError.get()!=null)throw new Exception(readerError.get());
+
+   Class<?> controls=cl("QuickRecord943Controls"),access=cl("QuickRecord941Access");
+   // Dynamic shortcut registration does not change normal launcher and needs no additional APK.
+   boolean[] published={false};runOnMainSync(()->{try{published[0]=(Boolean)m(access,"publish945",Activity.class).invoke(null,screen);}catch(Throwable t){uiError.set(t);}});
+   if(uiError.get()!=null)throw new Exception(uiError.get());ok(published[0],"publish dynamic shortcut");
+   android.content.pm.ShortcutManager sm=a.getSystemService(android.content.pm.ShortcutManager.class);boolean foundShortcut=false;for(android.content.pm.ShortcutInfo si:sm.getDynamicShortcuts()){if("moa_myvoice_quick941".equals(si.getId()))foundShortcut=true;}
+   ok(foundShortcut,"registered MOA shortcut");log("R945_DYNAMIC_SHORTCUT_REGISTERED_PASS");
+   // Notification restore action in the actual candidate class, with explicit fixture opt-in.
+   a.getSharedPreferences("myvoice_quick943",0).edit().putBoolean("idle",true).putBoolean("restore945",true).commit();
+   Method refresh=m(controls,"refresh",Context.class);refresh.invoke(null,a);
+   android.app.NotificationManager nm=a.getSystemService(android.app.NotificationManager.class);android.app.Notification nfy=null;for(int attempt=0;attempt<30&&nfy==null;attempt++){for(android.service.notification.StatusBarNotification n:nm.getActiveNotifications())if(n.getId()==9431)nfy=n.getNotification();if(nfy==null)android.os.SystemClock.sleep(100);}
+   ok(nfy!=null&&nfy.deleteIntent!=null,"idle notification and restoration intent");android.app.PendingIntent restore=nfy.deleteIntent;nm.cancel(9431);restore.send();android.os.SystemClock.sleep(700);boolean back=false;for(android.service.notification.StatusBarNotification n:nm.getActiveNotifications())if(n.getId()==9431)back=true;ok(back,"notification restored via explicit intent");
+   a.getSharedPreferences("myvoice_quick943",0).edit().putBoolean("idle",false).putBoolean("restore945",false).commit();refresh.invoke(null,a);restore.send();android.os.SystemClock.sleep(300);for(android.service.notification.StatusBarNotification n:nm.getActiveNotifications())ok(n.getId()!=9431,"notification opt out honored");log("R945_NOTIFICATION_RESTORE_AND_OPT_OUT_PASS");
+
+  }finally{a.getContentResolver().delete(image,null,null);}
+  ok("SOCKET_TIMEOUT".equals(m(diag,"classify",Throwable.class).invoke(null,new java.io.IOException("private example",new java.net.SocketTimeoutException("private example")))),"fixed safe timeout code");
+  ok("UNCLASSIFIED".equals(m(diag,"classify",Throwable.class).invoke(null,new Exception("secret fixture text"))),"no raw message");
+  log("R943_SANITIZED_DIAGNOSTIC_PASS");
   result.putString("stream","\n"+String.join("\n",report)+"\nR933_RUNTIME_PASS (local synthetic response; no real ChatGPT call)\n");finish(-1,result);
  }catch(Throwable t){result.putString("stream","\n"+String.join("\n",report)+"\nR933_RUNTIME_FAIL "+android.util.Log.getStackTraceString(t));finish(0,result);}finally{if(a!=null)a.finish();}}
 }
