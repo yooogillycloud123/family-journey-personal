@@ -22,9 +22,9 @@ jobs:
         run: |
           set -euo pipefail
           for i in $(seq 1 80);do
-            state=$(gh api repos/${{ github.repository }}/actions/runs/48960783040 --jq '.status+" "+(.conclusion//"pending")+" "+.head_sha')
+            state=$(gh api repos/${{ github.repository }}/actions/runs/48961735668 --jq '.status+" "+(.conclusion//"pending")+" "+.head_sha')
             echo "$state"
-            [[ "$state" == *"ac501fc064d22cecc76c4ccc92b9f9aa1aafc2d4" ]] || exit 1
+            [[ "$state" == *"4f36b322261a90c1ccb459904e9226f5cf624ec0" ]] || exit 1
             if [[ "$state" == completed* ]];then [[ "$state" == "completed success "* ]] && exit 0 || exit 1;fi
             sleep 15
           done
@@ -32,7 +32,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: MOA_R943_R944_UNSIGNED_NOT_INSTALLABLE
-          run-id: 48960783040
+          run-id: 48961735668
           github-token: ${{ github.token }}
           path: /tmp/r911candidate
       - name: Build isolated harness using exact merged production DEX (no Gradle dependencies)

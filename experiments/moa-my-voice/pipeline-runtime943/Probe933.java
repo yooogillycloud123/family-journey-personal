@@ -118,7 +118,8 @@ public final class Probe933 extends Instrumentation{
    add.invoke(null,a,name2,image,-1,-1,-1L,-1L,"manual");add.invoke(null,a,name2,image,-1,-1,-1L,-1L,"manual");add.invoke(null,a,name2,image,7,0,7000L,8000L,"manual");
    JSONArray links=(JSONArray)ls.invoke(null,a,name2);ok(links.length()==2&&links.getJSONObject(1).getInt("part")==7&&links.getJSONObject(1).getLong("startMs")==7000L,"whole and exact occurrence links / dedup");
    m(context,"recorded",Context.class,String.class,String.class).invoke(null,a,timed,image.toString());JSONArray recall=(JSONArray)ls.invoke(null,a,timed);ok(recall.length()==1&&"recall".equals(recall.getJSONObject(0).getString("origin")),"recall association");
-   ArrayList<?> found=(ArrayList<?>)m(context,"suggestions",Context.class,String.class).invoke(null,a,timed);ok(!found.isEmpty(),"capture-time media suggestion");
+   try(android.database.Cursor dates=a.getContentResolver().query(image,new String[]{"datetaken","date_added"},null,null,null)){ok(dates!=null&&dates.moveToFirst(),"fixture indexed");log("R943_TEST_MEDIA_TIMESTAMPS captured="+(dates.isNull(0)?"missing":dates.getLong(0))+" added="+dates.getLong(1));}
+   ArrayList<?> found=(ArrayList<?>)m(context,"suggestions",Context.class,String.class).invoke(null,a,timed);ok(!found.isEmpty(),"capture-time or explicitly approximate registration-time media suggestion");
    m(context,"unlink",Context.class,String.class,int.class).invoke(null,a,name2,0);ok(((JSONArray)ls.invoke(null,a,name2)).length()==1,"unlink selected reference only");
    ok((Boolean)m(context,"readable",Context.class,android.net.Uri.class).invoke(null,a,image),"original still readable");
    ok(beforeCards.equals(((JSONArray)m(study,"cards",Context.class).invoke(null,a)).toString())&&beforeDraft.equals(new String(java.nio.file.Files.readAllBytes(new File(dir,id2+".json").toPath()),java.nio.charset.StandardCharsets.UTF_8)),"study and draft bytes preserved");
