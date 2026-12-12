@@ -1,0 +1,106 @@
+name: R947 actual lock-screen visible microphone recording fixture
+on:
+  push:
+    branches: [lab/moa-r947-native-gallery-lock-record-20261212]
+    paths: ['.github/workflows/moa-r947-lockscreen-fixture.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  lock:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R947_R948_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48977974407
+          github-token: ${{ github.token }}
+          path: /tmp/r947
+      - name: Create isolated debug harness with exact production DEX
+        run: |
+          set -euo pipefail
+          D=/tmp/lock947; mkdir -p "$D"
+          JAR="$ANDROID_HOME/platforms/android-35/android.jar"; BT="$ANDROID_HOME/build-tools/35.0.0"
+          cat > "$D/AndroidManifest.xml" <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.moa.lock947qa" android:versionCode="1"><uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/><uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.WAKE_LOCK"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/><application android:label="MOA lock QA" android:debuggable="true" android:allowBackup="false"><activity android:name="com.juhyeon.familyjournea.myvoice.QuickRecord941Activity" android:exported="true"/><service android:name="com.juhyeon.familyjourney.MyVoiceRecorderService" android:exported="false" android:foregroundServiceType="microphone"/></application></manifest>
+          EOF
+          "$BT/aapt2" link -I "$JAR" --manifest "$D/AndroidManifest.xml" -o "$D/base.apk"
+          python - <<'PY'
+          import zipfile,re
+          d='/tmp/lock947/'
+          with zipfile.ZipFile(d+'base.apk') as a,zipfile.ZipFile('/tmp/r947/MOA_R947_NATIVE_GALLERY_LOCK_RECORD_UNSIGNED.apk') as c,zipfile.ZipFile(d+'raw.apk','w') as z:
+           for n in a.infolist():z.writestr(n,a.read(n.filename))
+           for n in c.namelist():
+            if re.fullmatch(r'classes\d*\.dex',n):z.writestr(n,c.read(n))
+          PY
+          "$BT/zipalign" -f 4 "$D/raw.apk" "$D/aligned.apk"
+          keytool -genkeypair -keystore "$D/debug.jks" -storepass android -keypass android -alias debug -keyalg RSA -keysize 2048 -validity 1 -dname 'CN=Isolated lock QA'
+          "$BT/apksigner" sign --ks "$D/debug.jks" --ks-pass pass:android --key-pass pass:android --out "$D/probe.apk" "$D/aligned.apk"
+          cat > "$D/run.sh" <<'SH'
+          set -euo pipefail
+          P=com.moa.lock947qa; A="$P/com.juhyeon.familyjournea.myvoice.QuickRecord941Activity"
+          mkdir -p /tmp/lock947-evidence
+          adb install -r /tmp/lock947/probe.apk
+          adb shell pm grant "$P" android.permission.RECORD_AUDIO
+          adb shell pm grant "$P" android.permission.POST_NOTIFICATIONS
+          adb shell run-as "$P" mkdir -p shared_prefs
+          printf '<map><boolean name="ack" value="true"/></map>' | adb shell "run-as $P sh -c 'cat > shared_prefs/myvoice_recording_ui891.xml'"
+          printf '<map><boolean name="lock947" value="true"/></map>' | adb shell "run-as $P sh -c 'cat > shared_prefs/myvoice_quick943.xml'"
+          adb shell dumpsys battery set level 100
+          adb shell locksettings set-pin 1234
+          adb shell input keyevent 223
+          sleep 2
+          adb shell input keyevent 224
+          sleep 2
+          adb shell am start -W -n "$A"
+          sleep 2
+          adb shell uiautomator dump /sdcard/window.xml
+          adb pull /sdcard/window.xml /tmp/lock947-evidence/locked-start.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as E,re,subprocess
+          root=E.parse('/tmp/lock947-evidence/locked-start.xml')
+          assert any('잠금 유지' in n.get('text','') for n in root.iter('node')), 'secure keyguard not detected / visible lock controls missing'
+          n=next(n for n in root.iter('node') if n.get('text')=='녹음 시작')
+          x,y,x2,y2=map(int,re.findall(r'\d+',n.get('bounds')))
+          subprocess.run(['adb','shell','input','tap',str((x+x2)//2),str((y+y2)//2)],check=True)
+          PY
+          sleep 5
+          adb shell run-as "$P" cat shared_prefs/myvoice_state.xml | tee /tmp/lock947-evidence/recording.xml
+          grep -F '>recording<' /tmp/lock947-evidence/recording.xml
+          adb shell am start -W -n "$A"
+          sleep 2
+          adb shell uiautomator dump /sdcard/window.xml
+          adb pull /sdcard/window.xml /tmp/lock947-evidence/locked-stop.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as E,re,subprocess
+          root=E.parse('/tmp/lock947-evidence/locked-stop.xml')
+          assert any('잠금 유지' in n.get('text','') for n in root.iter('node')), 'keyguard was not maintained'
+          n=next(n for n in root.iter('node') if n.get('text')=='녹음 종료 · 저장')
+          x,y,x2,y2=map(int,re.findall(r'\d+',n.get('bounds')))
+          subprocess.run(['adb','shell','input','tap',str((x+x2)//2),str((y+y2)//2)],check=True)
+          PY
+          sleep 5
+          adb shell run-as "$P" cat shared_prefs/myvoice_state.xml | tee /tmp/lock947-evidence/saved.xml
+          adb shell run-as "$P" ls -l no_backup/myvoice_capture | tee /tmp/lock947-evidence/files.txt
+          grep -E '[0-9]+_[a-f0-9-]+\.wav' /tmp/lock947-evidence/files.txt
+          grep -F '녹음 저장 완료' /tmp/lock947-evidence/saved.xml
+          echo 'R947_SECURE_KEYGUARD_VISIBLE_USER_START_STOP_WAV_PASS' | tee /tmp/lock947-evidence/result.txt
+          SH
+      - name: Enable emulator
+        run: sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          emulator-options: -no-window -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 4096
+          disable-animations: true
+          script: bash /tmp/lock947/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MOA_R947_LOCKSCREEN_FIXTURE_EVIDENCE
+          path: /tmp/lock947-evidence/
+          if-no-files-found: warn
