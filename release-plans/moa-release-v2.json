@@ -1,30 +1,30 @@
 {
   "publish": false,
   "artifact": {
-    "run_id": 48939549197,
-    "id": 16601931817,
-    "name": "MOA_R937_R940_CHANNEL_PAIR_SIGNED_VERIFIED",
-    "head_sha": "24ded25d9011a9f50701229a75ca708f83bee17b"
+    "run_id": 48956603371,
+    "id": 16609650259,
+    "name": "MOA_R941_R942_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "398ce1138726e069d94d47f22a9002785705eec6"
   },
   "candidate": {
-    "version": 937,
-    "file": "MOA_R937_AUTO_LEARNING_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 77052590,
-    "sha256": "cf420972494dc7acb34bad240b9a24eed74369d387af79cf1229fd68809aa90f"
+    "version": 941,
+    "file": "MOA_R941_EXTERNAL_RECORD_CONTROLS_ORIGINAL_SIGNED.apk",
+    "bytes": 77066234,
+    "sha256": "ffa55256fed19d38c682eb8953a973bbdb65d0c0b00b40339d2867551f883d9e"
   },
   "recovery": {
-    "version": 940,
-    "file": "MOA_R940_EXACT_R929_CHANNEL_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 77028470,
-    "sha256": "53e92fbc123345fb3cd61a455d88ea2766ab6b7140940d5a297b0da860053aa5"
+    "version": 942,
+    "file": "MOA_R942_EXACT_R937_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 77052590,
+    "sha256": "9e83dd53fe9c26f736e8f45e9cbf587b714a109b368068969ef5bfce3adc0513"
   },
   "previous": {
-    "version": 929,
-    "sha256": "18d61d71796b07f86c896823b2e57b55536df66d75f500cb0e6eddf3661c1694"
+    "version": 937,
+    "sha256": "cf420972494dc7acb34bad240b9a24eed74369d387af79cf1229fd68809aa90f"
   },
   "recovery_base": {
-    "version": 929,
-    "sha256": "18d61d71796b07f86c896823b2e57b55536df66d75f500cb0e6eddf3661c1694"
+    "version": 937,
+    "sha256": "cf420972494dc7acb34bad240b9a24eed74369d387af79cf1229fd68809aa90f"
   },
-  "notes": "R937 기존 녹음별 단일 학습자료·세로 스크롤·녹음 간 스와이프 유지. R935 연속 처리 및 실패 구간 재시도 유지. 선택적 기기 내 화자 A/B 추정, 기존 영어 자료 재사용 및 발화별 듣기. 실제 다화자 음성 정확도 미검증. R938 R931 직접 복구 보존, R940 공개 채널 R929 exact 복구."
+  "notes": "R941: quick settings tile and home shortcut reuse the R937 My Voice recording service, stop/save notification and automatic learning queue. R942 exact R937 recovery. Physical device validation pending. Photo/video linking remains design only."
 }
