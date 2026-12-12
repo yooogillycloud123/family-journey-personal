@@ -105,7 +105,7 @@ jobs:
           javac --release 17 -cp "$CP" -d "$D/classes" "$E"/android/{MyVoiceRecorderService,MoaVoiceImport,MyVoiceModel,MyVoicePcmDecoder}.java "$E"/native-whisper/MoaWhisperNative.java "$E"/host-native/*.java
           jar cf "$D/helper.jar" -C "$D/classes" .
           "$BT/d8" --min-api 29 --lib "$JAR" --output "$D/dex" "$D/helper.jar" /tmp/speaker/speaker-java.jar
-          python "$E/host-native/pack_r943.py" "$A" "$D/dex/classes.dex" "$D/raw.apk" "$D/recovery.apk"
+          python "$E/host-native/pack_r945.py" "$A" "$D/dex/classes.dex" "$D/raw.apk" "$D/recovery.apk"
           C="$D/out/MOA_R945_CONTEXT_GALLERY_QUICK_CONTROLS_UNSIGNED.apk"; R="$D/out/MOA_R946_EXACT_R943_RECOVERY_UNSIGNED.apk"
           "$BT/zipalign" -f -P 16 4 "$D/raw.apk" "$C"
           "$BT/zipalign" -f -P 16 4 "$D/recovery.apk" "$R"
