@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 943,
-  "bytes": 77102202,
-  "sha256": "ab68e20a21ecc1aaaf6479ba41d74a890915b8ae3ce4bd291767d034d7402962",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r943.apk",
+  "versionCode": 945,
+  "bytes": 77129970,
+  "sha256": "e3897677a86fcec7536ada41ea119e6cb27482407312cc62ebd4ce33ab6ec64a",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r945.apk",
   "published": true,
-  "notes": "R943: optional recording/photo-video links, capture-time suggestions with confirmation, recall recording from current diary media or picker, utterance-specific links; widget and opt-in notification plus optional Samsung gesture launch target. Existing My Voice queue and media learning preserved; RESPONSE_UNKNOWN diagnostic only, no uncertain automatic resend. R944 exact R941 recovery. Physical device QA pending. Corrected: registration-time fallback explicitly labeled, automatic candidate count on context screen, durable document grant check, recent diagnostic retained."
+  "notes": "R945: internal read-only context gallery, two Life English dock icons, diary selected photo recall entry, shortcut registration and opt-in notification recovery. R946 exact R943 recovery. Existing AI queue and native diary gallery preserved. Samsung physical verification pending."
 }
