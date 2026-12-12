@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 947,
-  "bytes": 77147486,
-  "sha256": "6be93163fbe0a833c043ccce7291d515f9771fcf3066848b15b0ee8b5f9cff38",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r947.apk",
+  "versionCode": 951,
+  "bytes": 77155718,
+  "sha256": "107292bd76ddf5e47c9c0dca148c35921040210e74394010ca0a4dce81730ed4",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r951.apk",
   "published": true,
-  "notes": "R947: exact native MoaNativeGallery engine for MediaStore context photos/videos, R203/R463 fast swipe adapter, selection and save inside recommended gallery, diary inline/fullscreen actual action-row microphone hook, opt-in visible lock-screen recording controls without unlocking; physical Samsung lock and diary UI pending. R948 exact R945 recovery."
+  "notes": "R951: uniform native context gallery vector glyphs; diary microphone independently anchored on original native host without changing one-child deck or eight-child original book registration; compact secure lock recording same-panel start/stop; scoped response diagnostics without automatic ambiguous resend. R952 exact R947 recovery; Samsung physical QA pending."
 }
