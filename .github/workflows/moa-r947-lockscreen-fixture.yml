@@ -23,7 +23,7 @@ jobs:
           D=/tmp/lock947; mkdir -p "$D"
           JAR="$ANDROID_HOME/platforms/android-35/android.jar"; BT="$ANDROID_HOME/build-tools/35.0.0"
           cat > "$D/AndroidManifest.xml" <<'EOF'
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.moa.lock947qa" android:versionCode="1"><uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/><uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.WAKE_LOCK"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/><application android:label="MOA lock QA" android:debuggable="true" android:allowBackup="false"><activity android:name="com.juhyeon.familyjournea.myvoice.QuickRecord941Activity" android:exported="true"/><service android:name="com.juhyeon.familyjourney.MyVoiceRecorderService" android:exported="false" android:foregroundServiceType="microphone"/></application></manifest>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.moa.lock947qa" android:versionCode="1"><uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/><uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.WAKE_LOCK"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/><application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="MOA lock QA" android:debuggable="true" android:allowBackup="false"><activity android:name="com.juhyeon.familyjournea.myvoice.QuickRecord941Activity" android:exported="true"/><service android:name="com.juhyeon.familyjourney.MyVoiceRecorderService" android:exported="false" android:foregroundServiceType="microphone"/></application></manifest>
           EOF
           "$BT/aapt2" link -I "$JAR" --manifest "$D/AndroidManifest.xml" -o "$D/base.apk"
           python - <<'PY'
@@ -82,6 +82,9 @@ jobs:
           subprocess.run(['adb','shell','input','tap',str((x+x2)//2),str((y+y2)//2)],check=True)
           PY
           sleep 5
+          adb logcat -d -t 500 > /tmp/lock947-evidence/logcat-after-start.txt
+          adb shell uiautomator dump /sdcard/window.xml || true
+          adb pull /sdcard/window.xml /tmp/lock947-evidence/after-start.xml || true
           adb shell run-as "$P" cat shared_prefs/myvoice_state.xml | tee /tmp/lock947-evidence/recording.xml
           grep -F '>recording<' /tmp/lock947-evidence/recording.xml
           adb shell am start -W -n "$A"
