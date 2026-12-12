@@ -1,0 +1,48 @@
+name: R945 actual native gallery host contract audit
+on:
+  push:
+    branches: [lab/moa-r945-context-gallery-quick-controls-20261212]
+    paths: ['.github/workflows/moa-r945-native-diary-contract.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R945_R946_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48971825173
+          github-token: ${{ github.token }}
+          path: /tmp/r945
+      - name: Verify exact original gallery host field and new bridge
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import zipfile,hashlib
+          a='/tmp/r945/MOA_R945_CONTEXT_GALLERY_QUICK_CONTROLS_UNSIGNED.apk'
+          assert hashlib.sha256(open(a,'rb').read()).hexdigest()=='3ed97484a7c1c10bb5856b23b0ca7ad4afdddca9cd77e1c514e9d1e71efb999b'
+          with zipfile.ZipFile(a) as z:
+           for n in ['classes6.dex','classes28.dex']:open('/tmp/'+n,'wb').write(z.read(n))
+           j=z.read('assets/web/moa-r483-vertical-calendar.js').decode()
+           assert 'contextCurrent945(id,id.startsWith' in j
+           assert '이 사진·영상으로 말하기 · 녹음' in j
+          PY
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          "$BT/dexdump" -d /tmp/classes6.dex > /tmp/native.txt
+          "$BT/dexdump" -d /tmp/classes28.dex > /tmp/voice.txt
+          python - <<'PY'
+          import re
+          s=open('/tmp/native.txt').read()
+          blocks=re.split(r"Class #\d+\s+-",s)
+          host=[b for b in blocks if "Class descriptor  : 'Lcom/juhyeon/familyjourney/MoaMomentAudioHostActivity;'" in b]
+          assert len(host)==1
+          h=host[0].splitlines();fields=[(h[i].strip(),h[i+1].strip()) for i in range(len(h)-1) if "name          :" in h[i] and "Lcom/juhyeon/familyjourney/MoaNativeGallery;" in h[i+1] and h[i+1].strip().startswith('type')]
+          assert fields, 'real host must own MoaNativeGallery-typed field'
+          print('R945_ACTUAL_NATIVE_HOST_FIELD_PASS',fields[:5])
+          s=open('/tmp/voice.txt').read()
+          for value in ['VoiceDiary945Hook','contextCurrent945','gallery945','addFromReader945','photoadd','QuickRecord945Restore','context943']:
+           assert value in s,value
+          print('R945_NATIVE_DIARY_ENTRY_AND_READER_ICON_DEX_CONTRACT_PASS')
+          PY
