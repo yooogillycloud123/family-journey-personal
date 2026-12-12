@@ -1,0 +1,98 @@
+package com.moa.pipelineqa;
+import android.app.*;import android.content.*;import android.os.*;import java.io.*;import java.lang.reflect.*;import java.util.*;import org.json.*;
+public final class Probe933 extends Instrumentation{
+ public static final class Screen extends Activity{}
+ static Method m(Class<?> c,String n,Class<?>...p)throws Exception{Method v=c.getDeclaredMethod(n,p);v.setAccessible(true);return v;}
+ static Class<?> cl(String n)throws Exception{return Class.forName("com.juhyeon.familyjournea.myvoice."+n);}
+ static void ok(boolean b,String s){if(!b)throw new AssertionError(s);}
+ static String state(Class<?> c,Context a,String id)throws Exception{return (String)m(c,"pipelineState931",Context.class,String.class).invoke(null,a,id);}
+ final ArrayList<String> report=new ArrayList<>();void log(String s){report.add(s);}
+ static String fixture(String text)throws Exception{JSONArray a=new JSONArray();for(String ko:new LinkedHashSet<>(Arrays.asList(text.split("\\n"))))a.put(new JSONObject().put("korean",ko).put("spoken","This is a practice sentence.").put("written","This is a practice sentence.").put("pattern","Practice sentence.").put("question","What is this?").put("answer","A practice sentence.").put("questionKo","무엇인가요?").put("answerKo",ko));return a.toString();}
+ @Override public void onCreate(Bundle b){super.onCreate(b);start();}
+ @Override public void onStart(){Bundle result=new Bundle();Screen a=null;try{
+  a=(Screen)startActivitySync(new Intent(getTargetContext(),Screen.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+  Class<?> local=cl("HostLocalJob"),inbox=cl("HostGptInbox"),study=cl("HostStudy");
+  File cap=new File(a.getNoBackupFilesDir(),"myvoice_capture");ok(cap.mkdirs()||cap.isDirectory(),"capture dir");
+  String name="123_01234567-abcd.wav";File f=new File(cap,name);
+  try(FileOutputStream out=new FileOutputStream(f)){out.write(new byte[]{82,73,70,70,1,2,3,4});}
+  a.getSharedPreferences("myvoice_state",0).edit().putString("last_saved_file",name).commit();
+  String id=(String)m(local,"recordingId",File.class).invoke(null,f);ok(state(inbox,a,id).contains("전사 대기"),"missing draft");
+  JSONObject before=(JSONObject)m(local,"latestSavedDraft",Context.class).invoke(null,a);ok(id.equals(before.optString("id"))&&!before.has("all"),"new file no stale transcript");
+  log("R933_NEW_SAVED_FILE_TRANSCRIPTION_PENDING_PASS");
+  String ko="잠깐만 기다려 줘.";
+  File dir=(File)m(local,"dir",Context.class).invoke(null,a);
+  JSONObject row=new JSONObject().put("id",id).put("source",name).put("stage","review_required").put("parts",new JSONArray().put(new JSONObject().put("text",ko).put("startMs",0).put("endMs",1000).put("speaker","unknown")));
+  m(local,"write",File.class,JSONObject.class).invoke(null,new File(dir,id+".json"),row);
+  JSONObject recent=(JSONObject)m(local,"latestSavedDraft",Context.class).invoke(null,a);ok(recent.optString("all").trim().equals(ko),"cached Korean");
+  ok(state(inbox,a,id).contains("OFF"),"local analysis does not imply AI permission");log("R933_CACHED_KOREAN_AND_CONSENT_GUARD_PASS");
+  m(inbox,"enableFull",Context.class).invoke(null,a);
+  ok(state(inbox,a,id).contains("연결 시험 확인 필요"),"unverified provider blocked");
+  ok(((Integer)m(inbox,"collectFull",Context.class).invoke(null,a))==1,"persistent full transcript batch");
+  ok(((Integer)m(inbox,"collectFull",Context.class).invoke(null,a))==0,"no duplicate recording batch");
+  log("R933_UNVERIFIED_PROVIDER_BLOCK_AND_QUEUE_DEDUP_PASS");
+  // TEST-ONLY isolated preferences to exercise local queue functions; no network or provider inference.
+  String acct=String.join("",Collections.nCopies(64,"a"));
+  a.getSharedPreferences("myvoice_host_plan_v1",0).edit().putString("plan_only_account",acct).putBoolean("owner_confirmed_no_credits_cap_v2",true).putString("synthetic_probe_account_v2",acct).putString("gallery_model889","fixture-only").commit();
+  ok(state(inbox,a,id).contains("자동 생성 대기"),"queued");
+  ok((Boolean)m(inbox,"dispatch",Context.class,String.class,String.class).invoke(null,a,acct,"fixture-only"),"dispatch");
+  JSONObject job=(JSONObject)m(study,"claim",Context.class,String.class).invoke(null,a,acct);ok(job!=null&&job.optString("text").equals(ko),"claim exact text");
+  ok(state(inbox,a,id).contains("생성 중"),"sending");
+  String jid=job.getString("id");
+  // Process died before the send gate; no provider request occurred.
+  m(study,"recover",Context.class).invoke(null,a);
+  job=(JSONObject)m(study,"claim",Context.class,String.class).invoke(null,a,acct);
+  ok(job!=null&&jid.equals(job.optString("id")),"pre-send crash auto requeued same id");
+  log("R933_PRE_SEND_INTERRUPTION_AUTO_REQUEUE_PASS");
+  m(study,"markSendStarted933",Context.class,String.class).invoke(null,a,jid);
+  m(study,"fail",Context.class,String.class,String.class).invoke(null,a,jid,"RESPONSE_UNKNOWN");
+  ok(state(inbox,a,id).contains("RESPONSE_UNKNOWN"),"explicit failure");
+  m(study,"recover",Context.class).invoke(null,a);
+  ok(m(study,"claim",Context.class,String.class).invoke(null,a,acct)==null,"ambiguous post-send is not automatically duplicated");
+  log("R933_UNKNOWN_POST_SEND_NO_DUPLICATE_PASS");
+  m(study,"retry",Context.class,String.class).invoke(null,a,acct);
+  job=(JSONObject)m(study,"claim",Context.class,String.class).invoke(null,a,acct);ok(job!=null&&jid.equals(job.optString("id")),"same durable job after explicit retry");
+  JSONObject card=new JSONObject().put("korean",ko).put("spoken","Hang on a second.").put("written","Please wait a moment.").put("pattern","Hang on a second.").put("question","How would you ask someone to wait?").put("answer","Hang on a second.").put("questionKo","잠깐 기다려 달라고 어떻게 말할까요?").put("answerKo",ko);
+  m(study,"markSendStarted933",Context.class,String.class).invoke(null,a,jid);
+  m(study,"stageResponse933",Context.class,String.class,String.class).invoke(null,a,jid,new JSONArray().put(card).toString());
+  ok(state(inbox,a,id).contains("자동 저장 재처리"),"response received but not committed");
+  ok(((JSONArray)m(study,"cards",Context.class).invoke(null,a)).length()==0,"not falsely saved");
+  m(study,"recover",Context.class).invoke(null,a);
+  m(study,"recover",Context.class).invoke(null,a);
+  log("R933_DURABLE_RESPONSE_RESTART_WITHOUT_RESEND_PASS");
+  ok(state(inbox,a,id).equals("영어 학습자료 저장 완료"),"only atomic commit gives done");
+  JSONArray cards=(JSONArray)m(study,"cards",Context.class).invoke(null,a);ok(cards.length()==1&&cards.getJSONObject(0).optString("spoken").equals("Hang on a second."),"actual reader DB");
+  ok(((Integer)m(inbox,"collectFull",Context.class).invoke(null,a))==0,"done not requeued");
+  log("R933_FIXTURE_QUEUE_CLAIM_FAILURE_RETRY_ATOMIC_COMMIT_PASS");
+  Class<?> passages=cl("VoicePassageSource");List<?> sources=(List<?>)m(passages,"load",Context.class,JSONArray.class).invoke(null,a,cards);
+  ok(!sources.isEmpty(),"reader source available");log("R933_FIXTURE_READER_PROJECTION_PASS");
+  // 25 ordered utterances -> 3 provider chunks, but exactly one recording passage.
+  String name2="124_01234567-abcd.wav";File f2=new File(cap,name2);try(FileOutputStream o=new FileOutputStream(f2)){o.write(new byte[]{82,73,70,70,2,2,3,4});}
+  String id2=(String)m(local,"recordingId",File.class).invoke(null,f2);JSONArray ps=new JSONArray();for(int i=0;i<25;i++)ps.put(new JSONObject().put("text","연습 문장 "+i).put("startMs",1000*i).put("endMs",1000*(i+1)).put("speaker","unknown"));
+  m(local,"write",File.class,JSONObject.class).invoke(null,new File(dir,id2+".json"),new JSONObject().put("id",id2).put("source",name2).put("stage","review_required").put("parts",ps));
+  ok(((Integer)m(inbox,"collectFull",Context.class).invoke(null,a))==1,"one recording registered");
+  ok(state(inbox,a,id2).contains("내부 구간 저장 0/3"),"three internal requests");
+  Set<String> failed=new HashSet<>();int n2=0;String completedId="";
+  while((Boolean)m(inbox,"dispatch",Context.class,String.class,String.class).invoke(null,a,acct,"fixture-only")){
+   JSONObject j=(JSONObject)m(study,"claim",Context.class,String.class).invoke(null,a,acct);ok(j!=null,"claim chunk");String ji=j.getString("id");m(study,"markSendStarted933",Context.class,String.class).invoke(null,a,ji);
+   if(n2++<2){m(study,"fail",Context.class,String.class,String.class).invoke(null,a,ji,"RESPONSE_UNKNOWN");failed.add(ji);}else{m(study,"stageResponse933",Context.class,String.class,String.class).invoke(null,a,ji,fixture(j.getString("text")));m(study,"recover",Context.class).invoke(null,a);completedId=ji;}
+  }
+  ok(n2==3&&state(inbox,a,id2).contains("내부 구간 저장 1/3"),"partial progress exact");
+  String unrelated=(String)m(study,"enqueue",Context.class,String.class,String.class,String.class).invoke(null,a,acct,"fixture-only","별개 녹음");
+  JSONObject uj=(JSONObject)m(study,"claim",Context.class,String.class).invoke(null,a,acct);ok(uj!=null&&unrelated.equals(uj.optString("id")),"unrelated claim");
+  m(study,"markSendStarted933",Context.class,String.class).invoke(null,a,unrelated);m(study,"fail",Context.class,String.class,String.class).invoke(null,a,unrelated,"RESPONSE_UNKNOWN");
+  Set<?> selected=(Set<?>)m(inbox,"failedRecordingJobs935",Context.class,String.class).invoke(null,a,id2);ok(selected.equals(failed),"only this recording failure IDs");
+  ok(((Integer)m(study,"retryRecording935",Context.class,String.class,Set.class).invoke(null,a,acct,selected))==2,"retry exactly two");
+  for(int k=0;k<2;k++){JSONObject j=(JSONObject)m(study,"claim",Context.class,String.class).invoke(null,a,acct);ok(j!=null&&failed.contains(j.getString("id")),"no completed/unrelated claim");String ji=j.getString("id");m(study,"markSendStarted933",Context.class,String.class).invoke(null,a,ji);m(study,"stageResponse933",Context.class,String.class,String.class).invoke(null,a,ji,fixture(j.getString("text")));m(study,"recover",Context.class).invoke(null,a);}
+  ok(m(study,"claim",Context.class,String.class).invoke(null,a,acct)==null,"no unrelated resend");
+  ok(state(inbox,a,id2).equals("영어 학습자료 저장 완료"),"all chunk commits");
+  cards=(JSONArray)m(study,"cards",Context.class).invoke(null,a);sources=(List<?>)m(passages,"load",Context.class,JSONArray.class).invoke(null,a,cards);
+  int matches=0;for(Object src:sources){Field k=src.getClass().getDeclaredField("key");k.setAccessible(true);if(id2.equals(k.get(src))){matches++;Field p=src.getClass().getDeclaredField("parts");p.setAccessible(true);ok(((List<?>)p.get(src)).size()==25,"all 25 ordered utterances");}}
+  ok(matches==1,"one recording one passage");
+  log("R935_SCOPED_RETRY_AND_25_UTTERANCE_SINGLE_PASSAGE_PASS");
+  StringBuilder longText=new StringBuilder();for(int i=0;i<240;i++)longText.append("긴 녹음 발화 ").append(i).append('\n');
+  List<?> chunks=(List<?>)m(cl("VoiceQueueChunks"),"split",String.class).invoke(null,longText.toString());
+  ok(chunks.size()==20&&String.join("\n",(List<String>)chunks).equals(longText.toString().trim()),"240 lines split losslessly");
+  log("R935_LONG_TRANSCRIPT_240_LINES_LOSSLESS_SPLIT_PASS");
+  result.putString("stream","\n"+String.join("\n",report)+"\nR933_RUNTIME_PASS (local synthetic response; no real ChatGPT call)\n");finish(-1,result);
+ }catch(Throwable t){result.putString("stream","\n"+String.join("\n",report)+"\nR933_RUNTIME_FAIL "+android.util.Log.getStackTraceString(t));finish(0,result);}finally{if(a!=null)a.finish();}}
+}
