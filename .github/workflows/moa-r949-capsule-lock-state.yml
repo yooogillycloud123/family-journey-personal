@@ -124,3 +124,5 @@ jobs:
           name: MOA_R949_R950_UNSIGNED_NOT_INSTALLABLE
           path: /tmp/r949/out/
           if-no-files-found: error
+
+# Compile final locked-panel latch and durable response diagnostic candidate 91bddcf.
