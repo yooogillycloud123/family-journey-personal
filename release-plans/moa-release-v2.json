@@ -1,30 +1,30 @@
 {
   "publish": true,
   "artifact": {
-    "run_id": 48956603371,
-    "id": 16609650259,
-    "name": "MOA_R941_R942_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "398ce1138726e069d94d47f22a9002785705eec6"
+    "run_id": 48961989624,
+    "id": 16611157764,
+    "name": "MOA_R943_R944_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "a500ddd360d79edfb4d0b2fa3653b247e4a4f42c"
   },
   "candidate": {
-    "version": 941,
-    "file": "MOA_R941_EXTERNAL_RECORD_CONTROLS_ORIGINAL_SIGNED.apk",
-    "bytes": 77066234,
-    "sha256": "ffa55256fed19d38c682eb8953a973bbdb65d0c0b00b40339d2867551f883d9e"
+    "version": 943,
+    "file": "MOA_R943_CONTEXT_QUICK_RECORD_ORIGINAL_SIGNED.apk",
+    "bytes": 77102202,
+    "sha256": "ab68e20a21ecc1aaaf6479ba41d74a890915b8ae3ce4bd291767d034d7402962"
   },
   "recovery": {
-    "version": 942,
-    "file": "MOA_R942_EXACT_R937_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 77052590,
-    "sha256": "9e83dd53fe9c26f736e8f45e9cbf587b714a109b368068969ef5bfce3adc0513"
+    "version": 944,
+    "file": "MOA_R944_EXACT_R941_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 77066230,
+    "sha256": "d6f38d0e0110ebe6ca494bcf2f084b43e58193c5d5d3b16e49786b27f57602c3"
   },
   "previous": {
-    "version": 937,
-    "sha256": "cf420972494dc7acb34bad240b9a24eed74369d387af79cf1229fd68809aa90f"
+    "version": 941,
+    "sha256": "ffa55256fed19d38c682eb8953a973bbdb65d0c0b00b40339d2867551f883d9e"
   },
   "recovery_base": {
-    "version": 937,
-    "sha256": "cf420972494dc7acb34bad240b9a24eed74369d387af79cf1229fd68809aa90f"
+    "version": 941,
+    "sha256": "ffa55256fed19d38c682eb8953a973bbdb65d0c0b00b40339d2867551f883d9e"
   },
-  "notes": "R941: quick settings tile and home shortcut reuse the R937 My Voice recording service, stop/save notification and automatic learning queue. R942 exact R937 recovery. Physical device validation pending. Photo/video linking remains design only."
+  "notes": "R943: optional recording/photo-video links, capture-time suggestions with confirmation, recall recording from current diary media or picker, utterance-specific links; widget and opt-in notification plus optional Samsung gesture launch target. Existing My Voice queue and media learning preserved; RESPONSE_UNKNOWN diagnostic only, no uncertain automatic resend. R944 exact R941 recovery. Physical device QA pending. Corrected: registration-time fallback explicitly labeled, automatic candidate count on context screen, durable document grant check, recent diagnostic retained."
 }
