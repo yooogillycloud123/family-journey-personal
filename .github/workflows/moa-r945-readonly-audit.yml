@@ -42,4 +42,23 @@ jobs:
             echo "DEX $dex"
             grep -E "Class descriptor|name          : '(r203|r705|r707|r469|mediaId|currentIndex|index|items|gallery|lowerControls|actionDeck|list|showNativeGallery|openNativeGallery|openGallery|currentItem)" "$dex.txt" | grep -Ei 'Moa|Gallery|mediaId|r203|r705|r707|index|items|lowerControls' | head -110 || true
           done
+          python - <<'PY'
+          import re,zipfile
+          for i,cls in [(6,'MoaNativeGallery'),(18,'MoaR507InlineGalleryProvider')]:
+           s=open('/tmp/classes%d.dex.txt'%i).read()
+           parts=re.split(r"Class #\d+\s+-",s)
+           for q in parts:
+            if re.search("Class descriptor  : 'Lcom/juhyeon/familyjourney/"+cls+";'",q):
+             print('CONTRACT',cls)
+             lines=q.splitlines()
+             for j,l in enumerate(lines):
+              if 'name          :' in l:print(l.strip(),lines[j+1].strip())
+          z=zipfile.ZipFile('/tmp/r943/MOA_R943_CONTEXT_QUICK_RECORD_UNSIGNED.apk')
+          ls=z.read('assets/web/moa-r483-vertical-calendar.js').decode().splitlines()
+          for i,l in enumerate(ls):
+           if re.search(r"function (safeMedia|r507NativeIds|r594NativeId|r539DayChrome|r507StartInline)|__moaR539|nativeIndexMap",l):
+            print('JS',i+1)
+            for n in range(max(0,i-1),min(len(ls),i+9)):print(n+1,ls[n][:1600])
+          for n in range(1733,1765): print(n+1,ls[n][:1600])
+          PY
           "$BT/aapt2" dump badging "$A" | head -20
