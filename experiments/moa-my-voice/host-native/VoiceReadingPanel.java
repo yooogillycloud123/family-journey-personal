@@ -60,14 +60,14 @@ final class VoiceReadingPanel {
   LinearLayout readingArea=new LinearLayout(a);readingArea.setOrientation(LinearLayout.HORIZONTAL);LinearLayout.LayoutParams readingParams=new LinearLayout.LayoutParams(-1,0,1);root.addView(readingArea,readingParams);
   if(a.getResources().getConfiguration().screenWidthDp>=720&&!libraryMode){ListView list=new ListView(a);String[] labels=new String[active.size()];for(int i=0;i<labels.length;i++)labels[i]=active.get(i).label;list.setAdapter(new ArrayAdapter<String>(a,android.R.layout.simple_list_item_single_choice,labels));list.setChoiceMode(ListView.CHOICE_MODE_SINGLE);list.setItemChecked(sourceIndex,true);list.setSelection(sourceIndex);list.setOnItemClickListener((parent,view,pos,id)->{sourceIndex=pos;page=0;redraw();});readingArea.addView(list,new LinearLayout.LayoutParams(dp(240),-1));}
   readingScroll=new ScrollView(a);readingScroll.setFillViewport(true);readingScroll.setClickable(true);swipeFrame=createKineticFrame();swipeFrame.setClipChildren(true);readingArea.addView(swipeFrame,new LinearLayout.LayoutParams(0,-1,1));currentPage=pagePane(source,readingScroll,true);swipeFrame.addView(currentPage,new FrameLayout.LayoutParams(-1,-1));readerBody=new LinearLayout(a);readerBody.setOrientation(1);readerBody.setPadding(dp(12),dp(8),dp(12),dp(12));readingScroll.addView(readerBody);
-  passageView=text("",options().getInt("english_sp",22));passageView.setTextColor(VoiceReaderSkin.INK);passageView.setLineSpacing(dp(3),1.18f);passageView.setTextIsSelectable(false);passageView.setMovementMethod(LinkMovementMethod.getInstance());passageView.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE);passageView.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);readerBody.addView(passageView);
+  passageView=readerText955(options().getInt("english_sp",22),true);readerBody.addView(passageView);
   currentAll=options().getBoolean("show_ko",false);rebuild();if(!libraryMode&&source.key.equals(rememberedKey)&&page==rememberedPage){int pos=rememberedScroll;readingScroll.post(()->{if(readingScroll!=null)readingScroll.scrollTo(0,pos);});}
   buildDock(active.size(),true);if(passageText!=null)prepareNearby929();
  }
  private LinearLayout titleCard(VoicePassageSource.Passage source,boolean interactive){
   LinearLayout titleCard=new LinearLayout(a);titleCard.setOrientation(1);titleCard.setPadding(dp(12),dp(5),dp(12),dp(5));titleCard.setBackground(VoiceReaderSkin.panel(a,VoiceReaderSkin.WHITE,18,true));
-  TextView title=text(source.englishTitle.isEmpty()?"Everyday conversation":source.englishTitle,20);title.setTextColor(VoiceReaderSkin.INK);title.setTypeface(android.graphics.Typeface.create("sans-serif-medium",0));title.setMaxLines(3);LinearLayout header=new LinearLayout(a);header.setGravity(Gravity.CENTER_VERTICAL);header.addView(title,new LinearLayout.LayoutParams(0,-2,1));TextView trash=text("삭제",12);trash.setTextColor(0xff8a3a35);trash.setGravity(Gravity.CENTER);trash.setContentDescription("현재 학습자료 삭제");if(interactive)trash.setOnClickListener(v->trashCurrent());header.addView(trash,new LinearLayout.LayoutParams(dp(48),dp(48)));titleCard.addView(header);
-  TextView subTitle=text(source.title,12);subTitle.setMaxLines(2);subTitle.setTextColor(VoiceReaderSkin.MUTED);titleCard.addView(subTitle);
+  TextView title=text(source.englishTitle.isEmpty()?"Everyday conversation":source.englishTitle,20);title.setTextColor(VoiceReaderSkin.INK);title.setTypeface(android.graphics.Typeface.create("sans-serif-medium",0));title.setLines(2);title.setEllipsize(TextUtils.TruncateAt.END);LinearLayout header=new LinearLayout(a);header.setGravity(Gravity.CENTER_VERTICAL);header.addView(title,new LinearLayout.LayoutParams(0,-2,1));TextView trash=text("삭제",12);trash.setTextColor(0xff8a3a35);trash.setGravity(Gravity.CENTER);trash.setContentDescription("현재 학습자료 삭제");if(interactive)trash.setOnClickListener(v->trashCurrent());header.addView(trash,new LinearLayout.LayoutParams(dp(48),dp(48)));titleCard.addView(header);
+  TextView subTitle=text(source.title,12);subTitle.setLines(2);subTitle.setEllipsize(TextUtils.TruncateAt.END);subTitle.setTextColor(VoiceReaderSkin.MUTED);titleCard.addView(subTitle);
   titleCard.setContentDescription(title.getText()+" · 녹음 정보");if(interactive)titleCard.setOnClickListener(v->new AlertDialog.Builder(a).setTitle(source.title).setMessage((source.englishTitle.isEmpty()?"":source.englishTitle+"\n\n")+source.detail+(libraryMode?"":"\n상황 제목은 발화 기반 추정")+"\n기존 저장 표현은 원문 일치 기준으로 연결됩니다.").setPositiveButton("닫기",null).setNeutralButton("학습자료 목록",(dd,ww)->sourcePicker()).show());
 
   return titleCard;
@@ -75,10 +75,11 @@ final class VoiceReadingPanel {
  private LinearLayout pagePane(VoicePassageSource.Passage source,View body,boolean interactive){
   LinearLayout pane=new LinearLayout(a);pane.setOrientation(1);pane.setClipChildren(true);
   pane.addView(titleCard(source,interactive),new LinearLayout.LayoutParams(-1,-2));
-  if(interactive){LinearLayout shortcuts=new LinearLayout(a);shortcuts.addView(button("표현·문법",()->{resetPlayback();stopPreview();VoiceGalleryStudy.grammar(a,fullRecordingText(),"",recordingPatterns(),this::previewSpeech,this::stopPreview);}),new LinearLayout.LayoutParams(0,-2,1));shortcuts.addView(button("내 학습 보관함",this::openSaved925),new LinearLayout.LayoutParams(0,-2,1));pane.addView(shortcuts);}
+  LinearLayout shortcuts=new LinearLayout(a);Button grammar=button("표현·문법",()->{resetPlayback();stopPreview();VoiceGalleryStudy.grammar(a,fullRecordingText(),"",recordingPatterns(),this::previewSpeech,this::stopPreview);});Button saved=button("내 학습 보관함",this::openSaved925);if(!interactive){for(Button b:new Button[]{grammar,saved}){b.setOnClickListener(null);b.setClickable(false);b.setFocusable(false);}pane.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);}shortcuts.addView(grammar,new LinearLayout.LayoutParams(0,-2,1));shortcuts.addView(saved,new LinearLayout.LayoutParams(0,-2,1));pane.addView(shortcuts);
   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,0,1);lp.topMargin=dp(6);lp.bottomMargin=dp(6);
   body.setBackground(VoiceReaderSkin.panel(a,VoiceReaderSkin.WHITE,18,true));body.setClipToOutline(true);pane.addView(body,lp);return pane;
  }
+ private TextView readerText955(int enSp,boolean interactive){TextView tv=text("",enSp);tv.setTextColor(VoiceReaderSkin.INK);tv.setLineSpacing(dp(3),1.18f);tv.setTextIsSelectable(false);if(interactive)tv.setMovementMethod(LinkMovementMethod.getInstance());tv.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE);tv.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);return tv;}
  private String pageAudio929(ArrayList<Unit> units){VoicePassageText t=new VoicePassageText();for(int i=0;i<units.size();){int j=i+1;while(j<units.size()&&!units.get(j).first)j++;StringBuilder en=new StringBuilder();for(int k=i;k<j;k++){if(en.length()>0)en.append(' ');en.append(units.get(k).en);}t.add(en.toString(),"",false,true);i=j;}return VoiceQuality909.flow(t.speech.toString());}
  private void prepareNearby929(){String current=VoiceQuality909.flow(passageText.speech.toString());ArrayList<String> near=new ArrayList<>();try{ArrayList<VoicePassageSource.Passage> sources=activeSources();ArrayList<ArrayList<Unit>> same=pagesFor(sources.get(sourceIndex),currentCards);if(page+1<same.size())near.add(pageAudio929(same.get(page+1)));if(sourceIndex+1<sources.size()){ArrayList<ArrayList<Unit>> n=pagesFor(sources.get(sourceIndex+1),currentCards);if(!n.isEmpty())near.add(pageAudio929(n.get(0)));}if(sourceIndex>0){ArrayList<ArrayList<Unit>> n=pagesFor(sources.get(sourceIndex-1),currentCards);if(!n.isEmpty())near.add(pageAudio929(n.get(0)));}}catch(Exception ignored){}speak.prepareNearby(current,near);}
  private ArrayList<ArrayList<Unit>> pagesFor(VoicePassageSource.Passage source,JSONArray cards)throws JSONException{
@@ -106,7 +107,7 @@ final class VoiceReadingPanel {
   if(target==null)return null;
   try{
    ArrayList<ArrayList<Unit>> pages=pagesFor(activeSources().get(target[0]),currentCards);
-   if(pages.isEmpty())return null;
+   if(pages.isEmpty()){TextView empty=text("아직 영어 학습자료가 저장되지 않았어요.",17);empty.setGravity(Gravity.CENTER);ScrollView sv=new ScrollView(a);sv.setFillViewport(true);LinearLayout body=new LinearLayout(a);body.setGravity(Gravity.CENTER);body.addView(empty,new LinearLayout.LayoutParams(-1,-2));sv.addView(body);return pagePane(activeSources().get(target[0]),sv,false);}
    ArrayList<Unit> units=pages.get(Math.min(target[1],pages.size()-1));
    VoicePassageText p=new VoicePassageText();ArrayList<int[]> koRanges=new ArrayList<>();
    boolean koOn=options().getBoolean("show_ko",false);
@@ -118,14 +119,18 @@ final class VoiceReadingPanel {
    for(int[] k:koRanges){rich.setSpan(new RelativeSizeSpan((float)options().getInt("korean_sp",12)/enSp),k[0],k[1],Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);rich.setSpan(new ForegroundColorSpan(0xff638575),k[0],k[1],Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);}
    ScrollView sv=new ScrollView(a);sv.setFillViewport(true);sv.setBackgroundColor(VoiceReaderSkin.WHITE);sv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
    LinearLayout body=new LinearLayout(a);body.setOrientation(1);body.setPadding(dp(12),dp(8),dp(12),dp(12));sv.addView(body);
-   TextView tv=text("",enSp);tv.setTextColor(VoiceReaderSkin.INK);tv.setLineSpacing(dp(3),1.18f);tv.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE);tv.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);tv.setText(rich);body.addView(tv);
+   TextView tv=readerText955(enSp,false);tv.setText(rich);body.addView(tv);
    return pagePane(activeSources().get(target[0]),sv,false);
   }catch(Exception e){return null;}
  }
  // R203/R463 native gallery physics: same 44dp fractional stride, spline OverScroller,
  // frame-by-frame current/adjacent content, and 150ms final snap. No index-only jump.
  private FrameLayout createKineticFrame(){return new FrameLayout(a){
-  final ArrayList<int[]> positions=new ArrayList<>();final HashMap<Integer,View> views=new HashMap<>();
+  final ArrayList<int[]> positions=new ArrayList<>();final HashMap<Integer,View> views=new HashMap<>();final LinkedHashMap<String,View> warmed955=new LinkedHashMap<>();
+  String key955(int[] q){return q[0]+":"+q[1];}
+  View obtain955(int[] q){View v=warmed955.remove(key955(q));return v!=null?v:neighbor(q);}
+  void warm955(){if(swipeFrame!=this||moving||dragging||coasting||getWidth()<1)return;try{for(int dir:new int[]{-1,1}){int[] q=adjacent(dir);if(q==null||warmed955.containsKey(key955(q)))continue;View v=neighbor(q);if(v!=null){v.measure(View.MeasureSpec.makeMeasureSpec(getWidth(),View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(getHeight(),View.MeasureSpec.EXACTLY));warmed955.put(key955(q),v);}}}catch(Exception ignored){}}
+  @Override protected void onSizeChanged(int w,int h,int oldw,int oldh){super.onSizeChanged(w,h,oldw,oldh);warmed955.clear();post(()->warm955());}
   float downX,downY,initial,fraction;int center,origin,axis;boolean dragging,coasting;VelocityTracker velocity;OverScroller scroller;Runnable runner;android.animation.ValueAnimator snap;
   int stride(){return Math.max(1,dp(44));}
   void recycle(){if(velocity!=null){velocity.recycle();velocity=null;}}
@@ -141,11 +146,11 @@ final class VoiceReadingPanel {
   void present(float pos){
    if(positions.isEmpty()||getWidth()<1)return;fraction=clamp(pos);int near=Math.round(fraction);center=near;int w=getWidth(),hh=getHeight();
    Iterator<Map.Entry<Integer,View>> it=views.entrySet().iterator();while(it.hasNext()){Map.Entry<Integer,View> item=it.next();if(Math.abs(item.getKey()-near)>1){if(item.getValue()!=currentPage)removeView(item.getValue());else item.getValue().setVisibility(View.INVISIBLE);it.remove();}}
-   for(int i=Math.max(0,near-1);i<=Math.min(positions.size()-1,near+1);i++){View v=views.get(i);if(v==null){v=i==origin?currentPage:neighbor(positions.get(i));if(v==null)continue;views.put(i,v);if(v.getParent()==null){addView(v,new FrameLayout.LayoutParams(-1,-1));v.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(hh,View.MeasureSpec.EXACTLY));v.layout(0,0,w,hh);}v.setVisibility(View.VISIBLE);}v.setTranslationX((i-fraction)*w);}
+   for(int i=Math.max(0,near-1);i<=Math.min(positions.size()-1,near+1);i++){View v=views.get(i);if(v==null){v=i==origin?currentPage:obtain955(positions.get(i));if(v==null)continue;views.put(i,v);if(v.getParent()==null){addView(v,new FrameLayout.LayoutParams(-1,-1));v.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(hh,View.MeasureSpec.EXACTLY));v.layout(0,0,w,hh);}v.setVisibility(View.VISIBLE);}v.setTranslationX((i-fraction)*w);}
   }
   void finishAt(float pos){if(swipeFrame!=this||positions.isEmpty())return;int ix=Math.round(clamp(pos));int[] dest=positions.get(ix);moving=false;coasting=false;dragging=false;
    if(dest[0]!=sourceIndex||dest[1]!=page){sourceIndex=dest[0];page=dest[1];redraw();}
-   else{for(View v:new ArrayList<>(views.values()))if(v!=currentPage)removeView(v);currentPage.setVisibility(View.VISIBLE);currentPage.setTranslationX(0);views.clear();positions.clear();}
+   else{for(View v:new ArrayList<>(views.values()))if(v!=currentPage)removeView(v);currentPage.setVisibility(View.VISIBLE);currentPage.setTranslationX(0);views.clear();positions.clear();post(()->warm955());}
   }
   void snapNearest(float pos){snapTo(Math.round(clamp(pos)));}
   void snapTo(float dest){final float from=clamp(fraction),to=clamp(dest);if(Math.abs(from-to)<.001f){present(to);finishAt(to);return;}
@@ -169,7 +174,7 @@ final class VoiceReadingPanel {
    if(e.getActionMasked()==MotionEvent.ACTION_MOVE){present(initial-(e.getX()-downX)/(options().getBoolean("inertia",false)?stride():Math.max(1,getWidth())));return true;}
    if(e.getActionMasked()==MotionEvent.ACTION_UP||e.getActionMasked()==MotionEvent.ACTION_CANCEL){float v=0;if(velocity!=null){velocity.computeCurrentVelocity(1000,12000f);v=velocity.getXVelocity();}recycle();dragging=false;release(e.getActionMasked()==MotionEvent.ACTION_CANCEL?0:v);return true;}return true;
   }
-  @Override protected void onDetachedFromWindow(){stopMotion();recycle();moving=false;super.onDetachedFromWindow();}
+  @Override protected void onDetachedFromWindow(){stopMotion();recycle();warmed955.clear();moving=false;super.onDetachedFromWindow();}
  };}
  private void buildDock(int n,boolean ready){
   LinearLayout dock=new LinearLayout(a);dock.setOrientation(1);dock.setPadding(dp(4),dp(3),dp(4),dp(3));dock.setBackground(VoiceReaderSkin.panel(a,VoiceReaderSkin.WHITE,20,true));root.addView(dock);
