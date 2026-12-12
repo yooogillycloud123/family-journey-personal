@@ -1,16 +1,16 @@
 {
   "publish": false,
   "artifact": {
-    "run_id": 48961112086,
-    "id": 16611551047,
+    "run_id": 48961989624,
+    "id": 16611157764,
     "name": "MOA_R943_R944_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "f239bf9205d5319bb7057cb7f976f6de300d29e2"
+    "head_sha": "a500ddd360d79edfb4d0b2fa3653b247e4a4f42c"
   },
   "candidate": {
     "version": 943,
     "file": "MOA_R943_CONTEXT_QUICK_RECORD_ORIGINAL_SIGNED.apk",
-    "bytes": 77100718,
-    "sha256": "c002c061c595a47d7ac50c7ef722e3de9f1d8b3c13122d3ab9bd8b78aa508db5"
+    "bytes": 77102202,
+    "sha256": "ab68e20a21ecc1aaaf6479ba41d74a890915b8ae3ce4bd291767d034d7402962"
   },
   "recovery": {
     "version": 944,
@@ -26,5 +26,5 @@
     "version": 941,
     "sha256": "ffa55256fed19d38c682eb8953a973bbdb65d0c0b00b40339d2867551f883d9e"
   },
-  "notes": "R943: optional recording/photo-video links, capture-time suggestions with confirmation, recall recording from current diary media or picker, utterance-specific links; widget and opt-in notification plus optional Samsung gesture launch target. Existing My Voice queue and media learning preserved; RESPONSE_UNKNOWN diagnostic only, no uncertain automatic resend. R944 exact R941 recovery. Physical device QA pending."
+  "notes": "R943: optional recording/photo-video links, capture-time suggestions with confirmation, recall recording from current diary media or picker, utterance-specific links; widget and opt-in notification plus optional Samsung gesture launch target. Existing My Voice queue and media learning preserved; RESPONSE_UNKNOWN diagnostic only, no uncertain automatic resend. R944 exact R941 recovery. Physical device QA pending. Corrected: registration-time fallback explicitly labeled, automatic candidate count on context screen, durable document grant check, recent diagnostic retained."
 }
