@@ -1,30 +1,30 @@
 {
   "publish": true,
   "artifact": {
-    "run_id": 48972195179,
-    "id": 16616271840,
-    "name": "MOA_R945_R946_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "6de2964aea65f7fe84bdfc563463ba0bc2b7868a"
+    "run_id": 48978305387,
+    "id": 16618880251,
+    "name": "MOA_R947_R948_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "3cc47be796742e85b6a867134252f2d02ea9c4cf"
   },
   "candidate": {
-    "version": 945,
-    "file": "MOA_R945_CONTEXT_GALLERY_QUICK_CONTROLS_ORIGINAL_SIGNED.apk",
-    "bytes": 77129970,
-    "sha256": "e3897677a86fcec7536ada41ea119e6cb27482407312cc62ebd4ce33ab6ec64a"
+    "version": 947,
+    "file": "MOA_R947_NATIVE_GALLERY_LOCK_RECORD_ORIGINAL_SIGNED.apk",
+    "bytes": 77147486,
+    "sha256": "6be93163fbe0a833c043ccce7291d515f9771fcf3066848b15b0ee8b5f9cff38"
   },
   "recovery": {
-    "version": 946,
-    "file": "MOA_R946_EXACT_R943_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 77102202,
-    "sha256": "3393f7ea5d72abfe15d10f03565effb64ccd63f26bd81fc018108a38a4562b2d"
+    "version": 948,
+    "file": "MOA_R948_EXACT_R945_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 77129970,
+    "sha256": "9542e549fbbc113b1cb0498a9faeb72c13f198bec8697c81cc3dac38fb9e1c4d"
   },
   "previous": {
-    "version": 943,
-    "sha256": "ab68e20a21ecc1aaaf6479ba41d74a890915b8ae3ce4bd291767d034d7402962"
+    "version": 945,
+    "sha256": "e3897677a86fcec7536ada41ea119e6cb27482407312cc62ebd4ce33ab6ec64a"
   },
   "recovery_base": {
-    "version": 943,
-    "sha256": "ab68e20a21ecc1aaaf6479ba41d74a890915b8ae3ce4bd291767d034d7402962"
+    "version": 945,
+    "sha256": "e3897677a86fcec7536ada41ea119e6cb27482407312cc62ebd4ce33ab6ec64a"
   },
-  "notes": "R945: internal read-only context gallery, two Life English dock icons, diary selected photo recall entry, shortcut registration and opt-in notification recovery. R946 exact R943 recovery. Existing AI queue and native diary gallery preserved. Samsung physical verification pending."
+  "notes": "R947: exact native MoaNativeGallery engine for MediaStore context photos/videos, R203/R463 fast swipe adapter, selection and save inside recommended gallery, diary inline/fullscreen actual action-row microphone hook, opt-in visible lock-screen recording controls without unlocking; physical Samsung lock and diary UI pending. R948 exact R945 recovery."
 }
