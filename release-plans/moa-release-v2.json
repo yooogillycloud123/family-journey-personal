@@ -1,30 +1,30 @@
 {
   "publish": false,
   "artifact": {
-    "run_id": 48983529151,
-    "id": 16619934929,
-    "name": "MOA_R951_R952_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "9c35b6451edb2e01917739e74e90c7b72c68a210"
+    "run_id": 48987069226,
+    "id": 16622480323,
+    "name": "MOA_R953_R954_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "1f05fc419ebd2c2257c8d56331f97e11dda2f987"
   },
   "candidate": {
-    "version": 951,
-    "file": "MOA_R951_GALLERY_OWNER_SAFE_ORIGINAL_SIGNED.apk",
-    "bytes": 77155718,
-    "sha256": "107292bd76ddf5e47c9c0dca148c35921040210e74394010ca0a4dce81730ed4"
+    "version": 953,
+    "file": "MOA_R953_AUTO_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 77162718,
+    "sha256": "3f59dc7097720a94cd5d1a6524ecd897c6ab8468b9b139cfdc2236c840d3deca"
   },
   "recovery": {
-    "version": 952,
-    "file": "MOA_R952_EXACT_R947_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 77147490,
-    "sha256": "b963a5a07515d1d13c1547cffabbf7db552dbf08dfb30163d2a3bdeb5da104c2"
+    "version": 954,
+    "file": "MOA_R954_EXACT_R951_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 77155718,
+    "sha256": "349860298b165270d2e7dc8778f2919e1341e8453ee1941a8f77782a42948881"
   },
   "previous": {
-    "version": 947,
-    "sha256": "6be93163fbe0a833c043ccce7291d515f9771fcf3066848b15b0ee8b5f9cff38"
+    "version": 951,
+    "sha256": "107292bd76ddf5e47c9c0dca148c35921040210e74394010ca0a4dce81730ed4"
   },
   "recovery_base": {
-    "version": 947,
-    "sha256": "6be93163fbe0a833c043ccce7291d515f9771fcf3066848b15b0ee8b5f9cff38"
+    "version": 951,
+    "sha256": "107292bd76ddf5e47c9c0dca148c35921040210e74394010ca0a4dce81730ed4"
   },
-  "notes": "R951: uniform native context gallery vector glyphs; diary microphone independently anchored on original native host without changing one-child deck or eight-child original book registration; compact secure lock recording same-panel start/stop; scoped response diagnostics without automatic ambiguous resend. R952 exact R947 recovery; Samsung physical QA pending."
+  "notes": "R953 bounded automatic pre-send recovery, durable backoff and legacy pre-send migration; optional account-bound one-time ambiguous replay approval, no duplicate successful requests. R951 owner Golden unchanged; R954 exact R951 recovery."
 }
