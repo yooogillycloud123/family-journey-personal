@@ -130,9 +130,9 @@ public final class Probe933 extends Instrumentation{
    Constructor<?> ic=item.getDeclaredConstructor(android.net.Uri.class,String.class);ic.setAccessible(true);
    ArrayList<Object> vv945=new ArrayList<>();vv945.add(ic.newInstance(image,"fixture one"));vv945.add(ic.newInstance(image,"fixture two"));
    Constructor<?> ctor=viewer.getDeclaredConstructor(Activity.class,List.class,int.class);ctor.setAccessible(true);
-   final Screen screen=a;final android.app.Dialog dialog=(android.app.Dialog)ctor.newInstance(a,vv945,0);
+   final Screen screen=a;final java.util.concurrent.atomic.AtomicReference<android.app.Dialog> holder=new java.util.concurrent.atomic.AtomicReference<>();
    final java.util.concurrent.atomic.AtomicReference<Throwable> uiError=new java.util.concurrent.atomic.AtomicReference<>();
-   runOnMainSync(()->{try{dialog.show();ok(dialog.isShowing(),"native photo dialog visible");}catch(Throwable t){uiError.set(t);}});if(uiError.get()!=null)throw new Exception(uiError.get());
+   runOnMainSync(()->{try{android.app.Dialog d=(android.app.Dialog)ctor.newInstance(screen,vv945,0);holder.set(d);d.show();ok(d.isShowing(),"native photo dialog visible");}catch(Throwable t){uiError.set(t);}});if(uiError.get()!=null)throw new Exception(uiError.get());final android.app.Dialog dialog=holder.get();
    waitForIdleSync();android.os.SystemClock.sleep(700);
    Field ix=viewer.getDeclaredField("index");ix.setAccessible(true);Method move=m(viewer,"move",int.class);
    runOnMainSync(()->{try{move.invoke(dialog,1);ok(ix.getInt(dialog)==1,"native gallery navigation");move.invoke(dialog,1);ok(ix.getInt(dialog)==1,"bounded navigation");dialog.dismiss();ok(!dialog.isShowing(),"close returns to original activity");}catch(Throwable t){uiError.set(t);}});if(uiError.get()!=null)throw new Exception(uiError.get());
