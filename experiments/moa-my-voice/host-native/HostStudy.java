@@ -20,7 +20,7 @@ public final class HostStudy{
  JSONObject s=load(c),j=s.getJSONObject("jobs");boolean change=false;ArrayList<String> received=new ArrayList<>();
  for(Iterator<String> it=j.keys();it.hasNext();){String id=it.next();JSONObject v=j.getJSONObject(id);String stage=v.optString("stage");
   if("response_ready".equals(stage)){received.add(id);continue;}
-  if("sending".equals(stage)){if(v.has("sendStarted933")&&!v.optBoolean("sendStarted933")){v.put("stage","queued").put("due",0).put("tries",Math.max(0,v.optInt("tries")-1));v.remove("error");}else {v.put("stage","uncertain").put("error","RESPONSE_UNKNOWN");v.put("diagnostic949","AFTER_SEND_GATE_PROCESS_OR_JOB_INTERRUPTED");}change=true;}
+  if("sending".equals(stage)){if(v.has("sendStarted933")&&!v.optBoolean("sendStarted933")){v.put("stage","queued").put("due",0).put("tries",Math.max(0,v.optInt("tries")-1));v.remove("error");}else {v.put("stage","uncertain").put("error","RESPONSE_UNKNOWN");v.put("diagnostic949","AFTER_SEND_GATE_NO_RESULT_JOURNAL_ON_RECOVERY");}change=true;}
  }if(change)save(c,s);
  for(String id:received){try{JSONObject v=load(c).getJSONObject("jobs").getJSONObject(id);commit(c,id,v.getString("response933"));}catch(Exception e){HostAiJob.status(c,"LOCAL_SAVE_PENDING");}}
  }

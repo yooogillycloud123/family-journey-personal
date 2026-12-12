@@ -14,7 +14,7 @@ public final class QuickRecord941Activity extends Activity {
   private static final int PERMISSIONS=941;
   private final Handler main=new Handler(Looper.getMainLooper());
   private boolean handled,waitingPermission,starting,locked947;
-  private TextView status,lockClock;private Button lockButton;private boolean saving949,lockObserved949;
+  private TextView status,lockClock;private Button lockButton;private boolean saving949,lockObserved949,finished949;
   private static long lastAction;
   private boolean visible(){return !isFinishing()&&hasWindowFocus();}
   @Override public void onCreate(Bundle b){
@@ -31,7 +31,7 @@ public final class QuickRecord941Activity extends Activity {
       status.setTextSize(13);status.setGravity(Gravity.CENTER);status.setTextColor(0xffd9dcdf);status.setText("잠금 유지 · 동의받은 생활 녹음만");
       lockClock=new TextView(this);lockClock.setTextSize(24);lockClock.setGravity(Gravity.CENTER);lockClock.setTextColor(android.graphics.Color.WHITE);layout.addView(lockClock,new LinearLayout.LayoutParams(-1,dp949(36)));
       LinearLayout actions=new LinearLayout(this);actions.setGravity(Gravity.CENTER_VERTICAL);layout.addView(actions,new LinearLayout.LayoutParams(-1,dp949(48)));
-      lockButton=new Button(this);lockButton.setAllCaps(false);lockButton.setTextColor(android.graphics.Color.WHITE);lockButton.setTextSize(15);lockButton.setMinWidth(0);lockButton.setMinimumWidth(0);lockButton.setBackground(VoiceReaderSkin.panel(this,0xff3b4146,22,false));actions.addView(lockButton,new LinearLayout.LayoutParams(0,dp949(44),1));lockButton.setOnClickListener(v->{if(starting||saving949)return;dispatch();render949();});
+      lockButton=new Button(this);lockButton.setAllCaps(false);lockButton.setTextColor(android.graphics.Color.WHITE);lockButton.setTextSize(15);lockButton.setMinWidth(0);lockButton.setMinimumWidth(0);lockButton.setBackground(VoiceReaderSkin.panel(this,0xff3b4146,22,false));actions.addView(lockButton,new LinearLayout.LayoutParams(0,dp949(44),1));lockButton.setOnClickListener(v->{if(starting||saving949||finished949)return;dispatch();render949();});
       GalleryGlyph949 close=new GalleryGlyph949(this,"close","닫기 · 녹음 중이면 계속 녹음",()->finish());actions.addView(close,new LinearLayout.LayoutParams(dp949(48),dp949(44)));
       FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(Math.min(dp949(320),getResources().getDisplayMetrics().widthPixels-dp949(32)),-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);lp.bottomMargin=dp949(40);screen.addView(layout,lp);setContentView(screen);render949();
     }else{
@@ -44,7 +44,7 @@ public final class QuickRecord941Activity extends Activity {
     if(focus&&!handled&&!waitingPermission&&!isFinishing()){handled=true;dispatch();}
   }
   private int dp949(int n){return VoiceReaderSkin.dp(this,n);}
-  private void render949(){if(lockButton==null||isFinishing())return;boolean live=MyVoiceRecorderService.isRecording(),busy=MyVoiceRecorderService.isSessionBusy941();if(live&&!saving949){lockObserved949=true;starting=false;long start=getSharedPreferences("myvoice_state",0).getLong("started_elapsed",0);long elapsed=start>0?Math.max(0,SystemClock.elapsedRealtime()-start)/1000:0;lockClock.setText(String.format(java.util.Locale.US,"%02d:%02d:%02d",elapsed/3600,(elapsed/60)%60,elapsed%60));lockButton.setText("■  종료 · 저장");lockButton.setEnabled(true);status.setText("잠금 유지 · 녹음 중");}
+  private void render949(){if(lockButton==null||isFinishing()||finished949)return;boolean live=MyVoiceRecorderService.isRecording(),busy=MyVoiceRecorderService.isSessionBusy941();if(live&&!saving949){lockObserved949=true;starting=false;long start=getSharedPreferences("myvoice_state",0).getLong("started_elapsed",0);long elapsed=start>0?Math.max(0,SystemClock.elapsedRealtime()-start)/1000:0;lockClock.setText(String.format(java.util.Locale.US,"%02d:%02d:%02d",elapsed/3600,(elapsed/60)%60,elapsed%60));lockButton.setText("■  종료 · 저장");lockButton.setEnabled(true);status.setText("잠금 유지 · 녹음 중");}
     else if(saving949||starting||busy){lockButton.setText(saving949?"저장 중":"녹음 준비 중");lockButton.setEnabled(false);}else{lockClock.setText("00:00:00");lockButton.setText("●  녹음 시작");lockButton.setEnabled(true);if(lockObserved949){status.setText("녹음 종료 · 저장 상태는 모아에서 확인");lockObserved949=false;}}}
   private final Runnable tick949=new Runnable(){public void run(){if(isFinishing()||!locked947)return;render949();main.postDelayed(this,350);}};
   @Override protected void onResume(){super.onResume();if(locked947){main.removeCallbacks(tick949);main.post(tick949);}}
@@ -96,7 +96,7 @@ public final class QuickRecord941Activity extends Activity {
     if(SystemClock.elapsedRealtime()<until){main.postDelayed(()->observe(until),120);return;}
     starting=false;say("녹음 시작 미확인 · "+getSharedPreferences("myvoice_state",0).getString("status","상태 없음"));render949();
   }
-  private void observeSave949(long until){if(isFinishing())return;if(MyVoiceRecorderService.isSessionBusy941()&&SystemClock.elapsedRealtime()<until){main.postDelayed(()->observeSave949(until),150);return;}saving949=false;lockObserved949=false;if(MyVoiceRecorderService.isSessionBusy941()){say("저장 확인 중 · 알림에서 상태 확인");return;}int n=getSharedPreferences("myvoice_state",0).getInt("last_saved_segments",0);say(n>0?"녹음 저장 완료 · 자동 학습 대기":"저장된 녹음 없음 · 모아에서 확인");lockButton.setEnabled(false);main.postDelayed(()->{if(!isFinishing())finish();},900);}
+  private void observeSave949(long until){if(isFinishing())return;if(MyVoiceRecorderService.isSessionBusy941()&&SystemClock.elapsedRealtime()<until){main.postDelayed(()->observeSave949(until),150);return;}saving949=false;lockObserved949=false;if(MyVoiceRecorderService.isSessionBusy941()){say("저장 확인 중 · 알림에서 상태 확인");return;}finished949=true;int n=getSharedPreferences("myvoice_state",0).getInt("last_saved_segments",0);say(n>0?"녹음 저장 완료 · 자동 학습 대기":"저장된 녹음 없음 · 모아에서 확인");lockButton.setEnabled(false);main.postDelayed(()->{if(!isFinishing())finish();},900);}
   @Override public void onRequestPermissionsResult(int code,String[] p,int[] g){
     super.onRequestPermissionsResult(code,p,g);if(code!=PERMISSIONS)return;
     waitingPermission=false;
