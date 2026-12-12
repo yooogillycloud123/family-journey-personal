@@ -1,0 +1,45 @@
+name: R945 read-only R943 diary/native gallery contract audit
+on:
+  push:
+    branches: [lab/moa-r945-context-gallery-quick-controls-20261212]
+    paths: ['.github/workflows/moa-r945-readonly-audit.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R943_R944_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48961735668
+          github-token: ${{ github.token }}
+          path: /tmp/r943
+      - name: Actual APK JS binding and gallery symbols
+        run: |
+          set -euo pipefail
+          A=/tmp/r943/MOA_R943_CONTEXT_QUICK_RECORD_UNSIGNED.apk
+          sha256sum "$A"
+          python - <<'PY'
+          import zipfile,re
+          z=zipfile.ZipFile('/tmp/r943/MOA_R943_CONTEXT_QUICK_RECORD_UNSIGNED.apk')
+          p='assets/web/moa-r483-vertical-calendar.js'
+          s=z.read(p).decode();ls=s.splitlines()
+          keys=['function dayMedia','function isVideo','const context943=','const story=','function renderDay','moa-r469-story','function render','__moaR511NativeArmed','MoaR667NativePicker','openNativeGallery','function media']
+          for k in keys:
+           for i,l in enumerate(ls):
+            if k in l:
+             print('KEY',k,'LINE',i+1)
+             for n in range(max(0,i-3),min(len(ls),i+6)):print(n+1,ls[n][:1800])
+             break
+          for p in ['classes6.dex','classes17.dex','classes18.dex','classes19.dex']:
+           if p in z.namelist():open('/tmp/'+p,'wb').write(z.read(p))
+          PY
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          for dex in /tmp/classes*.dex;do
+            "$BT/dexdump" -d "$dex" > "$dex.txt"
+            echo "DEX $dex"
+            grep -E "Class descriptor|name          : '(r203|r705|r707|r469|mediaId|currentIndex|index|items|gallery|lowerControls|actionDeck|list|showNativeGallery|openNativeGallery|openGallery|currentItem)" "$dex.txt" | grep -Ei 'Moa|Gallery|mediaId|r203|r705|r707|index|items|lowerControls' | head -110 || true
+          done
+          "$BT/aapt2" dump badging "$A" | head -20
