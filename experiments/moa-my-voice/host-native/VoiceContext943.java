@@ -22,22 +22,23 @@ public final class VoiceContext943 {
  }
  static synchronized void unlink(Context c,String key,int i)throws Exception{JSONArray a=list(c,key);if(i<0||i>=a.length())return;a.remove(i);HostLocalJob.write(file(c,key),new JSONObject().put("links",a));}
  static boolean readable(Context c,Uri u){if(u==null||!"content".equals(u.getScheme()))return false;try{String t=c.getContentResolver().getType(u);if(t==null||!(t.startsWith("image/")||t.startsWith("video/")))return false;try(android.content.res.AssetFileDescriptor f=c.getContentResolver().openAssetFileDescriptor(u,"r")){return f!=null;}}catch(Exception e){return false;}}
- static Uri durable(Context c,Uri u,int flags){if(u==null)return null;try{c.getContentResolver().takePersistableUriPermission(u,flags&Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(Exception ignored){}try{Uri media=MediaStore.getMediaUri(c,u);if(media!=null&&"media".equals(media.getAuthority())&&readable(c,media))return media;}catch(Exception ignored){}return readable(c,u)?u:null;}
+ static Uri durable(Context c,Uri u,int flags){if(u==null)return null;try{c.getContentResolver().takePersistableUriPermission(u,flags&Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(Exception ignored){}try{Uri media=MediaStore.getMediaUri(c,u);if(media!=null&&"media".equals(media.getAuthority())&&readable(c,media))return media;}catch(Exception ignored){}if(!readable(c,u))return null;if("media".equals(u.getAuthority()))return u;for(android.content.UriPermission grant:c.getContentResolver().getPersistedUriPermissions())if(grant.isReadPermission()&&u.equals(grant.getUri()))return u;return null;}
  static String keyFromId(Context c,String id)throws Exception{if(id==null||!id.matches("[a-f0-9]{64}"))throw new IOException("RECORDING_ID");JSONObject j=HostLocalJob.read(new File(HostLocalJob.dir(c),id+".json"));String k=j.optString("source");if(!validKey(k))throw new IOException("SOURCE_KEY");return k;}
  static JSONArray parts(Context c,String id)throws Exception{if(id==null||!id.matches("[a-f0-9]{64}"))return new JSONArray();return HostLocalJob.read(new File(HostLocalJob.dir(c),id+".json")).getJSONArray("parts");}
  public static void recorded(Context c,String filename,String uri){if(uri==null||uri.isEmpty())return;try{add(c,filename,Uri.parse(uri),-1,-1,-1,-1,"recall");}catch(Exception e){c.getSharedPreferences("myvoice_context943",0).edit().putString("last_error","MEDIA_LINK_SAVE_FAILED").apply();}}
  static void open(Activity a,String id){a.startActivity(new Intent(a,VoiceContext943Activity.class).putExtra("id",id));}
  static void recent(Activity a){String key=a.getSharedPreferences("myvoice_state",0).getString("last_saved_file","");if(!validKey(key)){android.widget.Toast.makeText(a,"저장된 녹음 없음",0).show();return;}a.startActivity(new Intent(a,VoiceContext943Activity.class).putExtra("source",key));}
  static void fromPhoto(Activity a,Uri u){Intent i=new Intent(a,VoiceContext943Activity.class).putExtra("recall",true);if(u!=null)i.putExtra("selected",u.toString());a.startActivity(i);}
- static final class Candidate {final Uri uri;final long time;Candidate(Uri u,long t){uri=u;time=t;}}
+ static final class Candidate {final Uri uri;final long time;final boolean approximate;Candidate(Uri u,long t,boolean a){uri=u;time=t;approximate=a;}}
  static ArrayList<Candidate> suggestions(Context c,String key)throws Exception{
   ArrayList<Candidate> out=new ArrayList<>();if(!validKey(key)||!key.matches("[0-9]+_[a-f0-9-]+\\.wav"))return out;
   File f=new File(c.getNoBackupFilesDir(),"myvoice_capture/"+key);if(!f.isFile())return out;
   long start=Long.parseLong(key.substring(0,key.indexOf('_'))),end=start+Math.max(0,f.length()-44)*1000L/32000L;
-  // Only actual capture time, no DATE_ADDED or guessed proximity; +/- 2 minutes separately labeled.
+  long low=start-120000,high=end+120000;
+  // Actual date taken wins. Missing capture time may use MediaStore date added, explicitly labeled approximate.
   for(Uri collection:new Uri[]{MediaStore.Images.Media.EXTERNAL_CONTENT_URI,MediaStore.Video.Media.EXTERNAL_CONTENT_URI}){
-   try(Cursor q=c.getContentResolver().query(collection,new String[]{"_id","datetaken"},"datetaken>=? AND datetaken<=?",new String[]{Long.toString(start-120000),Long.toString(end+120000)},"datetaken ASC")){
-    if(q!=null)while(q.moveToNext()&&out.size()<100){Uri u=ContentUris.withAppendedId(collection,q.getLong(0));if(readable(c,u))out.add(new Candidate(u,q.getLong(1)));}
+   try(Cursor q=c.getContentResolver().query(collection,new String[]{"_id","datetaken","date_added"},"(datetaken>=? AND datetaken<=?) OR ((datetaken IS NULL OR datetaken<=0) AND date_added>=? AND date_added<=?)",new String[]{Long.toString(low),Long.toString(high),Long.toString(Math.floorDiv(low,1000L)),Long.toString(Math.floorDiv(high+999L,1000L))},null)){
+    if(q!=null)while(q.moveToNext()&&out.size()<100){long taken=q.isNull(1)?0:q.getLong(1),added=q.getLong(2)*1000L;boolean approximate=taken<=0;long time=approximate?added:taken;if(time<low||time>high)continue;Uri u=ContentUris.withAppendedId(collection,q.getLong(0));if(readable(c,u))out.add(new Candidate(u,time,approximate));}
    }catch(SecurityException ignored){}
   }out.sort(Comparator.comparingLong(x->x.time));return out;
  }

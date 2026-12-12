@@ -43,6 +43,7 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           allowed=set(["experiments/moa-my-voice/host-native/VoiceContext943.java","experiments/moa-my-voice/host-native/VoiceContext943Activity.java","experiments/moa-my-voice/host-native/QuickRecord943Controls.java","experiments/moa-my-voice/host-native/QuickRecord943Widget.java","experiments/moa-my-voice/host-native/QuickRecord943GestureActivity.java","experiments/moa-my-voice/host-native/VoiceAi943Diag.java","experiments/moa-my-voice/host-native/MoaVoiceHostActivity.java","experiments/moa-my-voice/host-native/VoiceReadingPanel.java","experiments/moa-my-voice/host-native/MoaVoiceNav871.java","experiments/moa-my-voice/android/MyVoiceRecorderService.java","experiments/moa-my-voice/host-native/QuickRecord941Activity.java","experiments/moa-my-voice/host-native/QuickRecord941Access.java","experiments/moa-my-voice/host-native/GalleryPlanBridge.java","experiments/moa-my-voice/host-native/HostAiJob.java","experiments/moa-my-voice/host-native/patch_context_manifest943.py","experiments/moa-my-voice/host-native/pack_r943.py","MOA_R943_CONTEXT_QUICK_RECORD_20261212.md",".github/workflows/moa-r943-context-quick-record.yml"])
+          allowed.update({".github/workflows/moa-r943-original-verify.yml",".github/workflows/moa-r943-runtime.yml","experiments/moa-my-voice/pipeline-runtime943/Probe933.java","experiments/moa-my-voice/pipeline-runtime943/run.sh"})
           assert set(Path('/tmp/changed').read_text().splitlines())==allowed
           PY
       - uses: actions/cache@v4
