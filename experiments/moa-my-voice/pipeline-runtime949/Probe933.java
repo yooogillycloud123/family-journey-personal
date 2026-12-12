@@ -158,25 +158,25 @@ public final class Probe933 extends Instrumentation{
    runOnMainSync(()->{try{
     android.widget.FrameLayout host=new android.widget.FrameLayout(screen);host949.set(host);
     android.widget.FrameLayout deck=new android.widget.FrameLayout(screen);deck.setTag("moa.gallery.action.deck.r443");deck949.set(deck);
-    android.widget.LinearLayout row=new android.widget.LinearLayout(screen);row949.set(row);row.setOrientation(0);
-    for(int i=0;i<8;i++){android.widget.LinearLayout child=new android.widget.LinearLayout(screen);child.setTag("original-"+i);row.addView(child,new android.widget.LinearLayout.LayoutParams(0,84,1f));}
-    deck.addView(row,new android.widget.FrameLayout.LayoutParams(-1,84,android.view.Gravity.TOP));host.addView(deck,new android.widget.FrameLayout.LayoutParams(-1,120,android.view.Gravity.TOP));screen.setContentView(host);
+    android.widget.LinearLayout capsule949=new android.widget.LinearLayout(screen);row949.set(capsule949);capsule949.setOrientation(0);
+    for(int i=0;i<8;i++){android.widget.LinearLayout child=new android.widget.LinearLayout(screen);child.setTag("prior949-"+i);capsule949.addView(child,new android.widget.LinearLayout.LayoutParams(0,84,1f));}
+    deck.addView(capsule949,new android.widget.FrameLayout.LayoutParams(-1,84,android.view.Gravity.TOP));host.addView(deck,new android.widget.FrameLayout.LayoutParams(-1,120,android.view.Gravity.TOP));screen.setContentView(host);
    }catch(Throwable t){uiError.set(t);}});if(uiError.get()!=null)throw new Exception(uiError.get());waitForIdleSync();
    runOnMainSync(()->{try{
-    android.widget.LinearLayout row=row949.get();android.widget.FrameLayout deck=deck949.get();
-    ok(row.getWidth()>0&&row.getHeight()>0,"capsule laid out");
+    android.widget.LinearLayout capsule949=row949.get();android.widget.FrameLayout deck=deck949.get();
+    ok(capsule949.getWidth()>0&&capsule949.getHeight()>0,"capsule laid out");
     Class<?> slotClass=cl("VoiceDiary945Hook$Slot949");Constructor<?> slotCtor=slotClass.getDeclaredConstructor(Activity.class,android.widget.LinearLayout.class,Runnable.class);slotCtor.setAccessible(true);
-    Object slot=slotCtor.newInstance(screen,row,(Runnable)()->{});ok(row.getChildCount()==8,"mic preserves exact eight-child contract");
+    Object slot=slotCtor.newInstance(screen,capsule949,(Runnable)()->{});ok(capsule949.getChildCount()==8,"mic preserves exact eight-child contract");
     Field micField=slotClass.getDeclaredField("mic");micField.setAccessible(true);android.view.View mic=(android.view.View)micField.get(slot);
-    ok(mic.getParent()==deck&&row.getPaddingRight()>0,"mic sibling reserves space");
+    ok(mic.getParent()==deck&&capsule949.getPaddingRight()>0,"mic sibling reserves space");
     Class<?> bookClass=Class.forName("com.juhyeon.familyjournea.ai.MoaGalleryStudy769");Constructor<?> bc=bookClass.getDeclaredConstructor(Activity.class,android.webkit.WebView.class);bc.setAccessible(true);
     android.webkit.WebView web=new android.webkit.WebView(screen);Object book=bc.newInstance(screen,web);Field hostField=bookClass.getDeclaredField("host");hostField.setAccessible(true);hostField.set(book,host949.get());
     m(bookClass,"attachOriginal853").invoke(book);
-    android.view.View actualBook=row.findViewWithTag("moa.gallery.study.r773");ok(actualBook!=null&&actualBook.getParent()==row&&row.getChildCount()==9,"original AI book glyph attaches with mic slot active");
-    m(slotClass,"sync").invoke(slot);int count949=row.getChildCount();android.view.View[] original=new android.view.View[count949];for(int i=0;i<count949;i++)original[i]=row.getChildAt(i);
-    for(android.view.View v:original){android.view.ViewGroup.LayoutParams lp=v.getLayoutParams();row.removeView(v);row.addView(v,lp);}
-    m(slotClass,"sync").invoke(slot);ok(row.getChildCount()==9&&row.findViewWithTag("moa.gallery.study.r773")==actualBook&&mic.getParent()==deck,"book and independent mic survive reorder");
-    m(slotClass,"close").invoke(slot);ok(mic.getParent()==null&&row.getChildCount()==9&&row.getPaddingRight()==0,"cleanup restores padding and retains book");
+    android.view.View actualBook=capsule949.findViewWithTag("moa.gallery.study.r773");ok(actualBook!=null&&actualBook.getParent()==capsule949&&capsule949.getChildCount()==9,"prior949 AI book glyph attaches with mic slot active");
+    m(slotClass,"sync").invoke(slot);int count949=capsule949.getChildCount();android.view.View[] prior949=new android.view.View[count949];for(int i=0;i<count949;i++)prior949[i]=capsule949.getChildAt(i);
+    for(android.view.View v:prior949){android.view.ViewGroup.LayoutParams lp=v.getLayoutParams();capsule949.removeView(v);capsule949.addView(v,lp);}
+    m(slotClass,"sync").invoke(slot);ok(capsule949.getChildCount()==9&&capsule949.findViewWithTag("moa.gallery.study.r773")==actualBook&&mic.getParent()==deck,"book and independent mic survive reorder");
+    m(slotClass,"close").invoke(slot);ok(mic.getParent()==null&&capsule949.getChildCount()==9&&capsule949.getPaddingRight()==0,"cleanup restores padding and retains book");
     web.destroy();log("R949_ORIGINAL_BOOK_EIGHT_CHILD_CONTRACT_AND_MIC_SLOT_PASS");
    }catch(Throwable t){uiError.set(t);}});if(uiError.get()!=null)throw new Exception(uiError.get());
    Class<?> controls=cl("QuickRecord943Controls"),access=cl("QuickRecord941Access");
