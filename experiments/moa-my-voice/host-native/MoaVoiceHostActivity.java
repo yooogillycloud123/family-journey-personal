@@ -173,7 +173,8 @@ public final class MoaVoiceHostActivity extends Activity{
   group("setupDetail","모델 및 본인 목소리 관리");
   button("무료 Whisper 모델 자동 설치 / 이어받기",()->new AlertDialog.Builder(this).setMessage("공개 무료 Whisper 모델 약 190MB와 Silero 음성구간 감지 모델 약 0.9MB를 기기 내부에 다운로드합니다. 음성 전송이나 유료 API 호출은 없습니다. Wi-Fi 사용을 권장합니다.").setPositiveButton("다운로드 승인",(d,w)->run("모델 다운로드 및 SHA-256 검증 중",()->{MyVoiceModel.downloadVad(this);MyVoiceModel.download(this);return "Whisper + Silero 모델 설치 · SHA-256 검증 완료";},false)).setNegativeButton("취소",null).show());
   button("다운로드한 모델 설치",()->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),42));
-  button("본인 목소리 무료 모델 설치",()->new AlertDialog.Builder(this).setMessage("공개 화자 임베딩 모델 약 28MB를 설치합니다. 목소리와 특징값은 기기 밖으로 보내지 않습니다.").setPositiveButton("설치",(d,w)->run("화자 모델 다운로드 · SHA-256 검증",()->{HostOwnerVoice.download(this);return "화자 모델 검증 완료";},false)).setNegativeButton("취소",null).show());
+  button("화자별 대화 자동 분석 설정",()->VoiceDialogue937.settings(this));
+   button("본인 목소리 무료 모델 설치",()->new AlertDialog.Builder(this).setMessage("공개 화자 임베딩 모델 약 28MB를 설치합니다. 목소리와 특징값은 기기 밖으로 보내지 않습니다.").setPositiveButton("설치",(d,w)->run("화자 모델 다운로드 · SHA-256 검증",()->{HostOwnerVoice.download(this);return "화자 모델 검증 완료";},false)).setNegativeButton("취소",null).show());
   button("선택한 내 목소리 등록 (3개 필요)",()->{Uri u=selected;if(u==null){msg("먼저 2~20초 본인 단독 녹음 선택");return;}new AlertDialog.Builder(this).setMessage("다른 사람이 말하지 않은 본인 단독 녹음 2~20초인지 확인하세요. 특징값은 기기 안에서 암호화합니다. 서로 다른 샘플 3개가 필요합니다.").setPositiveButton("본인 음성 등록",(d,w)->run("기기 내 화자 특징 추출",()->enrollFiles(new Uri[]{u}),false)).setNegativeButton("취소",null).show();});
   button("녹음 1~3개 선택해서 한 번에 등록",this::chooseOwnerSamples);
   button("마지막 목소리 등록 결과",()->new AlertDialog.Builder(this).setTitle("마지막 목소리 등록 결과").setMessage(getSharedPreferences("myvoice_owner_ui",0).getString("last_report","아직 기록된 등록 결과 없음")).setPositiveButton("확인",null).show());

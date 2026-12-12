@@ -75,7 +75,7 @@ public final class HostLocalJob extends JobService {
    HostPlan.require(target.isFile(),"LOCAL_TRANSCRIPT_NOT_SAVED");
   }
   synchronized(SAVE_LOCK){LinkedHashSet<String> q=saveQueue(c);q.remove(name);HostPlan.require(prefs(c).edit().putString("saved_transcript_queue893",new JSONArray(q).toString()).putString("save_transcript_status",q.isEmpty()?"전사 완료":"다음 구간 전사 대기").commit(),"SAVE_FAILED");}
-  HostGptInbox.collect(c);if(HostGptInbox.historyEnabled(c))HostGptInbox.registerHistorical(c);if(HostAiJob.automaticAllowed(c))HostAiJob.schedule(c);return true;
+  HostGptInbox.collect(c);if(HostGptInbox.historyEnabled(c))HostGptInbox.registerHistorical(c);if(HostAiJob.automaticAllowed(c))HostAiJob.schedule(c);if(f.isFile())try{VoiceDialogue937.enqueue(c,recordingId(f));}catch(Exception ignored){}return true;
  }
  static File[] recordings(Context c){
   ArrayList<File> fs=new ArrayList<>();File[] a=new File(c.getNoBackupFilesDir(),"myvoice_capture").listFiles((d,n)->n.endsWith(".wav")),b=new File(c.getNoBackupFilesDir(),"moa_my_voice_v1").listFiles((d,n)->n.matches("[a-f0-9]{64}\\.(m4a|mp3|wav|flac|ogg|audio)"));
