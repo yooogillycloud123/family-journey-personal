@@ -12,7 +12,7 @@ public final class QuickRecord941Tile extends TileService {
  @Override public void onStartListening(){super.onStartListening();h.removeCallbacks(refresh);refresh.run();}
  @Override public void onStopListening(){h.removeCallbacks(refresh);super.onStopListening();}
  @Override public void onDestroy(){h.removeCallbacksAndMessages(null);super.onDestroy();}
- @Override public void onClick(){super.onClick();if(isLocked()){unlockAndRun(this::launch);}else launch();}
+ @Override public void onClick(){super.onClick();if(isLocked()&&!getSharedPreferences("myvoice_quick943",0).getBoolean("lock947",false)){unlockAndRun(this::launch);}else launch();}
  private void launch(){
   boolean live=MyVoiceRecorderService.isRecording();
   if(!live&&MyVoiceRecorderService.isSessionBusy941()){update();return;}
