@@ -1,3 +1,5 @@
+> **2026-12-12 최우선 사용자 지정 Golden R937:** 먼저 [MOA_R937_USER_GOLDEN_LOCK_20261212.md](MOA_R937_USER_GOLDEN_LOCK_20261212.md) 및 [새 채팅 이어가기](MOA_NEW_CHAT_RESUME_R937_GOLDEN_20261212.md)를 읽는다. R937 원본/골든 브랜치 수정 금지. R931 실기기 성공 근거와 R937 빌드·합성 fixture 검증을 분리. 녹음 1개=학습자료 1개, 기존 세로 스크롤 및 녹음 간 스와이프 유지, 강제 페이지 우선 금지, 연속 처리·실패 구간 복구와 선택적 기기 내 화자 학습 보존. V2 dry-run 48939650681 SUCCESS, 공개 R929 마지막 확인, R937 production 미확인. 기존 signed artifact 16601931817/plan 9b138222 재사용 후 actual publish gate 완료. 새 기능 >=941. Library APK 추가 저장 용량 부족, 기존 파일 삭제 금지. 아래 이전 Golden 및 역사 기록은 삭제하지 않고 보존한다.
+
 > **2026-12-03 영구 강제 — 사용자 재요청: 변경된 인앱 업데이트 V2를 모든 신규 모아 설치본의 기본 전달 방식으로 사용한다.** 원본 서명 artifact → 고정 SHA/bytes/run/artifact → dry-run PASS → 승인 main publish → 실제 앱 exact manifest URL 및 전체 APK 다운로드 해시 검증 → production CI SUCCESS 확인 전에는 인앱 업데이트 완료 선언 금지. APK 파일만 제공하거나 사용자에게 수동 업로드·삭제·재설치 요구하지 않는다. 기존 정상 채널과 골든은 실패 시 그대로 유지한다. 반드시 [MOA_RELEASE_PIPELINE_V2_20261203.md](MOA_RELEASE_PIPELINE_V2_20261203.md)를 따른다. 실기기 결과와 배포 검증은 별도 기록한다.
 
 ## 2026-12-03 R831 actual in-app V2 publication — externally verified; owner reconfirmed mandatory gate
