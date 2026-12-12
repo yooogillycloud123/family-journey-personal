@@ -126,3 +126,5 @@ jobs:
           if-no-files-found: error
 
 # Compile final locked-panel latch and durable response diagnostic candidate 91bddcf.
+
+# Restore exact original response validators; compile regression.
