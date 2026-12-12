@@ -1,30 +1,30 @@
 {
   "publish": true,
   "artifact": {
-    "run_id": 48660117979,
-    "id": 16462567506,
-    "name": "MOA_R929_R930_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "eec18dbb1e449642d79892914996c8dcc2e18711"
+    "run_id": 48939549197,
+    "id": 16601931817,
+    "name": "MOA_R937_R940_CHANNEL_PAIR_SIGNED_VERIFIED",
+    "head_sha": "24ded25d9011a9f50701229a75ca708f83bee17b"
   },
   "candidate": {
-    "version": 929,
-    "file": "MOA_R929_NEURAL_FIRST_PRACTICAL_GRAMMAR_ORIGINAL_SIGNED.apk",
-    "bytes": 77028470,
-    "sha256": "18d61d71796b07f86c896823b2e57b55536df66d75f500cb0e6eddf3661c1694"
+    "version": 937,
+    "file": "MOA_R937_AUTO_LEARNING_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 77052590,
+    "sha256": "cf420972494dc7acb34bad240b9a24eed74369d387af79cf1229fd68809aa90f"
   },
   "recovery": {
-    "version": 930,
-    "file": "MOA_R930_EXACT_R927_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 77011682,
-    "sha256": "f512d843b137a982f263a41356184db25a757226a563ae63a808f3364e3261c2"
+    "version": 940,
+    "file": "MOA_R940_EXACT_R929_CHANNEL_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 77028470,
+    "sha256": "53e92fbc123345fb3cd61a455d88ea2766ab6b7140940d5a297b0da860053aa5"
   },
   "previous": {
-    "version": 927,
-    "sha256": "927c91f7a355d7a8291626a0af88fa492e323d8ba6e3f38cb80d80c334106072"
+    "version": 929,
+    "sha256": "18d61d71796b07f86c896823b2e57b55536df66d75f500cb0e6eddf3661c1694"
   },
   "recovery_base": {
-    "version": 927,
-    "sha256": "927c91f7a355d7a8291626a0af88fa492e323d8ba6e3f38cb80d80c334106072"
+    "version": 929,
+    "sha256": "18d61d71796b07f86c896823b2e57b55536df66d75f500cb0e6eddf3661c1694"
   },
-  "notes": "R929 신경망 선택 시 미준비 상태에서도 기존 TTS 자동 재생 금지, 한 번 누르면 합성 후 자동 재생. 인접 페이지 미리 준비. I mean/you know 등 검토된 실전 표현 개별 저장, 사용법·새 예문·변형 연습·정답 및 다시 듣기. 본문 내 학습 보관함 바로가기. 기존 R927 데이터 및 GPU 모델 유지. R930 exact R927 recovery."
+  "notes": "R937 기존 녹음별 단일 학습자료·세로 스크롤·녹음 간 스와이프 유지. R935 연속 처리 및 실패 구간 재시도 유지. 선택적 기기 내 화자 A/B 추정, 기존 영어 자료 재사용 및 발화별 듣기. 실제 다화자 음성 정확도 미검증. R938 R931 직접 복구 보존, R940 공개 채널 R929 exact 복구."
 }
