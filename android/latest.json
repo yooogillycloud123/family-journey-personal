@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 951,
-  "bytes": 77155718,
-  "sha256": "107292bd76ddf5e47c9c0dca148c35921040210e74394010ca0a4dce81730ed4",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r951.apk",
+  "versionCode": 953,
+  "bytes": 77162718,
+  "sha256": "3f59dc7097720a94cd5d1a6524ecd897c6ab8468b9b139cfdc2236c840d3deca",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r953.apk",
   "published": true,
-  "notes": "R951: uniform native context gallery vector glyphs; diary microphone independently anchored on original native host without changing one-child deck or eight-child original book registration; compact secure lock recording same-panel start/stop; scoped response diagnostics without automatic ambiguous resend. R952 exact R947 recovery; Samsung physical QA pending."
+  "notes": "R953 bounded automatic pre-send recovery, durable backoff and legacy pre-send migration; optional account-bound one-time ambiguous replay approval, no duplicate successful requests. R951 owner Golden unchanged; R954 exact R951 recovery."
 }
