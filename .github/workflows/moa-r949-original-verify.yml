@@ -1,0 +1,92 @@
+name: R949 and exact R947 R950 original signature verification
+on:
+  push:
+    branches: [lab/moa-r949-capsule-lock-state-20261212]
+    paths: ['.github/workflows/moa-r949-original-verify.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R949_R950_UNSIGNED_NOT_INSTALLABLE
+          run-id: 48982394905
+          github-token: ${{ github.token }}
+          path: /tmp/unsigned
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R947_R948_ORIGINAL_SIGNED_VERIFIED
+          run-id: 48978305387
+          github-token: ${{ github.token }}
+          path: /tmp/prior
+      - name: Reconstruct exact original-signed APKs from public signatures only
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/signed
+          python - <<'PY'
+          import struct,hashlib,base64,pathlib,zipfile,zlib
+          u32=lambda n:struct.pack('<I',n)
+          u64=lambda n:struct.pack('<Q',n)
+          lp=lambda x:u32(len(x))+x
+          def rd(b,p):
+              n=struct.unpack_from('<I',b,p)[0];return b[p+4:p+4+n],p+4+n
+          def offsets(b):
+              e=b.rfind(b'PK\x05\x06');assert e>=0
+              return e,struct.unpack_from('<I',b,e+16)[0]
+          prior=next(p for p in pathlib.Path('/tmp/prior').glob('*.apk') if 'R947_NATIVE_GALLERY_LOCK_RECORD' in p.name)
+          b=prior.read_bytes();assert hashlib.sha256(b).hexdigest()=='6be93163fbe0a833c043ccce7291d515f9771fcf3066848b15b0ee8b5f9cff38'
+          e,cd=offsets(b);size=struct.unpack_from('<Q',b,cd-24)[0];block=b[cd-size-8:cd]
+          p=8
+          while p<len(block)-24:
+              n=struct.unpack_from('<Q',block,p)[0];typ=struct.unpack_from('<I',block,p+8)[0]
+              if typ==0x7109871a:
+                  seq,_=rd(block[p+12:p+8+n],0);signer,_=rd(seq,0);sd,q=rd(signer,0);_,q=rd(signer,q);pub,_=rd(signer,q);_,q=rd(sd,0);certs,_=rd(sd,q);cert,_=rd(certs,0);break
+              p+=8+n
+          assert hashlib.sha256(cert).hexdigest()=='5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15'
+          specs=[["MOA_R949_CAPSULE_LOCK_STATE_UNSIGNED.apk","2d2966bc4f5e018e143a11944888d0f99bb276e022c9ea6bc7e39a543935dfe1","5c2949bad41964b812beeb75a186dbadc1cde074d3ef590fc0c3828e84db1e3b","HP/xAP4LT14PxPDg+sG0mVsxSUbUHHW5eMZ6T0aIkLFBE2kGan9ctZYYxFSYoZpFnPYLpoNFSJUhIG1ybpsqjsJ42EfIkp/jksBvBxuT9W/3T0ayX3ZEADt41KLcGgnrmfSHYZlT9oGt6pYFCQRFGu5NQpMC6iPNtXi60bmV7MFw4CDhjAY+GaGzxRghH17WGPwj5X5oPZBlED6EXMvZ7SwWK32GijMZcRlWaohwC41dhNPuJZLZbFnQ29lj/awPm1fPgkrVLFrgon1ZXz6qcnjscGa1Y6p6W609TvnKGZhwxucH6yo8edJAO7VOu29r8EaxoW9bbyDcQ0hcPnuR/RZ6S/tGz2jkYj2l1GfOotRHdmQP3dJgP5J3OrH56hm9wQ0Ahs1xzmyYyYoRxHsKDldej0IjJhCj7tF6pSkyuA6uUg/fUwIpoPeNn54KuPcrsOMABu4LzT5EL0A9i+k5sYhi7DFFmST6hUvdM3cXSVYhro9+lql58ezQmvi3qhYB"],["MOA_R950_EXACT_R947_RECOVERY_UNSIGNED.apk","53f184e803675ee45a235567fb150c0cc90440616e5cd2e73fad17e4dc13b1e9","cf37772859bb7ba869847c03297052b9689ee231db79f47334adb923f3e0a5f9","QQmVk3pCVLwIPzrKAIOEZbrGyOUDD6/uRLrRKXY30oT5SRSv2rwhARkQ0X1D58woAALUny5zkFAthnNY1yIOc/qeMOuoJD+wFqe4zjoDNg0zX58LNN+ir1pZIC5f1TVRPkYf4V4zduPOO8iVsh1Uvn9He+rEnxXRMiNmJaFGb5FAmNotwHxcF93iyJw6Za9yzew4jGiqEAoY/oSt0S6cV/frNHfY2jZ0GpeFfZeGAGAOTrRAKPCMmXdg4HvJQbitnvANe5fQOJ320sr+DIGZ32nbTwHFWFZhQWnLz1kQ5iZ4yK5Np6PvG6+Hm1YrrkS0RDaDg/suHjAmHWUwEuOxu/0JaD0wDCRAUl2NPhlMdUem7XBXDT2dbtAKRyY9s3gp2BwfiMReZx4N1OqXqtxk2m1zNvgZIy+CkSvNUi45gkk2YIGIg3ku32/yFajJz2No7gyMZUWUF8/ab1WcURRd98I4Poqgxegyu3K2zJPzs8xsMiCIWz0tlHN9Ufv3+3CF"]]
+          for name,uh,expected_digest,sig in specs:
+              b=(pathlib.Path('/tmp/unsigned')/name).read_bytes();assert hashlib.sha256(b).hexdigest()==uh
+              e,cd=offsets(b);dig=[]
+              for part in (memoryview(b)[:cd],memoryview(b)[cd:e],memoryview(b)[e:]):
+                  for pos in range(0,len(part),1048576):
+                      chunk=part[pos:pos+1048576];h=hashlib.sha256(b'\xa5'+u32(len(chunk)));h.update(chunk);dig.append(h.digest())
+              digest=hashlib.sha256(b'\x5a'+u32(len(dig))+b''.join(dig)).digest()
+              assert digest.hex()==expected_digest
+              algo=0x0103
+              sd=lp(lp(u32(algo)+lp(digest)))+lp(lp(cert))+lp(b'')
+              signer=lp(sd)+lp(lp(u32(algo)+lp(base64.b64decode(sig))))+lp(pub)
+              val=lp(lp(signer));pair=u64(4+len(val))+u32(0x7109871a)+val;size=len(pair)+24
+              block=u64(size)+pair+u64(size)+b'APK Sig Block 42'
+              end=bytearray(b[e:]);struct.pack_into('<I',end,16,cd+len(block))
+              out=b[:cd]+block+b[cd:e]+end
+              sh=hashlib.sha256(out).hexdigest()
+              assert (len(out),sh)==((77155494,'8ae515c5e56c1f6040cc40fddd06ae571304f616b173bba45efbfc00817e7c22') if 'R949_' in name else (77147486,'93079267c85dec16fd12835c8c466b2b1bc66c18bfbc6c2aa3f1e39947a0c838'))
+              f=pathlib.Path('/tmp/signed')/name.replace('UNSIGNED','ORIGINAL_SIGNED');f.write_bytes(out);print('SIGNED949',f.name,len(out),sh)
+          with zipfile.ZipFile(prior) as old:
+              for f in pathlib.Path('/tmp/signed').glob('*.apk'):
+                  with zipfile.ZipFile(f) as new:
+                      assert new.testzip() is None
+                      assert set(old.namelist())==set(new.namelist())
+                      changed={n for n in old.namelist() if old.read(n)!=new.read(n)}
+                      assert changed==({'AndroidManifest.xml','classes28.dex'} if 'R949_' in f.name else {'AndroidManifest.xml'}),changed
+                      for n in new.namelist():
+                          if n.endswith('.dex'):
+                              d=new.read(n);assert hashlib.sha1(d[32:]).digest()==d[12:32] and zlib.adler32(d[12:])&0xffffffff==struct.unpack_from('<I',d,8)[0],n
+                      print('DIFF_DEX_OK',f.name,changed)
+          PY
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          for f in /tmp/signed/*.apk; do
+            "$BT/apksigner" verify --verbose --print-certs "$f" | tee /tmp/verify.txt
+            grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' /tmp/verify.txt
+            grep -F 'Signer #1 certificate SHA-256 digest: 5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15' /tmp/verify.txt
+            "$BT/zipalign" -c -P 16 4 "$f"
+            "$BT/aapt2" dump badging "$f" | grep "package: name='com.juhyeon.familyjournea'"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R949_R950_ORIGINAL_SIGNED_VERIFIED
+          path: /tmp/signed/
+          if-no-files-found: error
