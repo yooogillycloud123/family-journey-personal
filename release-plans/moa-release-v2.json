@@ -1,30 +1,30 @@
 {
   "publish": false,
   "artifact": {
-    "run_id": 48987069226,
-    "id": 16622480323,
-    "name": "MOA_R953_R954_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "1f05fc419ebd2c2257c8d56331f97e11dda2f987"
+    "run_id": 49036421268,
+    "id": 16642657950,
+    "name": "MOA_R955_R956_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "0e2ff790a6061152a754ee934fad48f6d07706a3"
   },
   "candidate": {
-    "version": 953,
-    "file": "MOA_R953_AUTO_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 77162718,
-    "sha256": "3f59dc7097720a94cd5d1a6524ecd897c6ab8468b9b139cfdc2236c840d3deca"
+    "version": 955,
+    "file": "MOA_R955_STABLE_READER_SWIPE_ORIGINAL_SIGNED.apk",
+    "bytes": 77164782,
+    "sha256": "35f9e887b9e41af06d405027cb674d69883971bed98784e58d9bc7fff42640ec"
   },
   "recovery": {
-    "version": 954,
-    "file": "MOA_R954_EXACT_R951_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 77155718,
-    "sha256": "349860298b165270d2e7dc8778f2919e1341e8453ee1941a8f77782a42948881"
+    "version": 956,
+    "file": "MOA_R956_EXACT_R953_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 77162718,
+    "sha256": "b5b4cee688e4f72bcc8b6847ca315f76995499fb6d18bc8b6260c487628ba1b7"
   },
   "previous": {
-    "version": 951,
-    "sha256": "107292bd76ddf5e47c9c0dca148c35921040210e74394010ca0a4dce81730ed4"
+    "version": 953,
+    "sha256": "3f59dc7097720a94cd5d1a6524ecd897c6ab8468b9b139cfdc2236c840d3deca"
   },
   "recovery_base": {
-    "version": 951,
-    "sha256": "107292bd76ddf5e47c9c0dca148c35921040210e74394010ca0a4dce81730ed4"
+    "version": 953,
+    "sha256": "3f59dc7097720a94cd5d1a6524ecd897c6ab8468b9b139cfdc2236c840d3deca"
   },
-  "notes": "R953 bounded automatic pre-send recovery, durable backoff and legacy pre-send migration; optional account-bound one-time ambiguous replay approval, no duplicate successful requests. R951 owner Golden unchanged; R954 exact R951 recovery."
+  "notes": "R955 stable My Voice horizontal reader: identical header and shortcut geometry in preview and active panes, adjacent prewarm, existing inertia and R953 auto recovery retained. R956 exact R953 recovery. Device physical swipe QA pending."
 }
