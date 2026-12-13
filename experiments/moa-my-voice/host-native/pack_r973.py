@@ -4,7 +4,9 @@ from patch_r871 import bump
 a=zipfile.ZipFile(sys.argv[1]);host='classes28.dex';manifest='AndroidManifest.xml'
 new=pathlib.Path(sys.argv[2]).read_bytes()
 diary=a.read('classes27.dex')
-inline=pathlib.Path(sys.argv[5]).read_bytes()\nindex=pathlib.Path(sys.argv[6]).read_bytes()\nprior=zipfile.ZipFile(sys.argv[7])
+inline=pathlib.Path(sys.argv[5]).read_bytes()
+index=pathlib.Path(sys.argv[6]).read_bytes()
+prior=zipfile.ZipFile(sys.argv[7])
 web='assets/web/moa-r483-vertical-calendar.js'
 js=a.read(web).decode('utf8')
 def classes(b):
