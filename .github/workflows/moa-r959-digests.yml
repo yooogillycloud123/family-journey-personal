@@ -1,0 +1,32 @@
+name: R959 unsigned exact digest for local original signing
+on:
+  push:
+    branches: [lab/moa-r959-dashboard-drilldown-neural-20261213]
+    paths: ['.github/workflows/moa-r959-digests.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  digest:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R959_R960_UNSIGNED_NOT_INSTALLABLE
+          run-id: 49053816590
+          github-token: ${{ github.token }}
+          path: /tmp/unsigned
+      - name: Exact APK v2 content digest only
+        run: |
+          python - <<'PY'
+          import struct,hashlib,pathlib
+          expected={'MOA_R959_DASHBOARD_NEURAL_UNSIGNED.apk':'3291afe61790f31efe8d8790bde558b79955ddfce5a8622adf66b7a498fa36c4','MOA_R960_EXACT_R957_RECOVERY_UNSIGNED.apk':'9c3e7da1582e000642422d2523f55dda98f6bc20d8ff61104bb7dcab57fad9bb'}
+          for n,sha in expected.items():
+              b=(pathlib.Path('/tmp/unsigned')/n).read_bytes();assert hashlib.sha256(b).hexdigest()==sha
+              e=b.rfind(b'PK\x05\x06');assert e>=0;cd=struct.unpack_from('<I',b,e+16)[0];parts=[]
+              for part in (memoryview(b)[:cd],memoryview(b)[cd:e],memoryview(b)[e:]):
+                  for pos in range(0,len(part),1048576):
+                      c=part[pos:pos+1048576];h=hashlib.sha256(b'\xa5'+struct.pack('<I',len(c)));h.update(c);parts.append(h.digest())
+              digest=hashlib.sha256(b'\x5a'+struct.pack('<I',len(parts))+b''.join(parts)).hexdigest()
+              print('DIGEST959',n,sha,digest)
+          PY
