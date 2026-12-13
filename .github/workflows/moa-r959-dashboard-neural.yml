@@ -42,7 +42,8 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           allowed=set(["experiments/moa-my-voice/host-native/HostGptInbox.java","experiments/moa-my-voice/host-native/HostLocalJob.java","experiments/moa-my-voice/host-native/MoaVoiceNav871.java","experiments/moa-my-voice/host-native/VoiceReadingPanel.java","experiments/moa-my-voice/host-native/VoiceNeural911.java","experiments/moa-my-voice/host-native/MoaVoiceHostActivity.java","experiments/moa-my-voice/host-native/VoiceDashboard959.java","experiments/moa-my-voice/host-native/patch_dashboard959.py","experiments/moa-my-voice/host-native/pack_r959.py","experiments/moa-my-voice/host-native/VoiceGalleryStudy.java","experiments/moa-my-voice/host-native/VoiceSaved925.java",".github/workflows/moa-r959-dashboard-neural.yml"])
-          assert set(Path('/tmp/changed').read_text().splitlines())==allowed
+          qa={'.github/workflows/moa-r959-runtime.yml','experiments/moa-my-voice/pipeline-runtime959/Probe933.java','experiments/moa-my-voice/pipeline-runtime959/Probe957Swipe.java','experiments/moa-my-voice/pipeline-runtime959/run.sh'}
+          assert set(Path('/tmp/changed').read_text().splitlines())==allowed|qa
           PY
       - uses: actions/cache@v4
         with:
