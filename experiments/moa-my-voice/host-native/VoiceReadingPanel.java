@@ -248,7 +248,7 @@ final class VoiceReadingPanel {
  private static final WeakHashMap<Activity,java.lang.ref.WeakReference<VoiceReadingPanel>> PANELS965=new WeakHashMap<>();
  private Clip965 lessonClip965;
  private static VoiceReadingPanel panel965(Activity a){java.lang.ref.WeakReference<VoiceReadingPanel> r=PANELS965.get(a);return r==null?null:r.get();}
- private void clearClip965(){if(lessonClip965!=null){Clip965 old=lessonClip965;lessonClip965=null;old.running=false;old.paused=false;old.cursor=0;old.label();}}
+ private void clearClip965(){if(lessonClip965!=null){Clip965 old=lessonClip965;lessonClip965=null;if(previewHighlight!=null&&old.view.getText() instanceof Spannable){((Spannable)old.view.getText()).removeSpan(previewHighlight);previewHighlight=null;}old.running=false;old.paused=false;old.cursor=0;old.label();}}
  static void bindClip965(Activity a,TextView view,String value,Button button,String label,Runnable before,java.util.function.Consumer<String> fallback){
   VoiceReadingPanel p=panel965(a);button.setText("▶ "+label);
   if(p==null){button.setOnClickListener(v->{before.run();fallback.accept(value);});return;}
@@ -264,7 +264,7 @@ final class VoiceReadingPanel {
   void label(){button.setText(running?"Ⅱ 일시정지":paused?"▶ 이어 재생":"▶ "+initial);}
   void start(int at){if(value.isEmpty()||at<0||at>=value.length())return;before.run();stopPreview();previewText=view;previewSpeechAt(value,at);if(previewId!=null){lessonClip965=this;cursor=at;running=true;paused=false;label();}}
   void toggle(){if(lessonClip965==this&&running){previewId=null;running=false;paused=true;speak.stop();label();return;}int at=lessonClip965==this&&paused?cursor:0;start(at);}
-  void search(String word){stopPreview();new AlertDialog.Builder(a).setTitle(word).setMessage(lexicon.lookup(word).description()).setItems(new String[]{"선택 단어 원어민 검색","원어민 표현 · 추천 및 범위 선택"},(d,i)->{if(i==0&&VoiceGalleryStudy.valid(word))VoiceGalleryStudy.open(a,word);else VoiceGalleryStudy.choose(a,value,q->VoiceGalleryStudy.open(a,q));}).setNegativeButton("닫기",null).show();}
+  void search(String word){stopPreview();AlertDialog.Builder b=new AlertDialog.Builder(a).setTitle(word).setMessage(lexicon.lookup(word).description()).setPositiveButton("추천 · 범위 선택",(d,w)->VoiceGalleryStudy.choose(a,value,q->VoiceGalleryStudy.open(a,q))).setNegativeButton("닫기",null);if(VoiceGalleryStudy.valid(word))b.setNeutralButton("원어민 검색",(d,w)->VoiceGalleryStudy.open(a,word));b.show();}
   void bind(){SpannableString sp=new SpannableString(value);Matcher m=VoiceReadingUnits.TOKEN.matcher(value);while(m.find()){final int off=m.start();final String word=m.group();sp.setSpan(new ClickableSpan(){public void onClick(View x){if(lessonClip965==Clip965.this&&running)start(off);else search(word);}public void updateDrawState(TextPaint ds){ds.setUnderlineText(false);}},m.start(),m.end(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);}view.setTextIsSelectable(false);view.setText(sp,TextView.BufferType.SPANNABLE);view.setMovementMethod(LinkMovementMethod.getInstance());button.setOnClickListener(v->toggle());view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener(){public void onViewAttachedToWindow(View v){}public void onViewDetachedFromWindow(View v){if(lessonClip965==Clip965.this)stopPreview();}});label();}
  }
  private void openSaved925(){resetPlayback();stopPreview();new VoiceSaved925(a).open(a,this::openWordbook,this::library,this::previewSpeech,this::stopPreview);}

@@ -36,6 +36,10 @@ final class VoiceGalleryStudy {
   AlertDialog dialog=new AlertDialog.Builder(a).setTitle("원어민 표현 · 추천 학습").setView(root).setNegativeButton("닫기",null).create();dialog.show();dialog.getWindow().setLayout(-1,Math.min(a.getResources().getDisplayMetrics().heightPixels-p*5,p*76));
  }
  static void open(Activity a,String q){try{if(valid(q))call("MoaStudyWeb769","open",new Class[]{Activity.class,String.class},a,q);}catch(Exception|LinkageError e){notice(a,"기존 모아 검색창 연결 실패");}}
+ static void expression965(Activity a,String title,String source,String context,Runnable stop){
+  stop.run();String query=valid(title)&&VoiceLesson957.anchor(context,title)?title:valid(source)&&VoiceLesson957.anchor(context,source)?source:"";
+  if(!query.isEmpty())open(a,query);else choose(a,context,q->open(a,q));
+ }
  static Button searchButton965(Activity a,String en,Runnable stop){Button b=new Button(a);b.setAllCaps(false);b.setText("원어민 표현 · 추천 및 범위 선택");b.setOnClickListener(v->VoiceReadingPanel.chooseClip965(a,en,stop));return b;}
  static boolean valid(String q){try{return Boolean.TRUE.equals(call("MoaChunks839","valid",new Class[]{String.class},q));}catch(Exception|LinkageError e){return false;}}
  static final class Word{final Object original;final int start,end;Word(Object o)throws Exception{original=o;start=o.getClass().getField("start").getInt(o);end=o.getClass().getField("end").getInt(o);}}
@@ -54,7 +58,7 @@ final class VoiceGalleryStudy {
   VoiceSaved925.line(a,root,"실전 회화·문법 · 원문에서 확인된 표현",15);
   VoiceSaved925.line(a,root,"원문 자체가 아니라 아래 활용법·새 예문·연습 정답을 개별 저장합니다.",13);
   for(VoiceLesson929.Lesson l:lessons){LinearLayout card=new LinearLayout(a);card.setOrientation(1);card.setPadding(pad,pad,pad,pad);android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();bg.setColor(0xfff0f5f1);bg.setCornerRadius(pad);bg.setStroke(Math.max(1,pad/14),0xff729585);card.setBackground(bg);
-   VoiceSaved925.lessonContent(a,card,l.title,l.meaning,l.usage,l.example,l.translation,l.question,l.answer,l.answerKo,speak);card.addView(VoiceSaved925.lessonButton(a,l));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=pad;root.addView(card,lp);}
+   VoiceSaved925.lessonContent(a,card,l.title,l.meaning,l.usage,l.example,l.translation,l.question,l.answer,l.answerKo,speak);card.getChildAt(0).setOnClickListener(v->expression965(a,l.title,l.match,en,stop));card.addView(VoiceSaved925.lessonButton(a,l));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=pad;root.addView(card,lp);}
   if(dynamic.length()==0)VoiceSaved925.line(a,root,"기존 자료 · 저장된 원문에서 확인한 오프라인 보완만 표시됩니다. 상세 AI 학습이 없는 표현은 추가 보완이 필요합니다.",13);if(lessons.isEmpty())VoiceSaved925.line(a,root,"상세 표현·문법 보완 필요 · 기존 해설을 참고하세요.",15);
   Button reference=new Button(a);reference.setText("기존 문법 해설 · 참고 펼치기");root.addView(reference);
   LinearLayout old=new LinearLayout(a);old.setOrientation(1);old.setVisibility(View.GONE);root.addView(old);

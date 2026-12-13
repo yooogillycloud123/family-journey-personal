@@ -30,8 +30,8 @@ final class VoiceSaved925 {
  static TextView line(Activity a,LinearLayout l,String value,int size){TextView t=new TextView(a);t.setText(value);t.setTextSize(size);t.setTextIsSelectable(true);l.addView(t);return t;}
  static void lessonContent(Activity a,LinearLayout l,String title,String meaning,String usage,String example,String translation,String question,String answer,String answerKo,Consumer<String> speak){
   TextView head=line(a,l,title,20);head.setTextColor(0xff245645);head.setTypeface(null,1);
-  Runnable stop=()->{if(a instanceof MoaVoiceHostActivity)VoiceReadingPanel.stopLesson965(a);};
-  head.setTextIsSelectable(false);head.setOnClickListener(v->VoiceReadingPanel.chooseClip965(a,title,stop));
+  Runnable stop=()->VoiceReadingPanel.stopLesson965(a);
+  head.setTextIsSelectable(false);head.setOnClickListener(v->VoiceGalleryStudy.expression965(a,title,"",example,stop));
   line(a,l,meaning,16);line(a,l,"실제 사용 · "+usage,15);
   TextView exampleText=line(a,l,example,16);line(a,l,translation,16);
   Button listen=new Button(a);VoiceReadingPanel.bindClip965(a,exampleText,example,listen,"예문 듣기",()->{},speak);l.addView(listen);
