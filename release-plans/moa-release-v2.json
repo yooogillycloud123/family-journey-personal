@@ -1,22 +1,22 @@
 {
   "publish": false,
   "artifact": {
-    "run_id": 49112786168,
-    "id": 16675219524,
-    "name": "MOA_R969_R970_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "9172b31d7fc722dca44ffca85d40287190312b79"
+    "run_id": 49114577437,
+    "id": 16676656515,
+    "name": "MOA_R971_R972_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "bffc5aa714ee4a7e1c6b448509462c8d4730628e"
   },
   "candidate": {
-    "version": 969,
-    "file": "MOA_R969_UNIFIED_STUDY_ORIGINAL_SIGNED.apk",
-    "bytes": 77247806,
-    "sha256": "5c660c24e2592cdeaab3c4837b745a35b9a9b9ccf1b7324b76e5d85d7e05fbcf"
+    "version": 971,
+    "file": "MOA_R971_UNIFIED_STUDY_ORIGINAL_SIGNED.apk",
+    "bytes": 77251326,
+    "sha256": "36b0a215bd993f57be30aa2279d29f1ec87956ae5fb322599dd0567d95dbeac1"
   },
   "recovery": {
-    "version": 970,
-    "file": "MOA_R970_EXACT_R967_RECOVERY_ORIGINAL_SIGNED.apk",
+    "version": 972,
+    "file": "MOA_R972_EXACT_R967_RECOVERY_ORIGINAL_SIGNED.apk",
     "bytes": 77232630,
-    "sha256": "110004b78fc6ec2dd91fd0f1a93c98127b45d09fe68dadfb7f077e6e640f61e2"
+    "sha256": "0e61d7ff06102b0b95c6ac426416e9a0f05f1cd7c513fe297d54a911f221cb1f"
   },
   "previous": {
     "version": 967,
@@ -26,5 +26,5 @@
     "version": 967,
     "sha256": "475b33ddfb7c15cfe0b41ebba908e90c69a4a82b5d182fa75706e6c136242bfd"
   },
-  "notes": "R969 initial native diary/recording shared Kokoro and guide/expression view; legacy dictionary audio controls and recording guide projection. Original signer 49112786168 SUCCESS, inherited exact DEX 49111851627 SUCCESS. Targeted diary fixture and real Samsung GPU verification separate. Diary new AI structured lesson generation/persistence and integrated print library not completed; do not claim full integration. R970 exact R967 recovery archive only."
+  "notes": "R971 supersedes unpublished R969 candidate to avoid two updates. Shared diary and recording Kokoro route, source/guide/examples/answers/dictionary common controls and anchored dynamic diary lessons, additive native and external generation schema, source-safe merge, native relative resume offsets. Targeted exact DEX + web fixture 49114403611 SUCCESS and original signature 49114577437 SUCCESS. R972 exact R967 forward recovery, archive only. Real provider output and Galaxy GPU unverified; old records lacking AI details are flagged, no bulk regeneration. Integrated PC print library remains separately designed."
 }
