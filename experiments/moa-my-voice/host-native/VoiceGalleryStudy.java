@@ -48,12 +48,14 @@ final class VoiceGalleryStudy {
  static List<Hit> hits(String en){ArrayList<Hit> out=new ArrayList<>();try{for(Object o:(List<?>)call("MoaPatterns843","matches",new Class[]{String.class},en))out.add(new Hit(o));}catch(Exception ignored){}return out;}
  static String range(String en,List<Word> ws,int a,int b){try{ArrayList<Object> raw=new ArrayList<>();for(Word w:ws)raw.add(w.original);return (String)call("MoaPhrase857","query",new Class[]{String.class,List.class,int.class,int.class},en,raw,a,b);}catch(Exception e){return "";}}
  static void grammar(Activity a,String en,String ko,String patterns,Consumer<String> speak,Runnable stop){grammar(a,en,ko,patterns,new org.json.JSONArray(),speak,stop);}
- static void grammar(Activity a,String en,String ko,String patterns,org.json.JSONArray dynamic,Consumer<String> speak,Runnable stop){
+ static void grammar(Activity a,String en,String ko,String patterns,org.json.JSONArray dynamic,Consumer<String> speak,Runnable stop){grammar(a,en,ko,patterns,dynamic,new org.json.JSONArray(),speak,stop);}
+ static void grammar(Activity a,String en,String ko,String patterns,org.json.JSONArray dynamic,org.json.JSONArray guides,Consumer<String> speak,Runnable stop){
   if(en==null||en.isEmpty())return;
   LinearLayout root=new LinearLayout(a);root.setOrientation(1);int pad=Math.round(14*a.getResources().getDisplayMetrics().density);root.setPadding(pad,pad,pad,pad);
   VoiceSaved925.line(a,root,"선택 음성 · "+VoiceNeural911.routeLabel959(a),12);
   TextView source=new TextView(a);source.setText(en);source.setTextIsSelectable(true);source.setTextSize(17);root.addView(source);
   Button play=new Button(a);VoiceReadingPanel.bindClip965(a,source,en,play,"원문 듣기",()->{},speak);root.addView(play);root.addView(searchButton965(a,en,stop));
+  VoiceUnified969.addGuides(a,root,guides,speak,stop);
   ArrayList<VoiceLesson929.Lesson> lessons=VoiceLesson957.forRecording(en,dynamic);
   VoiceSaved925.line(a,root,"실전 회화·문법 · 원문에서 확인된 표현",15);
   VoiceSaved925.line(a,root,"원문 자체가 아니라 아래 활용법·새 예문·연습 정답을 개별 저장합니다.",13);
@@ -61,11 +63,11 @@ final class VoiceGalleryStudy {
    VoiceSaved925.lessonContent(a,card,l.title,l.meaning,l.usage,l.example,l.translation,l.question,l.answer,l.answerKo,speak);card.getChildAt(0).setOnClickListener(v->expression965(a,l.title,l.match,en,stop));card.addView(VoiceSaved925.lessonButton(a,l));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=pad;root.addView(card,lp);}
   if(dynamic.length()==0)VoiceSaved925.line(a,root,"기존 자료 · 저장된 원문에서 확인한 오프라인 보완만 표시됩니다. 상세 AI 학습이 없는 표현은 추가 보완이 필요합니다.",13);if(lessons.isEmpty())VoiceSaved925.line(a,root,"상세 표현·문법 보완 필요 · 기존 해설을 참고하세요.",15);
   Button reference=new Button(a);reference.setText("기존 문법 해설 · 참고 펼치기");root.addView(reference);
-  LinearLayout old=new LinearLayout(a);old.setOrientation(1);old.setVisibility(View.GONE);root.addView(old);
+  LinearLayout old=new LinearLayout(a);old.setTag("moa.unified969.reference");old.setOrientation(1);old.setVisibility(View.GONE);root.addView(old);
   try{call("MoaGalleryLife835","grammar",new Class[]{LinearLayout.class,Activity.class,String.class},old,a,en);}catch(Exception|LinkageError e){notice(a,"기존 표현·문법 모듈 연결 실패");}
   for(int i=0;i<old.getChildCount();i++){View v=old.getChildAt(i);if(v instanceof LinearLayout)v.setVisibility(View.VISIBLE);if(v instanceof TextView&&((TextView)v).getText().toString().startsWith("표현·문법"))v.setVisibility(View.GONE);}
   for(String line:VoiceGrammar907.explain(en))VoiceSaved925.line(a,old,line,15);
-  reference.setOnClickListener(v->{boolean show=old.getVisibility()!=View.VISIBLE;old.setVisibility(show?View.VISIBLE:View.GONE);reference.setText(show?"기존 문법 해설 접기":"기존 문법 해설 · 참고 펼치기");});
+  reference.setOnClickListener(v->{boolean show=old.getVisibility()!=View.VISIBLE;if(!show)stop.run();old.setVisibility(show?View.VISIBLE:View.GONE);reference.setText(show?"기존 문법 해설 접기":"기존 문법 해설 · 참고 펼치기");});
   if(patterns!=null&&!patterns.trim().isEmpty()){Button context=new Button(a);context.setText("원문 단어·문맥 뜻 참고");root.addView(context);TextView stored=VoiceSaved925.line(a,root,patterns,15);stored.setVisibility(View.GONE);context.setOnClickListener(v->stored.setVisibility(stored.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE));}
   ScrollView sc=new ScrollView(a);sc.addView(root);AlertDialog dlg=new AlertDialog.Builder(a).setTitle("표현·문법 학습").setView(sc).setNegativeButton("닫기",null).create();dlg.setOnDismissListener(d->stop.run());dlg.show();
  }
