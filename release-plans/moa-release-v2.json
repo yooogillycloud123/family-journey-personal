@@ -1,30 +1,30 @@
 {
-  "publish": true,
+  "publish": false,
   "artifact": {
-    "run_id": 49108507577,
-    "id": 16672899823,
-    "name": "MOA_R967_R968_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "6151a6e1f6c5d274975400817e3d04a508a11f1a"
+    "run_id": 49112786168,
+    "id": 16675219524,
+    "name": "MOA_R969_R970_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "9172b31d7fc722dca44ffca85d40287190312b79"
   },
   "candidate": {
-    "version": 967,
-    "file": "MOA_R967_TRASH_MANAGER_ORIGINAL_SIGNED.apk",
-    "bytes": 77232634,
-    "sha256": "475b33ddfb7c15cfe0b41ebba908e90c69a4a82b5d182fa75706e6c136242bfd"
+    "version": 969,
+    "file": "MOA_R969_UNIFIED_STUDY_ORIGINAL_SIGNED.apk",
+    "bytes": 77247806,
+    "sha256": "5c660c24e2592cdeaab3c4837b745a35b9a9b9ccf1b7324b76e5d85d7e05fbcf"
   },
   "recovery": {
-    "version": 968,
-    "file": "MOA_R968_EXACT_R965_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 77225910,
-    "sha256": "ad91fc497b4fe56001d482aa176ebb5fc42d8baccb4acc39d9f818b53a6b828f"
+    "version": 970,
+    "file": "MOA_R970_EXACT_R967_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 77232630,
+    "sha256": "110004b78fc6ec2dd91fd0f1a93c98127b45d09fe68dadfb7f077e6e640f61e2"
   },
   "previous": {
-    "version": 965,
-    "sha256": "ab74a8b5663779f63c12e9d88cf4446426661c33e76e9525984be231a17588ab"
+    "version": 967,
+    "sha256": "475b33ddfb7c15cfe0b41ebba908e90c69a4a82b5d182fa75706e6c136242bfd"
   },
   "recovery_base": {
-    "version": 965,
-    "sha256": "ab74a8b5663779f63c12e9d88cf4446426661c33e76e9525984be231a17588ab"
+    "version": 967,
+    "sha256": "475b33ddfb7c15cfe0b41ebba908e90c69a4a82b5d182fa75706e6c136242bfd"
   },
-  "notes": "R967 common bordered study trash manager, individual and bulk restore/permanent removal, source-preserving persistent exclusions and explicit scope. R965 prior functions preserved. Exact DEX fixture 49108219325 SUCCESS; original signer 49108507577 SUCCESS; R968 exact R965 recovery archive only. Physical device verification separate. Owner explicitly requests actual in-app deployment and direct APK. V2 dry-run 49108583381 SUCCESS."
+  "notes": "R969 initial native diary/recording shared Kokoro and guide/expression view; legacy dictionary audio controls and recording guide projection. Original signer 49112786168 SUCCESS, inherited exact DEX 49111851627 SUCCESS. Targeted diary fixture and real Samsung GPU verification separate. Diary new AI structured lesson generation/persistence and integrated print library not completed; do not claim full integration. R970 exact R967 recovery archive only."
 }
