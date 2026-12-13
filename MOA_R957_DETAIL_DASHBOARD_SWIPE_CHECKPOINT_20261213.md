@@ -13,3 +13,6 @@ Remaining: exact runtime gates, physical Galaxy task/lock/gesture and frame paci
 
 ## Runtime confirmation
 49051289864 SUCCESS; artifact 16649990051. R957_DASHBOARD_COUNTER_BINDING_PASS, R957_DETAIL_JOURNAL_SOURCE_VALIDATION_LEGACY_AND_SHELF_PASS, R957_RECORDING_STAGE_COUNTERS_AND_CHUNK_DEDUP_PASS, R957_ACTUAL_READER_LIVE_INDEX_AND_FIXED_DOCK_PASS, and prior synthetic regression passed. Exact candidate DEX in emulator, not live provider or physical Galaxy. V2 dry-run 49051336048 still pending at this observation.
+
+## Authorized production continuation
+V2 dry-run 49051336048 SUCCESS (APK_VERIFIED 957/958 and EXACT_PUBLIC_URL_AND_APK_VERIFIED 955, VALIDATION_PASS ready publish False). Exact DEX 49051289864 SUCCESS. User requested actual in-app update. Main production plan e391f3365491ebe65796c86e548cc9e85fe88549 set publish=true using immutable signed artifact 16648939478, no rebuild/sign. Check workflow run for this exact commit; don't trigger duplicate. Await actual public manifest and whole APK SHA and production CI SUCCESS before claiming release. R958 archive only. Physical/legacy full backfill limitations unchanged.
