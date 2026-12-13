@@ -25,7 +25,7 @@ public final class VoiceUnified969 {
  private static Session session(Activity a){Session s=sessions.get(a);if(s==null){register(a);s=new Session(a);sessions.put(a,s);}return s;}
  private static VoiceReadingPanel panel(Activity a){VoiceReadingPanel p=VoiceReadingPanel.panel965(a);return p!=null?p:session(a).reader();}
  private static final class Session implements VoiceNeural911.Listener,VoiceReadingPanel.Speak {
-  final Activity a;final VoiceNeural911 neural;VoiceReadingPanel panel;Object owner;UtteranceProgressListener nativeCb;String nativeId;boolean nativeStarted;
+  final Activity a;final VoiceNeural911 neural;VoiceReadingPanel panel;Object owner;UtteranceProgressListener nativeCb;String nativeId;int nativeBase;boolean nativeStarted;
   Session(Activity a){this.a=a;neural=new VoiceNeural911(a,this);}
   VoiceReadingPanel reader(){if(panel==null)panel=new VoiceReadingPanel(a,new LinearLayout(a),this,i->{});return panel;}
   public boolean play(String text,String id){return playFrom(text,0,id);}
@@ -38,7 +38,7 @@ public final class VoiceUnified969 {
   public boolean fallback(String text,String id){note(a,"신경망 음성을 선택해 주세요.");return false;}
   public void stopLegacy(){}
   public void chooseLegacy(){try{a.startActivity(new Intent("com.android.settings.TTS_SETTINGS"));}catch(Exception e){note(a,"기기 음성 설정을 확인하세요.");}}
-  public void range(String id,int start,int end){if(id.equals(nativeId)&&nativeCb!=null){if(!nativeStarted){nativeStarted=true;nativeCb.onStart(id);}nativeCb.onRangeStart(id,start,end,0);}else if(panel!=null)panel.range(id,start,end);}
+  public void range(String id,int start,int end){if(id.equals(nativeId)&&nativeCb!=null){if(!nativeStarted){nativeStarted=true;nativeCb.onStart(id);}if(end>nativeBase)nativeCb.onRangeStart(id,Math.max(0,start-nativeBase),end-nativeBase,0);}else if(panel!=null)panel.range(id,start,end);}
   public void done(String id){if(id.equals(nativeId)&&nativeCb!=null){UtteranceProgressListener c=nativeCb;nativeCb=null;nativeId=null;owner=null;nativeStarted=false;c.onDone(id);}else if(panel!=null)panel.done(id);}
   public void error(String id){if(id.equals(nativeId)&&nativeCb!=null){UtteranceProgressListener c=nativeCb;nativeCb=null;nativeId=null;owner=null;nativeStarted=false;c.onError(id);}else if(panel!=null)panel.error(id);}
  }
@@ -56,7 +56,7 @@ public final class VoiceUnified969 {
    int offset=Math.max(0,Math.min(text.length()-1,integer(speech,"offset")));if(offset>0&&Character.isLowSurrogate(text.charAt(offset)))offset--;
    int epoch=integer(speech,"epoch")+1;set(speech,"epoch",epoch);set(speech,"attemptOffset",offset);
    String id="moa761:"+epoch;Class<?> cb=Class.forName(AI+"MoaSpeech761$1");Constructor<?> c=cb.getDeclaredConstructor(speech.getClass(),int.class,String.class,int.class,int.class);c.setAccessible(true);
-   s.owner=speech;s.nativeId=id;s.nativeCb=(UtteranceProgressListener)c.newInstance(speech,epoch,id,offset,text.length());s.nativeStarted=false;
+   s.owner=speech;s.nativeId=id;s.nativeBase=offset;s.nativeCb=(UtteranceProgressListener)c.newInstance(speech,epoch,id,offset,text.length());s.nativeStarted=false;
    if(!s.neural.playMode(text,offset,id,((Number)get(speech,"rate")).floatValue(),true)){s.error(id);}
    return true;
   }catch(Throwable e){if(selected){try{nativeCancel(speech);call(speech,"fail",new Class[]{String.class},"신경망 음성 재생 실패 · 음성 설정 확인");}catch(Exception ignored){}return true;}return false;}
@@ -82,7 +82,7 @@ public final class VoiceUnified969 {
   Set<String> seen=new HashSet<>();
   for(int i=0;i<rows.length();i++){JSONObject g=rows.optJSONObject(i);if(g==null)continue;String en=g.optString("source"),exp=g.optString("explanation"),kind=g.optString("kind");if(en.isEmpty()||!seen.add(kind+"\n"+en))continue;
    LinearLayout c=VoiceDashboard959.section961(a,root,"ASK".equals(kind)?"질문하기 · 실제 회화 패턴":"READ".equals(kind)?"독해 · 순차 의미 누적":"이야기 · 생활 표현",false);
-   clip(a,c,en,"원문 듣기",speak,stop);if(!exp.isEmpty())VoiceSaved925.line(a,c,exp,15);
+   clip(a,c,en,"원문 듣기",speak,stop);if(!exp.isEmpty()){VoiceSaved925.line(a,c,exp,15);java.util.regex.Matcher quoted=java.util.regex.Pattern.compile("[A-Za-z][A-Za-z ’\\x27,?!.:-]{9,}").matcher(exp);Set<String> parts=new LinkedHashSet<>();while(quoted.find()&&parts.size()<8){String part=quoted.group().trim();if(part.split("\\s+").length>=3&&!part.equalsIgnoreCase(en)&&VoiceReadingUnits.english(part))parts.add(part);}for(String part:parts)clip(a,c,part,"해설 속 영어 듣기",speak,stop);}
    String ans=g.optString("answer");if(!ans.isEmpty()){LinearLayout hidden=new LinearLayout(a);hidden.setOrientation(1);clip(a,hidden,ans,"정답 듣기",speak,stop);VoiceSaved925.line(a,hidden,g.optString("answerKo"),14);hidden.setVisibility(View.GONE);Button reveal=new Button(a);reveal.setText("영어로 말한 뒤 정답 보기");reveal.setOnClickListener(v->{boolean show=hidden.getVisibility()!=View.VISIBLE;if(!show)stop.run();hidden.setVisibility(show?View.VISIBLE:View.GONE);reveal.setText(show?"정답 숨기기":"영어로 말한 뒤 정답 보기");});c.addView(reveal);c.addView(hidden);}
    Button save=new Button(a);save.setText("＋ 문장 해설 저장");save.setOnClickListener(v->{try{new VoiceSaved925(a).save("문법",en,en,exp);save.setText("저장됨");}catch(Exception e){note(a,"저장 실패");}});c.addView(save);
   }
@@ -96,11 +96,13 @@ public final class VoiceUnified969 {
   try{if(!alive(a)||!yes(gallery,"opened")||!tab.equals(str(gallery,"tab")))return false;
    JSONObject card=(JSONObject)get(gallery,"card");if(card==null)return false;
    String en="이야기".equals(tab)?card.optString("story"):card.optString("en");JSONArray rows=card.optJSONArray("dialogue"),guides=new JSONArray(),lessons=new JSONArray();
+   if("회화".equals(tab)&&rows!=null){StringBuilder context=new StringBuilder();for(int i=0;i<rows.length();i++){JSONObject q=rows.optJSONObject(i);if(q!=null){if(context.length()>0)context.append("\n");context.append(q.optString("question")).append("\n").append(q.optString("answer"));}}if(context.length()>0)en=context.toString();}
+   if("단어".equals(tab)){JSONArray words=card.optJSONArray("words");StringBuilder context=new StringBuilder();if(words!=null)for(int i=0;i<words.length();i++){JSONObject w=words.optJSONObject(i);if(w!=null)context.append(w.optString("en")).append("\n").append(w.optString("example")).append("\n");}if(context.length()>0)en=context.toString();}
    if(rows!=null)for(int i=0;i<rows.length();i++){JSONObject q=rows.optJSONObject(i);if(q==null)continue;
     Object guide=staticCall("MoaGuide865","parse",new Class[]{String.class,String.class,String.class,String.class},q.optString("pattern"),card.optString("en"),card.optString("story"),q.optString("question"));
-    if(guide!=null&&Boolean.TRUE.equals(call(guide,"forTab",new Class[]{String.class},tab))){JSONObject g=new JSONObject().put("kind",str(guide,"kind")).put("source",str(guide,"source")).put("explanation",str(guide,"explanation"));if("ASK".equals(str(guide,"kind")))g.put("answer",q.optString("answer")).put("answerKo",q.optString("answerKo"));guides.put(g);}
+    if(guide!=null&&(Boolean.TRUE.equals(call(guide,"forTab",new Class[]{String.class},tab))||"회화".equals(tab))){JSONObject g=new JSONObject().put("kind",str(guide,"kind")).put("source",str(guide,"source")).put("explanation",str(guide,"explanation"));if("ASK".equals(str(guide,"kind")))g.put("answer",q.optString("answer")).put("answerKo",q.optString("answerKo"));guides.put(g);}
    }
-   JSONArray stored=card.optJSONArray("lessons");if(stored!=null){JSONObject source=new JSONObject().put("spoken",en).put("lessons",stored);lessons=VoiceLesson957.valid(source);}
+   JSONArray stored=card.optJSONArray("lessons");if(stored!=null){JSONObject source=new JSONObject().put("spoken",en).put("lessons",stored);lessons=VoiceLesson957.valid(source);} // Preserve existing source; invalid or unrelated details are never presented.
    if(en.isEmpty())return false;call(gallery,"stopSpeech",new Class[0]);open(a,en,"",lessons,guides);return true;
   }catch(Throwable e){android.util.Log.w("MOA969","diary guide unavailable",e);return false;}
  }
