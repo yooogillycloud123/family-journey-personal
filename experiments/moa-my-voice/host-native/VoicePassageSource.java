@@ -20,7 +20,7 @@ final class VoicePassageSource {
   for(int i=0;i<cards.length();i++)index.putIfAbsent(cards.getJSONObject(i).getString("korean").trim(),i);
   HashMap<String,Long> times=new HashMap<>();for(File f:HostLocalJob.recordings(c))times.put(f.getName(),f.lastModified());
   boolean full=HostGptInbox.fullConsent(c);String rev="";try{if(!full)rev=HostOwnerVoice.currentRevision(c);}catch(Exception ignored){}
-  JSONObject trash=HostStudy.trashed(c);Set<String> seenRecording935=new HashSet<>();for(File file:HostLocalJob.drafts(c)){
+  JSONObject trash=HostStudy.excludedStudy967(c);Set<String> seenRecording935=new HashSet<>();for(File file:HostLocalJob.drafts(c)){
    if(Thread.currentThread().isInterrupted())break;
    try{
     JSONObject draft=HostLocalJob.read(file);String id=draft.optString("id");if(!id.matches("[a-f0-9]{64}")||trash.has("recording:"+id))continue;
