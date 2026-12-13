@@ -84,13 +84,29 @@ final class HostGptInbox {
   JSONArray children=row.optJSONArray("children");if(children==null||children.length()==0)return false;
   for(int k=0;k<children.length();k++){JSONObject child=rows.optJSONObject(children.getString(k));if(child==null||!"approved".equals(child.optString("stage"))||!HostStudy.completed(c,child.optString("job")))return false;}return true;
  }
+ /** Count distinct saved recordings, not child requests. */
+ static synchronized JSONObject pipelineCounts957(Context c)throws Exception{
+  JSONObject rows=load(c),jobs=HostStudy.load(c).getJSONObject("jobs");Set<String> seen=new HashSet<>();int waiting=0,active=0,attention=0,done=0,detail=0;boolean consent=fullConsent(c),ready=full(c)&&HostAiJob.automaticAllowed(c);
+  for(File f:HostLocalJob.recordings(c)){String id=HostLocalJob.recordingId(f);if(!seen.add(id))continue;File draft=new File(HostLocalJob.dir(c),id+".json");if(!draft.isFile()||HostLocalJob.draft(draft).trim().isEmpty())continue;
+   JSONObject row=rows.optJSONObject(fullKey(id));if(row==null&&!consent)row=rows.optJSONObject(id);ArrayList<JSONObject> entries=new ArrayList<>();
+   if(row!=null){JSONArray children=row.optJSONArray("children");if(children==null)entries.add(row);else for(int i=0;i<children.length();i++){JSONObject x=rows.optJSONObject(children.optString(i));if(x!=null)entries.add(x);}}
+   boolean complete=!entries.isEmpty(),busy=false,blocked=false,missing=false;JSONArray expected=row==null?null:row.optJSONArray("children");if(expected!=null&&entries.size()!=expected.length())complete=false;
+   for(JSONObject x:entries){JSONObject j=jobs.optJSONObject(x.optString("job"));String stage=j==null?"":j.optString("stage");complete&="approved".equals(x.optString("stage"))&&"done".equals(stage);busy|="sending".equals(stage)||"response_ready".equals(stage);blocked|="blocked".equals(stage)||"uncertain".equals(stage);missing|=j!=null&&j.optBoolean("lessonMissing957");}
+   if(complete){done++;if(missing)detail++;}else if(blocked)attention++;else if(busy)active++;else if(ready)waiting++;else attention++;
+  }
+  return new JSONObject().put("waiting",waiting).put("active",active).put("attention",attention).put("done",done).put("detail",detail);
+ }
+ private static boolean detailMissing957(Context c,JSONObject rows,JSONObject row)throws Exception{
+  if(row==null)return false;JSONObject jobs=HostStudy.load(c).getJSONObject("jobs");JSONArray children=row.optJSONArray("children");if(children==null){JSONObject j=jobs.optJSONObject(row.optString("job"));return j!=null&&j.optBoolean("lessonMissing957");}
+  for(int i=0;i<children.length();i++){JSONObject child=rows.optJSONObject(children.optString(i));JSONObject j=child==null?null:jobs.optJSONObject(child.optString("job"));if(j!=null&&j.optBoolean("lessonMissing957"))return true;}return false;
+ }
  /** Read-only recording-specific status: no text, account identifiers or secrets. */
  static synchronized String pipelineState931(Context c,String id)throws Exception{
   if(id==null||!id.matches("[a-f0-9]{64}"))return "최근 녹음 없음";
   File draft=new File(HostLocalJob.dir(c),id+".json");if(!draft.isFile())return "한국어 전사 대기/진행";
   if(HostLocalJob.draft(draft).trim().isEmpty())return "전사 완료 · 인식된 발화 없음";
   JSONObject rows=load(c),row=rows.optJSONObject(fullKey(id));if(row==null&&!fullConsent(c))row=rows.optJSONObject(id);
-  if(completedSource(c,rows,row))return "영어 학습자료 저장 완료";
+  if(completedSource(c,rows,row))return detailMissing957(c,rows,row)?"영어 본문 저장 완료 · 표현·문법 보완 필요":"영어 학습자료 저장 완료";
   if(!full(c))return "전사 완료 · ChatGPT 전체 자동 학습 OFF / 동의 필요";
   if(!HostAiJob.automaticAllowed(c))return "전사 완료 · ChatGPT 계정/사용량 설정/연결 시험 확인 필요";
   if(row==null)return "전사 완료 · 자동 등록 대기";
