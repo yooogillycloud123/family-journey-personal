@@ -13,7 +13,7 @@ import java.util.*;
 import java.util.regex.*;
 
 final class VoiceReadingPanel {
- interface Speak {boolean play(String text,String id);default boolean playFrom(String text,int offset,String id){return play(text.substring(offset),id);}void stop();default void choose(){}default void prepare(String text){} default void prepareNearby(String text,java.util.List<String> nearby){prepare(text);}default void clearPrepared(){} default String status(){return "";}default void prepareAll(java.util.List<String> texts){} default void preparePractice(java.util.List<String> texts){} default boolean practiceReady(String text){return false;} default boolean practicePlay(String text,String id,float speed){return false;} }
+ interface Speak {boolean play(String text,String id);default boolean playFrom(String text,int offset,String id){return play(text.substring(offset),id);}void stop();default void choose(){}default void prepare(String text){} default void prepareNearby(String text,java.util.List<String> nearby){prepare(text);}default void clearPrepared(){} default String status(){return "";} default String route959(){return "";}default void prepareAll(java.util.List<String> texts){} default void preparePractice(java.util.List<String> texts){} default boolean practiceReady(String text){return false;} default boolean practicePlay(String text,String id,float speed){return false;} }
  interface Select {void card(int index);}
  private final Activity a;private final LinearLayout root;private final Speak speak;private final Select select;private final VoiceWordShelf shelf;private final VoiceLexicon lexicon;
  private final HashMap<String,TextView> playing=new HashMap<>();
@@ -235,8 +235,10 @@ final class VoiceReadingPanel {
  void error(String id){a.runOnUiThread(()->{if(id.equals(previewId)){previewId=null;clearPreviewHighlight();notice("발음 재생 오류");return;}if(id.equals(passageId)){running=false;paused=true;passageId=null;labelPlayback();notice("음성 재생 오류 · 이어 재생 가능");}});}
  private String wordMeaning(String w,String contextual){VoiceLexicon.Entry entry=lexicon.lookup(w);return !contextual.trim().isEmpty()?contextual:entry.meaning;}
  private String wordDescription(String w,String contextual){VoiceLexicon.Entry entry=lexicon.lookup(w);String s=entry.description();return contextual.trim().isEmpty()?s:"이 문장 표현: "+contextual+"\n"+s;}
+ void preview959(String value){previewSpeech(value);}
+ void stop959(){stopPreview();}
  private void previewSpeech(String value){previewSpeechAt(value,0);}
- private void previewSpeechAt(String value,int offset){if(value==null||value.trim().isEmpty())return;if(running){running=false;paused=true;passageId=null;labelPlayback();}speak.stop();previewValue=value;previewBase=Math.max(0,Math.min(value.length()-1,offset));previewId="voice907-preview-"+(++playbackSerial);if(!speak.playFrom(VoiceQuality909.flow(value),previewBase,previewId)){previewId=null;notice("영어 음성 재생 불가");}}
+ private void previewSpeechAt(String value,int offset){if(value==null||value.trim().isEmpty())return;if(running){running=false;paused=true;passageId=null;labelPlayback();}speak.stop();previewValue=value;previewBase=Math.max(0,Math.min(value.length()-1,offset));previewId="voice907-preview-"+(++playbackSerial);if(!speak.playFrom(VoiceQuality909.flow(value),previewBase,previewId)){previewId=null;notice("영어 음성 재생 불가");}else{String route=speak.route959();if(!route.isEmpty())notice(route);}}
  private void stopPreview(){if(previewId!=null){previewId=null;speak.stop();}clearPreviewHighlight();previewText=null;previewValue="";}
  private void clearPreviewHighlight(){if(previewText!=null&&previewHighlight!=null&&previewText.getText() instanceof Spannable)((Spannable)previewText.getText()).removeSpan(previewHighlight);previewHighlight=null;}
  private TextView interactivePreview(String en){TextView v=text("",17);SpannableString sp=new SpannableString(en);Matcher m=VoiceReadingUnits.TOKEN.matcher(en);while(m.find()){final int off=m.start();sp.setSpan(new ClickableSpan(){public void onClick(View x){previewText=v;previewSpeechAt(en,off);}public void updateDrawState(TextPaint paint){paint.setUnderlineText(false);}},m.start(),m.end(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);}v.setText(sp,TextView.BufferType.SPANNABLE);v.setMovementMethod(LinkMovementMethod.getInstance());return v;}
@@ -285,7 +287,7 @@ final class VoiceReadingPanel {
  private void flash(ArrayList<JSONObject> list,int pos){if(pos>=list.size()){notice("이번 단어 복습 완료");return;}JSONObject o=list.get(pos);String w=o.optString("word"),ko=o.optString("ko");LinearLayout l=new LinearLayout(a);l.setOrientation(LinearLayout.VERTICAL);l.setPadding(dp(20),dp(10),dp(20),dp(10));
   TextView answer=text(ko.isEmpty()?"저장된 뜻 없음 · 뜻을 직접 추가하세요.":ko,17);answer.setVisibility(View.GONE);l.addView(answer);
   l.addView(button("뜻 보기 / 숨기기",()->answer.setVisibility(answer.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE)));
-  l.addView(button("뜻 수정 / 체크 해제",()->word(w,ko)));l.addView(button("YouGlish 검색",()->youglish(w)));l.addView(button("발음 듣기",()->speak.play(w,"word883")));
+  l.addView(button("뜻 수정 / 체크 해제",()->word(w,ko)));l.addView(button("YouGlish 검색",()->youglish(w)));l.addView(button("발음 듣기",()->previewSpeech(w)));
   new AlertDialog.Builder(a).setTitle(w+"  ("+(pos+1)+"/"+list.size()+")").setView(l).setPositiveButton("기억함",(d,i)->{reviewWord(w,true);flash(list,pos+1);}).setNegativeButton("아직 모름",(d,i)->{reviewWord(w,false);flash(list,pos+1);}).setNeutralButton("닫기",null).show();
  }
  private void reviewWord(String w,boolean ok){try{shelf.review(w,ok);}catch(Exception e){notice("복습 저장 실패");}}
