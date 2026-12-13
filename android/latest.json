@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 959,
-  "bytes": 77197402,
-  "sha256": "f82932aa46a66651fdca689348e1195878d0b554993cde0dea1ab8f456d3cf3d",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r959.apk",
+  "versionCode": 961,
+  "bytes": 77201598,
+  "sha256": "18df7e153a41aa66e60bd07bdfbd050c964bebaadda98d4faa532fd688b8d047",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r961.apk",
   "published": true,
-  "notes": "R959 clickable dashboard metric lists and selected recording/card detail; shared Kokoro voice path for legacy expressions and word review; model preference labels. Actual Samsung GPU synthesis pending. R960 exact R957 recovery. Publish only after DEX and V2 dry-run success. Exact DEX 49053846135 and V2 dry-run 49054110056 SUCCESS; owner requests in-app production publication."
+  "notes": "R961 quiet default model toast with persistent opt-in; today/due structured shelf saving and separated metric list/detail cards. R962 exact R959 recovery. Publish only after exact DEX and dry-run success. Actual DEX 49056012514 and V2 dry-run 49056256109 SUCCESS; owner requests in-app production publication."
 }
