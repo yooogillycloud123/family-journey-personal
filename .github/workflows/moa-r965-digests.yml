@@ -1,0 +1,45 @@
+name: R965 unsigned exact digest for local original signing
+on:
+  push:
+    branches: [lab/moa-r965-attention-study-parity-20261213]
+    paths: ['.github/workflows/moa-r965-digests.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  digest:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify pinned exact build provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 80);do
+            state=$(gh api repos/${{ github.repository }}/actions/runs/49104675771 --jq '.status+" "+(.conclusion//"pending")+" "+.head_sha')
+            echo "$state"
+            [[ "$state" == *"dfd78cee4c98c7eeedf4ad71badaa01c48750ce3" ]] || exit 1
+            if [[ "$state" == completed* ]];then [[ "$state" == "completed success "* ]] && exit 0 || exit 1;fi
+            sleep 15
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R965_R966_UNSIGNED_NOT_INSTALLABLE
+          run-id: 49104675771
+          github-token: ${{ github.token }}
+          path: /tmp/unsigned
+      - name: Exact APK v2 content digest only
+        run: |
+          python - <<'PY'
+          import struct,hashlib,pathlib
+          expected=['MOA_R965_ATTENTION_STUDY_PARITY_UNSIGNED.apk','MOA_R966_EXACT_R963_RECOVERY_UNSIGNED.apk']
+          for n in expected:
+              b=(pathlib.Path('/tmp/unsigned')/n).read_bytes();sha=hashlib.sha256(b).hexdigest()
+              e=b.rfind(b'PK\x05\x06');assert e>=0;cd=struct.unpack_from('<I',b,e+16)[0];parts=[]
+              for part in (memoryview(b)[:cd],memoryview(b)[cd:e],memoryview(b)[e:]):
+                  for pos in range(0,len(part),1048576):
+                      c=part[pos:pos+1048576];h=hashlib.sha256(b'\xa5'+struct.pack('<I',len(c)));h.update(c);parts.append(h.digest())
+              digest=hashlib.sha256(b'\x5a'+struct.pack('<I',len(parts))+b''.join(parts)).hexdigest()
+              print('DIGEST965',n,sha,digest)
+          PY
