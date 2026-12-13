@@ -1,0 +1,14 @@
+# R965 확인 필요 처리 및 표현·문법 학습 조작 동등성 — 2026-12-13 KST
+## 사용자 실제 확인/기준
+- 사용자가 R963 잠금화면 자동 녹음 적용을 확인했다. R963 actual production run 49101251964 SUCCESS, active manifest 963 SHA256 7170722d8ce3d03c6a6bd87f271045183538ca3b1db266635913986562c32999, 77203770 bytes, original sign run 49092699506 artifact 16667172672. R961 사용자 지정 Golden과 이전 Golden immutable. R963은 새 기능의 실기기 성공 기준으로 보존; 사용자가 별도로 Golden 승격 요청한 것은 아님.
+- 실기기 사진 27524–27534 및 27536.mp4(7.765초, 1초 간격 확인)에서 확인 필요 4건 RESPONSE_UNKNOWN/IO_ERROR/INVALID_CARD, 목록과 상세의 삭제/개별 다시 생성 조작 누락, 표현문법 원문/예문/정답 듣기 단발성·강조/seek/일시정지 누락. 기존 원어민 표현 추천/범위/YouGlish 실제 화면은 사용자 확인. 개인 원본 미업로드.
+- 영구 필수 계약: MOA_LIFE_ENGLISH_EXPRESSION_GRAMMAR_PERMANENT_GATE_20261213.md 신규 절 (main 865f86f13b5aa2cb8ff85dc8818eea54a5ccb1d1). 기존 17+6 규칙, dynamic lessons 생성/검증/저장, 상세 설명/번역/개별 저장, 기존 정상 학습 기능 불변.
+## 변경 소스
+lab/moa-r965-attention-study-parity-20261213, R963 exact build source 1c0fcaa1e6a928479d6611b13c4ebb48ab436dd4 복제, 최종 build source dfd78cee4c98c7eeedf4ad71badaa01c48750ce3.
+- VoiceDashboard959: 개별 다시 생성/삭제/휴지통 복원, 실제 녹음 ID 및 원 날짜, 이전 전사·성공 구간 유지, 기존 HostStudy.retryRecording935 계정 검증과 개별 승인, 상태 새로고침. 기존 오늘/복습 상세와 보관함 원문/문어체/정답도 공유 controls.
+- HostGptInbox/HostStudy: 휴지통 녹음 제외, 자동 등록/dispatch 및 전용 자동 job 재요청 억제, 공유 job 보호, 기존 journal 복구·수동 별도 승인 및 자료 보존. 이미 전송된 요청 취소 보장하지 않음.
+- VoiceReadingPanel/VoiceGalleryStudy/VoiceSaved925: 같은 preview playFrom/stop/range callbacks 사용, 재생→일시정지→이어 재생→종료 후 초기화, 단어 범위 강조와 scroll/seek, 닫기/정답 숨기기/클립 전환 정리, 정지 상태 단어 검색·추천/직접 범위, source-anchored 표현 제목 직접 기존 검색, 예문/정답 검색 및 보관함. 외부 전체 원문 전송 없음. 실제 신경망 합성/정렬 미지원 시 가짜 강조 없음.
+- Six Java files only; pack_r965 / CI and isolated fixtures separate. Exact R966 recovery from R963, manifest version only. Existing R963 quick recording sources, study generation prompt/validator/cards, voice models, previous Golden and AA unchanged.
+## 실제 진행 근거
+First compile 49104170964 SUCCESS artifact 16672425890 (superseded; do NOT publish). Corrected final build 49104675771 SUCCESS artifact 16672685381, 204 protected ZIP entries and private recording manifest scope. Unsigned R965 SHA a5c800aeadef69ea4a85e634e9be53ed95fe67b093ca2251f6648bffaf18d6ca; R966 SHA 718809dbecb12d5eef11ef0e9e60bd93599474b924efd8d62b24d1a986aaa965. Digests 49104754478 SUCCESS. Original cert locally matched and public RSA signatures only; original verify commit 029a6fdecaf7e7b385629b18fad54993aadcb01e. Exact DEX regression 49104675853 pending latest check, including per-recording trash/restore/shared job, old R935 scoped retry, R953, R957, R959, R961, R963 and playback UI range/seek with mocked transport. No real provider test or Samsung GPU claim.
+- Before publication check original signed artifact, exact DEX fixture successful, R963 live hash, V2 dry-run, actual main production success and exact public manifest/full APK verification. Never publish unsigned, unverified or previous candidate. R966 archive only. Next version >=967.
