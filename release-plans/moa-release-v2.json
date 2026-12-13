@@ -1,30 +1,30 @@
 {
-  "publish": true,
+  "publish": false,
   "artifact": {
-    "run_id": 49036421268,
-    "id": 16642657950,
-    "name": "MOA_R955_R956_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "0e2ff790a6061152a754ee934fad48f6d07706a3"
+    "run_id": 49051089854,
+    "id": 16648939478,
+    "name": "MOA_R957_R958_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "7f2f84a92c1135227f69e2b4e1faf6513687400b"
   },
   "candidate": {
-    "version": 955,
-    "file": "MOA_R955_STABLE_READER_SWIPE_ORIGINAL_SIGNED.apk",
-    "bytes": 77164782,
-    "sha256": "35f9e887b9e41af06d405027cb674d69883971bed98784e58d9bc7fff42640ec"
+    "version": 957,
+    "file": "MOA_R957_DETAIL_DASHBOARD_ORIGINAL_SIGNED.apk",
+    "bytes": 77176070,
+    "sha256": "27f0d676677dec002814c26b0dc2956543b7e813fdcc5437e9098e1ec0a24e2b"
   },
   "recovery": {
-    "version": 956,
-    "file": "MOA_R956_EXACT_R953_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 77162718,
-    "sha256": "b5b4cee688e4f72bcc8b6847ca315f76995499fb6d18bc8b6260c487628ba1b7"
+    "version": 958,
+    "file": "MOA_R958_EXACT_R955_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 77164782,
+    "sha256": "4e4cf38111764d0556f26c579a32a965bfdc4a9ce52f9140ce279bcca371f2dc"
   },
   "previous": {
-    "version": 953,
-    "sha256": "3f59dc7097720a94cd5d1a6524ecd897c6ab8468b9b139cfdc2236c840d3deca"
+    "version": 955,
+    "sha256": "35f9e887b9e41af06d405027cb674d69883971bed98784e58d9bc7fff42640ec"
   },
   "recovery_base": {
-    "version": 953,
-    "sha256": "3f59dc7097720a94cd5d1a6524ecd897c6ab8468b9b139cfdc2236c840d3deca"
+    "version": 955,
+    "sha256": "35f9e887b9e41af06d405027cb674d69883971bed98784e58d9bc7fff42640ec"
   },
-  "notes": "R955 stable My Voice horizontal reader: identical header and shortcut geometry in preview and active panes, adjacent prewarm, existing inertia and R953 auto recovery retained. R956 exact R953 recovery. Device physical swipe QA pending."
+  "notes": "R957 detail lessons with source validation and legacy offline matching, distinct recording stage counts, return after native stop, fixed dock and live position. R958 exact R955 recovery. Complete actual DEX fixture and V2 public gate before production; physical QA and exhaustive legacy AI backfill pending."
 }
