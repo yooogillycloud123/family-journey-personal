@@ -14,3 +14,5 @@ Original signature run 49054002363 SUCCESS; artifact 16650318740 MOA_R959_R960_O
 
 ## Production authorization
 2026-12-13 user requests in-app update. Exact DEX 49053846135 SUCCESS; V2 dry-run 49054110056 SUCCESS. Main production plan commit 433d0e342b0c773c5fe17c04f5c39e942566844e sets publish=true for existing signed artifact 16650318740. Verify run for this commit and actual public manifest/full APK SHA before declaring release. Do not trigger duplicate. R960 archive only, physical Samsung GPU QA remains.
+
+Production run 49054454024 started. Verify all production jobs and android/verification/r959-public-endpoint-v2.json on moa-update-channel; no duplicate dispatch.
