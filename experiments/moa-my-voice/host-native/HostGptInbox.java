@@ -85,17 +85,18 @@ final class HostGptInbox {
   for(int k=0;k<children.length();k++){JSONObject child=rows.optJSONObject(children.getString(k));if(child==null||!"approved".equals(child.optString("stage"))||!HostStudy.completed(c,child.optString("job")))return false;}return true;
  }
  /** Count distinct saved recordings, not child requests. */
- static synchronized JSONObject pipelineCounts957(Context c)throws Exception{
-  JSONObject rows=load(c),jobs=HostStudy.load(c).getJSONObject("jobs");Set<String> seen=new HashSet<>();int waiting=0,active=0,attention=0,done=0,detail=0;boolean consent=fullConsent(c),ready=full(c)&&HostAiJob.automaticAllowed(c);
+ static synchronized JSONObject pipelineRows959(Context c)throws Exception{
+  JSONObject rows=load(c),jobs=HostStudy.load(c).getJSONObject("jobs");Set<String> seen=new HashSet<>();JSONArray waiting=new JSONArray(),active=new JSONArray(),attention=new JSONArray(),done=new JSONArray(),detail=new JSONArray();boolean consent=fullConsent(c),ready=full(c)&&HostAiJob.automaticAllowed(c);
   for(File f:HostLocalJob.recordings(c)){String id=HostLocalJob.recordingId(f);if(!seen.add(id))continue;File draft=new File(HostLocalJob.dir(c),id+".json");if(!draft.isFile()||HostLocalJob.draft(draft).trim().isEmpty())continue;
    JSONObject row=rows.optJSONObject(fullKey(id));if(row==null&&!consent)row=rows.optJSONObject(id);ArrayList<JSONObject> entries=new ArrayList<>();
    if(row!=null){JSONArray children=row.optJSONArray("children");if(children==null)entries.add(row);else for(int i=0;i<children.length();i++){JSONObject x=rows.optJSONObject(children.optString(i));if(x!=null)entries.add(x);}}
    boolean complete=!entries.isEmpty(),busy=false,blocked=false,missing=false;JSONArray expected=row==null?null:row.optJSONArray("children");if(expected!=null&&entries.size()!=expected.length())complete=false;
    for(JSONObject x:entries){JSONObject j=jobs.optJSONObject(x.optString("job"));String stage=j==null?"":j.optString("stage");complete&="approved".equals(x.optString("stage"))&&"done".equals(stage);busy|="sending".equals(stage)||"response_ready".equals(stage);blocked|="blocked".equals(stage)||"uncertain".equals(stage);missing|=j!=null&&j.optBoolean("lessonMissing957");}
-   if(complete){done++;if(missing)detail++;}else if(blocked)attention++;else if(busy)active++;else if(ready)waiting++;else attention++;
+   JSONObject item=new JSONObject().put("id",id).put("time",f.lastModified()).put("file",f.getName());if(complete){done.put(item);if(missing)detail.put(item);}else if(blocked)attention.put(item);else if(busy)active.put(item);else if(ready)waiting.put(item);else attention.put(item);
   }
   return new JSONObject().put("waiting",waiting).put("active",active).put("attention",attention).put("done",done).put("detail",detail);
  }
+ static synchronized JSONObject pipelineCounts957(Context c)throws Exception{JSONObject rows=pipelineRows959(c),counts=new JSONObject();for(String k:new String[]{"waiting","active","attention","done","detail"})counts.put(k,rows.getJSONArray(k).length());return counts;}
  private static boolean detailMissing957(Context c,JSONObject rows,JSONObject row)throws Exception{
   if(row==null)return false;JSONObject jobs=HostStudy.load(c).getJSONObject("jobs");JSONArray children=row.optJSONArray("children");if(children==null){JSONObject j=jobs.optJSONObject(row.optString("job"));return j!=null&&j.optBoolean("lessonMissing957");}
   for(int i=0;i<children.length();i++){JSONObject child=rows.optJSONObject(children.optString(i));JSONObject j=child==null?null:jobs.optJSONObject(child.optString("job"));if(j!=null&&j.optBoolean("lessonMissing957"))return true;}return false;
