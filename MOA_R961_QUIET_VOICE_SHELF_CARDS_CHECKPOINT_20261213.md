@@ -22,3 +22,6 @@ Owner acceptance after in-app update: confirm R961 version; ordinary example/ans
 - 기존 녹음·자동 전사·자동 학습·관성 스와이프·갤러리 회귀 확인. 사용자 정상 확인 전 R961 골든 지정 금지.
 - 다음 개발(>=R963): 신규 학습 상세 표현/문법의 실제 생성 품질과 누락 자동 보완, 과거 자료의 선택적 AI 상세 보완, LOCAL/SHARE 동일 계약, 실제 삼성 GPU 음성 및 재생 화면 검증. 기존 정상 자료 보존, 무단 재전송/추가 결제 금지.
 - 배포 미완료 상태에서는 업데이트 가능이라고 안내하지 말 것. CI 운영 배포와 실제 공개 manifest 및 APK 전체 다운로드 SHA256 검증까지 완료해야 함.
+
+## 최종 확정 — 2026-12-13 16:31 KST
+Production 49069983285 validate/publish SUCCESS. 공개 exact/nonce/immutable manifest 961 HTTP 200, APK 77201598 bytes SHA256 18df7e153a41aa66e60bd07bdfbd050c964bebaadda98d4faa532fd688b8d047 확인(14:15:42 KST), 최종 channel cd96a96c4f3fcee8c975b95c6a4b5e126f0e6c2c. 사용자 R961 Golden 명시 지정. [R961 사용자 골든 잠금](MOA_R961_USER_GOLDEN_LOCK_20261213.md), branch golden/moa-r961-user-designated-20261213, f02d728788a898943c473ec3c4ab8ddfb1ccb4bf. 이전 pending/골든 지정 전 조건은 당시 기록으로 보존하고 이 확정 상태를 우선 적용. 기존 모든 지침 보존. R962는 exact R959 recovery이므로 신규 >=963의 복구본은 exact R961으로 별도 제작. 실제 GPU/AI/실기기 전체 및 과거 상세 보완은 계속 미완료. 골든 지정만으로 재빌드·재배포하지 않음.
