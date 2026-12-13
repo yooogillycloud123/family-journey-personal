@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 957,
-  "bytes": 77176070,
-  "sha256": "27f0d676677dec002814c26b0dc2956543b7e813fdcc5437e9098e1ec0a24e2b",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r957.apk",
+  "versionCode": 959,
+  "bytes": 77197402,
+  "sha256": "f82932aa46a66651fdca689348e1195878d0b554993cde0dea1ab8f456d3cf3d",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r959.apk",
   "published": true,
-  "notes": "R957 detail lessons with source validation and legacy offline matching, distinct recording stage counts, return after native stop, fixed dock and live position. Exact DEX regression 49051289864 and V2 dry-run 49051336048 SUCCESS. R958 exact R955 recovery separately archived. Physical QA and exhaustive legacy AI backfill pending."
+  "notes": "R959 clickable dashboard metric lists and selected recording/card detail; shared Kokoro voice path for legacy expressions and word review; model preference labels. Actual Samsung GPU synthesis pending. R960 exact R957 recovery. Publish only after DEX and V2 dry-run success. Exact DEX 49053846135 and V2 dry-run 49054110056 SUCCESS; owner requests in-app production publication."
 }
