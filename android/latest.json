@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 963,
-  "bytes": 77203770,
-  "sha256": "7170722d8ce3d03c6a6bd87f271045183538ca3b1db266635913986562c32999",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r963.apk",
+  "versionCode": 965,
+  "bytes": 77225910,
+  "sha256": "ab74a8b5663779f63c12e9d88cf4446426661c33e76e9525984be231a17588ab",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r965.apk",
   "published": true,
-  "notes": "R963 lock private registered shortcut default ON and persistent toggle, explicit stop/save only, no automatic public exported launch. Exact R964 R961 recovery. DEX 49092448576, secure keyguard recording/WAV fixture 49092453521, original signer 49092699506 and V2 dry-run 49092780437 SUCCESS. Owner requests completion of existing in-app deployment. Physical Samsung shortcut route separate."
+  "notes": "R965 per-recording attention retry/trash/restore, shared-job preservation, existing native expression search, source/example/answer shared reader controls and range seek; original signer 49104871667 and exact DEX emulator fixture 49104675853 SUCCESS (mock playback transport). R966 exact R963 recovery archive. R963 user-confirmed lock recording unchanged; physical R965 audio/provider route separate. V2 dry-run 49105052725 SUCCESS. Owner explicitly requests in-app deployment."
 }
