@@ -27,7 +27,7 @@ public final class Probe969 extends Instrumentation {
   f(sp,"queue").set(speech[0],new JSONArray().put(new JSONObject().put("lang","ko-KR").put("text","안녕하세요")));
   ok(!(Boolean)m(bridge,"nativePlay",Object.class).invoke(null,speech[0]),"Korean stays legacy");
   LinearLayout root=new LinearLayout(a);root.setOrientation(1);root.setTag("moa.unified969.reference");
-  m(cl("ai.MoaGalleryLife835"),"grammar",LinearLayout.class,Activity.class,String.class).invoke(null,root,en);
+  m(cl("ai.MoaGalleryLife835"),"grammar",LinearLayout.class,Activity.class,String.class).invoke(null,root,a,en);
   List<String> labels=new ArrayList<>();texts(root,labels);ok(labels.stream().anyMatch(s->s.contains("예문 듣기"))&&labels.stream().anyMatch(s->s.contains("정답 듣기")),"actual old dictionary has controls");
   Constructor<?> gc=gallery.getDeclaredConstructor(Activity.class,WebView.class);gc.setAccessible(true);Object g=gc.newInstance(a,new WebView(a));
   JSONObject diary=new JSONObject().put("en",en).put("story","Could you help me?").put("dialogue",new JSONArray().put(new JSONObject().put("pattern","[R865:READ]\n"+en+"\nCould you (부탁) → help me (도와줘).").put("question","Could you wait?").put("answer","Sure.").put("answerKo","그래.")));
