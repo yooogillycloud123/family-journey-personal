@@ -1,0 +1,32 @@
+name: R963 unsigned exact digest for local original signing
+on:
+  push:
+    branches: [lab/moa-r963-lock-quick-auto-start-20261213]
+    paths: ['.github/workflows/moa-r963-digests.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  digest:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R963_R964_UNSIGNED_NOT_INSTALLABLE
+          run-id: 49092417751
+          github-token: ${{ github.token }}
+          path: /tmp/unsigned
+      - name: Exact APK v2 content digest only
+        run: |
+          python - <<'PY'
+          import struct,hashlib,pathlib
+          expected={'MOA_R963_LOCK_AUTO_START_UNSIGNED.apk':'8badb78202db8c450f4b8a188fc781af93d4cd0e04935e71afa7c564339dc30c','MOA_R964_EXACT_R961_RECOVERY_UNSIGNED.apk':'7cd53332b11c58651337e9149e01552c7d0b76d4f96127babf5274ef1f49a51e'}
+          for n,sha in expected.items():
+              b=(pathlib.Path('/tmp/unsigned')/n).read_bytes();assert hashlib.sha256(b).hexdigest()==sha
+              e=b.rfind(b'PK\x05\x06');assert e>=0;cd=struct.unpack_from('<I',b,e+16)[0];parts=[]
+              for part in (memoryview(b)[:cd],memoryview(b)[cd:e],memoryview(b)[e:]):
+                  for pos in range(0,len(part),1048576):
+                      c=part[pos:pos+1048576];h=hashlib.sha256(b'\xa5'+struct.pack('<I',len(c)));h.update(c);parts.append(h.digest())
+              digest=hashlib.sha256(b'\x5a'+struct.pack('<I',len(parts))+b''.join(parts)).hexdigest()
+              print('DIGEST963',n,sha,digest)
+          PY
