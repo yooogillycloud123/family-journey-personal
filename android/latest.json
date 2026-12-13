@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 965,
-  "bytes": 77225910,
-  "sha256": "ab74a8b5663779f63c12e9d88cf4446426661c33e76e9525984be231a17588ab",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r965.apk",
+  "versionCode": 967,
+  "bytes": 77232634,
+  "sha256": "475b33ddfb7c15cfe0b41ebba908e90c69a4a82b5d182fa75706e6c136242bfd",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r967.apk",
   "published": true,
-  "notes": "R965 per-recording attention retry/trash/restore, shared-job preservation, existing native expression search, source/example/answer shared reader controls and range seek; original signer 49104871667 and exact DEX emulator fixture 49104675853 SUCCESS (mock playback transport). R966 exact R963 recovery archive. R963 user-confirmed lock recording unchanged; physical R965 audio/provider route separate. V2 dry-run 49105052725 SUCCESS. Owner explicitly requests in-app deployment."
+  "notes": "R967 common bordered study trash manager, individual and bulk restore/permanent removal, source-preserving persistent exclusions and explicit scope. R965 prior functions preserved. Exact DEX fixture 49108219325 SUCCESS; original signer 49108507577 SUCCESS; R968 exact R965 recovery archive only. Physical device verification separate. Owner explicitly requests actual in-app deployment and direct APK. V2 dry-run 49108583381 SUCCESS."
 }
