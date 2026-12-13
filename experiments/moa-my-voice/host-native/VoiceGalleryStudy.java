@@ -40,7 +40,7 @@ final class VoiceGalleryStudy {
   stop.run();String query=valid(title)&&VoiceLesson957.anchor(context,title)?title:valid(source)&&VoiceLesson957.anchor(context,source)?source:"";
   if(!query.isEmpty())open(a,query);else choose(a,context,q->open(a,q));
  }
- static Button searchButton965(Activity a,String en,Runnable stop){Button b=new Button(a);b.setAllCaps(false);b.setText("원어민 표현 · 추천 및 범위 선택");b.setOnClickListener(v->VoiceReadingPanel.chooseClip965(a,en,stop));return b;}
+ static Button searchButton965(Activity a,String en,Runnable stop){Button b=new Button(a);b.setAllCaps(false);b.setText("원어민 표현 · 추천 및 범위 선택");StudyCenter973.style975(a,b,false);b.setOnClickListener(v->VoiceReadingPanel.chooseClip965(a,en,stop));return b;}
  static boolean valid(String q){try{return Boolean.TRUE.equals(call("MoaChunks839","valid",new Class[]{String.class},q));}catch(Exception|LinkageError e){return false;}}
  static final class Word{final Object original;final int start,end;Word(Object o)throws Exception{original=o;start=o.getClass().getField("start").getInt(o);end=o.getClass().getField("end").getInt(o);}}
  static final class Hit{final int start,end;final String query;Hit(Object o)throws Exception{start=o.getClass().getField("start").getInt(o);end=o.getClass().getField("end").getInt(o);query=(String)o.getClass().getField("query").get(o);}}
@@ -53,11 +53,11 @@ final class VoiceGalleryStudy {
   if(en==null||en.isEmpty())return;
   LinearLayout root=new LinearLayout(a);root.setOrientation(1);int pad=Math.round(14*a.getResources().getDisplayMetrics().density);root.setPadding(pad,pad,pad,pad);
   VoiceSaved925.line(a,root,"선택 음성 · "+VoiceNeural911.routeLabel959(a),12);
-  TextView source=new TextView(a);source.setText(en);source.setTextIsSelectable(true);source.setTextSize(17);root.addView(source);
-  Button play=new Button(a);VoiceReadingPanel.bindClip965(a,source,en,play,"원문 듣기",()->{},speak);root.addView(play);root.addView(searchButton965(a,en,stop));
+  LinearLayout original=VoiceDashboard959.section961(a,root,"원문 · 듣기 / 검색",false);TextView source=new TextView(a);source.setText(en);source.setTextIsSelectable(true);source.setTextSize(17);original.addView(source);
+  Button play=new Button(a);VoiceReadingPanel.bindClip965(a,source,en,play,"원문 듣기",()->{},speak);original.addView(play);original.addView(searchButton965(a,en,stop));VoiceReadingPanel panel=VoiceReadingPanel.panel965(a);if(panel!=null)panel.prepareFirst975(en);
   VoiceUnified969.addGuides(a,root,guides,speak,stop);
   ArrayList<VoiceLesson929.Lesson> lessons=VoiceLesson957.forRecording(en,dynamic);
-  VoiceSaved925.line(a,root,"실전 회화·문법 · 원문에서 확인된 표현",15);
+  VoiceSaved925.line(a,root,"실전 회화·문법 · 원문에서 확인된 표현",18).setTextColor(0xff245645);
   VoiceSaved925.line(a,root,"원문 자체가 아니라 아래 활용법·새 예문·연습 정답을 개별 저장합니다.",13);
   for(VoiceLesson929.Lesson l:lessons){LinearLayout card=new LinearLayout(a);card.setOrientation(1);card.setPadding(pad,pad,pad,pad);android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();bg.setColor(0xfff0f5f1);bg.setCornerRadius(pad);bg.setStroke(Math.max(1,pad/14),0xff729585);card.setBackground(bg);
    VoiceSaved925.lessonContent(a,card,l.title,l.meaning,l.usage,l.example,l.translation,l.question,l.answer,l.answerKo,speak);card.getChildAt(0).setOnClickListener(v->expression965(a,l.title,l.match,en,stop));card.addView(VoiceSaved925.lessonButton(a,l));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=pad;root.addView(card,lp);}
@@ -69,7 +69,7 @@ final class VoiceGalleryStudy {
   for(String line:VoiceGrammar907.explain(en))VoiceSaved925.line(a,old,line,15);
   reference.setOnClickListener(v->{boolean show=old.getVisibility()!=View.VISIBLE;if(!show)stop.run();old.setVisibility(show?View.VISIBLE:View.GONE);reference.setText(show?"기존 문법 해설 접기":"기존 문법 해설 · 참고 펼치기");});
   if(patterns!=null&&!patterns.trim().isEmpty()){Button context=new Button(a);context.setText("원문 단어·문맥 뜻 참고");root.addView(context);TextView stored=VoiceSaved925.line(a,root,patterns,15);stored.setVisibility(View.GONE);context.setOnClickListener(v->stored.setVisibility(stored.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE));}
-  ScrollView sc=new ScrollView(a);sc.addView(root);AlertDialog dlg=new AlertDialog.Builder(a).setTitle("표현·문법 학습").setView(sc).setNegativeButton("닫기",null).create();dlg.setOnDismissListener(d->stop.run());dlg.show();
+  ScrollView sc=new ScrollView(a);StudyCenter973.colorTree975(a,root);sc.addView(root);AlertDialog dlg=new AlertDialog.Builder(a).setTitle("표현·문법 학습").setView(sc).setNegativeButton("닫기",null).create();dlg.setOnDismissListener(d->stop.run());dlg.show();
  }
  private static String firstLine(String text){String t=text.split("\\r?\\n",2)[0].trim();return t.length()>65?t.substring(0,65)+"…":t;}
  private static String visibleText(View v){if(v.getVisibility()!=View.VISIBLE||v instanceof Button)return "";if(v instanceof TextView)return ((TextView)v).getText().toString().trim();if(v instanceof ViewGroup){ArrayList<String> lines=new ArrayList<>();ViewGroup g=(ViewGroup)v;for(int i=0;i<g.getChildCount();i++){String s=visibleText(g.getChildAt(i));if(!s.isEmpty())lines.add(s);}return String.join("\n",lines);}return "";}

@@ -18,7 +18,7 @@ final class VoiceSaved925 {
   copy.put("lessons",VoiceLesson957.valid(item));o.put("id",id).put("type","회화 표현").put("title",en.length()>90?en.substring(0,90)+"…":en).put("en",en).put("detail",ko).put("card961",copy);
   if(!o.has("saved"))o.put("saved",System.currentTimeMillis());if(!prefs.edit().putString(id,o.toString()).commit())throw new java.io.IOException("save");return id;
  }
- static Button cardButton961(Activity a,JSONObject item){VoiceSaved925 shelf=new VoiceSaved925(a);Button b=new Button(a);b.setAllCaps(false);b.setText("＋ 내 학습 보관함에 저장");
+ static Button cardButton961(Activity a,JSONObject item){VoiceSaved925 shelf=new VoiceSaved925(a);Button b=new Button(a);b.setAllCaps(false);b.setText("＋ 내 학습 보관함에 저장");StudyCenter973.style975(a,b,false);
   try{if(shelf.hasCard961(item))b.setText("저장됨 · 내 학습 보관함");}catch(Exception ignored){}
   b.setOnClickListener(v->{try{shelf.saveCard961(item);b.setText("저장됨 · 내 학습 보관함");}catch(Exception e){Toast.makeText(a,"학습자료 저장 실패",Toast.LENGTH_SHORT).show();}});return b;
  }
@@ -26,8 +26,8 @@ final class VoiceSaved925 {
   String id="lesson929:"+l.id;JSONObject o=new JSONObject(prefs.getString(id,"{}"));o.put("id",id).put("type","문법").put("title",l.title).put("en",l.example).put("detail",l.detail()).put("lesson929",true).put("meaning",l.meaning).put("usage",l.usage).put("translation",l.translation).put("question",l.question).put("answer",l.answer).put("answerKo",l.answerKo);
   if(!o.has("saved"))o.put("saved",System.currentTimeMillis());if(!prefs.edit().putString(id,o.toString()).commit())throw new java.io.IOException("save");return id;
  }
- static Button lessonButton(Activity a,VoiceLesson929.Lesson l){VoiceSaved925 shelf=new VoiceSaved925(a);Button b=new Button(a);b.setAllCaps(false);b.setText(shelf.prefs.contains("lesson929:"+l.id)?"저장됨 · "+l.title:"＋ "+l.title+" 저장");b.setOnClickListener(v->{try{shelf.saveLesson(l);b.setText("저장됨 · "+l.title);Toast.makeText(a,"내 학습 보관함 → 문법에 저장",Toast.LENGTH_SHORT).show();}catch(Exception e){Toast.makeText(a,"저장 실패",Toast.LENGTH_SHORT).show();}});return b;}
- static TextView line(Activity a,LinearLayout l,String value,int size){TextView t=new TextView(a);t.setText(value);t.setTextSize(size);t.setTextIsSelectable(true);l.addView(t);return t;}
+ static Button lessonButton(Activity a,VoiceLesson929.Lesson l){VoiceSaved925 shelf=new VoiceSaved925(a);Button b=new Button(a);b.setAllCaps(false);b.setText(shelf.prefs.contains("lesson929:"+l.id)?"★ 보관함 저장됨":"＋ 내 보관함에 저장");StudyCenter973.style975(a,b,false);b.setOnClickListener(v->{try{shelf.saveLesson(l);b.setText("★ 보관함 저장됨");Toast.makeText(a,"내 학습 보관함 → 문법에 저장",Toast.LENGTH_SHORT).show();}catch(Exception e){Toast.makeText(a,"저장 실패",Toast.LENGTH_SHORT).show();}});return b;}
+ static TextView line(Activity a,LinearLayout l,String value,int size){TextView t=new TextView(a);t.setText(value);t.setTextSize(size);t.setTextColor(size>=17?0xff20342a:0xff52645a);t.setLineSpacing(VoiceDashboard959.dp961(a,3),1f);t.setTextIsSelectable(true);l.addView(t);return t;}
  static void lessonContent(Activity a,LinearLayout l,String title,String meaning,String usage,String example,String translation,String question,String answer,String answerKo,Consumer<String> speak){
   TextView head=line(a,l,title,20);head.setTextColor(0xff245645);head.setTypeface(null,1);
   Runnable stop=()->VoiceReadingPanel.stopLesson965(a);

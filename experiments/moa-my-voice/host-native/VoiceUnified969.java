@@ -31,6 +31,10 @@ public final class VoiceUnified969 {
   public boolean play(String text,String id){return playFrom(text,0,id);}
   public boolean playFrom(String text,int offset,String id){stop();return neural.playMode(text,offset,id,1f,true);}
   public String route959(){return VoiceNeural911.routeLabel959(a);}
+  public String status(){return neural.status();}
+  public void prepare(String text){neural.prepare(text);}
+  public void prepareNearby(String text,java.util.List<String> nearby){neural.prepareNearby(text,nearby);}
+
   public void choose(){neural.settings();}
   public void stop(){nativeCb=null;nativeId=null;owner=null;nativeStarted=false;neural.stop();}
   public void reset(){if(panel!=null)panel.resetPlayback();stop();}
@@ -87,7 +91,7 @@ public final class VoiceUnified969 {
    Button save=new Button(a);save.setText("＋ 문장 해설 저장");save.setOnClickListener(v->{try{new VoiceSaved925(a).save("문법",en,en,exp);save.setText("저장됨");}catch(Exception e){note(a,"저장 실패");}});c.addView(save);
   }
  }
- static void clip(Activity a,LinearLayout root,String en,String title,Consumer<String> speak,Runnable stop){if(en==null||en.trim().isEmpty())return;TextView t=VoiceSaved925.line(a,root,en,17);Button b=new Button(a);VoiceReadingPanel.bindClip965(a,t,en,b,title,()->{},speak);root.addView(b);root.addView(VoiceGalleryStudy.searchButton965(a,en,stop));}
+ static void clip(Activity a,LinearLayout root,String en,String title,Consumer<String> speak,Runnable stop){if(en==null||en.trim().isEmpty())return;TextView t=VoiceSaved925.line(a,root,en,17);t.setTextColor(0xff20342a);t.setLineSpacing(VoiceDashboard959.dp961(a,4),1f);Button b=new Button(a);VoiceReadingPanel.bindClip965(a,t,en,b,title,()->{},speak);StudyCenter973.style975(a,b,false);root.addView(b);root.addView(VoiceGalleryStudy.searchButton965(a,en,stop));}
  static void open(Activity a,String en,String patterns,JSONArray dynamic,JSONArray guides){
   VoiceReadingPanel p=panel(a);VoiceGalleryStudy.grammar(a,en,"",patterns,dynamic,guides,p::preview959,()->VoiceReadingPanel.stopLesson965(a));
  }

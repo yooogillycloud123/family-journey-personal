@@ -105,22 +105,32 @@ final class VoiceNeural911 {
  void run(String text,int offset,String id,String selected,long token,String hash,float speed,boolean neuralOnly){
   boolean started=false;long startMs=SystemClock.elapsedRealtime();String step="CACHE_READ";AudioTrack t=null;
   try{
+   ArrayList<int[]> remain=new ArrayList<>();for(int[] part:VoiceAudio917.parts(text))if(part[1]>offset)remain.add(part);
+   boolean streaming=id.startsWith("voice907-preview-")&&remain.size()>1&&!ready(text,offset,selected);
+   int groups=streaming?remain.size():1,totalSegments=0,totalUnderruns=0;boolean partial=false;
+   for(int group=0;group<groups;group++){
    ArrayList<VoiceContinuous925.Part> clips=new ArrayList<>();
-   for(int[] part:VoiceAudio917.parts(text))if(part[1]>offset){
+   java.util.List<int[]> portion=streaming?remain.subList(group,group+1):remain;
+   for(int[] part:portion){
     if(!active(token))return;String segment=text.substring(part[0],part[1]);Clip c=readClip(cacheFile(segment,selected,hash),segment);
     if(c==null){step="SYNTHESIS";progress="신경망 "+(hash.equals(GPU_HASH)?"GPU":"CPU")+" 준비 중 · 완료 즉시 자동 재생";c=executor.submit(()->{if(!active(token)||!hash.equals(modelHash()))throw new InterruptedIOException("cancelled");return clip(segment,selected);}).get();}
     if(!active(token))return;clips.add(new VoiceContinuous925.Part(c.pcm,c.lo,c.hi,c.frame,part[0],part[1]));
    }
+   if(streaming&&group+1<groups){int[] next=remain.get(group+1);String ahead=text.substring(next[0],next[1]);executor.execute(()->{if(active(token)&&hash.equals(modelHash()))try{clip(ahead,selected);}catch(Exception|LinkageError ignored){}});}
    step="JOIN";VoiceContinuous925.Joined j=VoiceContinuous925.join(text,offset,clips);if(j.pcm.length==0)throw new IOException("PCM size/rate");if(!active(token))return;
    step="PLAYBACK";int buffer=Math.max(9600,2*Math.max(4800,AudioTrack.getMinBufferSize(24000,AudioFormat.CHANNEL_OUT_MONO,AudioFormat.ENCODING_PCM_16BIT)));
    t=new AudioTrack.Builder().setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).setAudioFormat(new AudioFormat.Builder().setSampleRate(24000).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build()).setBufferSizeInBytes(buffer).setTransferMode(AudioTrack.MODE_STREAM).build();
    if(t.getState()!=AudioTrack.STATE_INITIALIZED)throw new IOException("AudioTrack");if(!active(token))return;track=t;step="PLAYBACK_SPEED";if(speed!=1f)t.setPlaybackParams(new PlaybackParams().allowDefaults().setSpeed(Math.max(.75f,Math.min(1.15f,speed))).setPitch(1f));
-   step="PLAYBACK";int sent=t.write(j.pcm,0,Math.min(j.pcm.length,buffer/2),AudioTrack.WRITE_NON_BLOCKING);if(sent<0)throw new IOException("AudioTrack");if(!active(token))return;t.play();if(sent>0){started=true;prefs.edit().putLong("first_write_ms919",SystemClock.elapsedRealtime()-startMs).apply();}progress="신경망 "+(hash.equals(GPU_HASH)?"GPU 모델":"CPU 모델")+" · 연속 재생 중";
+   step="PLAYBACK";int sent=t.write(j.pcm,0,Math.min(j.pcm.length,buffer/2),AudioTrack.WRITE_NON_BLOCKING);if(sent<0)throw new IOException("AudioTrack");if(!active(token))return;t.play();if(sent>0&&!started){started=true;prefs.edit().putLong("first_write_ms919",SystemClock.elapsedRealtime()-startMs).apply();}progress="신경망 "+(hash.equals(GPU_HASH)?"GPU 모델":"CPU 모델")+" · 연속 재생 중";
    int ix=0,previous=-1;long last=SystemClock.elapsedRealtime();
    while(active(token)){int head=t.getPlaybackHeadPosition();while(ix<j.lo.length&&j.frames[ix]<=head+360){int lo=j.lo[ix],hi=j.hi[ix];if(hi>lo)ui(token,()->listener.range(id,lo,hi));ix++;}if(head>=j.pcm.length)break;if(head!=previous){last=SystemClock.elapsedRealtime();previous=head;}if(SystemClock.elapsedRealtime()-last>5000)throw new IOException("playback timeout");
     if(sent<j.pcm.length){int wrote=t.write(j.pcm,sent,Math.min(1920,j.pcm.length-sent),AudioTrack.WRITE_NON_BLOCKING);if(wrote<0)throw new IOException("AudioTrack");if(wrote>0){sent+=wrote;if(!started)prefs.edit().putLong("first_write_ms919",SystemClock.elapsedRealtime()-startMs).apply();started=true;}}SystemClock.sleep(8);
    }
-   if(active(token)){int underruns=t.getUnderrunCount();prefs.edit().putInt("segments925",j.segments).putInt("underrun925",underruns).apply();progress=j.partial?"신경망 연속 재생 완료 · 일부 단어 강조 없음":"신경망 음성 준비 완료";diagnostic(j.partial?"CONTINUOUS_PLAYBACK_OK_PARTIAL_ALIGNMENT":"CONTINUOUS_PLAYBACK_OK");ui(token,()->{listener.done(id);});}
+   if(active(token)){totalSegments+=j.segments;totalUnderruns+=t.getUnderrunCount();partial|=j.partial;}
+   if(track==t)track=null;try{t.stop();}catch(Exception ignored){}t.release();t=null;
+   if(!active(token))return;
+   }
+   if(active(token)){prefs.edit().putInt("segments925",totalSegments).putInt("underrun925",totalUnderruns).apply();progress=partial?"신경망 재생 완료 · 일부 단어 강조 없음":"신경망 음성 준비 완료";diagnostic(partial?"CONTINUOUS_PLAYBACK_OK_PARTIAL_ALIGNMENT":"CONTINUOUS_PLAYBACK_OK");ui(token,()->{listener.done(id);});}
   }catch(Exception|LinkageError e){if(active(token)){Throwable cause=e instanceof ExecutionException&&e.getCause()!=null?e.getCause():e;boolean heard=started;String d=step+" · "+detail925(cause);
    if(!heard&&hash.equals(GPU_HASH)&&gpu()&&cause instanceof Inference925&&present(false)){prefs.edit().putBoolean("gpu919",false).putString("last_gpu_error925",d).apply();prefetchEpoch.incrementAndGet();bulk=false;diagnostic("GPU 합성 실패 · "+d);toast("GPU 합성 실패 · CPU 신경망으로 재시도");if(t!=null){if(track==t)track=null;try{t.release();}catch(Exception ignored){}t=null;}run(text,offset,id,selected,token,MODEL_HASH,speed,neuralOnly);return;}
    progress="신경망 음성 오류 · 기존 음성 자동 전환 안 함";diagnostic(d);ui(token,()->{toast("신경망 음성 오류 · "+d+" · 음성 설정에서 확인");listener.error(id);});}}
