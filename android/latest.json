@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 961,
-  "bytes": 77201598,
-  "sha256": "18df7e153a41aa66e60bd07bdfbd050c964bebaadda98d4faa532fd688b8d047",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r961.apk",
+  "versionCode": 963,
+  "bytes": 77203770,
+  "sha256": "7170722d8ce3d03c6a6bd87f271045183538ca3b1db266635913986562c32999",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r963.apk",
   "published": true,
-  "notes": "R961 quiet default model toast with persistent opt-in; today/due structured shelf saving and separated metric list/detail cards. R962 exact R959 recovery. Publish only after exact DEX and dry-run success. Actual DEX 49056012514 and V2 dry-run 49056256109 SUCCESS; owner requests in-app production publication."
+  "notes": "R963 lock private registered shortcut default ON and persistent toggle, explicit stop/save only, no automatic public exported launch. Exact R964 R961 recovery. DEX 49092448576, secure keyguard recording/WAV fixture 49092453521, original signer 49092699506 and V2 dry-run 49092780437 SUCCESS. Owner requests completion of existing in-app deployment. Physical Samsung shortcut route separate."
 }
