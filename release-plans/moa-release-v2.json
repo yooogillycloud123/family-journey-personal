@@ -1,22 +1,22 @@
 {
   "publish": false,
   "artifact": {
-    "run_id": 49114577437,
-    "id": 16676656515,
-    "name": "MOA_R971_R972_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "bffc5aa714ee4a7e1c6b448509462c8d4730628e"
+    "run_id": 49116546289,
+    "id": 16676833735,
+    "name": "MOA_R973_R974_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "97d859dec34dc328fcc45283401140220492f677"
   },
   "candidate": {
-    "version": 971,
-    "file": "MOA_R971_UNIFIED_STUDY_ORIGINAL_SIGNED.apk",
-    "bytes": 77251326,
-    "sha256": "36b0a215bd993f57be30aa2279d29f1ec87956ae5fb322599dd0567d95dbeac1"
+    "version": 973,
+    "file": "MOA_R973_UNIFIED_CENTER_ORIGINAL_SIGNED.apk",
+    "bytes": 77278710,
+    "sha256": "1d6bca83fe58ccb06683c603585665006ff67409822d5902a4772ea661c7398f"
   },
   "recovery": {
-    "version": 972,
-    "file": "MOA_R972_EXACT_R967_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 77232630,
-    "sha256": "0e61d7ff06102b0b95c6ac426416e9a0f05f1cd7c513fe297d54a911f221cb1f"
+    "version": 974,
+    "file": "MOA_R974_EXACT_R967_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 77232634,
+    "sha256": "31cf93c98ec097b772afc0d7f46697d53f15d8d821d0aa05507342a7699ca049"
   },
   "previous": {
     "version": 967,
@@ -26,5 +26,5 @@
     "version": 967,
     "sha256": "475b33ddfb7c15cfe0b41ebba908e90c69a4a82b5d182fa75706e6c136242bfd"
   },
-  "notes": "R971 supersedes unpublished R969 candidate to avoid two updates. Shared diary and recording Kokoro route, source/guide/examples/answers/dictionary common controls and anchored dynamic diary lessons, additive native and external generation schema, source-safe merge, native relative resume offsets. Targeted exact DEX + web fixture 49114403611 SUCCESS and original signature 49114577437 SUCCESS. R972 exact R967 forward recovery, archive only. Real provider output and Galaxy GPU unverified; old records lacking AI details are flagged, no bulk regeneration. Integrated PC print library remains separately designed."
+  "notes": "R973 integrated native study library across actual diary, recording and saved sources, entry in voice tab/gallery/host, search/filter/manual review/favorite, selected A4 Android print/PDF and local immutable print history. Quick recorder remains same app, explicit icon visibility setting, no forced removal. R971 prior integrated guide/voice preserved. Official signer 49116546289 success. Targeted and inherited runtime gates required before activation. PC sync/QR and physical printer/GPU/Samsung mapping untested or not implemented. R974 exact R967 recovery archive only."
 }
