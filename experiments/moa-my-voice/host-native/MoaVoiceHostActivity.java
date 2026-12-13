@@ -94,7 +94,7 @@ public final class MoaVoiceHostActivity extends Activity{
  private void startConfigured(boolean solo){gptSoloEpoch=solo&&HostGptInbox.automatic(this)?HostGptInbox.prefs(this).getLong("since",0):0;startCapture();}
  private void stopConsent(){
   if(!MyVoiceRecorderService.isRecording()){msg("현재 녹음 중이 아닙니다");if(quickAction)finish();return;}
-  previousSaved931=getSharedPreferences("myvoice_state",0).getString("last_saved_file","");awaitingSaved931=true;stopRequested931=SystemClock.elapsedRealtime();lastPreviewKey="";startService(new Intent(this,MyVoiceRecorderService.class).setAction(MyVoiceRecorderService.STOP));msg("녹음 종료 · 저장 중 (취소 아님)");if(quickAction){quickAction=false;topNav.setVisibility(View.VISIBLE);goGroup("record");}refreshLatestTranscript();
+  previousSaved931=getSharedPreferences("myvoice_state",0).getString("last_saved_file","");awaitingSaved931=true;stopRequested931=SystemClock.elapsedRealtime();lastPreviewKey="";startService(new Intent(this,MyVoiceRecorderService.class).setAction(MyVoiceRecorderService.STOP));msg("녹음 종료 · 저장 중 (취소 아님)");finish();
  }
  private String selectedLabel(File f){return new java.text.SimpleDateFormat("MM-dd HH:mm:ss",Locale.KOREA).format(new Date(f.lastModified()))+" · "+String.format(Locale.KOREA,"%.1f초",Math.max(0,f.length()-44)/32000.0);}
  private void pickRecording(){File[] f=new File(getNoBackupFilesDir(),"myvoice_capture").listFiles((d,n)->n.endsWith(".wav"));if(f==null||f.length==0){msg("완료 녹음 없음");return;}Arrays.sort(f,(a,c)->Long.compare(c.lastModified(),a.lastModified()));String[] names=new String[f.length];for(int i=0;i<f.length;i++)names[i]=selectedLabel(f[i]);new AlertDialog.Builder(this).setTitle("모아 녹음 선택").setItems(names,(d,i)->{selected=Uri.fromFile(f[i]);msg("선택: "+names[i]);}).show();}
