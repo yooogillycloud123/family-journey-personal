@@ -11,10 +11,22 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
+      - name: Wait for exact candidate build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          for i in $(seq 1 60);do
+            state=$(gh api repos/${{ github.repository }}/actions/runs/49092417751 --jq '.status+" "+(.conclusion//"pending")+" "+.head_sha')
+            if [[ "$state" = "completed success 1c0fcaa1e6a928479d6611b13c4ebb48ab436dd4" ]];then exit 0;fi
+            if [[ "$state" = completed* ]];then echo "$state";exit 1;fi
+            sleep 10
+          done
+          exit 1
       - uses: actions/download-artifact@v4
         with:
           name: MOA_R963_R964_UNSIGNED_NOT_INSTALLABLE
-          run-id: 49092257700
+          run-id: 49092417751
           github-token: ${{ github.token }}
           path: /tmp/r963
       - name: Create isolated debug harness with exact production DEX
