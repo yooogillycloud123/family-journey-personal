@@ -109,3 +109,5 @@ jobs:
           name: MOA_R969_TARGETED_DIARY_FIXTURE_EVIDENCE
           path: /tmp/moa-neural921-evidence/
           if-no-files-found: warn
+
+# Verify actual toolbar invocation and attached dialog hierarchy, including title and guide.
