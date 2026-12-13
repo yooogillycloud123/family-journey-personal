@@ -14,7 +14,7 @@ public final class MoaVoiceEntry {
    TextView b=new TextView(a);b.setTag("moa.myvoice.host.entry");b.setText("My Voice · 생활 녹음 영어");b.setTextSize(14);b.setTextColor(0xff245b46);b.setBackgroundColor(0xffeef4ef);
    b.setGravity(17);b.setMinHeight(Math.round(44*a.getResources().getDisplayMetrics().density));b.setClickable(true);b.setFocusable(true);
    b.setOnClickListener(v->{try{a.startActivity(new Intent(a,MoaVoiceHostActivity.class));}catch(Exception e){Toast.makeText(a,"생활 녹음 화면을 열 수 없습니다",Toast.LENGTH_SHORT).show();}});
-   sheet.addView(b,sheet.indexOfChild(scroll),new LinearLayout.LayoutParams(-1,-2));
+   LinearLayout entry=new LinearLayout(a);entry.setTag("moa.myvoice.host.entry");b.setTag(null);entry.addView(b,new LinearLayout.LayoutParams(0,-2,1));Button all=new Button(a);all.setText("통합 영어 학습");all.setAllCaps(false);all.setTextColor(0xff245b46);all.setOnClickListener(v->StudyCenter973.open(a));entry.addView(all,new LinearLayout.LayoutParams(0,-2,1));sheet.addView(entry,sheet.indexOfChild(scroll),new LinearLayout.LayoutParams(-1,-2));
   }catch(Throwable e){android.util.Log.w("MOA_MYVOICE","Entry unavailable; existing study retained",e);}
  }
  private MoaVoiceEntry(){}

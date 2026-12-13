@@ -23,7 +23,7 @@ public final class VoiceUnified969 {
   public void onActivityDestroyed(Activity a){Session s=sessions.remove(a);if(s!=null)s.close();}
  });}
  private static Session session(Activity a){Session s=sessions.get(a);if(s==null){register(a);s=new Session(a);sessions.put(a,s);}return s;}
- private static VoiceReadingPanel panel(Activity a){VoiceReadingPanel p=VoiceReadingPanel.panel965(a);return p!=null?p:session(a).reader();}
+ static VoiceReadingPanel panel(Activity a){VoiceReadingPanel p=VoiceReadingPanel.panel965(a);return p!=null?p:session(a).reader();}
  private static final class Session implements VoiceNeural911.Listener,VoiceReadingPanel.Speak {
   final Activity a;final VoiceNeural911 neural;VoiceReadingPanel panel;Object owner;UtteranceProgressListener nativeCb;String nativeId;int nativeBase;boolean nativeStarted;
   Session(Activity a){this.a=a;neural=new VoiceNeural911(a,this);}
@@ -87,8 +87,8 @@ public final class VoiceUnified969 {
    Button save=new Button(a);save.setText("＋ 문장 해설 저장");save.setOnClickListener(v->{try{new VoiceSaved925(a).save("문법",en,en,exp);save.setText("저장됨");}catch(Exception e){note(a,"저장 실패");}});c.addView(save);
   }
  }
- private static void clip(Activity a,LinearLayout root,String en,String title,Consumer<String> speak,Runnable stop){if(en==null||en.trim().isEmpty())return;TextView t=VoiceSaved925.line(a,root,en,17);Button b=new Button(a);VoiceReadingPanel.bindClip965(a,t,en,b,title,()->{},speak);root.addView(b);root.addView(VoiceGalleryStudy.searchButton965(a,en,stop));}
- private static void open(Activity a,String en,String patterns,JSONArray dynamic,JSONArray guides){
+ static void clip(Activity a,LinearLayout root,String en,String title,Consumer<String> speak,Runnable stop){if(en==null||en.trim().isEmpty())return;TextView t=VoiceSaved925.line(a,root,en,17);Button b=new Button(a);VoiceReadingPanel.bindClip965(a,t,en,b,title,()->{},speak);root.addView(b);root.addView(VoiceGalleryStudy.searchButton965(a,en,stop));}
+ static void open(Activity a,String en,String patterns,JSONArray dynamic,JSONArray guides){
   VoiceReadingPanel p=panel(a);VoiceGalleryStudy.grammar(a,en,"",patterns,dynamic,guides,p::preview959,()->VoiceReadingPanel.stopLesson965(a));
  }
  /** Keep exact R865 guide contents and the original dictionary, add the R965 detailed lesson view. */
