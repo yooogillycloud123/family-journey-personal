@@ -1,30 +1,30 @@
 {
   "publish": false,
   "artifact": {
-    "run_id": 49116546289,
-    "id": 16676833735,
-    "name": "MOA_R973_R974_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "97d859dec34dc328fcc45283401140220492f677"
+    "run_id": 49118797465,
+    "id": 16677908893,
+    "name": "MOA_R975_R976_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "93558e7818b303c2d9cc620e712f540fd917b50c"
   },
   "candidate": {
-    "version": 973,
-    "file": "MOA_R973_UNIFIED_CENTER_ORIGINAL_SIGNED.apk",
-    "bytes": 77278710,
-    "sha256": "1d6bca83fe58ccb06683c603585665006ff67409822d5902a4772ea661c7398f"
+    "version": 975,
+    "file": "MOA_R975_CURATED_SHELF_ORIGINAL_SIGNED.apk",
+    "bytes": 77290694,
+    "sha256": "7760782f6f576f438274dfcbf8c892ae709e1566375246dcc5209e5b77de6743"
   },
   "recovery": {
-    "version": 974,
-    "file": "MOA_R974_EXACT_R967_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 77232634,
-    "sha256": "31cf93c98ec097b772afc0d7f46697d53f15d8d821d0aa05507342a7699ca049"
+    "version": 976,
+    "file": "MOA_R976_EXACT_R973_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 77278710,
+    "sha256": "70d840e1a4932bfb1c8611f0b8a710b23e116489619ffc95e0483c0c40f75baf"
   },
   "previous": {
     "version": 967,
     "sha256": "475b33ddfb7c15cfe0b41ebba908e90c69a4a82b5d182fa75706e6c136242bfd"
   },
   "recovery_base": {
-    "version": 967,
-    "sha256": "475b33ddfb7c15cfe0b41ebba908e90c69a4a82b5d182fa75706e6c136242bfd"
+    "version": 973,
+    "sha256": "1d6bca83fe58ccb06683c603585665006ff67409822d5902a4772ea661c7398f"
   },
-  "notes": "R973 integrated native study library across actual diary, recording and saved sources, entry in voice tab/gallery/host, search/filter/manual review/favorite, selected A4 Android print/PDF and local immutable print history. Quick recorder remains same app, explicit icon visibility setting, no forced removal. R971 prior integrated guide/voice preserved. Official signer 49116546289 success. Targeted and inherited runtime gates required before activation. PC sync/QR and physical printer/GPU/Samsung mapping untested or not implemented. R974 exact R967 recovery archive only."
+  "notes": "R975 selected-only combined learning shelf, original diary favorites migration, recording keep toggle, saved words and expressions, consistent dashboard and bordered learning cards, first-sentence audio preparation and streaming cold multi-sentence preview. Existing audio settings, source data, original signer, recording controls and print history preserved. R976 exact installed R973 recovery only. Targeted synthetic UI/data fixture 49118596282 SUCCESS. Real Galaxy GPU, measured latency, physical print unverified. Publish only after archive-only baseline and inherited regression gates."
 }
