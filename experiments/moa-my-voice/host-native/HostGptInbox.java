@@ -31,10 +31,10 @@ final class HostGptInbox {
  }
  static synchronized void collect(Context c)throws Exception{
   if(!automatic(c))return;if(full(c)){collectFull(c);return;}
-  long since=prefs(c).getLong("since",Long.MAX_VALUE);JSONObject jobs=load(c);boolean changed=false;
+  long since=prefs(c).getLong("since",Long.MAX_VALUE);JSONObject jobs=load(c),trash=HostStudy.trashed(c);boolean changed=false;
   for(File f:HostLocalJob.drafts(c)){
    JSONObject row=HostLocalJob.read(f);String id=row.optString("id");
-   if(!id.matches("[a-f0-9]{64}")||jobs.has(id)||jobs.length()>=10000)continue;
+   if(!id.matches("[a-f0-9]{64}")||trash.has("recording:"+id)||jobs.has(id)||jobs.length()>=10000)continue;
    // Use actual source recording time rather than the later analysis completion time.
    File source=null;
    for(File r:HostLocalJob.recordings(c))if(r.getName().equals(row.optString("source"))&&r.lastModified()>=since){if(HostLocalJob.hash(r).equals(id)){source=r;break;}}
@@ -56,9 +56,9 @@ final class HostGptInbox {
   if(changed&&automatic(c))HostLocalJob.write(file(c),jobs);
  }
  static synchronized int collectFull(Context c)throws Exception{
-  if(!full(c))return 0;long epoch=prefs(c).getLong("since",0);int n=0;JSONObject rows=load(c);
+  if(!full(c))return 0;long epoch=prefs(c).getLong("since",0);int n=0;JSONObject rows=load(c),trash=HostStudy.trashed(c);
   for(File f:HostLocalJob.drafts(c)){
-   String id=HostLocalJob.read(f).optString("id");if(!id.matches("[a-f0-9]{64}"))continue;
+   String id=HostLocalJob.read(f).optString("id");if(!id.matches("[a-f0-9]{64}")||trash.has("recording:"+id))continue;
    String text=HostLocalJob.draft(f).trim();if(text.isEmpty())continue;String key=fullKey(id);JSONObject prior=rows.optJSONObject(key);
    if(prior!=null){if(completedSource(c,rows,prior))continue;if(prior.optLong("epoch")==epoch)continue;}
    List<String> chunks=VoiceQueueChunks.split(text);if(chunks.isEmpty()||rows.length()+chunks.size()+1>10000)continue;
@@ -86,8 +86,8 @@ final class HostGptInbox {
  }
  /** Count distinct saved recordings, not child requests. */
  static synchronized JSONObject pipelineRows959(Context c)throws Exception{
-  JSONObject rows=load(c),jobs=HostStudy.load(c).getJSONObject("jobs");Set<String> seen=new HashSet<>();JSONArray waiting=new JSONArray(),active=new JSONArray(),attention=new JSONArray(),done=new JSONArray(),detail=new JSONArray();boolean consent=fullConsent(c),ready=full(c)&&HostAiJob.automaticAllowed(c);
-  for(File f:HostLocalJob.recordings(c)){String id=HostLocalJob.recordingId(f);if(!seen.add(id))continue;File draft=new File(HostLocalJob.dir(c),id+".json");if(!draft.isFile()||HostLocalJob.draft(draft).trim().isEmpty())continue;
+  JSONObject rows=load(c),jobs=HostStudy.load(c).getJSONObject("jobs"),trash=HostStudy.trashed(c);Set<String> seen=new HashSet<>();JSONArray waiting=new JSONArray(),active=new JSONArray(),attention=new JSONArray(),done=new JSONArray(),detail=new JSONArray();boolean consent=fullConsent(c),ready=full(c)&&HostAiJob.automaticAllowed(c);
+  for(File f:HostLocalJob.recordings(c)){String id=HostLocalJob.recordingId(f);if(!seen.add(id)||trash.has("recording:"+id))continue;File draft=new File(HostLocalJob.dir(c),id+".json");if(!draft.isFile()||HostLocalJob.draft(draft).trim().isEmpty())continue;
    JSONObject row=rows.optJSONObject(fullKey(id));if(row==null&&!consent)row=rows.optJSONObject(id);ArrayList<JSONObject> entries=new ArrayList<>();
    if(row!=null){JSONArray children=row.optJSONArray("children");if(children==null)entries.add(row);else for(int i=0;i<children.length();i++){JSONObject x=rows.optJSONObject(children.optString(i));if(x!=null)entries.add(x);}}
    boolean complete=!entries.isEmpty(),busy=false,blocked=false,missing=false;JSONArray expected=row==null?null:row.optJSONArray("children");if(expected!=null&&entries.size()!=expected.length())complete=false;
@@ -166,9 +166,22 @@ final class HostGptInbox {
   JSONArray children=r.optJSONArray("children");if(children==null){String j=r.optString("job");if(HostStudy.failed(c,j))out.add(j);}else for(int i=0;i<children.length();i++){JSONObject child=rows.optJSONObject(children.optString(i));if(child!=null){String j=child.optString("job");if(HostStudy.failed(c,j))out.add(j);}}
   return out;
  }
- static synchronized boolean hasReady(Context c)throws Exception{JSONObject rows=load(c);for(Iterator<String> it=rows.keys();it.hasNext();)if("ready".equals(rows.getJSONObject(it.next()).optString("stage")))return true;return false;}
+
+ // Read-only mapping of trashed recording keys to inbox entries. A shared or unknown owner must not be suppressed.
+ static Set<String> excludedRows965(JSONObject rows,JSONObject trash)throws Exception{
+  Set<String> excluded=new HashSet<>();
+  for(Iterator<String> it=trash.keys();it.hasNext();){String k=it.next();if(!k.matches("recording:[a-f0-9]{64}"))continue;String id=k.substring(10);for(String rk:new String[]{id,fullKey(id)}){JSONObject row=rows.optJSONObject(rk);if(row==null)continue;excluded.add(rk);JSONArray children=row.optJSONArray("children");if(children!=null)for(int i=0;i<children.length();i++)excluded.add(children.getString(i));}}
+  // Child references from any non-trashed parent remain live.
+  for(Iterator<String> it=rows.keys();it.hasNext();){String k=it.next();if(excluded.contains(k))continue;JSONArray ch=rows.getJSONObject(k).optJSONArray("children");if(ch!=null)for(int i=0;i<ch.length();i++)excluded.remove(ch.getString(i));}
+  return excluded;
+ }
+ static Set<String> suppressedJobs965(Context c,JSONObject trash)throws Exception{
+  JSONObject rows=load(c);Set<String> excluded=excludedRows965(rows,trash),hidden=new HashSet<>(),live=new HashSet<>();
+  for(Iterator<String> it=rows.keys();it.hasNext();){String k=it.next(),job=rows.getJSONObject(k).optString("job");if(job.isEmpty())continue;(excluded.contains(k)?hidden:live).add(job);}hidden.removeAll(live);return hidden;
+ }
+ static synchronized boolean hasReady(Context c)throws Exception{JSONObject rows=load(c);Set<String> excluded=excludedRows965(rows,HostStudy.trashed(c));for(Iterator<String> it=rows.keys();it.hasNext();){String k=it.next();if(!excluded.contains(k)&&"ready".equals(rows.getJSONObject(k).optString("stage")))return true;}return false;}
  static synchronized boolean dispatch(Context c,String account,String model)throws Exception{
-  JSONObject rows=load(c);for(Iterator<String> it=rows.keys();it.hasNext();){String id=it.next();JSONObject row=rows.getJSONObject(id);if(!"ready".equals(row.optString("stage")))continue;
+  JSONObject rows=load(c);Set<String> excluded=excludedRows965(rows,HostStudy.trashed(c));for(Iterator<String> it=rows.keys();it.hasNext();){String id=it.next();JSONObject row=rows.getJSONObject(id);if(excluded.contains(id)||!"ready".equals(row.optString("stage")))continue;
    boolean auto=row.optBoolean("auto");
    if(auto&&!authorized(c,row)){
     row.put("stage","review_required");HostLocalJob.write(file(c),rows);continue;

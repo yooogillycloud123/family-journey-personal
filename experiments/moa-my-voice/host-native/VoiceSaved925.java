@@ -30,11 +30,16 @@ final class VoiceSaved925 {
  static TextView line(Activity a,LinearLayout l,String value,int size){TextView t=new TextView(a);t.setText(value);t.setTextSize(size);t.setTextIsSelectable(true);l.addView(t);return t;}
  static void lessonContent(Activity a,LinearLayout l,String title,String meaning,String usage,String example,String translation,String question,String answer,String answerKo,Consumer<String> speak){
   TextView head=line(a,l,title,20);head.setTextColor(0xff245645);head.setTypeface(null,1);
-  line(a,l,meaning,16);line(a,l,"실제 사용 · "+usage,15);line(a,l,example+"\n"+translation,16);
-  Button listen=new Button(a);listen.setText("▶ 예문 듣기");listen.setOnClickListener(v->speak.accept(example));l.addView(listen);
-  line(a,l,"영어로 말해 보기 · "+question,15);TextView solution=line(a,l,answer+"\n"+answerKo,16);solution.setVisibility(View.GONE);
-  Button reveal=new Button(a);reveal.setText("정답 예시 보기");reveal.setOnClickListener(v->{boolean show=solution.getVisibility()!=View.VISIBLE;solution.setVisibility(show?View.VISIBLE:View.GONE);reveal.setText(show?"정답 숨기기":"정답 예시 보기");});l.addView(reveal);
-  Button listenAnswer=new Button(a);listenAnswer.setText("▶ 정답 듣기");listenAnswer.setOnClickListener(v->{solution.setVisibility(View.VISIBLE);reveal.setText("정답 숨기기");speak.accept(answer);});l.addView(listenAnswer);
+  Runnable stop=()->{if(a instanceof MoaVoiceHostActivity)VoiceReadingPanel.stopLesson965(a);};
+  head.setTextIsSelectable(false);head.setOnClickListener(v->VoiceReadingPanel.chooseClip965(a,title,stop));
+  line(a,l,meaning,16);line(a,l,"실제 사용 · "+usage,15);
+  TextView exampleText=line(a,l,example,16);line(a,l,translation,16);
+  Button listen=new Button(a);VoiceReadingPanel.bindClip965(a,exampleText,example,listen,"예문 듣기",()->{},speak);l.addView(listen);
+  l.addView(VoiceGalleryStudy.searchButton965(a,example,stop));
+  line(a,l,"영어로 말해 보기 · "+question,15);
+  LinearLayout solution=new LinearLayout(a);solution.setOrientation(1);TextView answerText=line(a,solution,answer,16);line(a,solution,answerKo,16);solution.addView(VoiceGalleryStudy.searchButton965(a,answer,stop));l.addView(solution);solution.setVisibility(View.GONE);
+  Button reveal=new Button(a);reveal.setText("정답 예시 보기");reveal.setOnClickListener(v->{boolean show=solution.getVisibility()!=View.VISIBLE;if(!show)VoiceReadingPanel.stopClip965(a,answerText);solution.setVisibility(show?View.VISIBLE:View.GONE);reveal.setText(show?"정답 숨기기":"정답 예시 보기");});l.addView(reveal);
+  Button listenAnswer=new Button(a);VoiceReadingPanel.bindClip965(a,answerText,answer,listenAnswer,"정답 듣기",()->{solution.setVisibility(View.VISIBLE);reveal.setText("정답 숨기기");},speak);l.addView(listenAnswer);
  }
  synchronized ArrayList<JSONObject> list(String type){ArrayList<JSONObject> out=new ArrayList<>();for(Object raw:prefs.getAll().values())if(raw instanceof String)try{JSONObject o=new JSONObject((String)raw);if(type.isEmpty()||type.equals(o.optString("type")))out.add(o);}catch(JSONException ignored){}out.sort((a,b)->Long.compare(b.optLong("saved"),a.optLong("saved")));return out;}
  synchronized boolean remove(String id){return prefs.edit().remove(id).commit();}

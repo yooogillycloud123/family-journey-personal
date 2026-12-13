@@ -36,6 +36,7 @@ final class VoiceGalleryStudy {
   AlertDialog dialog=new AlertDialog.Builder(a).setTitle("원어민 표현 · 추천 학습").setView(root).setNegativeButton("닫기",null).create();dialog.show();dialog.getWindow().setLayout(-1,Math.min(a.getResources().getDisplayMetrics().heightPixels-p*5,p*76));
  }
  static void open(Activity a,String q){try{if(valid(q))call("MoaStudyWeb769","open",new Class[]{Activity.class,String.class},a,q);}catch(Exception|LinkageError e){notice(a,"기존 모아 검색창 연결 실패");}}
+ static Button searchButton965(Activity a,String en,Runnable stop){Button b=new Button(a);b.setAllCaps(false);b.setText("원어민 표현 · 추천 및 범위 선택");b.setOnClickListener(v->VoiceReadingPanel.chooseClip965(a,en,stop));return b;}
  static boolean valid(String q){try{return Boolean.TRUE.equals(call("MoaChunks839","valid",new Class[]{String.class},q));}catch(Exception|LinkageError e){return false;}}
  static final class Word{final Object original;final int start,end;Word(Object o)throws Exception{original=o;start=o.getClass().getField("start").getInt(o);end=o.getClass().getField("end").getInt(o);}}
  static final class Hit{final int start,end;final String query;Hit(Object o)throws Exception{start=o.getClass().getField("start").getInt(o);end=o.getClass().getField("end").getInt(o);query=(String)o.getClass().getField("query").get(o);}}
@@ -48,7 +49,7 @@ final class VoiceGalleryStudy {
   LinearLayout root=new LinearLayout(a);root.setOrientation(1);int pad=Math.round(14*a.getResources().getDisplayMetrics().density);root.setPadding(pad,pad,pad,pad);
   VoiceSaved925.line(a,root,"선택 음성 · "+VoiceNeural911.routeLabel959(a),12);
   TextView source=new TextView(a);source.setText(en);source.setTextIsSelectable(true);source.setTextSize(17);root.addView(source);
-  Button play=new Button(a);play.setText("▶ 원문 듣기");play.setOnClickListener(v->speak.accept(en));root.addView(play);
+  Button play=new Button(a);VoiceReadingPanel.bindClip965(a,source,en,play,"원문 듣기",()->{},speak);root.addView(play);root.addView(searchButton965(a,en,stop));
   ArrayList<VoiceLesson929.Lesson> lessons=VoiceLesson957.forRecording(en,dynamic);
   VoiceSaved925.line(a,root,"실전 회화·문법 · 원문에서 확인된 표현",15);
   VoiceSaved925.line(a,root,"원문 자체가 아니라 아래 활용법·새 예문·연습 정답을 개별 저장합니다.",13);

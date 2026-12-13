@@ -22,7 +22,7 @@ final class VoiceReadingPanel {
  private final HashMap<String,Boolean> revealed=new HashMap<>();
  private final HashMap<TextView,BackgroundColorSpan> highlights=new HashMap<>();
  private long serial;private boolean allVisible;private Button allButton;private VoiceReaderSkin.Symbol playSymbol,translateSymbol;private Runnable modeAction=()->{},reloadAction=()->{};void setReloadAction(Runnable r){reloadAction=r;}private android.content.SharedPreferences options(){return a.getSharedPreferences("myvoice_reader_ui901",0);}void setModeAction(Runnable r){modeAction=r;}
- VoiceReadingPanel(Activity a,LinearLayout root,Speak speak,Select select){this.a=a;this.root=root;this.speak=speak;this.select=select;shelf=new VoiceWordShelf(a);lexicon=new VoiceLexicon(a);}
+ VoiceReadingPanel(Activity a,LinearLayout root,Speak speak,Select select){this.a=a;this.root=root;this.speak=speak;this.select=select;shelf=new VoiceWordShelf(a);lexicon=new VoiceLexicon(a);PANELS965.put(a,new java.lang.ref.WeakReference<>(this));}
  private int dp(int x){return (int)(x*a.getResources().getDisplayMetrics().density+.5f);}
  private Button button(String s,Runnable r){Button b=new Button(a);b.setAllCaps(false);b.setText(s);b.setTextSize(13);b.setMinHeight(dp(48));b.setMinimumHeight(dp(48));b.setOnClickListener(v->r.run());return b;}
  private TextView text(String s,int size){TextView v=new TextView(a);v.setText(s);v.setTextSize(size);v.setPadding(0,dp(3),0,dp(3));return v;}
@@ -222,7 +222,7 @@ final class VoiceReadingPanel {
   if(running||paused)highlight(cursor,Math.min(cursor+1,p.speech.length()));
  }
  private void labelPlayback(){if(playButton!=null)playButton.setText(running?"Ⅱ 일시정지":paused?"▶ 이어 재생":"▶ 재생");if(playSymbol!=null)playSymbol.symbol(running?"pause":"play",running?"일시정지":paused?"이어 재생":"재생",running);}
- void resetPlayback(){if(running||paused||previewId!=null){running=false;paused=false;passageId=null;previewId=null;speak.stop();}cursor=0;baseOffset=0;clearHighlights();labelPlayback();}
+ void resetPlayback(){if(lessonClip965!=null)stopPreview();if(running||paused||previewId!=null){running=false;paused=false;passageId=null;previewId=null;speak.stop();}cursor=0;baseOffset=0;clearHighlights();labelPlayback();}
  private void togglePlayback(){if(running){running=false;paused=true;passageId=null;speak.stop();labelPlayback();return;}startAt(paused?cursor:0);}
  private void startAt(int offset){previewId=null;if(passageText==null||offset<0||offset>=passageText.speech.length())return;running=false;passageId=null;speak.stop();cursor=baseOffset=offset;passageId="voice891-"+(++playbackSerial);running=true;paused=false;
   if(!speak.playFrom(VoiceQuality909.flow(passageText.speech.toString()),offset,passageId)){running=false;paused=false;passageId=null;notice("영어 음성 재생 불가");}labelPlayback();}
@@ -231,18 +231,42 @@ final class VoiceReadingPanel {
  void all(boolean on){currentAll=on;options().edit().putBoolean("show_ko",on).apply();revealed.clear();if(allButton!=null)allButton.setText(on?"한글 전체 숨기기":"한글 전체 보기");if(translateSymbol!=null)translateSymbol.symbol("translate",on?"한글 전체 숨기기":"한글 전체 보기",on);rebuild();}
  void range(String id,int start,int end){a.runOnUiThread(()->{if(id.equals(previewId)){previewRange(start,end);return;}if(!running||!id.equals(passageId))return;cursor=baseOffset+start;highlight(cursor,baseOffset+end);});}
  private void clearHighlights(){for(Map.Entry<TextView,BackgroundColorSpan> e:highlights.entrySet())if(e.getKey().getText() instanceof Spannable)((Spannable)e.getKey().getText()).removeSpan(e.getValue());highlights.clear();}
- void done(String id){a.runOnUiThread(()->{if(id.equals(previewId)){previewId=null;clearPreviewHighlight();return;}if(id.equals(passageId)){running=false;paused=false;cursor=0;passageId=null;clearHighlights();labelPlayback();}});}
- void error(String id){a.runOnUiThread(()->{if(id.equals(previewId)){previewId=null;clearPreviewHighlight();notice("발음 재생 오류");return;}if(id.equals(passageId)){running=false;paused=true;passageId=null;labelPlayback();notice("음성 재생 오류 · 이어 재생 가능");}});}
+ void done(String id){a.runOnUiThread(()->{if(id.equals(previewId)){previewId=null;clearPreviewHighlight();clearClip965();return;}if(id.equals(passageId)){running=false;paused=false;cursor=0;passageId=null;clearHighlights();labelPlayback();}});}
+ void error(String id){a.runOnUiThread(()->{if(id.equals(previewId)){previewId=null;if(lessonClip965!=null){lessonClip965.running=false;lessonClip965.paused=true;lessonClip965.label();}else clearPreviewHighlight();notice("발음 재생 오류 · 이어 재생 가능");return;}if(id.equals(passageId)){running=false;paused=true;passageId=null;labelPlayback();notice("음성 재생 오류 · 이어 재생 가능");}});}
  private String wordMeaning(String w,String contextual){VoiceLexicon.Entry entry=lexicon.lookup(w);return !contextual.trim().isEmpty()?contextual:entry.meaning;}
  private String wordDescription(String w,String contextual){VoiceLexicon.Entry entry=lexicon.lookup(w);String s=entry.description();return contextual.trim().isEmpty()?s:"이 문장 표현: "+contextual+"\n"+s;}
  void preview959(String value){previewSpeech(value);}
  void stop959(){stopPreview();}
  private void previewSpeech(String value){previewSpeechAt(value,0);}
- private void previewSpeechAt(String value,int offset){if(value==null||value.trim().isEmpty())return;if(running){running=false;paused=true;passageId=null;labelPlayback();}speak.stop();previewValue=value;previewBase=Math.max(0,Math.min(value.length()-1,offset));previewId="voice907-preview-"+(++playbackSerial);if(!speak.playFrom(VoiceQuality909.flow(value),previewBase,previewId)){previewId=null;notice("영어 음성 재생 불가");}else if(VoiceNeural911.routeToast961(a)){String route=speak.route959();if(!route.isEmpty())notice(route);}}
- private void stopPreview(){if(previewId!=null){previewId=null;speak.stop();}clearPreviewHighlight();previewText=null;previewValue="";}
+ private void previewSpeechAt(String value,int offset){clearClip965();if(value==null||value.trim().isEmpty())return;if(running){running=false;paused=true;passageId=null;labelPlayback();}speak.stop();previewValue=value;previewBase=Math.max(0,Math.min(value.length()-1,offset));previewId="voice907-preview-"+(++playbackSerial);if(!speak.playFrom(VoiceQuality909.flow(value),previewBase,previewId)){previewId=null;notice("영어 음성 재생 불가");}else if(VoiceNeural911.routeToast961(a)){String route=speak.route959();if(!route.isEmpty())notice(route);}}
+ private void stopPreview(){clearClip965();if(previewId!=null){previewId=null;speak.stop();}clearPreviewHighlight();previewText=null;previewValue="";}
  private void clearPreviewHighlight(){if(previewText!=null&&previewHighlight!=null&&previewText.getText() instanceof Spannable)((Spannable)previewText.getText()).removeSpan(previewHighlight);previewHighlight=null;}
  private TextView interactivePreview(String en){TextView v=text("",17);SpannableString sp=new SpannableString(en);Matcher m=VoiceReadingUnits.TOKEN.matcher(en);while(m.find()){final int off=m.start();sp.setSpan(new ClickableSpan(){public void onClick(View x){previewText=v;previewSpeechAt(en,off);}public void updateDrawState(TextPaint paint){paint.setUnderlineText(false);}},m.start(),m.end(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);}v.setText(sp,TextView.BufferType.SPANNABLE);v.setMovementMethod(LinkMovementMethod.getInstance());return v;}
- private void previewRange(int start,int end){if(previewText==null||!(previewText.getText() instanceof Spannable)||!previewValue.contentEquals(previewText.getText()))return;clearPreviewHighlight();Spannable v=(Spannable)previewText.getText();int lo=previewBase+start,hi=Math.min(v.length(),previewBase+end);if(lo>=0&&hi>lo){previewHighlight=new BackgroundColorSpan(0xffe4b83b);v.setSpan(previewHighlight,lo,hi,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);}}
+ private void previewRange(int start,int end){if(previewText==null||!(previewText.getText() instanceof Spannable)||!previewValue.contentEquals(previewText.getText()))return;clearPreviewHighlight();Spannable v=(Spannable)previewText.getText();int lo=previewBase+start,hi=Math.min(v.length(),previewBase+end);if(lo>=0&&hi>lo){previewHighlight=new BackgroundColorSpan(0xffe4b83b);v.setSpan(previewHighlight,lo,hi,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);if(lessonClip965!=null&&lessonClip965.view==previewText){lessonClip965.cursor=lo;android.text.Layout layout=previewText.getLayout();if(layout!=null){int line=layout.getLineForOffset(lo);previewText.requestRectangleOnScreen(new android.graphics.Rect(0,layout.getLineTop(line),previewText.getWidth(),layout.getLineBottom(line)),false);}}}}
+
+ // R965: Same preview transport, real callbacks and source offsets as the existing reader.
+ private static final WeakHashMap<Activity,java.lang.ref.WeakReference<VoiceReadingPanel>> PANELS965=new WeakHashMap<>();
+ private Clip965 lessonClip965;
+ private static VoiceReadingPanel panel965(Activity a){java.lang.ref.WeakReference<VoiceReadingPanel> r=PANELS965.get(a);return r==null?null:r.get();}
+ private void clearClip965(){if(lessonClip965!=null){Clip965 old=lessonClip965;lessonClip965=null;old.running=false;old.paused=false;old.cursor=0;old.label();}}
+ static void bindClip965(Activity a,TextView view,String value,Button button,String label,Runnable before,java.util.function.Consumer<String> fallback){
+  VoiceReadingPanel p=panel965(a);button.setText("▶ "+label);
+  if(p==null){button.setOnClickListener(v->{before.run();fallback.accept(value);});return;}
+  p.new Clip965(view,value,button,label,before).bind();
+ }
+ static void stopLesson965(Activity a){VoiceReadingPanel p=panel965(a);if(p!=null)p.stopPreview();}
+ static void stopClip965(Activity a,TextView view){VoiceReadingPanel p=panel965(a);if(p!=null&&p.lessonClip965!=null&&p.lessonClip965.view==view)p.stopPreview();}
+ static void chooseClip965(Activity a,String value,Runnable stop){stop.run();VoiceGalleryStudy.choose(a,value,q->VoiceGalleryStudy.open(a,q));}
+ private final class Clip965{
+  final TextView view;final String value;final Button button;final String initial;final Runnable before;
+  int cursor;boolean running,paused;
+  Clip965(TextView v,String t,Button b,String label,Runnable pre){view=v;value=t;button=b;initial=label;before=pre;}
+  void label(){button.setText(running?"Ⅱ 일시정지":paused?"▶ 이어 재생":"▶ "+initial);}
+  void start(int at){if(value.isEmpty()||at<0||at>=value.length())return;before.run();stopPreview();previewText=view;previewSpeechAt(value,at);if(previewId!=null){lessonClip965=this;cursor=at;running=true;paused=false;label();}}
+  void toggle(){if(lessonClip965==this&&running){previewId=null;running=false;paused=true;speak.stop();label();return;}int at=lessonClip965==this&&paused?cursor:0;start(at);}
+  void search(String word){stopPreview();new AlertDialog.Builder(a).setTitle(word).setMessage(lexicon.lookup(word).description()).setItems(new String[]{"선택 단어 원어민 검색","원어민 표현 · 추천 및 범위 선택"},(d,i)->{if(i==0&&VoiceGalleryStudy.valid(word))VoiceGalleryStudy.open(a,word);else VoiceGalleryStudy.choose(a,value,q->VoiceGalleryStudy.open(a,q));}).setNegativeButton("닫기",null).show();}
+  void bind(){SpannableString sp=new SpannableString(value);Matcher m=VoiceReadingUnits.TOKEN.matcher(value);while(m.find()){final int off=m.start();final String word=m.group();sp.setSpan(new ClickableSpan(){public void onClick(View x){if(lessonClip965==Clip965.this&&running)start(off);else search(word);}public void updateDrawState(TextPaint ds){ds.setUnderlineText(false);}},m.start(),m.end(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);}view.setTextIsSelectable(false);view.setText(sp,TextView.BufferType.SPANNABLE);view.setMovementMethod(LinkMovementMethod.getInstance());button.setOnClickListener(v->toggle());view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener(){public void onViewAttachedToWindow(View v){}public void onViewDetachedFromWindow(View v){if(lessonClip965==Clip965.this)stopPreview();}});label();}
+ }
  private void openSaved925(){resetPlayback();stopPreview();new VoiceSaved925(a).open(a,this::openWordbook,this::library,this::previewSpeech,this::stopPreview);}
  private void chooseSpeech921(){if(passageText==null)return;ArrayList<String> sentences=VoiceSpeech921.sentences(VoiceQuality909.flow(passageText.speech.toString()));if(sentences.isEmpty()){notice("학습 문장이 없습니다.");return;}new AlertDialog.Builder(a).setTitle("현재 본문 · 발음 비교할 문장").setItems(sentences.toArray(new String[0]),(d,i)->speech921(sentences.get(i))).setNegativeButton("닫기",null).show();}
  private void practice921(String value,float rate){if(running||paused)resetPlayback();stopPreview();previewValue=value;previewBase=0;previewId="voice921-practice-"+(++playbackSerial);if(!speak.practicePlay(value,previewId,rate)){previewId=null;}}
