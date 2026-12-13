@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 955,
-  "bytes": 77164782,
-  "sha256": "35f9e887b9e41af06d405027cb674d69883971bed98784e58d9bc7fff42640ec",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r955.apk",
+  "versionCode": 957,
+  "bytes": 77176070,
+  "sha256": "27f0d676677dec002814c26b0dc2956543b7e813fdcc5437e9098e1ec0a24e2b",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r957.apk",
   "published": true,
-  "notes": "R955 stable My Voice horizontal reader: identical header and shortcut geometry in preview and active panes, adjacent prewarm, existing inertia and R953 auto recovery retained. R956 exact R953 recovery. Device physical swipe QA pending."
+  "notes": "R957 detail lessons with source validation and legacy offline matching, distinct recording stage counts, return after native stop, fixed dock and live position. Exact DEX regression 49051289864 and V2 dry-run 49051336048 SUCCESS. R958 exact R955 recovery separately archived. Physical QA and exhaustive legacy AI backfill pending."
 }
