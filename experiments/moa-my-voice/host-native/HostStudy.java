@@ -51,7 +51,7 @@ public final class HostStudy{
   return a;
  }
  public static JSONArray validateCloud(String raw,String text)throws Exception{JSONArray a=validate(raw,text);for(int i=0;i<a.length();i++)HostPlan.require(a.getJSONObject(i).has("questionKo")&&a.getJSONObject(i).has("answerKo"),"INVALID_CARD_TRANSLATION");return a;}
- public static synchronized void commit(Context c,String id,String raw)throws Exception{JSONObject s=load(c),v=s.getJSONObject("jobs").getJSONObject(id);HostPlan.require("sending".equals(v.optString("stage"))||"response_ready".equals(v.optString("stage")),"STALE_JOB");JSONArray incoming;try{incoming=validateCloud(raw,v.getString("text"));}catch(Exception e){throw new IOException("INVALID_CARD");}JSONArray a=s.getJSONArray("cards");boolean missing957=false;for(int i=0;i<incoming.length();i++){JSONObject x=incoming.getJSONObject(i);JSONObject existing=null;for(int k=0;k<a.length();k++){JSONObject y=a.getJSONObject(k);if(x.getString("korean").equals(y.getString("korean"))){existing=y;break;}}if(existing==null)a.put(x.put("level",0).put("due",System.currentTimeMillis()).put("frequency",1).put("createdAt",System.currentTimeMillis()).put("provider","ChatGPT"));else {if(existing.optBoolean("localCandidate")){JSONObject previous=new JSONObject();for(String k:new String[]{"spoken","written","pattern","question","answer","localModel","ownerProfileRevision","pairs","lessons"})if(existing.has(k))previous.put(k,existing.get(k));existing.put("localAlternative",previous);for(String k:new String[]{"spoken","written","pattern","question","answer","questionKo","answerKo"})existing.put(k,x.getString(k));existing.remove("pairs");if(x.has("pairs"))existing.put("pairs",x.getJSONArray("pairs"));existing.put("provider","ChatGPT");existing.remove("localCandidate");existing.remove("lessons");}else if(!existing.has("questionKo")){existing.put("chatGPTAlternative",x);}VoiceLesson957.merge(existing,x);existing.put("frequency",existing.optInt("frequency",1)+1);}missing957|=VoiceLesson957.missing(existing==null?x:existing);}JSONArray savedLines=new JSONArray();for(int i=0;i<incoming.length();i++)savedLines.put(incoming.getJSONObject(i).getString("korean"));v.put("savedKorean",savedLines).put("stage","done").put("lessonMissing957",missing957);v.remove("text");v.remove("error");v.remove("response933");v.remove("sendStarted933");v.remove("diagnostic949");save(c,s);}
+ public static synchronized void commit(Context c,String id,String raw)throws Exception{JSONObject s=load(c),v=s.getJSONObject("jobs").getJSONObject(id);HostPlan.require("sending".equals(v.optString("stage"))||"response_ready".equals(v.optString("stage")),"STALE_JOB");JSONArray incoming;try{incoming=validateCloud(raw,v.getString("text"));}catch(Exception e){throw new IOException("INVALID_CARD");}JSONArray a=s.getJSONArray("cards");boolean missing957=false;for(int i=0;i<incoming.length();i++){JSONObject x=incoming.getJSONObject(i);if(purgedCard967(s,x.getString("korean")))continue;JSONObject existing=null;for(int k=0;k<a.length();k++){JSONObject y=a.getJSONObject(k);if(x.getString("korean").equals(y.getString("korean"))){existing=y;break;}}if(existing==null)a.put(x.put("level",0).put("due",System.currentTimeMillis()).put("frequency",1).put("createdAt",System.currentTimeMillis()).put("provider","ChatGPT"));else {if(existing.optBoolean("localCandidate")){JSONObject previous=new JSONObject();for(String k:new String[]{"spoken","written","pattern","question","answer","localModel","ownerProfileRevision","pairs","lessons"})if(existing.has(k))previous.put(k,existing.get(k));existing.put("localAlternative",previous);for(String k:new String[]{"spoken","written","pattern","question","answer","questionKo","answerKo"})existing.put(k,x.getString(k));existing.remove("pairs");if(x.has("pairs"))existing.put("pairs",x.getJSONArray("pairs"));existing.put("provider","ChatGPT");existing.remove("localCandidate");existing.remove("lessons");}else if(!existing.has("questionKo")){existing.put("chatGPTAlternative",x);}VoiceLesson957.merge(existing,x);existing.put("frequency",existing.optInt("frequency",1)+1);}missing957|=VoiceLesson957.missing(existing==null?x:existing);}JSONArray savedLines=new JSONArray();for(int i=0;i<incoming.length();i++)savedLines.put(incoming.getJSONObject(i).getString("korean"));v.put("savedKorean",savedLines).put("stage","done").put("lessonMissing957",missing957);v.remove("text");v.remove("error");v.remove("response933");v.remove("sendStarted933");v.remove("diagnostic949");save(c,s);}
  /** Explicitly pasted response: validate against the exact approved Korean lines, no network. */
  public static synchronized int importReviewed(Context c,String korean,String raw)throws Exception{
   HostPlan.require(korean.length()<=12000&&lines(korean).size()<=100&&raw.length()<=500000,"IMPORT_LIMIT");
@@ -59,13 +59,13 @@ public final class HostStudy{
   JSONArray incoming=validate(normalized,korean);JSONObject state=load(c);JSONArray cards=state.getJSONArray("cards");Set<String> existing=new HashSet<>();
   for(int i=0;i<cards.length();i++)existing.add(cards.getJSONObject(i).getString("korean"));
   int added=0;long now=System.currentTimeMillis();
-  for(int i=0;i<incoming.length();i++){JSONObject row=incoming.getJSONObject(i);if(existing.add(row.getString("korean"))){cards.put(row.put("level",0).put("due",now).put("frequency",1).put("createdAt",now));added++;}}
+  for(int i=0;i<incoming.length();i++){JSONObject row=incoming.getJSONObject(i);if(!purgedCard967(state,row.getString("korean"))&&existing.add(row.getString("korean"))){cards.put(row.put("level",0).put("due",now).put("frequency",1).put("createdAt",now));added++;}}
   if(added>0)save(c,state);return added;
  }
  static synchronized boolean hasLocalSource(Context c,String id)throws Exception{JSONObject s=load(c),m=s.optJSONObject("localSources");return m!=null&&m.has(id);}
  static synchronized void commitLocalCandidate(Context c,String id,String rev,JSONObject card)throws Exception{
   JSONObject s=load(c),m=s.optJSONObject("localSources");if(m==null){m=new JSONObject();s.put("localSources",m);}if(m.has(id))return;
-  HostPlan.require(m.length()<50000,"LOCAL_SOURCE_LIMIT");String ko=card.getString("korean");validate(new JSONArray().put(card).toString(),ko);
+  HostPlan.require(m.length()<50000,"LOCAL_SOURCE_LIMIT");String ko=card.getString("korean");if(purgedCard967(s,ko))return;validate(new JSONArray().put(card).toString(),ko);
   JSONArray a=s.getJSONArray("cards");JSONObject match=null;for(int i=0;i<a.length();i++){JSONObject x=a.getJSONObject(i);if(ko.equals(x.getString("korean"))){match=x;break;}}
   if(match==null)a.put(card.put("level",0).put("due",System.currentTimeMillis()).put("frequency",1).put("createdAt",System.currentTimeMillis()).put("localCandidate",true).put("localModel","Qwen3-4B-Instruct-2507").put("ownerProfileRevision",rev));
   else if(match.optBoolean("localCandidate")&&rev.equals(match.optString("ownerProfileRevision")))match.put("frequency",match.optInt("frequency",1)+1);
@@ -75,10 +75,31 @@ public final class HostStudy{
   JSONObject v=load(c).getJSONObject("jobs").optJSONObject(id);
   return v!=null&&"blocked".equals(v.optString("stage"))&&"PLAN_OWNER_REVIEW_REQUIRED".equals(v.optString("error"));
  }
- static JSONObject trash(JSONObject s)throws Exception{JSONObject t=s.optJSONObject("studyTrash917");if(t==null){t=new JSONObject();s.put("studyTrash917",t);}return t;}
- static synchronized void trashStudy(Context c,String key,String label)throws Exception{HostPlan.require(key.matches("(recording|card):[a-f0-9]{64}"),"INVALID_TRASH_KEY");JSONObject s=load(c);trash(s).put(key,label);save(c,s);}
+ static JSONObject purge967(JSONObject s)throws Exception{JSONObject p=s.optJSONObject("studyPurged967");if(p==null){p=new JSONObject();s.put("studyPurged967",p);}return p;}
+ static JSONObject trashTimes967(JSONObject s)throws Exception{JSONObject p=s.optJSONObject("studyTrashTimes967");if(p==null){p=new JSONObject();s.put("studyTrashTimes967",p);}return p;}
+ static JSONObject trash(JSONObject s)throws Exception{JSONObject t=s.optJSONObject("studyTrash917");if(t==null){t=new JSONObject();s.put("studyTrash917",t);}JSONObject p=purge967(s);for(Iterator<String> it=p.keys();it.hasNext();)t.put(it.next(),JSONObject.NULL);return t;}
+ static boolean purgedCard967(JSONObject s,String ko)throws Exception{return purge967(s).has("card:"+hash(ko));}
+ static synchronized JSONArray trashRows967(Context c,boolean recordingsOnly)throws Exception{
+  JSONObject s=load(c),t=trash(s),p=purge967(s),times=trashTimes967(s);ArrayList<JSONObject> rows=new ArrayList<>();
+  for(Iterator<String> it=t.keys();it.hasNext();){String k=it.next();if(!k.matches("(recording|card):[a-f0-9]{64}")||p.has(k)||t.isNull(k)||recordingsOnly&&!k.startsWith("recording:"))continue;rows.add(new JSONObject().put("key",k).put("label",t.optString(k)).put("deletedAt",times.optLong(k)));}
+  rows.sort((a,b)->Long.compare(b.optLong("deletedAt"),a.optLong("deletedAt")));JSONArray out=new JSONArray();for(JSONObject row:rows)out.put(row);return out;
+ }
+ static synchronized int changeTrash967(Context c,Collection<String> keys,boolean permanent)throws Exception{
+  JSONObject s=load(c),t=trash(s),p=purge967(s),times=trashTimes967(s);Set<String> selected=new LinkedHashSet<>();
+  for(String k:keys)if(k!=null&&k.matches("(recording|card):[a-f0-9]{64}")&&t.has(k)&&!t.isNull(k)&&!p.has(k))selected.add(k);
+  if(selected.isEmpty())return 0;
+  JSONObject recordingPurges=new JSONObject();Set<String> cardPurges=new HashSet<>();
+  for(String k:selected){times.remove(k);if(permanent){p.put(k,true);t.put(k,JSONObject.NULL);if(k.startsWith("recording:"))recordingPurges.put(k,true);else cardPurges.add(k.substring(5));}else t.remove(k);}
+  if(permanent){
+   JSONArray all=s.getJSONArray("cards"),keep=new JSONArray();for(int i=0;i<all.length();i++){JSONObject row=all.getJSONObject(i);if(!cardPurges.contains(hash(row.getString("korean"))))keep.put(row);}s.put("cards",keep);
+   Set<String> exclusive=HostGptInbox.suppressedJobs965(c,recordingPurges);JSONObject jobs=s.getJSONObject("jobs");
+   for(String id:exclusive){JSONObject j=jobs.optJSONObject(id);if(j!=null&&j.optBoolean("auto")&&!Arrays.asList("sending","response_ready").contains(j.optString("stage")))jobs.remove(id);}
+  }
+  save(c,s);return selected.size();
+ }
+ static synchronized void trashStudy(Context c,String key,String label)throws Exception{HostPlan.require(key.matches("(recording|card):[a-f0-9]{64}"),"INVALID_TRASH_KEY");JSONObject s=load(c);if(purge967(s).has(key))return;trash(s).put(key,label);trashTimes967(s).put(key,System.currentTimeMillis());save(c,s);}
  static synchronized JSONObject trashed(Context c)throws Exception{return trash(load(c));}
- static synchronized void restoreStudy(Context c,String key)throws Exception{JSONObject s=load(c);trash(s).remove(key);save(c,s);}
+ static synchronized void restoreStudy(Context c,String key)throws Exception{JSONObject s=load(c);if(purge967(s).has(key))return;trash(s).remove(key);trashTimes967(s).remove(key);save(c,s);}
  public static synchronized JSONArray cards(Context c)throws Exception{JSONObject s=load(c),t=trash(s);JSONArray all=s.getJSONArray("cards"),visible=new JSONArray();for(int i=0;i<all.length();i++){JSONObject row=all.getJSONObject(i);if(!t.has("card:"+hash(row.getString("korean"))))visible.put(row);}return visible;}
  static synchronized String idleState(Context c,String account)throws Exception{
  JSONObject j=load(c).getJSONObject("jobs");boolean queued=false,blocked=false,uncertain=false,other=false;

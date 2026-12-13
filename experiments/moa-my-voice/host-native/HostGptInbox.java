@@ -73,7 +73,7 @@ final class HostGptInbox {
   if(n>0&&full(c)&&epoch==prefs(c).getLong("since",0))HostLocalJob.write(file(c),rows);return n;
  }
  static synchronized int registerHistorical(Context c)throws Exception{
- if(full(c))return collectFull(c);JSONObject rows=load(c);int added=0;for(File f:HostLocalJob.drafts(c)){String id=HostLocalJob.read(f).optString("id");if(!id.matches("[a-f0-9]{64}")||rows.has(id)||rows.length()>=10000||HostLocalJob.candidateDraft(c,f).trim().isEmpty())continue;rows.put(id,new JSONObject().put("created",System.currentTimeMillis()).put("stage","review_required"));added++;}if(added>0)HostLocalJob.write(file(c),rows);return added;
+ if(full(c))return collectFull(c);JSONObject rows=load(c),trash=HostStudy.trashed(c);int added=0;for(File f:HostLocalJob.drafts(c)){String id=HostLocalJob.read(f).optString("id");if(!id.matches("[a-f0-9]{64}")||trash.has("recording:"+id)||rows.has(id)||rows.length()>=10000||HostLocalJob.candidateDraft(c,f).trim().isEmpty())continue;rows.put(id,new JSONObject().put("created",System.currentTimeMillis()).put("stage","review_required"));added++;}if(added>0)HostLocalJob.write(file(c),rows);return added;
  }
  static boolean historyEnabled(Context c){return prefs(c).getBoolean("history_review_optin893",false);}
  static void enableHistory(Context c)throws Exception{HostPlan.require(prefs(c).edit().putBoolean("history_review_optin893",true).commit(),"INBOX_SETTINGS");}
@@ -137,17 +137,17 @@ final class HostGptInbox {
  return "전체 녹음 "+total+" · AI 저장 완료 "+done+" · 남음 "+(total-done)+"\n등록/처리 "+registered+" · 발화 검토 "+review+" · 미전사 "+notAnalyzed+" · 발화 없음 "+noCandidate;
  }
  static synchronized String[] pending(Context c)throws Exception{
-  JSONObject jobs=load(c);ArrayList<String> ids=new ArrayList<>();
-  for(Iterator<String> it=jobs.keys();it.hasNext();){String id=it.next();JSONObject row=jobs.getJSONObject(id);if(id.matches("[a-f0-9]{64}")&&new File(HostLocalJob.dir(c),id+".json").isFile()&&("review_required".equals(row.optString("stage"))||("approved".equals(row.optString("stage"))&&HostStudy.needsOwnerReview(c,row.optString("job")))))ids.add(id);}
+  JSONObject jobs=load(c);Set<String> excluded=excludedRows965(jobs,HostStudy.trashed(c));ArrayList<String> ids=new ArrayList<>();
+  for(Iterator<String> it=jobs.keys();it.hasNext();){String id=it.next();JSONObject row=jobs.getJSONObject(id);if(!excluded.contains(id)&&id.matches("[a-f0-9]{64}")&&new File(HostLocalJob.dir(c),id+".json").isFile()&&("review_required".equals(row.optString("stage"))||("approved".equals(row.optString("stage"))&&HostStudy.needsOwnerReview(c,row.optString("job")))))ids.add(id);}
   Collections.sort(ids,(a,b)->Long.compare(jobs.optJSONObject(b).optLong("created"),jobs.optJSONObject(a).optLong("created")));
   return ids.toArray(new String[0]);
  }
  static File draft(Context c,String id)throws Exception{HostPlan.require(id.matches("[a-f0-9]{64}"),"INBOX_ID");File f=new File(HostLocalJob.dir(c),id+".json");HostPlan.require(f.isFile(),"DRAFT_MISSING");return f;}
- static synchronized void approveSelectedFull(Context c,String id,String text)throws Exception{if(id!=null&&id.matches("[a-f0-9]{64}"))approveText(c,fullKey(id),text);else approveText(c,id,text);}
+ static synchronized void approveSelectedFull(Context c,String id,String text)throws Exception{if(id!=null&&HostStudy.trashed(c).has("recording:"+id))throw new IOException("TRASHED_RECORDING");if(id!=null&&id.matches("[a-f0-9]{64}"))approveText(c,fullKey(id),text);else approveText(c,id,text);}
  static synchronized void approveText(Context c,String id,String text)throws Exception{
   text=text.trim();HostPlan.require(!text.isEmpty()&&text.length()<=500000,"TEXT_LIMIT");
   JSONObject rows=load(c);String k=id!=null&&id.matches("[a-f0-9]{64}")?id:HostStudy.hash("manual\n"+text);
-  JSONObject prev=rows.optJSONObject(k);
+  if(HostStudy.trashed(c).has("recording:"+k)||excludedRows965(rows,HostStudy.trashed(c)).contains(k))throw new IOException("TRASHED_RECORDING");JSONObject prev=rows.optJSONObject(k);
   if(prev!=null&&("batch".equals(prev.optString("stage"))||completedSource(c,rows,prev)))return;
   if(prev!=null&&"approved".equals(prev.optString("stage"))){String job=prev.optString("job");String account=new HostPlan(c).readyAccount();if(!account.isEmpty()&&HostStudy.belongs(c,job,account)&&!HostStudy.needsOwnerReview(c,job))return;}
   HostPlan.require(rows.has(k)||rows.length()<10000,"INBOX_LIMIT");

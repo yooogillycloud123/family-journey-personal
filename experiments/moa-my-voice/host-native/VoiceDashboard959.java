@@ -64,10 +64,7 @@ final class VoiceDashboard959 {
    final String result=message;a.runOnUiThread(()->{if(alive(a)){Toast.makeText(a,result,Toast.LENGTH_LONG).show();back.run();}});
   })).show();
  }
- private static void trashList965(Activity a,String mode,Consumer<String> speak,Runnable stop,Supplier<String> route){
-  Runnable back=()->open(a,mode,speak,stop,route);
-  IO.execute(()->{try{JSONObject t=HostStudy.trashed(a);ArrayList<String> keys=new ArrayList<>(),labels=new ArrayList<>();for(Iterator<String> it=t.keys();it.hasNext();){String k=it.next();if(k.startsWith("recording:")){keys.add(k);labels.add(t.optString(k));}}a.runOnUiThread(()->{if(!alive(a))return;AlertDialog.Builder b=new AlertDialog.Builder(a).setTitle("녹음 학습자료 휴지통").setNegativeButton("목록",(d,w)->back.run()).setOnCancelListener(d->back.run());if(keys.isEmpty())b.setMessage("휴지통이 비어 있습니다.");else b.setItems(labels.toArray(new String[0]),(d,i)->new AlertDialog.Builder(a).setTitle("복원하시겠습니까?").setMessage(labels.get(i)).setNegativeButton("취소",(x,y)->back.run()).setPositiveButton("복원",(x,y)->IO.execute(()->{try{HostStudy.restoreStudy(a,keys.get(i));HostAiJob.schedule(a);}catch(Exception e){a.runOnUiThread(()->Toast.makeText(a,"복원 실패",Toast.LENGTH_SHORT).show());}a.runOnUiThread(()->{if(alive(a))back.run();});})).setOnCancelListener(x->back.run()).show());b.show();});}catch(Exception e){a.runOnUiThread(()->{if(alive(a)){Toast.makeText(a,"휴지통 조회 실패",Toast.LENGTH_SHORT).show();back.run();}});}});
- }
+ private static void trashList965(Activity a,String mode,Consumer<String> speak,Runnable stop,Supplier<String> route){VoiceTrash967.open(a,true,()->{},()->open(a,mode,speak,stop,route));}
  private static JSONObject newItem(String id,String when){JSONObject o=new JSONObject();try{o.put("id",id).put("when",when);}catch(JSONException ignored){}return o;}
  private static void recording(Activity a,String mode,JSONObject item,Consumer<String> speak,Runnable stop,Supplier<String> route){
   String id=item.optString("id"),when=item.optString("when",stamp(item.optLong("time")));if(!id.matches("[a-f0-9]{64}")){open(a,mode,speak,stop,route);return;}
