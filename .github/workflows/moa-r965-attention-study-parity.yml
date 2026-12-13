@@ -41,7 +41,7 @@ jobs:
           cat /tmp/changed
           python - <<'PY'
           from pathlib import Path
-          assert set(Path('/tmp/changed').read_text().splitlines())==set(["experiments/moa-my-voice/host-native/VoiceReadingPanel.java","experiments/moa-my-voice/host-native/VoiceGalleryStudy.java","experiments/moa-my-voice/host-native/VoiceSaved925.java","experiments/moa-my-voice/host-native/VoiceDashboard959.java","experiments/moa-my-voice/host-native/HostGptInbox.java","experiments/moa-my-voice/host-native/HostStudy.java","experiments/moa-my-voice/host-native/pack_r965.py",".github/workflows/moa-r965-attention-study-parity.yml"])
+          assert set(Path('/tmp/changed').read_text().splitlines())==set(["experiments/moa-my-voice/host-native/VoiceReadingPanel.java","experiments/moa-my-voice/host-native/VoiceGalleryStudy.java","experiments/moa-my-voice/host-native/VoiceSaved925.java","experiments/moa-my-voice/host-native/VoiceDashboard959.java","experiments/moa-my-voice/host-native/HostGptInbox.java","experiments/moa-my-voice/host-native/HostStudy.java","experiments/moa-my-voice/host-native/pack_r965.py",".github/workflows/moa-r965-attention-study-parity.yml","experiments/moa-my-voice/pipeline-runtime965/Probe933.java","experiments/moa-my-voice/pipeline-runtime965/Probe957Swipe.java","experiments/moa-my-voice/pipeline-runtime965/run.sh",".github/workflows/moa-r965-runtime.yml"])
           PY
       - uses: actions/cache@v4
         with:
