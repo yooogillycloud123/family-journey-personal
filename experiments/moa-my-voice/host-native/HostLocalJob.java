@@ -85,11 +85,15 @@ public final class HostLocalJob extends JobService {
  private static synchronized String metricHash(File f)throws Exception{
   String key=f.getAbsolutePath()+":"+f.length()+":"+f.lastModified(),id=metricHashes.get(key);if(id==null){id=hash(f);if(metricHashes.size()>=2048)metricHashes.clear();metricHashes.put(key,id);}return id;
  }
+ static boolean pending959(Context c,String id){return !new File(dir(c),id+".json").isFile()&&prefs(c).getInt("fail_"+id,0)<3;}
+ static long midnight959(long now){Calendar midnight=Calendar.getInstance();midnight.setTimeInMillis(now);midnight.set(Calendar.HOUR_OF_DAY,0);midnight.set(Calendar.MINUTE,0);midnight.set(Calendar.SECOND,0);midnight.set(Calendar.MILLISECOND,0);return midnight.getTimeInMillis();}
+ static boolean studyBucket959(JSONObject row,String bucket,long now,long midnight){return "today".equals(bucket)?row.optLong("createdAt",0)>=midnight&&row.optLong("createdAt",0)<=now:"due".equals(bucket)&&row.optLong("due",Long.MAX_VALUE)<=now;}
+ static JSONArray metricRows959(Context c,String bucket)throws Exception{JSONArray result=new JSONArray();if("pending".equals(bucket)){Set<String> seen=new HashSet<>();for(File f:recordings(c)){String id=metricHash(f);if(seen.add(id)&&pending959(c,id))result.put(new JSONObject().put("id",id).put("time",f.lastModified()).put("file",f.getName()));}}else if("today".equals(bucket)||"due".equals(bucket)){long now=System.currentTimeMillis(),midnight=midnight959(now);JSONArray cards=HostStudy.cards(c);for(int i=0;i<cards.length();i++){JSONObject row=cards.getJSONObject(i);if(studyBucket959(row,bucket,now,midnight))result.put(row);}}return result;}
  static JSONObject metrics(Context c)throws Exception{
   int pending=0,failed=0,complete=0;Set<String> seen=new HashSet<>();
-  for(File f:recordings(c)){String id=metricHash(f);if(!seen.add(id))continue;if(new File(dir(c),id+".json").isFile())complete++;else if(prefs(c).getInt("fail_"+id,0)>=3)failed++;else pending++;}
-  JSONArray cards=HostStudy.cards(c);int due=0,today=0;long now=System.currentTimeMillis();Calendar midnight=Calendar.getInstance();midnight.set(Calendar.HOUR_OF_DAY,0);midnight.set(Calendar.MINUTE,0);midnight.set(Calendar.SECOND,0);midnight.set(Calendar.MILLISECOND,0);
-  for(int i=0;i<cards.length();i++){JSONObject row=cards.getJSONObject(i);if(row.optLong("due",Long.MAX_VALUE)<=now)due++;if(row.optLong("createdAt",0)>=midnight.getTimeInMillis()&&row.optLong("createdAt",0)<=now)today++;}
+  for(File f:recordings(c)){String id=metricHash(f);if(!seen.add(id))continue;if(new File(dir(c),id+".json").isFile())complete++;else if(pending959(c,id))pending++;else failed++;}
+  JSONArray cards=HostStudy.cards(c);int due=0,today=0;long now=System.currentTimeMillis();long midnight=midnight959(now);
+  for(int i=0;i<cards.length();i++){JSONObject row=cards.getJSONObject(i);if(studyBucket959(row,"due",now,midnight))due++;if(studyBucket959(row,"today",now,midnight))today++;}
   return new JSONObject().put("pending",pending).put("failed",failed).put("complete",complete).put("today",today).put("saved",cards.length()).put("due",due).put("review",drafts(c).length).put("error",prefs(c).getString("last_error",""));
  }
  static boolean enabled(Context c){return prefs(c).getBoolean("enabled",false);}
