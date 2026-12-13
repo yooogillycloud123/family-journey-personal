@@ -1,5 +1,5 @@
 {
-  "publish": false,
+  "publish": true,
   "artifact": {
     "run_id": 49108507577,
     "id": 16672899823,
@@ -26,5 +26,5 @@
     "version": 965,
     "sha256": "ab74a8b5663779f63c12e9d88cf4446426661c33e76e9525984be231a17588ab"
   },
-  "notes": "R967 common bordered study trash manager, individual and bulk restore/permanent removal, source-preserving persistent exclusions and explicit scope. R965 prior functions preserved. Exact DEX fixture 49108219325 SUCCESS; original signer 49108507577 SUCCESS; R968 exact R965 recovery archive only. Physical device verification separate. Owner explicitly requests actual in-app deployment and direct APK."
+  "notes": "R967 common bordered study trash manager, individual and bulk restore/permanent removal, source-preserving persistent exclusions and explicit scope. R965 prior functions preserved. Exact DEX fixture 49108219325 SUCCESS; original signer 49108507577 SUCCESS; R968 exact R965 recovery archive only. Physical device verification separate. Owner explicitly requests actual in-app deployment and direct APK. V2 dry-run 49108583381 SUCCESS."
 }
