@@ -42,7 +42,8 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           allowed=set(["experiments/moa-my-voice/host-native/QuickRecord941Activity.java","experiments/moa-my-voice/host-native/QuickRecord943GestureActivity.java","experiments/moa-my-voice/host-native/QuickRecord943Controls.java","experiments/moa-my-voice/host-native/pack_r963.py",".github/workflows/moa-r963-lock-auto-start.yml"])
-          assert set(Path('/tmp/changed').read_text().splitlines())==allowed
+          qa={'.github/workflows/moa-r963-lockscreen-fixture.yml','.github/workflows/moa-r963-runtime.yml','experiments/moa-my-voice/pipeline-runtime963/Probe933.java','experiments/moa-my-voice/pipeline-runtime963/Probe957Swipe.java','experiments/moa-my-voice/pipeline-runtime963/run.sh'}
+          assert set(Path('/tmp/changed').read_text().splitlines())==allowed|qa
           PY
       - uses: actions/cache@v4
         with:
@@ -117,9 +118,22 @@ jobs:
           grep -F 'QuickRecord943GestureActivity' "$D/manifest.txt"
           python - "$D/manifest.txt" <<'PY'
           import sys,re
-          s=open(sys.argv[1]).read(); blocks=re.split(r'(?m)^\s*E: activity \(',s)
-          b=[x for x in blocks if re.search(r'android:name[^\n]*QuickRecord941Activity"',x)]
-          assert len(b)==1 and re.search(r'android:exported[^\n]*0x0(?:\s|$)',b[0]),'private recording activity must be non-exported'
+          lines=open(sys.argv[1]).read().splitlines()
+          blocks=[]
+          for i,l in enumerate(lines):
+              if not re.match(r'^\s*E: activity(?:\s|$)',l):continue
+              indent=len(l)-len(l.lstrip())
+              j=i+1
+              while j<len(lines):
+                  q=lines[j]
+                  if q.strip().startswith('E: ') and len(q)-len(q.lstrip())<=indent:break
+                  j+=1
+              blocks.append('\n'.join(lines[i:j]))
+          b=[x for x in blocks if re.search(r'android:name[^\n]*QuickRecord941Activity',x)]
+          print('R963_ACTIVITY_BLOCK',b)
+          assert len(b)==1,'recording activity not located'
+          ex=[l for l in b[0].splitlines() if 'android:exported' in l]
+          assert (len(ex)==1 and re.search(r'(?:0x0|false)\s*$',ex[0])) or (not ex and 'E: intent-filter' not in b[0]),'private recording activity must be non-exported'
           print('R963_PRIVATE_RECORDING_ACTIVITY_PASS')
           PY
           unzip -p "$C" assets/web/moa-r483-vertical-calendar.js > /tmp/context945.js
