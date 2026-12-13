@@ -2,7 +2,7 @@ name: R969 targeted diary integration fixture
 on:
   push:
     branches: [lab/moa-r969-study-unification-20261213]
-    paths: ['.github/workflows/moa-r969-diary-fixture.yml']
+    paths: ['.github/workflows/moa-r969-diary-fixture.yml','experiments/moa-my-voice/pipeline-runtime969/**']
 permissions:
   contents: read
   actions: read
