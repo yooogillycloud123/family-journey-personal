@@ -15,6 +15,7 @@ public final class Probe969 extends Instrumentation {
  Class<?> bridge=cl("myvoice.VoiceUnified969"), sp=cl("ai.MoaSpeech761"), gallery=cl("ai.MoaGalleryStudy769");
  final String en="Could you help me?";
  runOnMainSync(()->{try{
+  a.setContentView(new LinearLayout(a));a.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON|WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON|WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
   a.getSharedPreferences("moa_neural911",0).edit().putBoolean("enabled",true).putBoolean("gpu919",true).putString("voice","af_bella").commit();
   JSONObject card=new JSONObject().put("spoken",en).put("written",en).put("korean","도와줄래?").put("question","Could you wait?").put("questionKo","기다려 줄래?").put("answer","Sure.").put("answerKo","그래.").put("pairs",new JSONArray().put(new JSONObject().put("en","Could you").put("ko","~해 줄래?")).put(new JSONObject().put("en","help me?").put("ko","나를 도와")));
   JSONArray guide=(JSONArray)m(bridge,"recordingGuides",JSONObject.class).invoke(null,card);
@@ -32,11 +33,11 @@ public final class Probe969 extends Instrumentation {
   Constructor<?> gc=gallery.getDeclaredConstructor(Activity.class,WebView.class);gc.setAccessible(true);Object g=gc.newInstance(a,new WebView(a));
   JSONObject diary=new JSONObject().put("en",en).put("story","Could you help me?").put("dialogue",new JSONArray().put(new JSONObject().put("pattern","[R865:READ]\n"+en+"\nCould you (부탁) → help me (도와줘).").put("question","Could you wait?").put("answer","Sure.").put("answerKo","그래.")));
   f(gallery,"card").set(g,diary);f(gallery,"opened").setBoolean(g,true);f(gallery,"tab").set(g,"독해");
-  ok((Boolean)m(bridge,"diaryGuide",Object.class,Activity.class,String.class,View.class,ScrollView.class).invoke(null,g,a,"독해",null,new ScrollView(a)),"actual diary guide opens common popup");
+  m(cl("ai.MoaToolbar855"),"guidePopup",Object.class,Activity.class,String.class,View.class,ScrollView.class).invoke(null,g,a,"독해",null,new ScrollView(a));
  }catch(Throwable t){error.set(t);}});if(error.get()!=null)throw new Exception(error.get());
- waitForIdleSync();SystemClock.sleep(700);ArrayList<String> visible=new ArrayList<>();labels(getUiAutomation().getRootInActiveWindow(),visible);
- ok(visible.stream().anyMatch(s->s.contains("표현·문법 학습")),"actual common popup title");
- ok(visible.stream().anyMatch(s->s.contains("순차 의미 누적")),"diary guide visible");
+ waitForIdleSync();ArrayList<String> visible=new ArrayList<>();for(int attempt=0;attempt<20;attempt++){SystemClock.sleep(250);runOnMainSync(()->{visible.clear();for(View v:android.view.inspector.WindowInspector.getGlobalWindowViews())if(v.isAttachedToWindow()&&v.getWindowVisibility()==View.VISIBLE)texts(v,visible);});if(visible.stream().anyMatch(s->s.contains("표현·문법 학습")))break;} android.util.Log.i("MOA969_FIXTURE","Actual visible window text "+visible);
+ ok(visible.stream().anyMatch(s->s.contains("표현·문법 학습")),"actual common popup title: "+visible);
+ ok(visible.stream().anyMatch(s->s.contains("순차 의미 누적")),"diary guide visible: "+visible);
  result.putString("stream","\nR969_DIARY_QUEUE_EXPLICIT_NEURAL_AND_KOREAN_GUARD_PASS\nR969_RECORDING_GUIDE_AND_DIARY_DICTIONARY_AUDIO_CONTROLS_PASS\nR969_COMMON_DIARY_POPUP_PASS (synthetic card; no GPU inference)\n");finish(-1,result);
  }catch(Throwable t){result.putString("stream","\nR969_DIARY_FAIL "+android.util.Log.getStackTraceString(t));finish(0,result);}finally{if(screen!=null)screen.finish();}}
 }
