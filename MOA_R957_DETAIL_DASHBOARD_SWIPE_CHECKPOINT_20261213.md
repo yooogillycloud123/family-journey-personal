@@ -16,3 +16,5 @@ Remaining: exact runtime gates, physical Galaxy task/lock/gesture and frame paci
 
 ## Authorized production continuation
 V2 dry-run 49051336048 SUCCESS (APK_VERIFIED 957/958 and EXACT_PUBLIC_URL_AND_APK_VERIFIED 955, VALIDATION_PASS ready publish False). Exact DEX 49051289864 SUCCESS. User requested actual in-app update. Main production plan e391f3365491ebe65796c86e548cc9e85fe88549 set publish=true using immutable signed artifact 16648939478, no rebuild/sign. Check workflow run for this exact commit; don't trigger duplicate. Await actual public manifest and whole APK SHA and production CI SUCCESS before claiming release. R958 archive only. Physical/legacy full backfill limitations unchanged.
+
+Production run 49051893598 started; check actual publish job SUCCESS and android/verification/r957-public-endpoint-v2.json on moa-update-channel before claiming in-app update. Do not repeat trigger.
