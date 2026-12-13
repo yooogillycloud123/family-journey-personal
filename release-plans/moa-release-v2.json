@@ -1,5 +1,5 @@
 {
-  "publish": false,
+  "publish": true,
   "artifact": {
     "run_id": 49056171655,
     "id": 16651378495,
@@ -26,5 +26,5 @@
     "version": 959,
     "sha256": "f82932aa46a66651fdca689348e1195878d0b554993cde0dea1ab8f456d3cf3d"
   },
-  "notes": "R961 quiet default model toast with persistent opt-in; today/due structured shelf saving and separated metric list/detail cards. R962 exact R959 recovery. Publish only after exact DEX and dry-run success."
+  "notes": "R961 quiet default model toast with persistent opt-in; today/due structured shelf saving and separated metric list/detail cards. R962 exact R959 recovery. Publish only after exact DEX and dry-run success. Actual DEX 49056012514 and V2 dry-run 49056256109 SUCCESS; owner requests in-app production publication."
 }
