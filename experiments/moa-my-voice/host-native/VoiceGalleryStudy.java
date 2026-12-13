@@ -46,6 +46,7 @@ final class VoiceGalleryStudy {
  static void grammar(Activity a,String en,String ko,String patterns,org.json.JSONArray dynamic,Consumer<String> speak,Runnable stop){
   if(en==null||en.isEmpty())return;
   LinearLayout root=new LinearLayout(a);root.setOrientation(1);int pad=Math.round(14*a.getResources().getDisplayMetrics().density);root.setPadding(pad,pad,pad,pad);
+  VoiceSaved925.line(a,root,"선택 음성 · "+VoiceNeural911.routeLabel959(a),12);
   TextView source=new TextView(a);source.setText(en);source.setTextIsSelectable(true);source.setTextSize(17);root.addView(source);
   Button play=new Button(a);play.setText("▶ 원문 듣기");play.setOnClickListener(v->speak.accept(en));root.addView(play);
   ArrayList<VoiceLesson929.Lesson> lessons=VoiceLesson957.forRecording(en,dynamic);
