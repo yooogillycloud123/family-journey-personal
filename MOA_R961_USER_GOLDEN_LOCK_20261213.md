@@ -28,3 +28,6 @@
 5. MOA_PERMANENT_INAPP_UPDATE_RELEASE_GATE_20261126.md, MOA_RELEASE_PIPELINE_V2_20261203.md, 기존 UI/인증/설정/학습 설계 지침 및 역사적 Golden.
 ## 다음 개발 및 검증
 R963 이상 별도 lab 브랜치, R961 원본/Golden 브랜치 수정 금지. 실제 최신 main/channel/Library/runtime/APK/DEX/CI 먼저 확인, 완료 작업 반복 금지. 우선 신규 요청, 상세 표현·문법 실제 생성 품질과 누락 안전 보완, 기존 자료 선택적 AI 상세 보완(원문 보존/동의/중복/사용량), LOCAL/SHARE 계약 동등화, 삼성 실제 GPU 합성·팝업·보관함·목록/스와이프/녹음 백그라운드 회귀. 실제 DEX/원본 인증서/상위 exact R961 recovery/V2 dry-run/production CI/정확 공개 manifest 및 전체 APK 다운로드 SHA 일치 전 인앱 배포 완료 선언 금지. 기존 사용자에게 재설치/수동 업로드/불필요한 반복 작업 요구 금지. Library 용량 부족 시 Git 검증 원본 활용, 기존 자료 임의 삭제 금지. 실기기/실제 provider/합성 fixture 구분, 미완료 기록 유지.
+
+## 원본 APK 별도 보존 브랜치
+archive/moa-r961-original-signed-golden-20261213 → 6f5c3a4280d1026734d8cd9cb5d4b0a052365415, android/releases/moa-r961.apk. 공개 검증된 동일 커밋을 별도 참조하여 CI artifact 보관 기간 만료 및 추후 운영 채널 변경과 분리한다. Golden/보존 브랜치 이동·삭제 금지 개발 지침이며 GitHub 서버 측 branch protection 설정은 이 작업에서 변경하거나 검증하지 않았다.
