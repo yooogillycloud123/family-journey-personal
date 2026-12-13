@@ -1,30 +1,30 @@
 {
-  "publish": true,
+  "publish": false,
   "artifact": {
-    "run_id": 49051089854,
-    "id": 16648939478,
-    "name": "MOA_R957_R958_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "7f2f84a92c1135227f69e2b4e1faf6513687400b"
+    "run_id": 49054002363,
+    "id": 16650318740,
+    "name": "MOA_R959_R960_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "902c22e1fab7210a49856cb8981d586969335540"
   },
   "candidate": {
-    "version": 957,
-    "file": "MOA_R957_DETAIL_DASHBOARD_ORIGINAL_SIGNED.apk",
-    "bytes": 77176070,
-    "sha256": "27f0d676677dec002814c26b0dc2956543b7e813fdcc5437e9098e1ec0a24e2b"
+    "version": 959,
+    "file": "MOA_R959_DASHBOARD_NEURAL_ORIGINAL_SIGNED.apk",
+    "bytes": 77197402,
+    "sha256": "f82932aa46a66651fdca689348e1195878d0b554993cde0dea1ab8f456d3cf3d"
   },
   "recovery": {
-    "version": 958,
-    "file": "MOA_R958_EXACT_R955_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 77164782,
-    "sha256": "4e4cf38111764d0556f26c579a32a965bfdc4a9ce52f9140ce279bcca371f2dc"
+    "version": 960,
+    "file": "MOA_R960_EXACT_R957_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 77176070,
+    "sha256": "49c2af5d61e1bf379d41a1f1552277c619ee420782e02f24a26c36310039b0fa"
   },
   "previous": {
-    "version": 955,
-    "sha256": "35f9e887b9e41af06d405027cb674d69883971bed98784e58d9bc7fff42640ec"
+    "version": 957,
+    "sha256": "27f0d676677dec002814c26b0dc2956543b7e813fdcc5437e9098e1ec0a24e2b"
   },
   "recovery_base": {
-    "version": 955,
-    "sha256": "35f9e887b9e41af06d405027cb674d69883971bed98784e58d9bc7fff42640ec"
+    "version": 957,
+    "sha256": "27f0d676677dec002814c26b0dc2956543b7e813fdcc5437e9098e1ec0a24e2b"
   },
-  "notes": "R957 detail lessons with source validation and legacy offline matching, distinct recording stage counts, return after native stop, fixed dock and live position. Exact DEX regression 49051289864 and V2 dry-run 49051336048 SUCCESS. R958 exact R955 recovery separately archived. Physical QA and exhaustive legacy AI backfill pending."
+  "notes": "R959 clickable dashboard metric lists and selected recording/card detail; shared Kokoro voice path for legacy expressions and word review; model preference labels. Actual Samsung GPU synthesis pending. R960 exact R957 recovery. Publish only after DEX and V2 dry-run success."
 }
