@@ -1,0 +1,10 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');const s=fs.readFileSync(process.argv[2],'utf8');
+const a=s.indexOf('function details971('),b=s.indexOf('function freeValidCard827(',a);assert(a>=0&&b>a);
+const ctx=vm.createContext({});vm.runInContext(s.slice(a,b)+';globalThis.test={details971,carryDetails971}',ctx);const {details971,carryDetails971}=ctx.test;
+const x={title:'Would you mind',source:'Would you mind',meaning:'정중한 부탁',usage:'동사 ing 구조',example:'Would you mind waiting?',translation:'기다려 줄래요?',question:'문을 닫아 줄래요?',answer:'Would you mind closing the door?',answerKo:'문을 닫아 줄래요?'};
+const source={en:'Would you mind waiting?',story:'I went outside.',dialogue:[{question:'Where are you going?',answer:'I am going home.'}],words:[]};
+assert.equal(details971({...source,lessons:[x,x]}).length,1);assert.equal(details971({...source,lessons:[{...x,source:'would you minds'}]}).length,0);assert.equal(details971({...source,lessons:[{...x,answer:'한글만'}]}).length,0);
+assert.equal(details971({...source,lessons:[{...x,source:'going home'}]}).length,1);assert.equal(details971({...source}).length,0);
+const keep=carryDetails971({...source,lessons:[x]},{...source,lessons:[{...x,source:'I am going home'}]},source);assert.equal(keep.lessons.length,2);assert.equal(keep.en,source.en);assert.equal(keep.story,source.story);
+const changed=carryDetails971({...source,lessons:[x]},{lessons:[{...x,source:'No source'}]},{en:'Different text.'});assert.equal(changed.lessons.length,0);
+console.log('R971_REAL_WEB_VALIDATION_ANCHOR_DEDUP_AND_SOURCE_SAFE_MERGE_PASS');
