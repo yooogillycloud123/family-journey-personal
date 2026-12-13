@@ -11,3 +11,6 @@ Original signature run 49054002363 SUCCESS; artifact 16650318740 MOA_R959_R960_O
 
 ## Exact DEX runtime confirmation
 49053846135 SUCCESS, evidence artifact 16650746523. R959_EIGHT_METRIC_BUTTON_WEB_BRIDGE_PASS; R959_METRIC_LIST_EXACT_MEMBERS_AND_READ_ONLY_PASS; R959_BODY_EXAMPLE_ANSWER_SHARED_PLAYBACK_ROUTE_PASS (mock PCM; no GPU inference); R957_ACTUAL_READER_LIVE_INDEX_AND_FIXED_DOCK_PASS and prior synthetic pipeline regressions PASS. V2 dry-run 49054110056 remains pending at this observation. Physical Samsung GPU synthesis and actual tap/lifecycle QA distinct. Do not rebuild.
+
+## Production authorization
+2026-12-13 user requests in-app update. Exact DEX 49053846135 SUCCESS; V2 dry-run 49054110056 SUCCESS. Main production plan commit 433d0e342b0c773c5fe17c04f5c39e942566844e sets publish=true for existing signed artifact 16650318740. Verify run for this commit and actual public manifest/full APK SHA before declaring release. Do not trigger duplicate. R960 archive only, physical Samsung GPU QA remains.
