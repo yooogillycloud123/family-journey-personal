@@ -1,5 +1,5 @@
 {
-  "publish": false,
+  "publish": true,
   "artifact": {
     "run_id": 49092699506,
     "id": 16667172672,
@@ -26,5 +26,5 @@
     "version": 961,
     "sha256": "18df7e153a41aa66e60bd07bdfbd050c964bebaadda98d4faa532fd688b8d047"
   },
-  "notes": "R963 lock private registered shortcut default ON and persistent toggle, explicit stop/save only, no automatic public exported launch. Exact R964 R961 recovery. DEX 49092448576 SUCCESS. Require actual lock fixture 49092453521 and dry-run before production. Physical Samsung shortcut route separate."
+  "notes": "R963 lock private registered shortcut default ON and persistent toggle, explicit stop/save only, no automatic public exported launch. Exact R964 R961 recovery. DEX 49092448576, secure keyguard recording/WAV fixture 49092453521, original signer 49092699506 and V2 dry-run 49092780437 SUCCESS. Owner requests completion of existing in-app deployment. Physical Samsung shortcut route separate."
 }
