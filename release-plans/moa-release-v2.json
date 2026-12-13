@@ -1,30 +1,30 @@
 {
-  "publish": true,
+  "publish": false,
   "artifact": {
-    "run_id": 49054002363,
-    "id": 16650318740,
-    "name": "MOA_R959_R960_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "902c22e1fab7210a49856cb8981d586969335540"
+    "run_id": 49056171655,
+    "id": 16651378495,
+    "name": "MOA_R961_R962_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "f02d728788a898943c473ec3c4ab8ddfb1ccb4bf"
   },
   "candidate": {
-    "version": 959,
-    "file": "MOA_R959_DASHBOARD_NEURAL_ORIGINAL_SIGNED.apk",
-    "bytes": 77197402,
-    "sha256": "f82932aa46a66651fdca689348e1195878d0b554993cde0dea1ab8f456d3cf3d"
+    "version": 961,
+    "file": "MOA_R961_QUIET_VOICE_SHELF_CARDS_ORIGINAL_SIGNED.apk",
+    "bytes": 77201598,
+    "sha256": "18df7e153a41aa66e60bd07bdfbd050c964bebaadda98d4faa532fd688b8d047"
   },
   "recovery": {
-    "version": 960,
-    "file": "MOA_R960_EXACT_R957_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 77176070,
-    "sha256": "49c2af5d61e1bf379d41a1f1552277c619ee420782e02f24a26c36310039b0fa"
+    "version": 962,
+    "file": "MOA_R962_EXACT_R959_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 77197402,
+    "sha256": "e27cbb2ec184523ba81f28d637b81d7873646117b222bd585660cc837d37d604"
   },
   "previous": {
-    "version": 957,
-    "sha256": "27f0d676677dec002814c26b0dc2956543b7e813fdcc5437e9098e1ec0a24e2b"
+    "version": 959,
+    "sha256": "f82932aa46a66651fdca689348e1195878d0b554993cde0dea1ab8f456d3cf3d"
   },
   "recovery_base": {
-    "version": 957,
-    "sha256": "27f0d676677dec002814c26b0dc2956543b7e813fdcc5437e9098e1ec0a24e2b"
+    "version": 959,
+    "sha256": "f82932aa46a66651fdca689348e1195878d0b554993cde0dea1ab8f456d3cf3d"
   },
-  "notes": "R959 clickable dashboard metric lists and selected recording/card detail; shared Kokoro voice path for legacy expressions and word review; model preference labels. Actual Samsung GPU synthesis pending. R960 exact R957 recovery. Publish only after DEX and V2 dry-run success. Exact DEX 49053846135 and V2 dry-run 49054110056 SUCCESS; owner requests in-app production publication."
+  "notes": "R961 quiet default model toast with persistent opt-in; today/due structured shelf saving and separated metric list/detail cards. R962 exact R959 recovery. Publish only after exact DEX and dry-run success."
 }
