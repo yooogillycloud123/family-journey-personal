@@ -1,5 +1,5 @@
 {
-  "publish": false,
+  "publish": true,
   "artifact": {
     "run_id": 49054002363,
     "id": 16650318740,
@@ -26,5 +26,5 @@
     "version": 957,
     "sha256": "27f0d676677dec002814c26b0dc2956543b7e813fdcc5437e9098e1ec0a24e2b"
   },
-  "notes": "R959 clickable dashboard metric lists and selected recording/card detail; shared Kokoro voice path for legacy expressions and word review; model preference labels. Actual Samsung GPU synthesis pending. R960 exact R957 recovery. Publish only after DEX and V2 dry-run success."
+  "notes": "R959 clickable dashboard metric lists and selected recording/card detail; shared Kokoro voice path for legacy expressions and word review; model preference labels. Actual Samsung GPU synthesis pending. R960 exact R957 recovery. Publish only after DEX and V2 dry-run success. Exact DEX 49053846135 and V2 dry-run 49054110056 SUCCESS; owner requests in-app production publication."
 }
