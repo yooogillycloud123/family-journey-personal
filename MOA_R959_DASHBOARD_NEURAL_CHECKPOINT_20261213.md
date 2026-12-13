@@ -8,3 +8,6 @@ Branch lab/moa-r959-dashboard-drilldown-neural-20261213 exact R957 base 31c3635b
 
 ## Original-signed and dry-run confirmation
 Original signature run 49054002363 SUCCESS; artifact 16650318740 MOA_R959_R960_ORIGINAL_SIGNED_VERIFIED. R959 77197402 bytes SHA256 f82932aa46a66651fdca689348e1195878d0b554993cde0dea1ab8f456d3cf3d. R960 77176070 bytes SHA256 49c2af5d61e1bf379d41a1f1552277c619ee420782e02f24a26c36310039b0fa. APK v2 certificate/DEX/ZIP checks passed. Dry-run plan 2dae11ad76846bb5d2671fe163df986a69e3ae39 run 49054110056, runtime 49053846135 still pending. No production authorization before both PASS. R957 live.
+
+## Exact DEX runtime confirmation
+49053846135 SUCCESS, evidence artifact 16650746523. R959_EIGHT_METRIC_BUTTON_WEB_BRIDGE_PASS; R959_METRIC_LIST_EXACT_MEMBERS_AND_READ_ONLY_PASS; R959_BODY_EXAMPLE_ANSWER_SHARED_PLAYBACK_ROUTE_PASS (mock PCM; no GPU inference); R957_ACTUAL_READER_LIVE_INDEX_AND_FIXED_DOCK_PASS and prior synthetic pipeline regressions PASS. V2 dry-run 49054110056 remains pending at this observation. Physical Samsung GPU synthesis and actual tap/lifecycle QA distinct. Do not rebuild.
