@@ -1,5 +1,5 @@
 {
-  "publish": false,
+  "publish": true,
   "artifact": {
     "run_id": 49104871667,
     "id": 16671883131,
@@ -26,5 +26,5 @@
     "version": 963,
     "sha256": "7170722d8ce3d03c6a6bd87f271045183538ca3b1db266635913986562c32999"
   },
-  "notes": "R965 per-recording attention retry/trash/restore, shared-job preservation, existing native expression search, source/example/answer shared reader controls and range seek; original signer 49104871667 and exact DEX emulator fixture 49104675853 SUCCESS (mock playback transport). R966 exact R963 recovery archive. R963 user-confirmed lock recording unchanged; physical R965 audio/provider route separate."
+  "notes": "R965 per-recording attention retry/trash/restore, shared-job preservation, existing native expression search, source/example/answer shared reader controls and range seek; original signer 49104871667 and exact DEX emulator fixture 49104675853 SUCCESS (mock playback transport). R966 exact R963 recovery archive. R963 user-confirmed lock recording unchanged; physical R965 audio/provider route separate. V2 dry-run 49105052725 SUCCESS. Owner explicitly requests in-app deployment."
 }
