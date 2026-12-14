@@ -35,6 +35,7 @@ public final class MyVoiceRecorderService extends Service {
     manual977.set(VoiceCommand977.Command.NONE);
     session941=true;
     if(voiceStandby977)state("voice_preparing");
+    if(voiceMode977)getSharedPreferences("myvoice_command981",0).edit().putString("last","음성 제어 준비 중").apply();
     try {
       NotificationManager nm=getSystemService(NotificationManager.class);
       nm.createNotificationChannel(new NotificationChannel("myvoice_record","My Voice 녹음 상태",NotificationManager.IMPORTANCE_LOW));
@@ -82,8 +83,8 @@ public final class MyVoiceRecorderService extends Service {
       File dir=new File(getNoBackupFilesDir(),"myvoice_capture");
       if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("directory");
       if(protectedStop(dir))throw new IOException("battery_or_storage");
-      try{MyVoiceModel.verify(this);MyVoiceModel.verifiedVad(this);command=new VoiceCommand977(this);}
-      catch(Exception e){if(voiceStandby977)throw new IOException("voice_model_required");recognitionFailed=true;}
+      try{MyVoiceModel.verify(this);MyVoiceModel.verifiedVad(this);command=new VoiceCommand977(this);getSharedPreferences("myvoice_command981",0).edit().putString("last","명령 인식 준비 완료 · 호출어와 명령을 한 번 말하세요").apply();}
+      catch(Exception e){if(voiceStandby977)throw new IOException("voice_model_required");recognitionFailed=true;getSharedPreferences("myvoice_command981",0).edit().putString("last","모델 검증 실패: "+e.getMessage()).apply();}
       if(stop)return;
       lock=getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"moa:voice977");lock.acquire(16L*60*60*1000);
       int min=AudioRecord.getMinBufferSize(RATE,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT);
