@@ -1,30 +1,30 @@
 {
   "publish": false,
   "artifact": {
-    "run_id": 49118797465,
-    "id": 16677908893,
-    "name": "MOA_R975_R976_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "93558e7818b303c2d9cc620e712f540fd917b50c"
+    "run_id": 49278238315,
+    "id": 16747870657,
+    "name": "MOA_R977_R978_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "b948d6b14de37c875cbb9073d126c3ec712656ce"
   },
   "candidate": {
-    "version": 975,
-    "file": "MOA_R975_CURATED_SHELF_ORIGINAL_SIGNED.apk",
-    "bytes": 77290694,
-    "sha256": "7760782f6f576f438274dfcbf8c892ae709e1566375246dcc5209e5b77de6743"
+    "version": 977,
+    "file": "MOA_R977_LIVING_ENGLISH_ORIGINAL_SIGNED.apk",
+    "bytes": 77325370,
+    "sha256": "17f944ccd6fba74447149a50953025c6ec1b2de6543582137621fe50dc5d1437"
   },
   "recovery": {
-    "version": 976,
-    "file": "MOA_R976_EXACT_R973_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 77278710,
-    "sha256": "70d840e1a4932bfb1c8611f0b8a710b23e116489619ffc95e0483c0c40f75baf"
+    "version": 978,
+    "file": "MOA_R978_EXACT_R975_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 77290690,
+    "sha256": "ca3d81bdaecf278dc78910c1f76c52469873fae0a0543a80d3ebfad1db3788f1"
   },
   "previous": {
     "version": 967,
     "sha256": "475b33ddfb7c15cfe0b41ebba908e90c69a4a82b5d182fa75706e6c136242bfd"
   },
   "recovery_base": {
-    "version": 973,
-    "sha256": "1d6bca83fe58ccb06683c603585665006ff67409822d5902a4772ea661c7398f"
+    "version": 975,
+    "sha256": "7760782f6f576f438274dfcbf8c892ae709e1566375246dcc5209e5b77de6743"
   },
-  "notes": "R975 selected-only combined learning shelf, original diary favorites migration, recording keep toggle, saved words and expressions, consistent dashboard and bordered learning cards, first-sentence audio preparation and streaming cold multi-sentence preview. Existing audio settings, source data, original signer, recording controls and print history preserved. R976 exact installed R973 recovery only. Targeted synthetic UI/data fixture 49118596282 SUCCESS. Real Galaxy GPU, measured latency, physical print unverified. Publish only after archive-only baseline and inherited regression gates."
+  "notes": "R977 Living English context and image-based learning, uncapped validated lessons, independent vocabulary lookup and recall, 12 time perspectives and modal comparisons; original neural speech route preserved. Optional experimental offline voice commands using existing Whisper/VAD (default off), explicit standby and existing recording consent; actual acoustic accuracy, locked Galaxy command reliability and battery use not yet verified. Build 49277604292 SUCCESS, original signer 49278238315 SUCCESS, R978 exact R975 recovery. Require inherited exact DEX regression and release verification before activation."
 }
