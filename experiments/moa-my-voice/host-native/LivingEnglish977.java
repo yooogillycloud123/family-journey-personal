@@ -57,10 +57,16 @@ final class LivingEnglish977 {
   Button vocab=new Button(a),tense=new Button(a),modal=new Button(a);
   vocab.setText("독립 어휘 · 전치사");tense.setText("시제 · 시간 이미지");modal.setText("조동사 · 화자의 느낌");
   root.addView(vocab);root.addView(tense);root.addView(modal);
+  Button verbs=new Button(a),grammar=new Button(a),tutor=new Button(a);
+  verbs.setText("동사 변화 · 실제 상황 활용");grammar.setText("문법 이미지 · 실제 뉘앙스");tutor.setText("ChatGPT 음성 튜터 지침 복사");
+  root.addView(verbs);root.addView(grammar);root.addView(tutor);
+  tutor.setOnClickListener(v->{try{android.content.ClipboardManager cb=(android.content.ClipboardManager)a.getSystemService(android.content.Context.CLIPBOARD_SERVICE);cb.setPrimaryClip(android.content.ClipData.newPlainText("MOA Living English V3",LivingEnglish983.TUTOR));Toast.makeText(a,"복사 완료 · ChatGPT 프로젝트 지침에 붙여넣기",1).show();}catch(Exception e){Toast.makeText(a,"복사 실패",0).show();}});
   LinearLayout section=new LinearLayout(a);section.setOrientation(1);root.addView(section);
   vocab.setOnClickListener(v->{stop.run();words(a,section,speak,stop);});
   tense.setOnClickListener(v->{stop.run();tenses(a,section,speak,stop);});
   modal.setOnClickListener(v->{stop.run();modals(a,section,speak,stop);});
+  verbs.setOnClickListener(v->{stop.run();LivingEnglish983.verbs(a,section,speak,stop);});
+  grammar.setOnClickListener(v->{stop.run();LivingEnglish983.grammar(a,section,speak,stop);});
   words(a,section,speak,stop);StudyCenter973.colorTree975(a,root);
   ScrollView sc=new ScrollView(a);sc.addView(root);
   AlertDialog d=new AlertDialog.Builder(a).setTitle("MOA Living English · 개념 학습").setView(sc).setPositiveButton("닫기",null).create();
