@@ -33,8 +33,8 @@ public final class MoaWhisperNative {
     /** Short local command probe. No file or cloud transfer; same existing JNI ABI. */
     public static String commandPcm(File model,File vad,short[] pcm)throws IOException{
         if(!model.isFile()||model.length()<10000000L||!vad.isFile()||vad.length()!=885098L)throw new IOException("COMMAND_MODEL_REQUIRED");
-        if(pcm==null||pcm.length<4000||pcm.length>16000*5)throw new IOException("COMMAND_PCM_LENGTH");
-        load();byte[] data=inferVad(model.getCanonicalPath(),vad.getCanonicalPath(),pcm,2);
+        if(pcm==null||pcm.length<4000||pcm.length>16000*8)throw new IOException("COMMAND_PCM_LENGTH");
+        load();byte[] data=inferVad(model.getCanonicalPath(),vad.getCanonicalPath(),pcm,4);
         if(data==null)throw new IOException("COMMAND_INFERENCE_FAILED");
         return new String(data,StandardCharsets.UTF_8);
     }
