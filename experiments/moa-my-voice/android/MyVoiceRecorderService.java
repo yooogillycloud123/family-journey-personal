@@ -11,11 +11,11 @@ import java.util.UUID;
 
 /** User-started only. Private PCM WAV segments, no network or automatic restart. */
 public final class MyVoiceRecorderService extends Service {
-  public static final String START="moa.myvoice.START", STOP="moa.myvoice.STOP", VOICE_START="moa.myvoice.VOICE_START";
+  public static final String START="moa.myvoice.START", STOP="moa.myvoice.STOP", VOICE_START="moa.myvoice.VOICE_START", ASSISTANT_OFF="moa.myvoice.ASSISTANT_OFF";
   private volatile boolean voiceStandby977,voiceMode977;
   private final java.util.concurrent.atomic.AtomicReference<VoiceCommand977.Command> manual977=new java.util.concurrent.atomic.AtomicReference<>(VoiceCommand977.Command.NONE);
   private static final int RATE=16000, LIMIT=RATE*300*2, NOTIFY=8127;
-  private volatile boolean stop;private static volatile boolean live,session941;public static boolean isRecording(){return live;}public static boolean isSessionBusy941(){return session941;}
+  private volatile boolean stop;private static volatile boolean live,session941,assistantActive983,assistantIdle983;public static boolean isRecording(){return live;}public static boolean isSessionBusy941(){return session941&&!assistantIdle983;}public static boolean assistantActive983(){return assistantActive983;}public static boolean assistantIdle983(){return assistantIdle983;}
   private Thread worker; private long gptSoloEpoch;private String context943="";
   private volatile AudioRecord activeRecorder;
   private PowerManager.WakeLock lock;
@@ -23,15 +23,17 @@ public final class MyVoiceRecorderService extends Service {
   private void state(String s){getSharedPreferences("myvoice_state",0).edit().putString("status",s).apply();}
   @Override public IBinder onBind(Intent i){return null;}
   @Override public int onStartCommand(Intent i,int flags,int id){
-    if(i==null || STOP.equals(i.getAction())){if(worker!=null)state("saving");stop=true;AudioRecord a=activeRecorder;if(a!=null)try{a.stop();}catch(Exception ignored){}if(worker==null){state("stopped");stopSelf();}return START_NOT_STICKY;}
+    if(i!=null&&STOP.equals(i.getAction())&&voiceStandby977&&worker!=null){if(live)manual977.set(VoiceCommand977.Command.SAVE);return START_NOT_STICKY;}
+    if(i==null || STOP.equals(i.getAction())||ASSISTANT_OFF.equals(i.getAction())){if(worker!=null)state("saving");stop=true;AudioRecord a=activeRecorder;if(a!=null)try{a.stop();}catch(Exception ignored){}if(worker==null){state("stopped");stopSelf();}return START_NOT_STICKY;}
     if(VOICE_START.equals(i.getAction())){if(worker!=null&&voiceStandby977)manual977.set(VoiceCommand977.Command.START);return START_NOT_STICKY;}
     if(!START.equals(i.getAction()) || !i.getBooleanExtra("consent",false) ||
       checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED ||
       (Build.VERSION.SDK_INT>=33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)){
       if(worker==null){state("permission_or_consent_required");stopSelf();}return START_NOT_STICKY;}
-    if(worker!=null)return START_NOT_STICKY;
+    if(worker!=null){if(assistantIdle983&&!i.getBooleanExtra("voice_standby977",false)){context943=i.getStringExtra("context943");gptSoloEpoch=i.getLongExtra("gpt_solo_epoch",0);manual977.set(VoiceCommand977.Command.START);}return START_NOT_STICKY;}
     voiceStandby977=i.getBooleanExtra("voice_standby977",false);
-    voiceMode977=voiceStandby977||getSharedPreferences("myvoice_quick943",0).getBoolean("voice_active977",false);
+    voiceMode977=voiceStandby977; // One opt-in assistant mode, no duplicate experimental toggle.
+    assistantActive983=voiceStandby977;assistantIdle983=false;
     manual977.set(VoiceCommand977.Command.NONE);
     session941=true;
     if(voiceStandby977)state("voice_preparing");
@@ -45,7 +47,7 @@ public final class MyVoiceRecorderService extends Service {
         .setOngoing(true).addAction(new Notification.Action.Builder(null,"종료 · 저장",end).build()).build();
       if(Build.VERSION.SDK_INT>=30) startForeground(NOTIFY,n,ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE); else startForeground(NOTIFY,n);
       gptSoloEpoch=i.getLongExtra("gpt_solo_epoch",0);context943=i.getStringExtra("context943");com.juhyeon.familyjournea.myvoice.QuickRecord943Controls.refresh(this);stop=false; worker=new Thread(voiceMode977?this::captureVoice977:this::capture,"myvoice-capture");worker.start();
-    }catch(Exception e){session941=false;state("start_failed:"+e.getClass().getSimpleName());stopSelf();}
+    }catch(Exception e){session941=false;assistantActive983=false;assistantIdle983=false;state("start_failed:"+e.getClass().getSimpleName());stopSelf();}
     return START_NOT_STICKY;
   }
   private boolean protectedStop(File dir){
@@ -57,12 +59,13 @@ public final class MyVoiceRecorderService extends Service {
     PendingIntent end=PendingIntent.getService(this,0,new Intent(this,MyVoiceRecorderService.class).setAction(STOP),PendingIntent.FLAG_IMMUTABLE);
     PendingIntent start=PendingIntent.getService(this,977,new Intent(this,MyVoiceRecorderService.class).setAction(VOICE_START),PendingIntent.FLAG_IMMUTABLE);
     Notification.Builder n=new Notification.Builder(this,"myvoice_record").setSmallIcon(android.R.drawable.ic_btn_speak_now)
-      .setContentTitle("모아 음성 제어 · 시험 기능").setContentText(text).setOnlyAlertOnce(true).setOngoing(true)
-      .addAction(new Notification.Action.Builder(null,"종료 · 저장 / 대기 종료",end).build());
-    if(voiceStandby977&&!live)n.addAction(new Notification.Action.Builder(null,"녹음 시작",start).build());
+      .setContentTitle("모아 음성 비서").setContentText(text).setOnlyAlertOnce(true).setOngoing(true);
+    PendingIntent off=PendingIntent.getService(this,983,new Intent(this,MyVoiceRecorderService.class).setAction(ASSISTANT_OFF),PendingIntent.FLAG_IMMUTABLE);
+    if(live)n.addAction(new Notification.Action.Builder(null,"녹음 저장",end).build());else if(assistantIdle983)n.addAction(new Notification.Action.Builder(null,"녹음 시작",start).build());
+    n.addAction(new Notification.Action.Builder(null,"음성 비서 끄기",off).build());
     return n.build();
   }
-  private void voiceState977(String status,String text){state(status);main.post(()->{
+  private void voiceState977(String status,String text){assistantIdle983=voiceStandby977&&"voice_standby".equals(status);state(status);main.post(()->{
     if(session941){getSystemService(NotificationManager.class).notify(NOTIFY,voiceNotification977(text));com.juhyeon.familyjournea.myvoice.QuickRecord943Controls.refresh(this);}
   });}
   private void signal977(boolean ok){try{
@@ -77,14 +80,14 @@ public final class MyVoiceRecorderService extends Service {
   }
   /** Explicitly enabled experimental mode. Idle/paused input is transient and never written to disk. */
   private void captureVoice977(){
-    AudioRecord rec=null;Wav out=null;VoiceCommand977 command=null;String status="stopped",last="";
+    AudioRecord rec=null;Wav out=null;MoaKeyword983 command=null;String status="stopped",last="";
     int saved=0,sessionSaved=0;boolean recording=!voiceStandby977,paused=false,recognitionFailed=false;long quietUntil=0;
     try{
       File dir=new File(getNoBackupFilesDir(),"myvoice_capture");
       if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("directory");
       if(protectedStop(dir))throw new IOException("battery_or_storage");
-      try{MyVoiceModel.verify(this);MyVoiceModel.verifiedVad(this);command=new VoiceCommand977(this);getSharedPreferences("myvoice_command981",0).edit().putString("last","명령 인식 준비 완료 · 호출어와 명령을 한 번 말하세요").apply();}
-      catch(Exception e){if(voiceStandby977)throw new IOException("voice_model_required");recognitionFailed=true;getSharedPreferences("myvoice_command981",0).edit().putString("last","모델 검증 실패: "+e.getMessage()).apply();}
+      try{command=new MoaKeyword983(this);getSharedPreferences("myvoice_command981",0).edit().putString("last","한국어 실시간 호출어 엔진 준비 완료").apply();}
+      catch(Exception|LinkageError e){getSharedPreferences("myvoice_command981",0).edit().putString("last","호출어 엔진 준비 실패: "+e.getClass().getSimpleName()).apply();throw new IOException("kws_start_failed",e);}
       if(stop)return;
       lock=getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"moa:voice977");lock.acquire(16L*60*60*1000);
       int min=AudioRecord.getMinBufferSize(RATE,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT);
@@ -105,6 +108,7 @@ public final class MyVoiceRecorderService extends Service {
         if(cmd==VoiceCommand977.Command.NONE&&command!=null)cmd=command.take();
         if(cmd==VoiceCommand977.Command.EXIT){break;}
         if((cmd==VoiceCommand977.Command.SAVE||cmd==VoiceCommand977.Command.RESTART)&&recording){
+          voiceState977("saving","녹음 저장 중");
           if(out!=null){Wav w=out;out=null;String name=finalize977(w,context943);if(!name.isEmpty()){last=name;saved++;}}
           boolean ok=saved>sessionSaved;sessionSaved=saved;
           getSharedPreferences("myvoice_state",0).edit().putString("last_result",ok?"녹음 저장 완료 · 한국어 전사 예정":"저장된 녹음 없음").putInt("last_saved_segments",saved).putString("last_saved_file",last).commit();
@@ -135,12 +139,12 @@ public final class MyVoiceRecorderService extends Service {
       }
     }catch(Exception e){status="interrupted:"+e.getMessage();}
     finally{
-      if(command!=null)command.close();live=false;activeRecorder=null;
+      if(command!=null)command.close();live=false;assistantIdle983=false;activeRecorder=null;
       if(rec!=null){try{rec.stop();}catch(Exception ignored){}rec.release();}
       if(out!=null)try{String name=finalize977(out,context943);if(!name.isEmpty()){last=name;saved++;}}catch(Exception e){status="segment_finalize_failed";}
       if(lock!=null&&lock.isHeld())lock.release();
       android.content.SharedPreferences.Editor result=getSharedPreferences("myvoice_state",0).edit().putString("status",status).putString("last_result",saved>0?"녹음 저장 완료 · "+saved+"개 파일 · 한국어 전사 예정":"저장된 녹음 없음").putInt("last_saved_segments",saved);if(saved>0)result.putString("last_saved_file",last);result.commit();
-      main.post(()->{worker=null;session941=false;voiceStandby977=false;voiceMode977=false;stopForeground(STOP_FOREGROUND_REMOVE);com.juhyeon.familyjournea.myvoice.QuickRecord943Controls.refresh(this);com.juhyeon.familyjournea.myvoice.HostLocalJob.kickAfterSave(this);com.juhyeon.familyjournea.myvoice.HostLocalJob.kick(this);stopSelf();});
+      main.post(()->{worker=null;session941=false;assistantActive983=false;assistantIdle983=false;voiceStandby977=false;voiceMode977=false;stopForeground(STOP_FOREGROUND_REMOVE);com.juhyeon.familyjournea.myvoice.QuickRecord943Controls.refresh(this);com.juhyeon.familyjournea.myvoice.HostLocalJob.kickAfterSave(this);com.juhyeon.familyjournea.myvoice.HostLocalJob.kick(this);stopSelf();});
     }
   }
   private void capture(){
