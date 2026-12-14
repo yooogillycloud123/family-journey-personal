@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /** Experimental opt-in active-recording command recognizer. One PCM owner, no file or network. */
 public final class VoiceCommand977 implements AutoCloseable {
- public enum Command { NONE, SAVE, PAUSE, RESUME, STATUS, RESTART }
+ public enum Command { NONE, START, SAVE, PAUSE, RESUME, STATUS, RESTART, EXIT }
  private static final int RATE=16000, MAX=RATE*5, MIN=RATE/2, TAIL=RATE/2;
  private final Context c;
  private final ExecutorService work=Executors.newSingleThreadExecutor();
@@ -28,6 +28,8 @@ public final class VoiceCommand977 implements AutoCloseable {
   if(raw==null)return Command.NONE;
   String x=raw.replaceAll("[\\s\\p{Punct}\\p{P}]","").trim();
   switch(x){
+   case "모아야녹음시작":return Command.START;
+   case "모아야음성대기종료":return Command.EXIT;
    case "모아야녹음저장":case "모아야녹음중지":case "모아야녹음종료":return Command.SAVE;
    case "모아야잠시멈춰":case "모아야녹음일시정지":return Command.PAUSE;
    case "모아야다시녹음해":case "모아야계속녹음해":case "모아야녹음재개":return Command.RESUME;
