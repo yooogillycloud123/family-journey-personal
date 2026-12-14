@@ -1,0 +1,59 @@
+name: R977 one-shot owner-authorized promotion after exact dry-run
+on:
+  workflow_run:
+    workflows: ["MOA reusable verified in-app release v2"]
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: moa-r977-one-shot-promotion
+  cancel-in-progress: false
+jobs:
+  promote:
+    if: github.event.workflow_run.id == 49278716030 && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_sha == '26cf500152e5d0ade29d35410696b37d778c29bf'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Recheck every pinned gate, exact current plan and previous live version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gate() { gh api "repos/${{ github.repository }}/actions/runs/$1" --jq '.status+" "+.conclusion+" "+.head_sha' | grep -Fx "completed success $2"; }
+          gate 49277604292 2b738843ef536a268a18ad917b0cc51496dab8c1
+          gate 49278238315 b948d6b14de37c875cbb9073d126c3ec712656ce
+          gate 49278461639 8d7d1b54c5e98ab2e6dbf43d4bf39ca751745e4c
+          gate 49278584193 8a2a57f880ae723d839e22ad7034540f83788b95
+          gate 49278716030 26cf500152e5d0ade29d35410696b37d778c29bf
+          gh api "repos/${{ github.repository }}/contents/android/latest.json?ref=moa-update-channel" --jq '.content' | base64 -d > /tmp/moa-current.json
+          git fetch --depth=1 origin main
+          git checkout --detach FETCH_HEAD
+          P=release-plans/moa-release-v2.json
+          test "$(git hash-object "$P")" = aadf8170359c9922c82559cbddc90f8738cf4ccd
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('release-plans/moa-release-v2.json')
+          d=json.loads(p.read_text())
+          m=json.loads(pathlib.Path('/tmp/moa-current.json').read_text())
+          assert d['publish'] is False
+          assert d['artifact']['run_id']==49278238315 and d['artifact']['id']==16747870657
+          assert d['candidate']['version']==977 and d['candidate']['sha256']=='17f944ccd6fba74447149a50953025c6ec1b2de6543582137621fe50dc5d1437'
+          assert d['recovery']['version']==978 and d['recovery']['sha256']=='ca3d81bdaecf278dc78910c1f76c52469873fae0a0543a80d3ebfad1db3788f1'
+          assert m['published'] is True and m['versionCode']==967 and m['sha256']==d['previous']['sha256']
+          d['publish']=True
+          p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n')
+          PY
+          git add "$P"
+          test "$(git diff --cached --name-only)" = "$P"
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Publish exact R977 signed artifact after successful V2 dry-run and regression'
+          git push origin HEAD:refs/heads/main
+          # GitHub token push does not start another push workflow. Explicit dispatch invokes the same reviewed V2 gate.
+          gh workflow run moa-release-v2.yml --ref main
+          echo R977_EXACT_PRODUCTION_WORKFLOW_DISPATCHED
