@@ -65,12 +65,12 @@ final class LivingTutor985 {
   });
   final String[] previous={"",""};final JSONObject[] current={null};
   Consumer<JSONObject> render=x->{
-   current[0]=x;result.removeAllViews();
-   VoiceSaved925.line(a,result,"내 발화: "+previous[1],15);
+   current[0]=x;final String sourceQ=previous[0],sourceA=previous[1];result.removeAllViews();
+   VoiceSaved925.line(a,result,"내 발화: "+sourceA,15);
    VoiceUnified969.clip(a,result,x.optString("corrected"),"자연스러운 표현 듣기",speak,stop);
    VoiceSaved925.line(a,result,x.optString("meaning"),15);VoiceSaved925.line(a,result,x.optString("reason"),15);
    JSONArray gaps=x.optJSONArray("gaps");for(int j=0;j<gaps.length();j++){JSONObject g=gaps.optJSONObject(j);String w=g.optString("word"),ko=g.optString("ko");VoiceSaved925.line(a,result,w+" · "+ko,15);button(a,result,"단어장 추가 · "+w,()->{try{new VoiceWordShelf(a).put(w,ko,true);status.setText("단어장 저장 완료");}catch(Exception e){status.setText("단어장 저장 실패");}});}
-   button(a,result,"복습에 저장",()->{try{status.setText(save(a,previous[0],previous[1],x)?"회화 복습 저장 완료":"이미 저장한 회화");}catch(Exception e){status.setText("저장 실패: "+e.getMessage());}});
+   button(a,result,"복습에 저장",()->{try{status.setText(save(a,sourceQ,sourceA,x)?"회화 복습 저장 완료":"이미 저장한 회화");}catch(Exception e){status.setText("저장 실패: "+e.getMessage());}});
    button(a,result,"같은 표현 다시 말하기",()->{answer.setText("");answer.requestFocus();status.setText("영어 문장을 보지 않고 다시 말해 보세요.");result.setVisibility(View.GONE);});
    button(a,result,"다음 질문",()->{question.setText(x.optString("next"));answer.setText("");result.removeAllViews();status.setText("다음 질문에 답하세요.");speak.accept(question.getText().toString());});
    result.setVisibility(View.VISIBLE);StudyCenter973.colorTree975(a,result);
@@ -84,13 +84,13 @@ final class LivingTutor985 {
    Context c=a.getApplicationContext();
    worker.execute(()->{try{JSONObject x=validate(HostOfflineEnglish.supplementary985(c,INSTRUCTION,data(q,ans)));a.runOnUiThread(()->{busy[0]=false;if(!alive[0])return;previous[0]=q;previous[1]=ans;render.accept(x);status.setText("AI 교정 제안 · 확인 후 저장");});}catch(Exception|LinkageError e){a.runOnUiThread(()->{busy[0]=false;if(alive[0])status.setText("교정 실패: "+e.getMessage());});}});
   });
-  button(a,p,"ChatGPT 교정 요청 복사",()->{
+  button(a,p,"ChatGPT 교정 요청 복사",()->{if(busy[0])return;
    try{String q=question.getText().toString().trim(),ans=answer.getText().toString().trim();if(q.isEmpty()||ans.isEmpty())throw new Exception("질문과 답변 필요");
     ClipboardManager cb=(ClipboardManager)a.getSystemService(Context.CLIPBOARD_SERVICE);cb.setPrimaryClip(ClipData.newPlainText("MOA tutor request",INSTRUCTION+"\n"+data(q,ans)));
     previous[0]=q;previous[1]=ans;status.setText("복사 완료 · ChatGPT에 붙여넣고 JSON 답변을 아래에서 가져오세요.");
    }catch(Exception e){status.setText(e.getMessage());}
   });
-  button(a,p,"ChatGPT 교정 결과 가져오기",()->{
+  button(a,p,"ChatGPT 교정 결과 가져오기",()->{if(busy[0])return;
    String q=question.getText().toString().trim(),ans=answer.getText().toString().trim();if(q.isEmpty()||ans.isEmpty()){status.setText("원래 질문과 내 발화를 먼저 입력하세요.");return;}
    EditText raw=new EditText(a);raw.setHint("JSON 답변 붙여넣기");raw.setMinLines(4);
    new AlertDialog.Builder(a).setTitle("교정 결과 직접 확인 및 가져오기").setView(raw).setNegativeButton("취소",null).setPositiveButton("검증",(d,w)->{
