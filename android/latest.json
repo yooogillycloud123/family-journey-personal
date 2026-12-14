@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 967,
-  "bytes": 77232634,
-  "sha256": "475b33ddfb7c15cfe0b41ebba908e90c69a4a82b5d182fa75706e6c136242bfd",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r967.apk",
+  "versionCode": 977,
+  "bytes": 77325370,
+  "sha256": "17f944ccd6fba74447149a50953025c6ec1b2de6543582137621fe50dc5d1437",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r977.apk",
   "published": true,
-  "notes": "R967 common bordered study trash manager, individual and bulk restore/permanent removal, source-preserving persistent exclusions and explicit scope. R965 prior functions preserved. Exact DEX fixture 49108219325 SUCCESS; original signer 49108507577 SUCCESS; R968 exact R965 recovery archive only. Physical device verification separate. Owner explicitly requests actual in-app deployment and direct APK. V2 dry-run 49108583381 SUCCESS."
+  "notes": "R977 Living English context and image-based learning, uncapped validated lessons, independent vocabulary lookup and recall, 12 time perspectives and modal comparisons; original neural speech route preserved. Optional experimental offline voice commands using existing Whisper/VAD (default off), explicit standby and existing recording consent; actual acoustic accuracy, locked Galaxy command reliability and battery use not yet verified. Build 49277604292 SUCCESS, original signer 49278238315 SUCCESS, R978 exact R975 recovery. Require inherited exact DEX regression and release verification before activation."
 }
