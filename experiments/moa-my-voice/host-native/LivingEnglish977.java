@@ -60,6 +60,7 @@ final class LivingEnglish977 {
   Button verbs=new Button(a),grammar=new Button(a),tutor=new Button(a);
   verbs.setText("동사 변화 · 실제 상황 활용");grammar.setText("문법 이미지 · 실제 뉘앙스");tutor.setText("ChatGPT 음성 튜터 지침 복사");
   root.addView(verbs);root.addView(grammar);root.addView(tutor);
+  Button liveTutor=new Button(a),localDetail=new Button(a);liveTutor.setText("실전 AI 회화 · 교정 · 복습");localDetail.setText("기기 내 상세 표현·문법 보완");root.addView(liveTutor);root.addView(localDetail);liveTutor.setOnClickListener(v->LivingTutor985.open(a,speak,stop));localDetail.setOnClickListener(v->LocalDetail985.open(a,speak,stop));
   tutor.setOnClickListener(v->{try{android.content.ClipboardManager cb=(android.content.ClipboardManager)a.getSystemService(android.content.Context.CLIPBOARD_SERVICE);cb.setPrimaryClip(android.content.ClipData.newPlainText("MOA Living English V3",LivingEnglish983.TUTOR));Toast.makeText(a,"복사 완료 · ChatGPT 프로젝트 지침에 붙여넣기",1).show();}catch(Exception e){Toast.makeText(a,"복사 실패",0).show();}});
   LinearLayout section=new LinearLayout(a);section.setOrientation(1);root.addView(section);
   vocab.setOnClickListener(v->{stop.run();words(a,section,speak,stop);});
