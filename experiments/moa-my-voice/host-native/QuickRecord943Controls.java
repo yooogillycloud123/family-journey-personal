@@ -16,8 +16,8 @@ public final class QuickRecord943Controls{
   android.content.SharedPreferences p=a.getSharedPreferences("myvoice_quick943",0);
   boolean enabled=p.getBoolean("voice_active977",false);
   new AlertDialog.Builder(a).setTitle("모아 음성 제어 · 시험 기능")
-   .setMessage("모아야, 녹음 시작 / 녹음 저장 / 녹음 중지 / 잠시 멈춰 / 다시 녹음해 / 새로 녹음해 / 음성 대기 종료. 한 번에 한 명령을 말한 뒤 잠시 멈춰 주세요. 기존 한국어 Whisper·VAD 모델이 필요합니다. 기기 내 처리만 사용하며 대기 중 일반 음성을 파일로 저장하지 않습니다. 마이크 알림이 계속 표시되고 배터리 소모 및 오인식 가능성이 있습니다. 동의받은 생활 대화만 사용하세요.")
-   .setNeutralButton(enabled?"녹음 중 음성 제어 OFF":"녹음 중 음성 제어 ON",(d,w)->{p.edit().putBoolean("voice_active977",!enabled).apply();Toast.makeText(a,"다음 녹음부터 적용",0).show();})
+   .setMessage("현재 녹음 중 음성 제어: "+(enabled?"켜짐 (ON)":"꺼짐 (OFF)")+"\n현재 녹음 서비스: "+(MyVoiceRecorderService.isSessionBusy941()?a.getSharedPreferences("myvoice_state",0).getString("status","준비 중"):"종료됨")+"\n최근 음성 명령 검사: "+a.getSharedPreferences("myvoice_command981",0).getString("last","아직 검사하지 않음")+"\n\n모아야, 녹음 시작 / 녹음 저장 / 녹음 중지 / 잠시 멈춰 / 다시 녹음해 / 새로 녹음해 / 음성 대기 종료. 한 번에 한 명령을 말한 뒤 잠시 멈춰 주세요. 기존 한국어 Whisper·VAD 모델이 필요합니다. 기기 내 처리만 사용하며 대기 중 일반 음성을 파일로 저장하지 않습니다. 마이크 알림이 계속 표시되고 배터리 소모 및 오인식 가능성이 있습니다. 동의받은 생활 대화만 사용하세요.")
+   .setNeutralButton(enabled?"음성 제어 끄기":"음성 제어 켜기",(d,w)->{p.edit().putBoolean("voice_active977",!enabled).apply();Toast.makeText(a,enabled?"음성 제어 꺼짐 · 다음 녹음부터 적용":"음성 제어 켜짐 · 다음 녹음부터 적용",1).show();})
    .setNegativeButton("닫기",null)
    .setPositiveButton("음성 대기 시작",(d,w)->{
     if(MyVoiceRecorderService.isSessionBusy941()){Toast.makeText(a,"기존 녹음 또는 대기 종료 후 실행하세요.",1).show();return;}
