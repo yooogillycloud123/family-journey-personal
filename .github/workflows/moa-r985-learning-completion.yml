@@ -1,4 +1,4 @@
-name: R985 tutor and local contextual learning
+name: R985 tutor and local contextual learning (final prompt separators)
 on:
   push:
     branches: [lab/moa-r985-complete-learning-20261214]
