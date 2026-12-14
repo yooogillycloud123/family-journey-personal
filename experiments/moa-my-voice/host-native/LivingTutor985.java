@@ -79,8 +79,8 @@ final class LivingTutor985 {
   final String modeName=mode.getSelectedItem().toString(),sourceQuestion=next,sourceQuestionKo=nextKo;
   final boolean initial=!started&&utterance.isEmpty();
   final JSONObject request=new JSONObject();
-  try{request.put("topic",subject).put("mode",modeName).put("question",sourceQuestion).put("learner",utterance).put("initial",initial);}catch(Exception e){return;}
-  new AlertDialog.Builder(a).setTitle("기존 ChatGPT 연결로 전송").setMessage((initial?"새 질문 주제: "+subject:"답변: "+utterance)+"\n\n선택한 주제·질문·답변만 기존 확인된 계정으로 보냅니다. 녹음 파일이나 다른 생활 기록은 보내지 않습니다. 사용량 제한은 기존 계정에 따릅니다.").setNegativeButton("취소",null).setPositiveButton("전송",(d,w)->{
+  try{request.put("topic",subject).put("mode",modeName).put("question",sourceQuestion).put("learner",utterance).put("initial",initial);JSONArray recent=new JSONArray();for(int i=Math.max(0,history.size()-4);i<history.size();i++){JSONObject h=history.get(i);recent.put(new JSONObject().put("question",h.optString("question")).put("learner",h.optString("learner")).put("reply",h.optString("reply")));}request.put("recentConversation",recent);}catch(Exception e){return;}
+  new AlertDialog.Builder(a).setTitle("기존 ChatGPT 연결로 전송").setMessage((initial?"새 질문 주제: "+subject:"답변: "+utterance)+"\n\n선택한 주제·질문·답변과 현재 회화의 최근 문맥만 기존 확인된 계정으로 보냅니다. 녹음 파일이나 다른 생활 기록은 보내지 않습니다. 사용량 제한은 기존 계정에 따릅니다.").setNegativeButton("취소",null).setPositiveButton("전송",(d,w)->{
    if(busy||closed)return;busy=true;send.setEnabled(false);state.setText("AI 회화 답변 생성 중 · 자동 재전송하지 않음");destroyRecognizer();stop.run();
    WORK.execute(()->{try{
     HostPlan plan=new HostPlan(c);String account=plan.readyAccount(),model=plan.chosenModel();
@@ -92,7 +92,7 @@ final class LivingTutor985 {
    }catch(Exception|LinkageError e){a.runOnUiThread(()->{if(closed||a.isDestroyed())return;busy=false;send.setEnabled(true);state.setText("회화 처리 실패 · "+safe(e)+" · 입력 보존 · 자동 재전송 없음");});}});
   }).show();
  }
- private static String safe(Throwable e){String s=e.getMessage();return s!=null&&s.matches("[A-Z0-9_]{1,100}")?s:"응답 또는 연결 확인 필요";}
+ static String safe(Throwable e){String s=e.getMessage();return s!=null&&s.matches("[A-Z0-9_]{1,100}")?s:"응답 또는 연결 확인 필요";}
  static JSONObject validate(String raw,boolean initial)throws Exception{
   if(raw==null||raw.length()>150000)throw new IOException("TUTOR_RESPONSE_LIMIT");
   String s=raw.trim();if(s.startsWith("```")&&s.endsWith("```")){int i=s.indexOf('\n');if(i<0)throw new IOException("TUTOR_SCHEMA");s=s.substring(i+1,s.length()-3).trim();}
@@ -107,7 +107,7 @@ final class LivingTutor985 {
   return o;
  }
  private void render(JSONObject rec){
-  started=true;next=rec.optString("nextQuestion");nextKo=rec.optString("nextQuestionKo");previousCorrected=rec.optString("corrected");
+  history.add(rec);started=true;next=rec.optString("nextQuestion");nextKo=rec.optString("nextQuestionKo");previousCorrected=rec.optString("corrected");
   question.setText(next+"\n"+nextKo);input.setText("");send.setText("답변 전송 · 교정 및 다음 질문");
   state.setText("회화 결과 저장 완료 · 다시 말하고 다음 질문에 답하세요.");result.removeAllViews();showResult(a,result,rec,speak,stop);StudyCenter973.colorTree975(a,result);
  }
