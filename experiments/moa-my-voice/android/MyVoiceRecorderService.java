@@ -29,7 +29,7 @@ public final class MyVoiceRecorderService extends Service {
       checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED ||
       (Build.VERSION.SDK_INT>=33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)){
       if(worker==null){state("permission_or_consent_required");stopSelf();}return START_NOT_STICKY;}
-    if(worker!=null){if(voiceStandby977)manual977.set(VoiceCommand977.Command.START);return START_NOT_STICKY;}
+    if(worker!=null)return START_NOT_STICKY;
     voiceStandby977=i.getBooleanExtra("voice_standby977",false);
     voiceMode977=voiceStandby977||getSharedPreferences("myvoice_quick943",0).getBoolean("voice_active977",false);
     manual977.set(VoiceCommand977.Command.NONE);
@@ -76,7 +76,7 @@ public final class MyVoiceRecorderService extends Service {
   /** Explicitly enabled experimental mode. Idle/paused input is transient and never written to disk. */
   private void captureVoice977(){
     AudioRecord rec=null;Wav out=null;VoiceCommand977 command=null;String status="stopped",last="";
-    int saved=0;boolean recording=!voiceStandby977,paused=false,recognitionFailed=false;long quietUntil=0;
+    int saved=0,sessionSaved=0;boolean recording=!voiceStandby977,paused=false,recognitionFailed=false;long quietUntil=0;
     try{
       File dir=new File(getNoBackupFilesDir(),"myvoice_capture");
       if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("directory");
@@ -103,9 +103,8 @@ public final class MyVoiceRecorderService extends Service {
         if(cmd==VoiceCommand977.Command.NONE&&command!=null)cmd=command.take();
         if(cmd==VoiceCommand977.Command.EXIT){break;}
         if((cmd==VoiceCommand977.Command.SAVE||cmd==VoiceCommand977.Command.RESTART)&&recording){
-          int before=saved;
           if(out!=null){Wav w=out;out=null;String name=finalize977(w,context943);if(!name.isEmpty()){last=name;saved++;}}
-          boolean ok=saved>before||!last.isEmpty();
+          boolean ok=saved>sessionSaved;sessionSaved=saved;
           getSharedPreferences("myvoice_state",0).edit().putString("last_result",ok?"녹음 저장 완료 · 한국어 전사 예정":"저장된 녹음 없음").putInt("last_saved_segments",saved).putString("last_saved_file",last).commit();
           if(command!=null)command.invalidate();
           recording=false;live=false;paused=false;signal977(ok);quietUntil=now+500;
@@ -113,7 +112,7 @@ public final class MyVoiceRecorderService extends Service {
           else if(voiceStandby977){context943="";gptSoloEpoch=0;voiceState977("voice_standby",ok?"저장 완료 · 음성 대기":"저장된 녹음 없음 · 음성 대기");main.post(()->com.juhyeon.familyjournea.myvoice.HostLocalJob.kickAfterSave(this));}
           else break;
         }else if(cmd==VoiceCommand977.Command.START&&!recording&&voiceStandby977){
-          recording=true;live=true;paused=false;if(command!=null)command.invalidate();quietUntil=now+500;
+          recording=true;live=true;paused=false;sessionSaved=saved;if(command!=null)command.invalidate();quietUntil=now+500;
           getSharedPreferences("myvoice_state",0).edit().putLong("started_elapsed",now).apply();voiceState977("recording","녹음 중 · 모아야, 녹음 저장");signal977(true);
         }else if(cmd==VoiceCommand977.Command.PAUSE&&recording&&!paused){
           paused=true;if(command!=null)command.invalidate();quietUntil=now+500;voiceState977("paused","일시정지 · 모아야, 다시 녹음해");signal977(true);
