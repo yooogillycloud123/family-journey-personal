@@ -1,0 +1,62 @@
+name: MOA R977 preserve exact R975 recovery baseline without activating it
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/moa-r977-archive-r975-baseline.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: moa-update-channel
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require exact R975 original signer CI artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/${{ github.repository }}/actions/runs/49118797465 --jq '.status+" "+.conclusion+" "+.head_sha' | grep -Fx 'completed success 93558e7818b303c2d9cc620e712f540fd917b50c'
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R975_R976_ORIGINAL_SIGNED_VERIFIED
+          run-id: 49118797465
+          github-token: ${{ github.token }}
+          path: /tmp/r975
+      - name: Archive exact candidate R975 only and keep live R967 manifest untouched
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          A=/tmp/r975/MOA_R975_CURATED_SHELF_ORIGINAL_SIGNED.apk
+          test "$(stat -c %s "$A")" = 77290694
+          echo '7760782f6f576f438274dfcbf8c892ae709e1566375246dcc5209e5b77de6743  '"$A" | sha256sum -c -
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          "$BT/apksigner" verify --verbose --print-certs "$A" | tee /tmp/verify.txt
+          grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' /tmp/verify.txt
+          grep -F 'Signer #1 certificate SHA-256 digest: 5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15' /tmp/verify.txt
+          "$BT/aapt2" dump badging "$A" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='975'"
+          "$BT/zipalign" -c -P 16 4 "$A"
+          git fetch --depth=1 origin moa-update-channel
+          H=$(git rev-parse FETCH_HEAD)
+          git worktree add --detach /tmp/archive975 "$H"
+          cd /tmp/archive975
+          python - <<'PY'
+          import json,hashlib,pathlib
+          m=json.loads(pathlib.Path('android/latest.json').read_text())
+          assert m['versionCode']==967 and m['sha256']=='475b33ddfb7c15cfe0b41ebba908e90c69a4a82b5d182fa75706e6c136242bfd'
+          assert hashlib.sha256(pathlib.Path('android/releases/moa-r967.apk').read_bytes()).hexdigest()==m['sha256']
+          PY
+          D=android/releases/moa-r975.apk
+          if test -e "$D";then cmp "$A" "$D";echo 'R975_BASELINE_ALREADY_ARCHIVED';exit 0;fi
+          cp "$A" "$D"
+          git add "$D"
+          test "$(git diff --cached --name-only)" = "$D"
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Archive exact candidate R975 recovery baseline, do not activate'
+          test "$(git ls-remote origin refs/heads/moa-update-channel | cut -f1)" = "$H"
+          git push origin HEAD:refs/heads/moa-update-channel
+          echo R975_BASELINE_ARCHIVED_WITHOUT_MANIFEST_CHANGE
