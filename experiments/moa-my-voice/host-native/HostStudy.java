@@ -88,6 +88,18 @@ public final class HostStudy{
   if(n>0)save(c,s);return n;
  }
  static synchronized void restoreStudy(Context c,String key)throws Exception{trashAction967(c,Collections.singleton(key),false);}
+ /** Explicit supplementary lesson on an existing card; does not alter source or provider. */
+ static synchronized int addLesson985(Context c,String ko,String en,JSONObject lesson)throws Exception{
+  JSONObject state=load(c);if(excluded967(state).has("card:"+hash(ko)))throw new IOException("CARD_NOT_VISIBLE");
+  JSONArray cards=state.getJSONArray("cards");
+  JSONObject source=new JSONObject().put("spoken",en).put("lessons",new JSONArray().put(lesson));
+  if(VoiceLesson957.valid(source).length()!=1)throw new IOException("INVALID_SUPPLEMENT");
+  for(int i=0;i<cards.length();i++){JSONObject row=cards.getJSONObject(i);if(ko.equals(row.optString("korean"))&&en.equals(row.optString("spoken"))){
+    int before=VoiceLesson957.valid(row).length();VoiceLesson957.merge(row,source);int after=VoiceLesson957.valid(row).length();
+    if(after>before)save(c,state);return after-before;
+  }}
+  throw new IOException("CARD_CHANGED");
+ }
  public static synchronized JSONArray cards(Context c)throws Exception{JSONObject s=load(c),t=excluded967(s);JSONArray all=s.getJSONArray("cards"),visible=new JSONArray();for(int i=0;i<all.length();i++){JSONObject row=all.getJSONObject(i);if(!t.has("card:"+hash(row.getString("korean"))))visible.put(row);}return visible;}
  static synchronized String idleState(Context c,String account)throws Exception{
  JSONObject j=load(c).getJSONObject("jobs");boolean queued=false,blocked=false,uncertain=false,other=false;
