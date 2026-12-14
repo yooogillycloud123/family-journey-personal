@@ -57,6 +57,7 @@ final class LivingEnglish977 {
   Button vocab=new Button(a),tense=new Button(a),modal=new Button(a);
   vocab.setText("독립 어휘 · 전치사");tense.setText("시제 · 시간 이미지");modal.setText("조동사 · 화자의 느낌");
   root.addView(vocab);root.addView(tense);root.addView(modal);
+  Button more=new Button(a);more.setText("전체 문법의 실제 상황 · 불규칙 동사 · 회화 튜터");root.addView(more);more.setOnClickListener(v->{stop.run();LivingGrammar983.open(a,speak,stop);});
   LinearLayout section=new LinearLayout(a);section.setOrientation(1);root.addView(section);
   vocab.setOnClickListener(v->{stop.run();words(a,section,speak,stop);});
   tense.setOnClickListener(v->{stop.run();tenses(a,section,speak,stop);});
