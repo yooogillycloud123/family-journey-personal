@@ -1,0 +1,194 @@
+name: R985 exact tutor and inherited runtime regression
+on:
+  push:
+    branches: [lab/moa-r985-living-english-tutor-20261214]
+    paths: ['.github/workflows/moa-r985-runtime.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  synth:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 0e522597f5122d3ebeee50d64b21823af60117df
+          path: qa-base
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Require exact candidate build success before fixture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          state=$(gh api repos/${{ github.repository }}/actions/runs/49291340049 --jq '.status+" "+.conclusion+" "+.head_sha')
+          test "$state" = "completed success 796f0aad76ea18ce27bb8b3f5c1522ae1475da4a"
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R985_R986_UNSIGNED_NOT_INSTALLABLE
+          run-id: 49291340049
+          github-token: ${{ github.token }}
+          path: /tmp/r911candidate
+      - name: Build isolated harness using exact merged production DEX (no Gradle dependencies)
+        run: |
+          set -euo pipefail
+          echo "b6b2b95be38048feb1713da5a25b937d2c0ded555fb3427009314d3448d7016b  /tmp/r911candidate/MOA_R985_LEARNING_TUTOR_UNSIGNED.apk" | sha256sum -c -
+          python - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('/tmp/r911candidate/MOA_R985_LEARNING_TUTOR_UNSIGNED.apk') as z:
+              h=z.read('assets/web/index.html').decode()
+              j=z.read('assets/web/app.js').decode()
+              c=z.read('assets/web/moa-r871-voice.css').decode()
+              assert 'id="moa933-toggle-gpt"' in h
+              assert '#moa873-toggle-auto,#moa933-toggle-gpt{' in c
+              assert '#moa873-toggle-auto[aria-pressed=true],#moa933-toggle-gpt[aria-pressed=true]{' in c
+              assert 'window.MoaVoiceNav871.toggleGpt()' in j and "setAttribute('aria-pressed',String(s.fullAuto931===true))" in j
+              assert all('id="moa957-'+x+'"' in h for x in ('wait','active','check','detail'))
+              assert 'pipelineCounts957' in j
+              print('R933_SHARED_TOGGLE_STYLE_AND_BINDING_PASS')
+              print('R957_DASHBOARD_COUNTER_BINDING_PASS')
+              from html.parser import HTMLParser
+              class MetricParser(HTMLParser):
+                  def __init__(self):super().__init__();self.modes=[]
+                  def handle_starttag(self,tag,attrs):
+                      a=dict(attrs)
+                      if a.get('data-voice-section','').startswith('metric:'):
+                          assert tag=='button' and a.get('type')=='button'
+                          self.modes.append(a['data-voice-section'])
+              parser=MetricParser();parser.feed(h)
+              assert set(parser.modes)=={'metric:'+x for x in ('pending','today','due','waiting','active','attention','done','detail')} and len(parser.modes)==8
+              assert "$('[data-voice-section]').forEach(b=>b.addEventListener('click',()=>voice871Open(b.dataset.voiceSection)))" in j
+              assert 'window.MoaVoiceNav871.open(mode)' in j and '.moa871-stats>.moa959-metric' in c
+              print('R959_EIGHT_METRIC_BUTTON_WEB_BRIDGE_PASS')
+          PY
+          D=/tmp/neural-probe; mkdir -p "$D"/{classes,dex}
+          E=qa-base/experiments/moa-my-voice/pipeline-runtime967
+          JAR="$ANDROID_HOME/platforms/android-35/android.jar"; BT="$ANDROID_HOME/build-tools/35.0.0"
+          javac --release 17 -cp "$JAR" -d "$D/classes" "$E/Probe933.java" "$E/Probe957Swipe.java"
+          cat > "$D/Probe977.java" <<'JAVA'
+          package com.moa.pipelineqa;
+          import android.app.Instrumentation;
+          import android.os.Bundle;
+          import org.json.*;
+          import java.lang.reflect.*;
+          public final class Probe977 extends Instrumentation {
+            public void onCreate(Bundle b){super.onCreate(b);start();}
+            public void onStart(){
+              Bundle out=new Bundle();
+              try{
+                Class<?> c=Class.forName("com.juhyeon.familyjournea.myvoice.VoiceLesson957");
+                Method valid=c.getDeclaredMethod("valid",JSONObject.class);valid.setAccessible(true);
+                Method merge=c.getDeclaredMethod("merge",JSONObject.class,JSONObject.class);merge.setAccessible(true);
+                JSONArray ar=new JSONArray();
+                for(int i=0;i<12;i++)ar.put(new JSONObject().put("title","context "+i).put("source","I get it.").put("meaning","상황 "+i).put("usage","실제 대화 이미지와 관점").put("example","I get it.").put("translation","이해했어.").put("question","어떻게 말할까?").put("answer","I get it.").put("answerKo","이해했어."));
+                JSONObject card=new JSONObject().put("spoken","I get it.").put("lessons",ar);
+                if(((JSONArray)valid.invoke(null,card)).length()!=12)throw new AssertionError("dropped lessons");
+                JSONObject target=new JSONObject().put("spoken","I get it.").put("lessons",new JSONArray().put(ar.getJSONObject(0)));
+                merge.invoke(null,target,card);
+                if(target.getJSONArray("lessons").length()!=12)throw new AssertionError("merge quota");
+                Class<?> l=Class.forName("com.juhyeon.familyjournea.myvoice.LivingEnglish977");
+                Field t=l.getDeclaredField("TENSE");t.setAccessible(true);
+                if(((String[][])t.get(null)).length!=12)throw new AssertionError("tense scope");
+                Class<?> v=Class.forName("com.juhyeon.familyjourney.VoiceCommand977");
+                Method parse=v.getMethod("parse",String.class);
+                if(!parse.invoke(null,"모아야 녹음 저장").toString().equals("SAVE")||!parse.invoke(null,"모아야 녹음 저장하지 마").toString().equals("NONE"))throw new AssertionError("command guard");
+                if(getTargetContext().getSharedPreferences("myvoice_quick943",0).getBoolean("voice_active977",false))throw new AssertionError("default must be off");
+                out.putString("stream","R977_EXACT_DEX_UNCAPPED_LESSONS_AND_COMMAND_GUARD_PASS\n");finish(-1,out);
+              }catch(Throwable e){out.putString("stream","R977_FAIL "+e.toString());finish(0,out);}
+            }
+          }
+          JAVA
+          javac --release 17 -encoding UTF-8 -cp "$JAR" -d "$D/classes" "$D/Probe977.java"
+          cat > "$D/Probe985.java" <<'JAVA'
+          package com.moa.pipelineqa;
+          import android.app.Instrumentation;
+          import android.os.Bundle;
+          import android.content.Context;
+          import org.json.*;
+          import java.lang.reflect.*;
+          public final class Probe985 extends Instrumentation {
+            public void onCreate(Bundle b){super.onCreate(b);start();}
+            static Method method(Class<?> c,String name,Class<?>... args)throws Exception{Method m=c.getDeclaredMethod(name,args);m.setAccessible(true);return m;}
+            public void onStart(){
+              Bundle out=new Bundle();
+              try{
+                Context c=getTargetContext();
+                Class<?> t=Class.forName("com.juhyeon.familyjournea.myvoice.LivingTutor985");
+                Method valid=method(t,"validate",JSONObject.class),save=method(t,"save",Context.class,String.class,String.class,JSONObject.class);
+                JSONObject gap=new JSONObject().put("word","stroller").put("ko","유모차");
+                JSONObject x=new JSONObject().put("corrected","I bought a stroller.").put("meaning","유모차를 샀어요.").put("reason","과거 사건과 필요한 명사를 표현합니다.").put("next","Where did you buy it?").put("gaps",new JSONArray().put(gap));
+                if(valid.invoke(null,x)==null)throw new AssertionError("valid tutor");
+                JSONObject invalid=new JSONObject(x.toString()).put("corrected","한국어만");
+                try{valid.invoke(null,invalid);throw new AssertionError("accepted invalid tutor");}catch(InvocationTargetException expected){}
+                if(!Boolean.TRUE.equals(save.invoke(null,c,"What did you buy?","I bought 유모차.",x)))throw new AssertionError("initial save");
+                if(!Boolean.FALSE.equals(save.invoke(null,c,"What did you buy?","I bought 유모차.",x)))throw new AssertionError("duplicate save");
+                if(c.getSharedPreferences("moa_living_tutor985",0).getAll().size()!=1)throw new AssertionError("persisted tutor");
+                Class<?> d=Class.forName("com.juhyeon.familyjournea.myvoice.LivingDetail985");
+                Method detail=method(d,"valid",String.class,String.class,JSONObject.class);
+                JSONObject l=new JSONObject().put("title","get it").put("source","get it").put("meaning","이해하다").put("usage","이해하지 못한 상태에서 이해하는 상황").put("example","I get it.").put("translation","이해했어.").put("question","이해했음을 표현해 보세요.").put("answer","I get it.").put("answerKo","이해했어.");
+                if(detail.invoke(null,"I get it.","get it",l)==null)throw new AssertionError("valid source");
+                try{detail.invoke(null,"I see.","get it",l);throw new AssertionError("unanchored source accepted");}catch(InvocationTargetException expected){}
+                Class<?> p=Class.forName("com.juhyeon.familyjournea.myvoice.LivingPractice985");
+                Field cards=p.getDeclaredField("ITEMS");cards.setAccessible(true);String[][] items=(String[][])cards.get(null);
+                java.util.Set<String> categories=new java.util.HashSet<>();
+                for(String[] item:items){if(item.length!=4)throw new AssertionError("practice shape");categories.add(item[0]);}
+                if(items.length<40||categories.size()!=5)throw new AssertionError("practice coverage");
+                Class<?> assistant=Class.forName("com.juhyeon.familyjourney.VoiceAssistant983");
+                Method decode=method(assistant,"decode",String.class);
+                if(!decode.invoke(null,"SAVE").toString().equals("SAVE")||!decode.invoke(null,"other").toString().equals("NONE"))throw new AssertionError("assistant dispatch label");
+                out.putString("stream","R985_TUTOR_SCHEMA_DEDUP_SAVE_AND_DETAIL_ANCHOR_PASS\nR985_SCENARIO_RECALL_AND_KWS_DISPATCH_PASS "+items.length+"\n");finish(-1,out);
+              }catch(Throwable e){out.putString("stream","R985_FAIL "+e.toString());finish(0,out);}
+            }
+          }
+          JAVA
+          javac --release 17 -encoding UTF-8 -cp "$JAR" -d "$D/classes" "$D/Probe985.java"
+          jar cf "$D/probe.jar" -C "$D/classes" .
+          "$BT/d8" --min-api 29 --lib "$JAR" --output "$D/dex" "$D/probe.jar"
+          cat > "$D/AndroidManifest.xml" <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.moa.pipelineqa" android:versionCode="1" android:versionName="1"><uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><application android:label="MOA neural runtime probe" android:debuggable="true" android:allowBackup="false" android:extractNativeLibs="true"><activity android:name="com.moa.pipelineqa.Probe933$Screen" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity><activity android:name="com.juhyeon.familyjournea.myvoice.VoiceGallery947" android:exported="false"/><activity android:name="com.juhyeon.familyjournea.myvoice.QuickRecord941Activity" android:exported="false"/><receiver android:name="com.juhyeon.familyjournea.myvoice.QuickRecord945Restore" android:exported="false"/><activity android:name="com.moa.pipelineqa.Probe957Swipe$Screen" android:exported="true"/></application><instrumentation android:name="com.moa.pipelineqa.Probe957Swipe" android:targetPackage="com.moa.pipelineqa" android:functionalTest="true"/><instrumentation android:name="com.moa.pipelineqa.Probe985" android:targetPackage="com.moa.pipelineqa" android:functionalTest="true"/><instrumentation android:name="com.moa.pipelineqa.Probe977" android:targetPackage="com.moa.pipelineqa" android:functionalTest="true"/><instrumentation android:name="com.moa.pipelineqa.Probe933" android:targetPackage="com.moa.pipelineqa" android:functionalTest="true"/></manifest>
+          EOF
+          "$BT/aapt2" link -I "$JAR" --manifest "$D/AndroidManifest.xml" -o "$D/base.apk"
+          python - <<'PY'
+          import zipfile,re,pathlib
+          d=pathlib.Path('/tmp/neural-probe')
+          candidate='/tmp/r911candidate/MOA_R985_LEARNING_TUTOR_UNSIGNED.apk'
+          with zipfile.ZipFile(d/'base.apk') as a,zipfile.ZipFile(candidate) as c,zipfile.ZipFile(d/'raw.apk','w') as z:
+              for n in a.infolist():z.writestr(n,a.read(n.filename))
+              names=[n for n in c.namelist() if re.fullmatch(r'classes\d*\.dex',n)]
+              for n in names:z.writestr(n,c.read(n))
+              ix=max(int(re.fullmatch(r'classes(\d+)\.dex',n).group(1)) for n in names if n!='classes.dex')+1
+              z.write(d/'dex/classes.dex',f'classes{ix}.dex')
+              print('EXACT_PRODUCTION_DEX_COPIED',len(names))
+          PY
+          "$BT/zipalign" -f -P 16 4 "$D/raw.apk" "$D/aligned.apk"
+          keytool -genkeypair -keystore "$D/debug.jks" -storepass android -keypass android -alias debug -keyalg RSA -keysize 2048 -validity 1 -dname 'CN=Isolated neural QA'
+          "$BT/apksigner" sign --ks "$D/debug.jks" --ks-pass pass:android --key-pass pass:android --out "$D/probe.apk" "$D/aligned.apk"
+          "$BT/apksigner" verify "$D/probe.apk"
+      - name: Enable isolated emulator
+        run: sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          emulator-options: -no-window -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 6144
+          disable-animations: true
+          script: |
+            bash qa-base/experiments/moa-my-voice/pipeline-runtime967/run.sh
+            adb shell pm clear com.moa.pipelineqa
+            timeout 60 adb shell am instrument -w -r com.moa.pipelineqa/.Probe977 | tee /tmp/moa-neural921-evidence/living977.txt
+            grep -F R977_EXACT_DEX_UNCAPPED_LESSONS_AND_COMMAND_GUARD_PASS /tmp/moa-neural921-evidence/living977.txt
+            adb shell pm clear com.moa.pipelineqa
+            timeout 60 adb shell am instrument -w -r com.moa.pipelineqa/.Probe985 | tee /tmp/moa-neural921-evidence/living985.txt
+            grep -F R985_TUTOR_SCHEMA_DEDUP_SAVE_AND_DETAIL_ANCHOR_PASS /tmp/moa-neural921-evidence/living985.txt
+            grep -F R985_SCENARIO_RECALL_AND_KWS_DISPATCH_PASS /tmp/moa-neural921-evidence/living985.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MOA_R985_EXACT_DEX_REGRESSION_EVIDENCE
+          path: /tmp/moa-neural921-evidence/
+          if-no-files-found: warn
