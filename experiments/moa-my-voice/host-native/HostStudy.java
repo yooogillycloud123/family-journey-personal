@@ -68,8 +68,19 @@ public final class HostStudy{
   HostPlan.require(m.length()<50000,"LOCAL_SOURCE_LIMIT");String ko=card.getString("korean");if(purged967(s).has("card:"+hash(ko)))return;validate(new JSONArray().put(card).toString(),ko);
   JSONArray a=s.getJSONArray("cards");JSONObject match=null;for(int i=0;i<a.length();i++){JSONObject x=a.getJSONObject(i);if(ko.equals(x.getString("korean"))){match=x;break;}}
   if(match==null)a.put(card.put("level",0).put("due",System.currentTimeMillis()).put("frequency",1).put("createdAt",System.currentTimeMillis()).put("localCandidate",true).put("localModel","Qwen3-4B-Instruct-2507").put("ownerProfileRevision",rev));
-  else if(match.optBoolean("localCandidate")&&rev.equals(match.optString("ownerProfileRevision")))match.put("frequency",match.optInt("frequency",1)+1);
+  else if(match.optBoolean("localCandidate")&&rev.equals(match.optString("ownerProfileRevision"))){match.put("frequency",match.optInt("frequency",1)+1);VoiceLesson957.merge(match,card);}
   m.put(id,System.currentTimeMillis());save(c,s);
+ }
+ static synchronized int mergeLocalDetail985(Context c,String ko,String expected,JSONObject lesson)throws Exception{
+  JSONObject s=load(c);JSONArray rows=s.getJSONArray("cards");
+  if(excluded967(s).has("card:"+hash(ko)))throw new IOException("CARD_EXCLUDED");
+  for(int i=0;i<rows.length();i++){JSONObject row=rows.getJSONObject(i);
+   if(ko.equals(row.optString("korean"))){if(!expected.equals(row.optString("spoken")))throw new IOException("STALE_SOURCE");
+    JSONObject incoming=new JSONObject().put("spoken",expected).put("lessons",new JSONArray().put(lesson));
+    if(VoiceLesson957.valid(incoming).length()!=1)throw new IOException("INVALID_DETAIL");
+    VoiceLesson957.merge(row,incoming);save(c,s);return VoiceLesson957.valid(row).length();
+   }
+  }throw new IOException("CARD_MISSING");
  }
  static synchronized boolean needsOwnerReview(Context c,String id)throws Exception{
   JSONObject v=load(c).getJSONObject("jobs").optJSONObject(id);
