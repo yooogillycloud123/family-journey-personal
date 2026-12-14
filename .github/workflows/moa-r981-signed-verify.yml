@@ -1,0 +1,81 @@
+name: R981 R982 original signed pair verification
+on:
+  push:
+    branches: [lab/moa-r981-voice-command-reliability-20261214]
+    paths: ['.github/workflows/moa-r981-signed-verify.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R981_R982_UNSIGNED_NOT_INSTALLABLE
+          run-id: 49282417628
+          github-token: ${{ github.token }}
+          path: /tmp/raw
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R977_R978_ORIGINAL_SIGNED_VERIFIED
+          run-id: 49278238315
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - name: Attach original public signatures to exact verified artifacts
+        run: |
+          python - <<'PY'
+          import pathlib,struct,hashlib,base64,zipfile
+          h=lambda b:hashlib.sha256(b).hexdigest()
+          u=lambda b,o:struct.unpack_from('<I',b,o)[0]
+          def eocd(b):
+              e=b.rfind(b'PK\x05\x06',max(0,len(b)-65557))
+              assert e>=0 and e+22+struct.unpack_from('<H',b,e+20)[0]==len(b)
+              return e,u(b,e+16)
+          def lp(b,o=0):return b[o+4:o+4+u(b,o)],o+4+u(b,o)
+          base=pathlib.Path('/tmp/base/MOA_R977_LIVING_ENGLISH_ORIGINAL_SIGNED.apk').read_bytes()
+          assert h(base)=='17f944ccd6fba74447149a50953025c6ec1b2de6543582137621fe50dc5d1437'
+          e,c=eocd(base); n=struct.unpack_from('<Q',base,c-24)[0]; block=base[c-n-8:c]
+          assert block[-16:]==b'APK Sig Block 42'
+          value=block[20:16+struct.unpack_from('<Q',block,8)[0]]
+          ss,_=lp(value);s,_=lp(ss);sd,k=lp(s);sigs,k=lp(s,k);ds,_=lp(sd);d,_=lp(ds);sg,_=lp(sigs)
+          assert d[:4]==sg[:4]==struct.pack('<I',0x103)
+          olddg,_=lp(d,4);oldsig,_=lp(sg,4)
+          assert block.count(olddg)==block.count(oldsig)==1
+          out=pathlib.Path('/tmp/signed-pair');out.mkdir()
+          pairs=[
+          ('MOA_R981_COMMAND_RELIABILITY_UNSIGNED.apk','MOA_R981_COMMAND_RELIABILITY_ORIGINAL_SIGNED.apk','fc2936b9ecafeffa463ebddde4f133e9af30cb8f7461b7bbb9364da54074538e','20d9bd61166a06445d1caf395d1337a0d2d2fa0802edd7ddc9a7378f9ebf5e57','VKAxt2NFltP8j+Fot0owcHykImTMYMu9kQh6Ryrthkh06xS4F9k2uH9I7Y4hxyo0m+DYtcz/+4G4+jg5amsMTFIWul1WkncmuF71hYiVammf4PInSrV4fmWISpmWNws/srW5XQq1986wyEWoa28BEuGgt1oQoExEv8N0y0W8YadBmJSA6jNpyF68OCw4clRg7VCIIC6VaNPnyedRDWOF4MR39J3bfqRNh7zHFJ5xqF2qmt5yg2Dd/G01QAG+a5xvp+Ef30lpFfdj20QmP0o0OJv/I8CWEDx3tucIImst74oK/D6/0vptUni8mDgKHXEClGqjvgn0Qbx6k9q+pBzgeSxarSEqKKbsD0uLct40KDV7LfaI6t1MgbKGi6f9jqTeX5x7OepMwmJkudYbJgVllD87imHz7l48Gd8/yB55BSc8pf2hRMWHY/Pib9T0icxgBVQz3Tz/YCJYJZl/ZkUTrCRybiFgRl063Ds5YzbizeGiyjOmChYpN31flI8SNZWr',77328358),
+          ('MOA_R982_EXACT_R977_RECOVERY_UNSIGNED.apk','MOA_R982_EXACT_R977_RECOVERY_ORIGINAL_SIGNED.apk','5bc86c8d5726b214b22b9b7b75db22983a64b4d76799ba6d1fcce7df18cd68cf','ef7c43ea1b474642624e031895ecdaca6494a4f7c7a4f0e8ffeadacd7925bd49','Ut4UjGf132RyUbZTie93Qu98wRYTcpV+OSGQrRmeTcJHUyQj+L/yWS5Nq/ByHNwpYWweSo0dq1tVrPTDX8fC6SS/vTlvAHrOtk4OnlP8iOYgZaLq14lkWUUPo44x9BYhJ5F6spej76w7ge8YKMOsa36dH9Y8TvNW7OZbr6YKjl0JHpdYzp0G0Hlkd9Zn7z8IYxUBfeeeTDlKd3ifJ+e0umppEnzPzwsZXB6RUz3PwGqbJfscXq7z3VIyvQUb9w9CRg052r8u4+wWyiUEIA6gekLOMKw1tDiFDcN9BAYWVeHlRypIRxAY9/7pRpQrUVRHDJ/1Tvavihx6zQ2G/f2WyS0SBo+vjR+kgslFc9GiTDYfl/5V9nSJr8qfDIP5iauXMaHB0dy/AMNEKSkU6AzMjuRVu5Drw8jwNpo4DoT+38wuofr9oD+9yunbHVGYka6+tMw4D1H+dyWwyk5GCbkHaukdh8ep4NF6hzs09dICpKGcX5S28vq/CCStmEY8S+hZ',77325370)]
+          for src,dst,expected,dg,sig,size in pairs:
+              b=pathlib.Path('/tmp/raw',src).read_bytes();assert h(b)==expected
+              e,c=eocd(b);assert c+u(b,e+12)==e
+              new=block.replace(olddg,bytes.fromhex(dg)).replace(oldsig,base64.b64decode(sig));assert len(new)==len(block)
+              tail=bytearray(b[e:]);struct.pack_into('<I',tail,16,c+len(new))
+              data=b[:c]+new+b[c:e]+tail;assert len(data)==size
+              (out/dst).write_bytes(data)
+              with zipfile.ZipFile(out/dst) as z:assert z.testzip() is None
+              print('SIGNED_APK',dst,len(data),h(data))
+          with zipfile.ZipFile('/tmp/base/MOA_R977_LIVING_ENGLISH_ORIGINAL_SIGNED.apk') as a,zipfile.ZipFile(out/pairs[1][1]) as b:
+              assert a.namelist()==b.namelist() and [n for n in a.namelist() if a.read(n)!=b.read(n)]==['AndroidManifest.xml']
+          print('EXACT_RECOVERY_PAYLOAD_VERIFIED')
+          PY
+      - name: Official Android signer and package gates
+        run: |
+          set -euo pipefail
+          BT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/build-tools/35.0.0"
+          for a in /tmp/signed-pair/*.apk; do
+            "$BT/apksigner" verify --verbose --print-certs "$a" | tee "$a.verify.txt"
+            grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' "$a.verify.txt"
+            grep -F 'Signer #1 certificate SHA-256 digest: 5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15' "$a.verify.txt"
+            "$BT/zipalign" -c -P 16 4 "$a"
+            v=981; [[ "$a" != *R982* ]] || v=982
+            "$BT/aapt2" dump badging "$a" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='$v'"
+          done
+          echo 'a48b84696889cecd396df187559cf12ce37309468acea194ed88fba677cc4f6a  /tmp/signed-pair/MOA_R981_COMMAND_RELIABILITY_ORIGINAL_SIGNED.apk' | sha256sum -c -
+          echo '72e38f9410b8b6f3786346a362cfca0e540b48b49f7960f5c45130fdd3364150  /tmp/signed-pair/MOA_R982_EXACT_R977_RECOVERY_ORIGINAL_SIGNED.apk' | sha256sum -c -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R981_R982_ORIGINAL_SIGNED_VERIFIED
+          path: /tmp/signed-pair/
+          if-no-files-found: error
