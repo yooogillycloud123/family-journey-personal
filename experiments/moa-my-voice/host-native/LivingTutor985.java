@@ -28,7 +28,7 @@ final class LivingTutor985 {
  }
  static String data(String q,String answer)throws Exception{return new JSONObject().put("question",q).put("response",answer).toString();}
  private static SharedPreferences prefs(Context c){return c.getSharedPreferences("moa_living_tutor985",0);}
- private static String key(String q,String a){return HostStudy.hash(q+"\n"+a);}
+ private static String key(String q,String a)throws Exception{return HostStudy.hash(q+"\n"+a);}
  static synchronized boolean save(Context c,String q,String a,JSONObject x)throws Exception{
   validate(x);String k=key(q,a);SharedPreferences p=prefs(c);if(p.contains(k))return false;
   JSONObject v=new JSONObject().put("question",q).put("response",a).put("result",x).put("due",System.currentTimeMillis()).put("level",0);
