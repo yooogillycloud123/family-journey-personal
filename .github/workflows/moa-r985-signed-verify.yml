@@ -1,0 +1,89 @@
+name: R985 R986 original signed verification
+on:
+  push:
+    branches: [lab/moa-r985-living-english-tutor-20261214]
+    paths: ['.github/workflows/moa-r985-signed-verify.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R985_R986_UNSIGNED_NOT_INSTALLABLE
+          run-id: 49291340049
+          github-token: ${{ github.token }}
+          path: /tmp/raw
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R977_R978_ORIGINAL_SIGNED_VERIFIED
+          run-id: 49278238315
+          github-token: ${{ github.token }}
+          path: /tmp/template
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R983_R984_UNSIGNED_NOT_INSTALLABLE
+          run-id: 49288064703
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - name: Reconstruct exact original-signed public payloads
+        run: |
+          python - <<'PY'
+          import pathlib,struct,hashlib,base64,zipfile
+          h=lambda b:hashlib.sha256(b).hexdigest()
+          u=lambda b,o:struct.unpack_from('<I',b,o)[0]
+          def eocd(b):
+              e=b.rfind(b'PK\x05\x06',max(0,len(b)-65557))
+              assert e>=0 and e+22+struct.unpack_from('<H',b,e+20)[0]==len(b)
+              return e,u(b,e+16)
+          def lp(b,o=0):return b[o+4:o+4+u(b,o)],o+4+u(b,o)
+          base=pathlib.Path('/tmp/template/MOA_R977_LIVING_ENGLISH_ORIGINAL_SIGNED.apk').read_bytes()
+          assert h(base)=='17f944ccd6fba74447149a50953025c6ec1b2de6543582137621fe50dc5d1437'
+          e,c=eocd(base);n=struct.unpack_from('<Q',base,c-24)[0];block=base[c-n-8:c]
+          assert block[-16:]==b'APK Sig Block 42'
+          value=block[20:16+struct.unpack_from('<Q',block,8)[0]]
+          ss,_=lp(value);s,_=lp(ss);sd,k=lp(s);sigs,k=lp(s,k);ds,_=lp(sd);d,_=lp(ds);sg,_=lp(sigs)
+          assert d[:4]==sg[:4]==struct.pack('<I',0x103)
+          olddg,_=lp(d,4);oldsig,_=lp(sg,4)
+          assert block.count(olddg)==block.count(oldsig)==1
+          out=pathlib.Path('/tmp/signed-pair');out.mkdir()
+          pairs=[
+          ('MOA_R985_LEARNING_TUTOR_UNSIGNED.apk','MOA_R985_LEARNING_TUTOR_ORIGINAL_SIGNED.apk','b6b2b95be38048feb1713da5a25b937d2c0ded555fb3427009314d3448d7016b','6680193e520c4bdb866d10e3df56a69450b19408d8ec6d232ef32abae6f09512','dsApNO8pwXwNLrMHIoEmoVcvb+hufwmiLrSBeuMXMNerpt5nVmcnk+6Oa8L+YMl+MjVrppovf1ID1xgAxetrtCFEEWvwXjae9FBMF8kAsvJh/cAn7kjIr+pmi9mE6UFuKMiFld5uj81LKNMBHG/dpQLEGZKmrs1XAPxXK5xNWJaW7F7ykQtbPQHMth1CbRXA/X0ggwFtZAr7v/FiCk75QEk7muIAPUrx5cM+uTk0GxWKbrFYXTCY2sLgX1xLDReejxw5NQmY+kq/d5U2cwVRQMKtyyZBkiLTk8tExPIP8xqlYs321RIhkMDtcwBL/12QHItmRQFG8sn4+lc7aXRWhqHaphPvgpr0RD6i6m+fDMqxEQju9aHXWXzR86Ks0ryYt76MWeY19GyETva1VyPKtZTMQUE8NSW6pxMbT4bz4ofNLwDpNJ6N8J2m+BOBZ03sHb1P5M0djntc6nWNt35/VnDrTgD9ufQqMiJNbbY/JuYGcjrgaBvXuGZfnkuKanQQ','5cade00cf42ce58ee42e93b26a42b7cf6934867cad11467fba05abc7f713ea5a'),
+          ('MOA_R986_EXACT_R983_RECOVERY_UNSIGNED.apk','MOA_R986_EXACT_R983_RECOVERY_ORIGINAL_SIGNED.apk','c4038e1dfa357cd4988d9d8edd9e3c476ba5c04547e1cc2789424920c3e2995d','26aaebfa5cd8fc3449b503115ebf2f547299c86a4104b3754ee2667fcc368abf','tXpCUx+zyGEnTrrsBeJooUkwBtuRr/bSVGQtwNywqxbPmINWh1e3Sd+Uk34SXkRvPMGtEpvlEJrPdNbHWxPDTiynlcBproGfdUqV7ESwYkj98pTSsFV9fspejSmLJcaMHXgHVhQOzOdxw9yikBuo8D6CZUkwhIxzAtKEvIxNtpp2kcTdl6yIDb9L4fTywwnBFilYIwap53x/9Gu8bcf3+G/4/3ENm3sZGrY8LG48lnMg3DvaUhlaHdp330sYUKJqQmgqgmpSUYr18D5Y+D4a3sm43NGcLkweaIPOKlYfgmot5zjR84HtGl72V33z7zqr1z9af/IrVujiA2cPbhEHmvMMKziXiRHNVsGFxCr3zKGg4xnUwBKRE36kuNkZuokQ/+bLFJJ/hMojSxwGTVCapM5shQFKhSFEAJWazxibeq8LEohke5JDE9O79JjvKn1lUhW3jyQyi/ehrFT8tV+F4Fh+P05jZTHs7LGPPrEBeFfY6tT4FbtsF6Jimv1iWJUv','4606ee27a661bbf028ed5f22b5df16b0fcbb15115f05a5f49b973078d43ff840')]
+          for src,dst,expected,dg,sig,signedsha in pairs:
+              b=pathlib.Path('/tmp/raw',src).read_bytes();assert h(b)==expected
+              e,c=eocd(b);assert c+u(b,e+12)==e
+              new=block.replace(olddg,bytes.fromhex(dg)).replace(oldsig,base64.b64decode(sig));assert len(new)==len(block)
+              tail=bytearray(b[e:]);struct.pack_into('<I',tail,16,c+len(new))
+              data=b[:c]+new+b[c:e]+tail;assert h(data)==signedsha
+              (out/dst).write_bytes(data)
+              with zipfile.ZipFile(out/dst) as z:assert z.testzip() is None
+              print('SIGNED_APK',dst,len(data),h(data))
+          p=pathlib.Path('/tmp/base/MOA_R983_KWS_LIVING_UNSIGNED.apk')
+          assert h(p.read_bytes())=='3face7dc0bdbe311f055f99112b616470cb2d2e14f153858d4f9ec39b420290a'
+          with zipfile.ZipFile(p) as a,zipfile.ZipFile(out/pairs[0][1]) as b,zipfile.ZipFile(out/pairs[1][1]) as c:
+              assert a.namelist()==b.namelist()==c.namelist()
+              assert {n for n in a.namelist() if a.read(n)!=b.read(n)}=={'AndroidManifest.xml','classes28.dex'}
+              assert [n for n in a.namelist() if a.read(n)!=c.read(n)]==['AndroidManifest.xml']
+          print('R985_PROTECTED_PAYLOAD_R986_EXACT_RECOVERY_PASS')
+          PY
+      - name: Official Android signature and package verification
+        run: |
+          set -euo pipefail
+          BT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/build-tools/35.0.0"
+          for a in /tmp/signed-pair/*.apk; do
+            "$BT/apksigner" verify --verbose --print-certs "$a" | tee "$a.verify.txt"
+            grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' "$a.verify.txt"
+            grep -F 'Signer #1 certificate SHA-256 digest: 5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15' "$a.verify.txt"
+            "$BT/zipalign" -c -P 16 4 "$a"
+            v=985; [[ "$a" != *R986* ]] || v=986
+            "$BT/aapt2" dump badging "$a" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='$v'"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R985_R986_ORIGINAL_SIGNED_VERIFIED
+          path: /tmp/signed-pair/
+          if-no-files-found: error
