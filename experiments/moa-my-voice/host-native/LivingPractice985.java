@@ -63,7 +63,7 @@ final class LivingPractice985 {
   Runnable refresh=()->{
    list.removeAllViews();String cat=String.valueOf(sp.getSelectedItem());long now=System.currentTimeMillis();
    for(int i=0;i<ITEMS.length;i++){String[] v=ITEMS[i];if(!"전체".equals(cat)&&!cat.equals(v[0]))continue;
-    String id=HostStudy.hash(v[0]+"\n"+v[1]+"\n"+v[2]);if(due.isChecked()&&p.getLong(id+"_due",0)>now)continue;
+    final String id;try{id=HostStudy.hash(v[0]+"\n"+v[1]+"\n"+v[2]);}catch(Exception e){VoiceSaved925.line(a,list,"복습 식별자 생성 실패 · "+v[0],14);continue;}if(due.isChecked()&&p.getLong(id+"_due",0)>now)continue;
     LinearLayout card=VoiceDashboard959.section961(a,list,v[0],false);VoiceSaved925.line(a,card,v[1],16);
     LinearLayout reveal=new LinearLayout(a);reveal.setOrientation(1);card.addView(reveal);VoiceUnified969.clip(a,reveal,v[2],"예문 듣기 · 따라 말하기",speak,stop);VoiceSaved925.line(a,reveal,v[3],15);reveal.setVisibility(View.GONE);
     Button show=new Button(a);show.setText("가능한 표현과 관점 보기");card.addView(show);show.setOnClickListener(x->reveal.setVisibility(View.VISIBLE));
