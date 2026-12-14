@@ -40,7 +40,7 @@ public final class VoiceCommand977 implements AutoCloseable {
  }
  public boolean failed(){return failed;}
  public Command take(){return ready.getAndSet(Command.NONE);}
- public void invalidate(){generation++;ready.set(Command.NONE);used=quiet=0;tooLong=false;}
+ public synchronized void invalidate(){generation++;ready.set(Command.NONE);Arrays.fill(speech,0,used,(short)0);used=quiet=0;tooLong=false;}
  /** Capture thread only; never block it on speech recognition. */
  public void feed(byte[] bytes,int length){
   if(closed||failed||length<=0||length>bytes.length||length%2!=0)return;
@@ -64,7 +64,7 @@ public final class VoiceCommand977 implements AutoCloseable {
       JSONArray result=new JSONArray(MoaWhisperNative.commandPcm(MyVoiceModel.file(c),vad,sample));
       StringBuilder text=new StringBuilder();for(int i=0;i<result.length();i++)text.append(result.getJSONObject(i).getString("text"));
       Command cmd=parse(text.toString());
-      if(!closed&&ticket==generation&&SystemClock.elapsedRealtime()<=deadline&&cmd!=Command.NONE)ready.compareAndSet(Command.NONE,cmd);
+      synchronized(this){if(!closed&&ticket==generation&&SystemClock.elapsedRealtime()<=deadline&&cmd!=Command.NONE)ready.compareAndSet(Command.NONE,cmd);}
      }catch(Exception|LinkageError e){failed=true;}finally{Arrays.fill(sample,(short)0);busy.set(false);}
     });}catch(RejectedExecutionException e){Arrays.fill(sample,(short)0);busy.set(false);}
    }
