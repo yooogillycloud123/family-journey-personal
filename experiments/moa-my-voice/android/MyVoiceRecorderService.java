@@ -34,11 +34,12 @@ public final class MyVoiceRecorderService extends Service {
     voiceMode977=voiceStandby977||getSharedPreferences("myvoice_quick943",0).getBoolean("voice_active977",false);
     manual977.set(VoiceCommand977.Command.NONE);
     session941=true;
+    if(voiceStandby977)state("voice_preparing");
     try {
       NotificationManager nm=getSystemService(NotificationManager.class);
       nm.createNotificationChannel(new NotificationChannel("myvoice_record","My Voice 녹음 상태",NotificationManager.IMPORTANCE_LOW));
       PendingIntent end=PendingIntent.getService(this,0,new Intent(this,MyVoiceRecorderService.class).setAction(STOP),PendingIntent.FLAG_IMMUTABLE);
-      Notification n=voiceMode977?voiceNotification977(voiceStandby977?"음성 대기 · 녹음하지 않음":"녹음 준비 중"):new Notification.Builder(this,"myvoice_record").setSmallIcon(android.R.drawable.ic_btn_speak_now)
+      Notification n=voiceMode977?voiceNotification977(voiceStandby977?"음성 대기 준비 중 · 모델 확인":"녹음 준비 중"):new Notification.Builder(this,"myvoice_record").setSmallIcon(android.R.drawable.ic_btn_speak_now)
         .setContentTitle("모아 생활 녹음 중").setContentText("종료 · 저장 버튼으로 녹음 파일 확정")
         .setOngoing(true).addAction(new Notification.Action.Builder(null,"종료 · 저장",end).build()).build();
       if(Build.VERSION.SDK_INT>=30) startForeground(NOTIFY,n,ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE); else startForeground(NOTIFY,n);
