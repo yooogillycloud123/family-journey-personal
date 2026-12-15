@@ -106,7 +106,9 @@ public final class VoiceUnified969 {
     if(guide!=null&&(Boolean.TRUE.equals(call(guide,"forTab",new Class[]{String.class},tab))||"회화".equals(tab))){JSONObject g=new JSONObject().put("kind",str(guide,"kind")).put("source",str(guide,"source")).put("explanation",str(guide,"explanation"));if("ASK".equals(str(guide,"kind")))g.put("answer",q.optString("answer")).put("answerKo",q.optString("answerKo"));guides.put(g);}
    }
    JSONArray stored=card.optJSONArray("lessons");if(stored!=null){JSONObject source=new JSONObject().put("spoken",en).put("lessons",stored);lessons=VoiceLesson957.valid(source);} // Preserve existing source; invalid or unrelated details are never presented.
-   if(en.isEmpty())return false;call(gallery,"stopSpeech",new Class[0]);open(a,en,"",lessons,guides);return true;
+   if(en.isEmpty())return false;call(gallery,"stopSpeech",new Class[0]);VoiceReadingPanel p=panel(a);
+   String ko="이야기".equals(tab)?card.optString("storyKo"):card.optString("ko");
+   VoiceGalleryStudy.grammar(a,en,ko,"",lessons,guides,p::preview959,()->VoiceReadingPanel.stopLesson965(a));return true;
   }catch(Throwable e){android.util.Log.w("MOA969","diary guide unavailable",e);return false;}
  }
  /** Add real controls to existing exact dictionary entries. Do not replace unknown layouts. */
