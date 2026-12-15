@@ -1,0 +1,55 @@
+name: R998 exact current R991 recovery unsigned
+on:
+  push:
+    branches: [lab/moa-r997-v4-active-practice-20261215]
+    paths: ['.github/workflows/moa-r997-exact-recovery.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recovery:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R991_R992_ORIGINAL_SIGNED_VERIFIED
+          run-id: 49499385617
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - name: Exact R991 forward recovery
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/recovery
+          A=/tmp/base/MOA_R991_UNIFIED_KNOWLEDGE_ORIGINAL_SIGNED.apk
+          echo '31e2248cc77a543ee17e386a027492e72278e9b86870aaf4383932a8f1a92ade  '"$A" | sha256sum -c -
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          "$BT/apksigner" verify --print-certs "$A" | grep -F '5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15'
+          python - "$A" <<'PY'
+          import sys,zipfile,copy
+          sys.path.insert(0,'experiments/moa-my-voice/host-native')
+          from patch_r871 import bump
+          with zipfile.ZipFile(sys.argv[1]) as a,zipfile.ZipFile('/tmp/raw.apk','w',allowZip64=False) as b:
+              for i in a.infolist():
+                  j=copy.copy(i);j.extra=b''
+                  data=a.read(i.filename)
+                  if i.filename=='AndroidManifest.xml':data=bump(data,991,998)
+                  b.writestr(j,data)
+          PY
+          C=/tmp/recovery/MOA_R998_EXACT_R991_RECOVERY_UNSIGNED.apk
+          "$BT/zipalign" -f -P 16 4 /tmp/raw.apk "$C"
+          "$BT/zipalign" -c -P 16 4 "$C"
+          "$BT/aapt2" dump badging "$C" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='998'"
+          python - "$A" "$C" <<'PY'
+          import sys,zipfile
+          with zipfile.ZipFile(sys.argv[1]) as a,zipfile.ZipFile(sys.argv[2]) as b:
+              assert b.testzip() is None and a.namelist()==b.namelist()
+              assert [n for n in a.namelist() if a.read(n)!=b.read(n)]==['AndroidManifest.xml']
+          print('R998_EXACT_R991_MANIFEST_ONLY_PASS')
+          PY
+          sha256sum "$C"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R998_EXACT_R991_RECOVERY_UNSIGNED
+          path: /tmp/recovery/
+          if-no-files-found: error
