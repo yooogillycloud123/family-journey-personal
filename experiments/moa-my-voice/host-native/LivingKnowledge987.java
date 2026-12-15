@@ -74,7 +74,8 @@ final class LivingKnowledge987 extends SQLiteOpenHelper {
   s.forSource(en,excerpt);try(LivingKnowledge987 h=new LivingKnowledge987(c)){ContentValues v=new ContentValues();v.put("context_key",contextKey(en,ko,excerpt));v.put("sense_id",s.id);h.getWritableDatabase().insertWithOnConflict("links",null,v,SQLiteDatabase.CONFLICT_REPLACE);}KnowledgeSync989.schedule(c);
  }
  // Seed meanings are independently reviewed examples, never assertions about the user's source.
- static void seed(Context c)throws Exception{
+ private static boolean seeded;
+ static synchronized void seed(Context c)throws Exception{if(seeded)return;
   String[][] rows={
    {"turn on","작동·활성화","off_on","작동하지 않던 기기나 기능을 작동 상태로 바꾼다. 대명사는 turn it on처럼 가운데 둔다.","Can you turn on the light?","불 좀 켜 줄래?","TV 좀 켜 줄래?","Can you turn on the TV?","TV 좀 켜 줄래?"},
    {"turn off","작동 중단","on_off","작동 중인 기기나 기능을 멈추게 한다. turn it off처럼 대명사는 가운데 둔다.","Turn off the TV before bed.","자기 전에 TV를 꺼.","불 좀 꺼 줄래?","Can you turn off the light?","불 좀 꺼 줄래?"},
@@ -90,6 +91,7 @@ final class LivingKnowledge987 extends SQLiteOpenHelper {
    {"to","목표 지점으로 향함","arrive","방향이나 목적지를 표시하는 대표 공간 의미. 부정사 to와는 문법 역할을 구별한다.","I'm going to the store.","가게에 가는 중이야.","학교에 가고 있어.","I'm going to school.","학교에 가고 있어."}
   };
   for(String[] x:rows)save(c,x[0],x[1],lesson(x[0],x[0],x[1],x[3],x[4],x[5],x[6],x[7],x[8]),x[2],"starter-v1");
+  seeded=true;
  }
  static void diagram(Activity a,LinearLayout root,String type){
   if(type==null||type.isEmpty())return;
@@ -107,8 +109,7 @@ final class LivingKnowledge987 extends SQLiteOpenHelper {
  }
  static void display(Activity a,LinearLayout root,Sense s,Consumer<String> speak,Runnable stop){
   VoiceSaved925.line(a,root,s.expression+" · "+s.meaning,18);
-  String kind=s.diagram.isEmpty()?KnowledgeAuto989.diagramFor(s.expression,s.meaning,s.data.optString("usage")):s.diagram;
-  if("meaning_map".equals(kind)){LinearLayout map=new LinearLayout(a);map.setOrientation(1);map.setBackgroundColor(0xffeaf1eb);map.setPadding(16,12,16,12);VoiceSaved925.line(a,map,s.expression,18);VoiceSaved925.line(a,map,"↓  이 의미에서",14);VoiceSaved925.line(a,map,s.meaning,17);VoiceSaved925.line(a,map,"↓  실제 사용",14);VoiceSaved925.line(a,map,s.data.optString("example"),16);root.addView(map);}else diagram(a,root,kind);
+  KnowledgeVisual989.attach(a,root,s.expression,s.meaning,s.data.optString("usage"),s.data.optString("example"),s.diagram);
   VoiceSaved925.line(a,root,s.data.optString("usage"),15);
   VoiceUnified969.clip(a,root,s.data.optString("example"),"예문 듣기",speak,stop);VoiceSaved925.line(a,root,s.data.optString("translation"),15);
   VoiceSaved925.line(a,root,s.data.optString("question"),15);
