@@ -112,7 +112,7 @@ jobs:
           javac --release 17 -cp /tmp/speaker/speaker-java.jar -sourcepath "$J" -d "$D/kws-java" "$J/com/k2fsa/sherpa/onnx/KeywordSpotter.java"
           python - <<'PY'
           import pathlib,zipfile
-          root=pathlib.Path('/tmp/r989/kws-java')
+          root=pathlib.Path('/tmp/r991/kws-java')
           with zipfile.ZipFile('/tmp/speaker/speaker-java.jar') as z:
               for n in z.namelist():
                   if n.endswith('.class') and (root/n).is_file():(root/n).unlink()
