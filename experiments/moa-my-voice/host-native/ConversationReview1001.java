@@ -24,6 +24,10 @@ final class ConversationReview1001 {
    boolean saved=prefs(c).edit().putString(id,row.toString()).commit();if(saved&&enabled(c))KnowledgeSync989.schedule(c);return saved;
   }catch(Exception e){return false;}}
  }
+ static boolean detailState(Context c,String id,String status){
+  if(!validId(id)||!Arrays.asList("candidate","pending").contains(status))return false;
+  synchronized(ConversationReview1001.class){try{JSONObject x=ConversationPractice997.read(c,id);if(!x.has("attempt"))return false;x.put("detailStatus",status);return prefs(c).edit().putString(id,x.toString()).commit();}catch(Exception e){return false;}}
+ }
  static boolean enabled(Context c){return KnowledgeSync989.prefs(c).getBoolean(OPT,false);}
  static void settings(Activity a){boolean on=enabled(a);new AlertDialog.Builder(a).setTitle("회화 복습 기록 동기화").setMessage((on?"현재 사용 중":"현재 사용 안 함")+"\n기존 선택한 공유 문서 폴더에 질문 식별 해시·자기평가 단계·복습 예정 시각만 저장합니다. 원문, 답변, 부족 표현, 녹음, 개인 정보는 동기화하지 않습니다. 다른 기기에 같은 학습 질문이 있어야 연결됩니다.").setNegativeButton("닫기",null).setPositiveButton(on?"동기화 끄기":"동기화 켜기",(d,w)->{KnowledgeSync989.prefs(a).edit().putBoolean(OPT,!on).commit();if(!on)KnowledgeSync989.schedule(a);}).show();}
  static JSONArray exportMetadata(Context c)throws Exception{
@@ -46,14 +50,14 @@ final class ConversationReview1001 {
  static String when(long t){return t<=System.currentTimeMillis()?"지금 복습":new java.text.SimpleDateFormat("MM/dd HH:mm",Locale.KOREA).format(new Date(t));}
  static void open(Activity a,Consumer<String> speak,Runnable stop){
   LinearLayout root=KnowledgeTree993.panel(a);TextView status=VoiceSaved925.line(a,root,"",16);
-  Spinner filter=new Spinner(a);filter.setAdapter(new ArrayAdapter<String>(a,android.R.layout.simple_spinner_dropdown_item,new String[]{"복습 예정","전체 기록","부족 표현 있는 기록"}));root.addView(filter);
+  Spinner filter=new Spinner(a);filter.setAdapter(new ArrayAdapter<String>(a,android.R.layout.simple_spinner_dropdown_item,new String[]{"복습 예정","전체 기록","부족 표현 있는 기록","상세 표현 보완 필요"}));root.addView(filter);
   LinearLayout rows=KnowledgeTree993.panel(a);root.addView(rows);
   Runnable render=()->{rows.removeAllViews();ArrayList<JSONObject> data=new ArrayList<>();int remote=0;long now=System.currentTimeMillis();
    for(String id:prefs(a).getAll().keySet()){if(!validId(id))continue;JSONObject x=ConversationPractice997.read(a,id);if(x.optString("answer").isEmpty()){remote++;continue;}data.add(x);}
    data.sort(Comparator.comparingLong(x->x.optLong("due",0)));int count=0;for(JSONObject x:data){if(x.optLong("due",0)<=now)count++;}status.setText("연결된 복습 "+data.size()+"개 · 지금 "+count+"개"+(remote>0?" · 원문 연결 전 기록 "+remote+"개":""));
-   int shown=0;for(JSONObject x:data){int f=filter.getSelectedItemPosition();if(f==0&&x.optLong("due",0)>now||f==2&&x.optString("missing").trim().isEmpty())continue;shown++;
-    String label=x.optString("question",x.optString("prompt"));if(label.isEmpty())label=x.optString("prompt");String title=VoiceDashboard959.shortText(label,75)+" · "+when(x.optLong("due",0));
-    KnowledgeTree993.button(a,rows,title,()->{stop.run();LinearLayout p=KnowledgeTree993.panel(a);ConversationPractice997.drill(a,p,x.optString("source"),x.optString("prompt"),x.optString("question"),x.optString("answer"),x.optString("ko"),speak,stop);KnowledgeTree993.dialog(a,p,"회상 복습",stop);});
+   int shown=0;for(JSONObject x:data){int f=filter.getSelectedItemPosition();if(f==0&&x.optLong("due",0)>now||f==2&&x.optString("missing").trim().isEmpty()||f==3&&!"pending".equals(x.optString("detailStatus")))continue;shown++;
+    String label=x.optString("question",x.optString("prompt"));if(label.isEmpty())label=x.optString("prompt");String title=VoiceDashboard959.shortText(label,75)+" · "+when(x.optLong("due",0))+("pending".equals(x.optString("detailStatus"))?" · 상세 보완":"");
+    KnowledgeTree993.button(a,rows,title,()->{stop.run();LinearLayout p=KnowledgeTree993.panel(a);ConversationPractice997.drill(a,p,x.optString("source"),x.optString("prompt"),x.optString("question"),x.optString("answer"),x.optString("ko"),speak,stop);KnowledgeTree993.button(a,p,"원문 표현·문법 / 새 의미 보완",()->{stop.run();LivingDetail985.open(a,x.optString("answer"),x.optString("ko"),"",speak,stop);});KnowledgeTree993.dialog(a,p,"회상 복습",stop);});
    }if(shown==0)VoiceSaved925.line(a,rows,"선택한 조건에 해당하는 실제 기록이 없습니다.",14);StudyCenter973.colorTree975(a,rows);
   };
   KnowledgeTree993.button(a,root,"복습 목록 새로 읽기",render);KnowledgeTree993.button(a,root,"복습 메타데이터 동기화 설정",()->settings(a));
