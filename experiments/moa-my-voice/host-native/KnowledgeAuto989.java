@@ -40,6 +40,18 @@ final class KnowledgeAuto989 {
    // Keep the contextual lesson if it exists. Reused generic lesson fills a missing explanation only.
    if(!covered)merged.put(prior.forSource(en,m.source));
   }
+  // An exact expression AND exact reviewed contextual gloss may reuse a non-starter meaning.
+  // Do not fuzzy-merge synonyms or infer a sense from the English spelling alone.
+  for(String line:card.optString("pattern").split("\\n")){
+   String[] pair=line.split("=",2);if(pair.length!=2)continue;String source=pair[0].trim(),gloss=pair[1].trim();
+   if(!VoiceLesson957.anchor(en,source)||gloss.isEmpty())continue;
+   LivingKnowledge987.Sense choice=LivingKnowledge987.exact(c,en,ko,source);
+   if(choice==null){for(LivingKnowledge987.Sense s:LivingKnowledge987.list(c,source)){
+    if(LivingKnowledge987.norm(source).equals(s.expression)&&LivingKnowledge987.norm(gloss).equals(LivingKnowledge987.norm(s.meaning))){if(choice!=null){choice=null;break;}choice=s;}
+   }}
+   if(choice==null)continue;boolean covered=false;for(int i=0;i<merged.length();i++){JSONObject x=merged.getJSONObject(i);if(VoiceLesson957.anchor(x.optString("source"),source)||VoiceLesson957.anchor(source,x.optString("source"))){covered=true;break;}}
+   if(!covered)merged.put(choice.forSource(en,source));
+  }
   if(merged.length()>0)card.put("lessons",merged);
  }
  static String promptHints(Context c,String text){
@@ -70,6 +82,7 @@ final class KnowledgeAuto989 {
     for(int i=0;i<lessons.length();i++){
      JSONObject x=lessons.optJSONObject(i);if(x==null||!VoiceLesson957.anchor(en,x.optString("source")))continue;
      String key=LivingKnowledge987.contextKey(en,ko,x.optString("source"))+"_"+LivingKnowledge987.digest(x.optString("title"));
+     try(Cursor linked=db.rawQuery("SELECT 1 FROM links WHERE context_key=?",new String[]{LivingKnowledge987.contextKey(en,ko,x.optString("source"))})){if(linked.moveToFirst())continue;}
      ContentValues v=new ContentValues();v.put("id",key);v.put("lesson",x.toString());v.put("source_hash",LivingKnowledge987.contextKey(en,ko,x.optString("source")));v.put("state",0);
      if(db.insertWithOnConflict("pending",null,v,SQLiteDatabase.CONFLICT_IGNORE)!=-1)n++;
     }db.setTransactionSuccessful();
