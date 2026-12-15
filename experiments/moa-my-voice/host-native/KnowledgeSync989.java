@@ -35,7 +35,7 @@ public final class KnowledgeSync989 extends Fragment {
   if(!folder.equals(p.getString("folder","")))return;
   byte[] data=KnowledgeBackup989.export(c).toString().getBytes(StandardCharsets.UTF_8);if(data.length>KnowledgeBackup989.MAX)throw new IOException("LIMIT");String digest=hash(data),name="MOA-KNOWLEDGE-"+own+"-"+digest+".json";Uri verified=null;
   for(FileRow f:rows)if(f.name.equals(name)){verified=f.uri;break;}
-  if(verified==null){Uri out=DocumentsContract.createDocument(cr,root,"application/json",name);if(out==null)throw new IOException("CREATE");try(OutputStream stream=cr.openOutputStream(out,"wt")){if(stream==null)throw new IOException("WRITE");stream.write(data);}if(!digest.equals(hash(read(c,out))))throw new IOException("VERIFY");verified=out;}
+  if(verified==null){Uri out=DocumentsContract.createDocument(cr,root,"application/json",name);if(out==null)throw new IOException("CREATE");try{try(OutputStream stream=cr.openOutputStream(out,"wt")){if(stream==null)throw new IOException("WRITE");stream.write(data);}if(!digest.equals(hash(read(c,out))))throw new IOException("VERIFY");verified=out;}catch(Exception e){try{DocumentsContract.deleteDocument(cr,out);}catch(Exception ignored){}throw e;}}
   // Only after the new own snapshot is durable may older own snapshots be pruned. Never touch other device files.
   for(FileRow f:rows)if(f.name.startsWith("MOA-KNOWLEDGE-"+own+"-")&&!f.name.equals(name))try{DocumentsContract.deleteDocument(cr,f.uri);}catch(Exception ignored){}
   p.edit().putString("last",digest).putString("status","병합 완료 · 신규 "+merged+"개 · "+new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm",Locale.KOREA).format(new Date())).apply();
