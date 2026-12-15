@@ -36,7 +36,7 @@ final class ConversationPractice997 {
   VoiceSaved925.line(a,p,"먼저 듣고 답하기 · 가상 학습 예시",16);
   if(!question.trim().isEmpty()){Button listen=KnowledgeTree993.button(a,p,"질문 듣기 (합성 음성)",()->{stop.run();speak.accept(question);});listen.setEnabled(true);}
   if(!prompt.trim().isEmpty()){TextView hint=VoiceSaved925.line(a,p,prompt,14);hint.setVisibility(question.isEmpty()?View.VISIBLE:View.GONE);if(!question.isEmpty())KnowledgeTree993.button(a,p,"질문 뜻 확인 / 숨기기",()->hint.setVisibility(hint.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE));}
-  EditText input=new EditText(a);input.setHint("말한 내용 또는 영어 답변 직접 입력");input.setMinLines(2);p.addView(input);
+  EditText input=new EditText(a);input.setHint("말한 내용 또는 영어 답변 직접 입력");input.setMinLines(2);p.addView(input);ConversationTutor1001.speakInput(a,p,input,stop);
   EditText missing=new EditText(a);missing.setHint("떠오르지 않은 단어 (선택, 한국어 가능)");p.addView(missing);
   JSONObject old=read(a,id);TextView status=VoiceSaved925.line(a,p,old.has("count")?"이전 자기평가 "+old.optLong("count")+"회 · "+("needs_review".equals(old.optString("status"))?"복습 필요":"회상 기록"):"아직 시도 기록 없음",14);
   if(old.has("attempt"))KnowledgeTree993.button(a,p,"이전 내 답변 불러오기",()->{input.setText(old.optString("attempt"));missing.setText(old.optString("missing"));});
@@ -48,7 +48,7 @@ final class ConversationPractice997 {
    KnowledgeTree993.button(a,result,state.equals("self_recall")?"내가 떠올렸어요 · 기록":"다시 연습할래요 · 기록",()->{
     String typed=input.getText().toString(),gap=missing.getText().toString();
     if(typed.trim().isEmpty()){status.setText("실제 말한 내용이나 답변을 입력한 뒤 기록하세요.");return;}
-    if(record(a,id,typed,gap,state)){status.setText("기기에 자기평가 기록 저장 · "+(state.equals("needs_review")?"복습 필요":"회상 기록")+" · "+read(a,id).optLong("count")+"회");}else status.setText("기록 저장 실패");
+    if(ConversationReview1001.save(a,id,source,prompt,question,answer,ko,typed,gap,state)){status.setText("기기에 자기평가 기록 저장 · "+(state.equals("needs_review")?"복습 필요":"회상 기록")+" · "+read(a,id).optLong("count")+"회 · "+ConversationReview1001.when(read(a,id).optLong("due")));}else status.setText("기록 저장 실패");
    });
   }
  }
