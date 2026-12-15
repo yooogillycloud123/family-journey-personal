@@ -23,7 +23,7 @@ old=classes(a.read(host));now=classes(new)
 assert not {x for x in old-now if '$ExternalSynthetic' not in x},old-now
 assert {'Lcom/juhyeon/familyjournea/myvoice/KnowledgeUniversal991;','Lcom/juhyeon/familyjournea/myvoice/KnowledgeBackup989;','Lcom/juhyeon/familyjournea/myvoice/LivingKnowledge987;'}<=now
 assert {'Lcom/juhyeon/familyjournea/myvoice/KnowledgeTree993;','Lcom/juhyeon/familyjournea/myvoice/VoiceExpressionPrompt;'}<=now
-over={manifest:bump(a.read(manifest),989,995),host:new,'classes27.dex':diary,'assets/web/moa-r755-inline-ai.js':inline}
+over={manifest:bump(a.read(manifest),989,997),host:new,'classes27.dex':diary,'assets/web/moa-r755-inline-ai.js':inline}
 with zipfile.ZipFile(sys.argv[3],'w',allowZip64=False) as out:
  for i in a.infolist():
   q=copy.copy(i);q.extra=b'';x=i.filename;out.writestr(q,over.get(x,a.read(x)))
@@ -35,4 +35,4 @@ with zipfile.ZipFile(sys.argv[3]) as out:
  for x in out.namelist():
   if re.fullmatch(r'classes\d*\.dex',x):
    k=classes(out.read(x));assert not (seen&k-{'Lcom/android/tools/r8/annotations/LambdaMethod;'}),seen&k;seen|=k
- print('R995_LAB_CANDIDATE_PROTECTED_PAYLOAD_PASS')
+ print('R997_LAB_CANDIDATE_PROTECTED_PAYLOAD_PASS')
