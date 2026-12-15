@@ -34,7 +34,7 @@ public final class KnowledgeBackup989 extends Fragment {
    try(Cursor cur=db.rawQuery("SELECT sense_id,level,due,updated FROM progress ORDER BY sense_id",null)){while(cur.moveToNext())progress.put(new JSONObject().put("sense_id",cur.getString(0)).put("level",cur.getInt(1)).put("due",cur.getLong(2)).put("updated",cur.getLong(3)));}
    db.setTransactionSuccessful();
   }finally{db.endTransaction();}}
-  return new JSONObject().put("schema","moa-knowledge-v2").put("senses",senses).put("links",links).put("progress",progress);
+  JSONObject backup=new JSONObject().put("schema","moa-knowledge-v2").put("senses",senses).put("links",links).put("progress",progress);if(ConversationReview1001.enabled(c))backup.put("reviewProgress1001",ConversationReview1001.exportMetadata(c));return backup;
  }
  static boolean hash(String s){return s.matches("[a-f0-9]{64}");}
  static int merge(Context c,JSONObject backup)throws Exception{
@@ -48,6 +48,7 @@ public final class KnowledgeBackup989 extends Fragment {
    for(int i=0;i<progress.length();i++){JSONObject x=progress.getJSONObject(i);String id=x.getString("sense_id");int level=x.getInt("level");long due=x.getLong("due"),updated=x.getLong("updated");if(!hash(id)||!exists(db,id)||level<0||level>5||due<0||updated<0||updated>System.currentTimeMillis()+86400000L)throw new IOException("PROGRESS");long old=-1;try(Cursor cur=db.rawQuery("SELECT updated FROM progress WHERE sense_id=?",new String[]{id})){if(cur.moveToFirst())old=cur.getLong(0);}if(updated>old){ContentValues v=new ContentValues();v.put("sense_id",id);v.put("level",level);v.put("due",due);v.put("updated",updated);db.insertWithOnConflict("progress",null,v,SQLiteDatabase.CONFLICT_REPLACE);}}
    db.setTransactionSuccessful();
   }finally{db.endTransaction();}}
+  ConversationReview1001.mergeMetadata(c,backup.optJSONArray("reviewProgress1001"));
   return count;
  }
  static boolean exists(SQLiteDatabase db,String id){try(Cursor cur=db.rawQuery("SELECT 1 FROM senses WHERE id=?",new String[]{id})){return cur.moveToFirst();}}
