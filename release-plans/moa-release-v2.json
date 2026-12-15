@@ -1,30 +1,30 @@
 {
   "publish": false,
   "artifact": {
-    "run_id": 49558058074,
-    "id": 16886469796,
-    "name": "MOA_R1001_R1002_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "ce3354cbbbb5dc9e5f05c7509868c0cc38df4d4d"
+    "run_id": 49562337286,
+    "id": 16892445527,
+    "name": "MOA_R1003_R1004_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "46e0c4cd40ecbaa11b19624705a2e761eb66da3c"
   },
   "candidate": {
-    "version": 1001,
-    "file": "MOA_R1001_LIVING_ENGLISH_V4_ORIGINAL_SIGNED.apk",
-    "bytes": 84628056,
-    "sha256": "9c7527070d451d8bf710ccb822cc40e591264f9996750326ffcf84ac6a49a18d"
+    "version": 1003,
+    "file": "MOA_R1003_LIVING_ENGLISH_V4_ORIGINAL_SIGNED.apk",
+    "bytes": 84631256,
+    "sha256": "51d5368cf5ce6abeb68b6364529e66455760c4b4f043a90eacea775e56659755"
   },
   "recovery": {
-    "version": 1002,
-    "file": "MOA_R1002_EXACT_R991_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 84533360,
-    "sha256": "bb52f4001685073c7cbab05d52e008d55475ad22730f2680dda40e1e965cc146"
+    "version": 1004,
+    "file": "MOA_R1004_EXACT_R1001_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 84628056,
+    "sha256": "19b5a21f21d53416e587aed4be9d96299f80db058786bf87cea79dbad6a662ef"
   },
   "previous": {
-    "version": 991,
-    "sha256": "31e2248cc77a543ee17e386a027492e72278e9b86870aaf4383932a8f1a92ade"
+    "version": 1001,
+    "sha256": "9c7527070d451d8bf710ccb822cc40e591264f9996750326ffcf84ac6a49a18d"
   },
   "recovery_base": {
-    "version": 991,
-    "sha256": "31e2248cc77a543ee17e386a027492e72278e9b86870aaf4383932a8f1a92ade"
+    "version": 1001,
+    "sha256": "9c7527070d451d8bf710ccb822cc40e591264f9996750326ffcf84ac6a49a18d"
   },
-  "notes": "R1001: R997 회상 및 개념 학습에 기기 내 자유 회화, 한영 혼용 입력·교정, 기존 오프라인 인식 및 질문/반응/후속 질문, 표현 검토 후보 자동 저장, 실제 답변 기반 간격 복습 및 선택적 복습 메타데이터 동기화 추가. R1002 exact R991 복구. 기존 원본 서명 및 CI 검증 통과. 실제 Galaxy 인식, 로컬 모델 자유 회화 생성, 발음 음향 평가와 전체 provider 실사용 검증은 미완료. 사용자 승인 인앱 테스트용."
+  "notes": "R1003: 실제 R1001 모델 결과에서 확인한 상세 해설 원문 불일치·비한국어 해설 오류로 전체 회화가 실패하는 문제를 분리. 정상 회화와 실제 답변 복습을 먼저 저장하고, 유효 상세만 수집하며 실패 시 정확한 원문으로 독립 재생성 및 수동 추가 학습 경로 제공. R1004 exact R1001 복구. 실기기 및 실제 모델 재생성 품질, 전체 V4 검증은 별도."
 }
