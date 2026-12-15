@@ -110,7 +110,7 @@ final class KnowledgeAuto989 {
    JSONObject lesson=new JSONObject(x.toString()).put("source",e).put("title",e).put("meaning",m).put("usage",u);
    LivingKnowledge987.Sense s=LivingKnowledge987.save(a,e,m,lesson,diagramFor(e,m,u),"reviewed-existing");
    try(LivingKnowledge987 h=new LivingKnowledge987(a)){SQLiteDatabase db=h.getWritableDatabase();ContentValues link=new ContentValues();link.put("context_key",hash);link.put("sense_id",s.id);db.insertWithOnConflict("links",null,link,SQLiteDatabase.CONFLICT_IGNORE);}
-   mark(a,id,1);b.setText("등록됨 · "+e);b.setEnabled(false);
+   mark(a,id,1);KnowledgeSync989.schedule(a);b.setText("등록됨 · "+e);b.setEnabled(false);
   }catch(Exception e){Toast.makeText(a,"등록 실패: "+e.getMessage(),1).show();}}).show();
  }
  static void mark(Context c,String id,int state)throws Exception{try(LivingKnowledge987 h=new LivingKnowledge987(c)){ContentValues v=new ContentValues();v.put("state",state);h.getWritableDatabase().update("pending",v,"id=?",new String[]{id});}}
@@ -118,10 +118,16 @@ final class KnowledgeAuto989 {
   try(LivingKnowledge987 h=new LivingKnowledge987(a);Cursor cur=h.getReadableDatabase().rawQuery("SELECT level,due FROM progress WHERE sense_id=?",new String[]{s.id})){
    if(cur.moveToFirst())VoiceSaved925.line(a,root,"자기평가 숙련도 "+cur.getInt(0)+"/5 · "+(cur.getLong(1)<=System.currentTimeMillis()?"복습 예정":"다음 복습 "+new java.text.SimpleDateFormat("yyyy-MM-dd",Locale.KOREA).format(new java.util.Date(cur.getLong(1)))),14);
   }catch(Exception e){VoiceSaved925.line(a,root,"복습 상태 읽기 실패",14);}
-  for(boolean good:new boolean[]{true,false}){Button b=new Button(a);b.setText(good?"도움 없이 말했어요":"다시 연습");root.addView(b);b.setOnClickListener(v->{try{int level=rate(a,s.id,good);b.setText("기록됨 · 숙련도 "+level);b.setEnabled(false);}catch(Exception e){Toast.makeText(a,"기록 실패",0).show();}});}
+  for(boolean good:new boolean[]{true,false}){Button b=new Button(a);b.setText(good?"도움 없이 말했어요":"다시 연습");root.addView(b);b.setOnClickListener(v->{try{int level=rate(a,s.id,good);KnowledgeSync989.schedule(a);b.setText("기록됨 · 숙련도 "+level);b.setEnabled(false);}catch(Exception e){Toast.makeText(a,"기록 실패",0).show();}});}
  }
  static int rate(Context c,String id,boolean good)throws Exception{
   try(LivingKnowledge987 h=new LivingKnowledge987(c)){SQLiteDatabase db=h.getWritableDatabase();db.beginTransaction();try{int level=0;try(Cursor cur=db.rawQuery("SELECT level FROM progress WHERE sense_id=?",new String[]{id})){if(cur.moveToFirst())level=cur.getInt(0);}level=good?Math.min(5,level+1):0;long now=System.currentTimeMillis();ContentValues v=new ContentValues();v.put("sense_id",id);v.put("level",level);v.put("due",now+(good?new long[]{0,1,3,7,14,30}[level]*86400000L:600000L));v.put("updated",now);db.insertWithOnConflict("progress",null,v,SQLiteDatabase.CONFLICT_REPLACE);db.setTransactionSuccessful();return level;}finally{db.endTransaction();}}
  }
  static boolean due(Context c,String id){try(LivingKnowledge987 h=new LivingKnowledge987(c);Cursor cur=h.getReadableDatabase().rawQuery("SELECT due FROM progress WHERE sense_id=?",new String[]{id})){return !cur.moveToFirst()||cur.getLong(0)<=System.currentTimeMillis();}catch(Exception e){return true;}}
+ static JSONObject cached(Context c,String en,String ko,String source)throws Exception{
+  try(LivingKnowledge987 h=new LivingKnowledge987(c);Cursor cur=h.getReadableDatabase().rawQuery("SELECT lesson FROM pending WHERE source_hash=? AND state<>2 ORDER BY state DESC,id LIMIT 2",new String[]{LivingKnowledge987.contextKey(en,ko,source)})){
+   if(!cur.moveToFirst())return null;JSONObject x=new JSONObject(cur.getString(0));if(cur.moveToNext())return null;return LivingDetail985.valid(en,source,x);
+  }
+ }
+
 }
