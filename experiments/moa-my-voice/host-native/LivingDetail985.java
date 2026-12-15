@@ -50,7 +50,7 @@ final class LivingDetail985 {
  }
  static void render(Activity a,LinearLayout result,TextView status,String en,String ko,String source,JSONObject x,Consumer<String> speak,Runnable stop,boolean reused){
   result.removeAllViews();
-      VoiceSaved925.line(a,result,x.optString("title"),18);VoiceSaved925.line(a,result,x.optString("meaning"),15);VoiceSaved925.line(a,result,x.optString("usage"),15);
+      VoiceSaved925.line(a,result,x.optString("title"),18);VoiceSaved925.line(a,result,x.optString("meaning"),15);KnowledgeVisual989.attach(a,result,x.optString("title"),x.optString("meaning"),x.optString("usage"),x.optString("example"),"");VoiceSaved925.line(a,result,x.optString("usage"),15);
       VoiceUnified969.clip(a,result,x.optString("example"),"예문 듣기",speak,stop);VoiceSaved925.line(a,result,x.optString("translation"),15);
       VoiceSaved925.line(a,result,x.optString("question"),15);Button reveal=new Button(a);reveal.setText("응용 답변 보기");result.addView(reveal);
       LinearLayout answer=new LinearLayout(a);answer.setOrientation(1);result.addView(answer);VoiceUnified969.clip(a,answer,x.optString("answer"),"답변 듣기",speak,stop);VoiceSaved925.line(a,answer,x.optString("answerKo"),15);answer.setVisibility(android.view.View.GONE);reveal.setOnClickListener(z->answer.setVisibility(android.view.View.VISIBLE));
