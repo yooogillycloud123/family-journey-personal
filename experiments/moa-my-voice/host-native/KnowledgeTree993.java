@@ -71,6 +71,16 @@ final class KnowledgeTree993 {
   add("관사·명사",GRAMMAR,"대상을 특정하거나 종류·수량·범위를 나타냄","a/an, the, 무관사, 복수, 셀 수 있는 명사와 없는 명사 구분.","I saw a dog. The dog was cute.","개 한 마리를 봤어. 그 개는 귀여웠어.","meaning_map");
   add("수동태",GRAMMAR,"행동을 받는 대상에 초점","be + p.p. 중심. 행위자 생략과 결과 상태, get 수동을 문맥별로 구별.","The window was broken.","창문이 깨졌어.","change");
   add("조건·가정",GRAMMAR,"조건과 예상·가상 결과 연결","if + 조건과 결과. 실제 가능성, 가정, 과거 반사실 조건은 의미와 형식이 다르다.","If I had time, I'd help.","시간이 있다면 도와줄 텐데.","cause");
+  add("it",GRAMMAR,"대상 또는 상황을 이어서 말하는 주어","앞서 언급된 단수 대상, 공유된 상황, 날씨·시간의 비지시적 it, 가주어 it을 구분한다. 모르면 무조건 it을 쓰는 규칙은 아니다.","It's getting cold.","점점 추워지네.","meaning_map");
+  add("this / that / there",GRAMMAR,"대상 가리키기와 존재 소개","this/that은 물리적 거리뿐 아니라 대화상의 관심과 공유 정보; there is/are는 존재를 소개하는 구조. it과 비교한다.","There's a problem.","문제가 있어.","meaning_map");
+  add("인칭·동사 변화",GRAMMAR,"주어와 유한동사의 결합","I am/you are/she is; I have/she has; I do/she does; she feels. does/did 뒤 일반동사는 원형; can/will/should 등 핵심 조동사는 인칭 변화 없음.","Does she feel better?","그녀는 좀 나아졌어?","meaning_map");
+  add("감각·판단",GRAMMAR,"내가 경험하는 느낌과 상황이 주는 인상","I feel cold와 It's cold; I feel like eating pizza와 It feels like summer; look/sound/smell/taste/seem like를 실제 감각과 판단에 연결.","It feels like summer.","여름 같네.","thought");
+  add("회화 표현 덩어리",OTHER,"하나의 의미 단위로 말을 시작하고 이어감","I've been, I'm about to, I feel like, I'm supposed to, I wonder 등을 상황과 연결. 문장 전체를 번역하지 않고 자연스럽게 확장한다.","I was about to call you.","막 전화하려던 참이었어.","speech");
+  add("담화 표지·반응",OTHER,"상대와 생각을 공유하고 말을 조절","Exactly, I mean, you know, well, actually 등은 문맥과 억양에 따라 반응·보충·정정·완곡화 기능을 한다. 불필요하게 반복하지 않는다.","Exactly! That's what I meant.","맞아! 그게 내 말이야.","speech");
+  add("대화 회복·자기 수정",OTHER,"막혀도 의사소통을 이어감","말을 멈추거나 고쳐도 된다. 단어 찾기, 바꿔 말하기, 반복 요청, 의도 확인, 화제 전환. 모든 머뭇거림을 오류로 보지 않는다.","Sorry, what I meant was Friday.","미안, 내 말은 금요일이었어.","speech");
+  add("구어체·서술체",OTHER,"상대와 목적에 맞춘 표현 선택","구어체/문어체와 대화/서술은 다른 축. 일상 대화, 경험 이야기, 독서, 공식 표현을 구분한다. 자연스러운 생략과 완전형 모두 학습.","Ready to go?","갈 준비 됐어?","speech");
+  add("연결 발음",OTHER,"발화에서 소리가 연결되거나 약해지는 현상","축약, 약형, 연음, 동화, 탈락, 강세, 리듬, 억양을 구분한다. 예문 재생은 합성 음성일 수 있으며 실제 원어민 발화나 평가로 단정하지 않는다.","I've been waiting.","나 기다리고 있었어.","speech");
+  add("관점 전환",GRAMMAR,"한 사건의 서로 다른 초점","행위자, 대상, 상태, 장소, 배경을 중심으로 선택. 능동·수동·존재·생략 표현은 문맥에 맞게 선택한다.","The floor is covered in milk.","바닥에 우유가 온통 묻었어.","meaning_map");
  }
  // Built-in examples are curriculum, not newly generated/verified personal senses.
  static final Map<String,List<Core>> BRANCHES=new LinkedHashMap<>();
@@ -112,6 +122,21 @@ final class KnowledgeTree993 {
   branch("분사","과거분사","완료·수동·결과적 특징 등","과거 시제와 과거분사는 같은 개념이 아니다.","That's a broken cup.","그건 깨진 컵이야.","change");
   branch("관계사","who / which / that","명사에 연결되는 설명","주어 관계절과 목적어 관계절에서 빠진 성분의 위치가 다르다.","That's the man who helped me.","저 사람이 나를 도와준 사람이야.","meaning_map");
   branch("to부정사","목적·의도","행동에서 목표 행동으로 연결","목적 외에도 명사·형용사 성분과 동사 보충어로 쓰인다.","I went out to buy milk.","우유 사러 나갔어.","arrive");
+  branch("it","it","앞서 말한 대상","I bought a phone. It works well. 상대도 어떤 휴대폰인지 알고 있는 문맥.","It works well.","잘 작동해.","meaning_map");
+  branch("it","it","날씨·시간·환경","특정 사물을 가리키지 않는 주어. It's raining = It is raining.","It's raining again.","또 비 오네.","duration");
+  branch("it","it","가주어","It's hard to explain에서 실제 평가 대상은 뒤의 to explain. it이 설명을 먼저 받을 자리를 마련한다.","It's hard to explain.","설명하기가 어려워.","meaning_map");
+  branch("it","it's / its","축약과 소유","It's been raining = It has been raining. It's cold = It is cold. Its color의 its는 소유 한정사.","It's been raining all day.","하루 종일 비가 왔어.","duration");
+  branch("감각·판단","I feel like","욕구·주관적 인상","feel like + -ing는 하고 싶은 마음; feel like + 절은 주관적 느낌이나 판단.","I feel like having coffee.","커피 마시고 싶네.","thought");
+  branch("감각·판단","It feels like","대상이나 상황의 인상","외부 환경이나 대상이 주는 느낌을 like로 비교하거나 절로 표현.","It feels like it's going to rain.","비 올 것 같은 느낌이야.","thought");
+  branch("인칭·동사 변화","does / doesn't","인칭 변화와 일반동사의 원형","She feels tired / She doesn't feel tired / Does she feel tired? does가 인칭을 담당한다.","She doesn't feel tired.","그녀는 피곤하지 않아.","meaning_map");
+  branch("의문문","질문 → 응답 → 후속 질문","대화의 상호작용","한 번에 한 가지 질문부터 연습하고, 답변을 듣고 다음 질문을 연결한다. Who called?에는 do를 넣지 않는다.","Have you eaten yet?","밥 먹었어?","speech");
+  branch("담화 표지·반응","exactly","생각이 정확히 일치하는 반응","Exactly!는 바로 그거야라는 동의. Perfect!는 결과나 상태가 좋다는 평가. 문맥과 억양에 따라 차이가 있다.","Exactly. That's what I was thinking.","바로 그거야. 나도 그렇게 생각했어.","speech");
+  branch("담화 표지·반응","i mean","의미 보충과 자기 수정","앞의 말이 틀리지 않아도 부연하거나 조정할 수 있다.","Friday. I mean, Saturday.","금요일. 아니, 토요일.","speech");
+  branch("담화 표지·반응","you know","공유 이해와 공감","상대도 알거나 공감할 만한 내용을 연결한다. Do you know? 질문과 다르다.","It's hard, you know?","힘들잖아, 알지?","speech");
+  branch("대화 회복·자기 수정","what's the word?","표현을 찾는 중","모르는 단어를 한국어로 섞거나 아는 영어로 묘사하며 말을 이어간다.","What's the word? The thing you use to change channels.","뭐라고 하지? 채널 바꿀 때 쓰는 거.","speech");
+  branch("대화 회복·자기 수정","do you mean","상대방 의도 확인","정확히 이해하지 못했을 때 추측을 확인하고 대화에 복귀한다.","Do you mean tomorrow morning?","내일 아침 말하는 거야?","speech");
+  branch("회화 표현 덩어리","i've been","과거부터 기준 시점까지의 연결","I have been의 축약. 뒤에 -ing, 형용사, 장소 등이 올 수 있으며 의미는 문맥에 따른다.","I've been busy lately.","요즘 바빴어.","duration");
+  branch("회화 표현 덩어리","i wanna","욕구를 이어 말하는 비격식 형태","I want to의 약화 표기. 공식 글에서는 want to. 원어민처럼 보이기 위해 강제로 쓰지 않는다.","I wanna go home.","집에 가고 싶어.","speech");
  }
  static void showCore(Activity a,LinearLayout l,Core c,Consumer<String> speak,Runnable stop){
   VoiceSaved925.line(a,l,c.concept,19);KnowledgeVisual989.attach(a,l,c.key,c.concept,c.usage,c.example,c.diagram);VoiceSaved925.line(a,l,c.usage,15);VoiceUnified969.clip(a,l,c.example,"대표 예문 듣기",speak,stop);VoiceSaved925.line(a,l,c.ko,15);
@@ -122,7 +147,9 @@ final class KnowledgeTree993 {
  static String norm(String x){return LivingKnowledge987.norm(x==null?"":x);}
  static String root(String expression){
   String e=norm(expression);if(CORE.containsKey(e))return e;
-  for(String g:new String[]{"조동사 + 완료","완료형","to부정사","동명사","분사","관계사","접속사·절","의문문","부정문","수동태","조건·가정","시제·상","조동사","문장 뼈대","전치사구","관사·명사"})if(e.equals(g)||e.startsWith(g+" ")||e.startsWith(g+" ·"))return g;
+  for(String g:new String[]{"조동사 + 완료","완료형","to부정사","동명사","분사","관계사","접속사·절","의문문","부정문","수동태","조건·가정","시제·상","조동사","문장 뼈대","전치사구","관사·명사","인칭·동사 변화","감각·판단","회화 표현 덩어리","담화 표지·반응","대화 회복·자기 수정","구어체·서술체","연결 발음","관점 전환","this / that / there"})if(e.equals(g)||e.startsWith(g+" ")||e.startsWith(g+" ·"))return g;
+  // Only exact known curated phrase keys, never guess a root for arbitrary learner sentences.
+  for(Map.Entry<String,List<Core>> group:BRANCHES.entrySet())for(Core b:group.getValue())if(e.equals(norm(b.key))&&!CORE.containsKey(e))return group.getKey();
   String[] t=e.split(" ");String base=FORMS.getOrDefault(t[0],t[0]);
   if(t.length==1&&CORE.containsKey(base))return base;
   if(t.length>=2&&t.length<=4&&PARTICLES.contains(t[1])&&CORE.containsKey(base)&&VERB.equals(CORE.get(base).category))return base;
