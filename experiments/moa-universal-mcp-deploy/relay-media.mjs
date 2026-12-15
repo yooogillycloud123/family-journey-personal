@@ -23,6 +23,8 @@ function encodeModelReply(method,result){
     images.push({type:"image",mimeType:f.mimeType,data:f.data});
   }
   const data={status:"leased",id:result.id,revision:result.revision,lease:result.lease,media:{kind:m.kind,originalSha256:m.originalSha256,representation:m.kind==="photo"?"device_supplied_image":"sampled_frames_only",frameTimesMs:frameTimes,imageCount:images.length,originalVideoTransferred:false}};
+  // Only bounded reviewed generic sense labels; never include source texts, credentials or private examples.
+  if(Array.isArray(result.knowledge991)&&result.knowledge991.length<=16){const rows=result.knowledge991.filter(x=>x&&typeof x.id==="string"&&/^[a-f0-9]{64}$/.test(x.id)&&typeof x.expression==="string"&&x.expression.length>0&&x.expression.length<=120&&typeof x.meaning==="string"&&x.meaning.length>0&&x.meaning.length<=160).map(({id,expression,meaning})=>({id,expression,meaning}));if(rows.length===result.knowledge991.length&&new TextEncoder().encode(JSON.stringify(rows)).length<=4500)data.knowledge991=rows;}
   // Model receives explicit image content blocks. Raw base64 never duplicated in textual JSON.
   return {content:[{type:"text",text:JSON.stringify(data)},...images],structuredContent:data};
 }
