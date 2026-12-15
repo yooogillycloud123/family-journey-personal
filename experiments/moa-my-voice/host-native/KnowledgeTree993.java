@@ -72,6 +72,50 @@ final class KnowledgeTree993 {
   add("수동태",GRAMMAR,"행동을 받는 대상에 초점","be + p.p. 중심. 행위자 생략과 결과 상태, get 수동을 문맥별로 구별.","The window was broken.","창문이 깨졌어.","change");
   add("조건·가정",GRAMMAR,"조건과 예상·가상 결과 연결","if + 조건과 결과. 실제 가능성, 가정, 과거 반사실 조건은 의미와 형식이 다르다.","If I had time, I'd help.","시간이 있다면 도와줄 텐데.","cause");
  }
+ // Built-in examples are curriculum, not newly generated/verified personal senses.
+ static final Map<String,List<Core>> BRANCHES=new LinkedHashMap<>();
+ static void branch(String parent,String key,String meaning,String explanation,String en,String ko,String diagram){
+  BRANCHES.computeIfAbsent(parent,k->new ArrayList<>()).add(new Core(key,category(parent),meaning,explanation,en,ko,diagram));
+ }
+ static{
+  branch("turn","turn","방향을 바꾸다","turn + 방향; 실제 이동의 방향이 바뀐다.","Turn left at the corner.","모퉁이에서 왼쪽으로 돌아.","direction");
+  branch("turn","turn","상태가 바뀌다","turn + 형용사 또는 나이; 색·온도·나이의 변화를 나타낸다.","She just turned five.","그녀는 이제 막 다섯 살이 됐어.","change");
+  branch("turn","turn on","작동·활성화","on을 작동 상태로 이해. turn it on처럼 대명사는 가운데 둔다.","Can you turn on the light?","불 좀 켜 줄래?","off_on");
+  branch("turn","turn off","작동 중단","off는 작동 중단. turn it off.","Turn off the TV.","TV 꺼.","on_off");
+  branch("turn","turn up","세기를 높이다","up은 이 용법에서 세기 증가.","Turn up the volume.","볼륨 좀 높여.","low_high");
+  branch("turn","turn up","나타나다","이 용법은 세기를 높이는 뜻과 별개로 익힌다.","He finally turned up.","그가 마침내 나타났어.","arrive");
+  branch("turn","turn down","소리·세기를 낮추다","down은 이 용법에서 세기 감소.","Turn down the music.","음악 소리 줄여.","high_low");
+  branch("turn","turn down","제안·요청을 거절하다","소리를 낮추는 뜻과 구별하는 관용적 용법.","She turned down the offer.","그녀가 제안을 거절했어.","offer_no");
+  branch("turn","turn around","방향을 반대로 바꾸다","물리적으로 방향을 바꾸거나 상황이 개선되는 문맥에 사용.","Turn around and look at me.","뒤돌아서 나를 봐.","direction");
+  branch("turn","turn into","다른 상태·형태로 변하다","into는 새로운 형태에 이르는 관계를 나타낸다.","The caterpillar turned into a butterfly.","애벌레가 나비로 변했어.","change");
+  branch("get","get","물건·정보를 얻다","get + 명사: 받거나 얻음.","I got a gift.","선물을 받았어.","acquire");
+  branch("get","get","장소에 도착하다","get home/here/there; 일반 목적지는 get to.","I got home late.","집에 늦게 도착했어.","arrive");
+  branch("get","get","새로운 상태가 되다","get + 형용사: 상태 변화.","I'm getting tired.","점점 피곤해져.","change");
+  branch("get","get","이해하다","get it은 이해함을 표현하는 일상적 용법.","I get it now.","이제 이해했어.","thought");
+  branch("get","get","행동을 이끌어 내다","get + 사람 + to동사.","I got him to help.","그가 돕도록 했어.","cause");
+  branch("get","get up","일어나다","잠자리에서 또는 앉은 자세에서 일어남.","I got up early.","일찍 일어났어.","direction");
+  branch("get","get in","들어가다·타다","공간 또는 자동차에 들어감.","Get in the car.","차에 타.","inside");
+  branch("get","get out","나가다·빠져나오다","경계 밖으로 이동.","Let's get out of here.","여기서 나가자.","inside_out");
+  branch("get","get over","극복·회복하다","질병이나 어려움을 지나 회복하는 용법.","I'm getting over a cold.","감기가 낫고 있어.","change");
+  branch("get","get back","돌아오다·되찾다","기준 위치로 돌아오거나 소유를 되찾음.","When did you get back?","언제 돌아왔어?","arrive");
+  branch("get","get along","잘 지내다","사람 사이 관계의 관용적 용법.","We get along well.","우리 잘 지내.","meaning_map");
+  branch("조동사","can / could","능력·가능성·요청","can은 능력/가능성/허가, could는 과거 능력 또는 완곡한 요청 등에 쓰인다.","Could you help me?","도와줄래?","speech");
+  branch("조동사","will / would","의지·예측·가정·완곡함","will은 의지와 예측 등, would는 가정·완곡함 등 문맥으로 구분.","Would you like some coffee?","커피 좀 마실래?","speech");
+  branch("조동사","may / might","가능성·허가","가능성을 나타내며 may는 허가에도 사용한다.","It might rain.","비가 올지도 몰라.","meaning_map");
+  branch("조동사","must / should","강한 판단·의무 / 권고","must와 should는 의무·판단의 강도와 용법이 다르다.","You should get some rest.","좀 쉬는 게 좋겠어.","meaning_map");
+  branch("시제·상","현재","습관·사실·상태","현재 단순형과 현재 진행형은 관점이 다르다.","I work here.","나 여기서 일해.","duration");
+  branch("시제·상","과거","과거 기준의 사건·상태","과거 단순형과 과거 진행형 비교.","I was cooking when you called.","전화했을 때 요리 중이었어.","duration");
+  branch("시제·상","미래 표현","앞으로의 계획·예상·의지","will, be going to, 현재 진행형 등 실제 말하기에서의 차이.","I'm going to call her.","그녀에게 전화할 거야.","arrive");
+  branch("의문문","be / do / have / modal","의문문에서 보조 역할","Are you ready? Did you eat? Have you eaten? Can you help? 각각의 출발점이 다르다.","Have you eaten yet?","벌써 밥 먹었어?","speech");
+  branch("의문문","WH 질문","정보가 비어 있는 부분을 질문","what/where/why/how와 who 주어 질문, 간접의문문은 구조를 구분한다.","What are you looking for?","뭘 찾고 있어?","speech");
+  branch("분사","현재분사","동작·특징을 묘사","명사 수식, 진행, 분사절 등의 역할을 구별한다.","Look at the sleeping baby.","자고 있는 아기 봐.","duration");
+  branch("분사","과거분사","완료·수동·결과적 특징 등","과거 시제와 과거분사는 같은 개념이 아니다.","That's a broken cup.","그건 깨진 컵이야.","change");
+  branch("관계사","who / which / that","명사에 연결되는 설명","주어 관계절과 목적어 관계절에서 빠진 성분의 위치가 다르다.","That's the man who helped me.","저 사람이 나를 도와준 사람이야.","meaning_map");
+  branch("to부정사","목적·의도","행동에서 목표 행동으로 연결","목적 외에도 명사·형용사 성분과 동사 보충어로 쓰인다.","I went out to buy milk.","우유 사러 나갔어.","arrive");
+ }
+ static void showCore(Activity a,LinearLayout l,Core c,Consumer<String> speak,Runnable stop){
+  VoiceSaved925.line(a,l,c.concept,19);KnowledgeVisual989.attach(a,l,c.key,c.concept,c.usage,c.example,c.diagram);VoiceSaved925.line(a,l,c.usage,15);VoiceUnified969.clip(a,l,c.example,"대표 예문 듣기",speak,stop);VoiceSaved925.line(a,l,c.ko,15);
+ }
  static final Set<String> PARTICLES=new HashSet<>(Arrays.asList("on","off","up","down","in","out","over","under","to","from","for","with","at","through","around","away","back","into","about","along","by","after","against"));
  static final Map<String,String> FORMS=new HashMap<>();
  static {String[][] f={{"get","gets","got","gotten","getting"},{"turn","turns","turned","turning"},{"have","has","had","having"},{"be","am","is","are","was","were","been","being"},{"take","takes","took","taken","taking"},{"make","makes","made","making"},{"do","does","did","done","doing"},{"go","goes","went","gone","going"},{"come","comes","came","coming"},{"give","gives","gave","given","giving"},{"put","puts","putting"},{"keep","keeps","kept","keeping"},{"bring","brings","brought","bringing"},{"hold","holds","held","holding"},{"run","runs","ran","running"},{"see","sees","saw","seen","seeing"},{"say","says","said","saying"},{"tell","tells","told","telling"},{"think","thinks","thought","thinking"},{"feel","feels","felt","feeling"}};for(String[] x:f)for(String v:x)FORMS.put(v,x[0]);}
@@ -127,11 +171,14 @@ final class KnowledgeTree993 {
  }
  static void showRoot(Activity a,String root,List<Entry> old,Consumer<String> speak,Runnable stop){
   LinearLayout l=panel(a);Core c=CORE.get(root);VoiceSaved925.line(a,l,root.toUpperCase(Locale.ROOT),23);
-  if(c!=null){VoiceSaved925.line(a,l,c.concept,19);KnowledgeVisual989.attach(a,l,c.key,c.concept,c.usage,c.example,c.diagram);VoiceSaved925.line(a,l,c.usage,15);VoiceUnified969.clip(a,l,c.example,"대표 예문 듣기",speak,stop);VoiceSaved925.line(a,l,c.ko,15);}
+  if(c!=null)showCore(a,l,c,speak,stop);
   else VoiceSaved925.line(a,l,"기존 자료에서 발견한 표현입니다. 기본 개념 연결이 확인되기 전에는 다른 단어에 임의로 합치지 않습니다.",14);
   Map<String,List<Entry>> groups=new LinkedHashMap<>();for(Entry x:old)groups.computeIfAbsent(expression(x.expression),k->new ArrayList<>()).add(x);
   if(groups.containsKey(root)){List<Entry> base=groups.remove(root);showExpression(a,l,root,base,speak,stop);}
-  for(Map.Entry<String,List<Entry>> x:groups.entrySet()){String e=x.getKey();List<Entry> v=x.getValue();button(a,l,e.toUpperCase(Locale.ROOT)+" · "+v.size()+"개 의미·발견 자료",()->{LinearLayout p=panel(a);showExpression(a,p,e,v,speak,stop);dialog(a,p,e.toUpperCase(Locale.ROOT),stop);});}
+  Map<String,List<Core>> basics=new LinkedHashMap<>();for(Core b:BRANCHES.getOrDefault(root,Collections.emptyList()))basics.computeIfAbsent(b.key,k->new ArrayList<>()).add(b);
+  if(basics.containsKey(root)){for(Core b:basics.remove(root)){boolean already=false;for(Entry x:old)if(expression(x.expression).equals(root)&&norm(x.meaning).equals(norm(b.concept)))already=true;if(!already)button(a,l,b.concept+" · 기본 학습",()->{LinearLayout p=panel(a);showCore(a,p,b,speak,stop);dialog(a,p,root,stop);});}}
+  Set<String> all=new LinkedHashSet<>(basics.keySet());all.addAll(groups.keySet());
+  for(String e:all){List<Entry> v=groups.getOrDefault(e,Collections.emptyList());List<Core> core=basics.getOrDefault(e,Collections.emptyList());button(a,l,e.toUpperCase(Locale.ROOT)+" · 확장",()->{LinearLayout p=panel(a);for(Core b:core){boolean already=false;for(Entry x:v)if(norm(x.meaning).equals(norm(b.concept)))already=true;if(!already)showCore(a,p,b,speak,stop);}if(!v.isEmpty())showExpression(a,p,e,v,speak,stop);for(String word:e.split(" ")){Core rel=CORE.get(word);if(rel!=null&&PARTICLE.equals(rel.category))button(a,p,word.toUpperCase(Locale.ROOT)+" · 입자의 개념",()->showRoot(a,word,Collections.emptyList(),speak,stop));}dialog(a,p,e.toUpperCase(Locale.ROOT),stop);});}
   if(old.isEmpty())VoiceSaved925.line(a,l,"아직 연결된 의미별 자료가 없습니다. 위 기본 개념을 시작으로 실제 학습에서 발견한 내용을 이곳에 추가합니다.",14);
   dialog(a,l,"기본 개념과 확장",stop);
  }
