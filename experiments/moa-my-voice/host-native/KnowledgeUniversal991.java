@@ -127,7 +127,7 @@ public final class KnowledgeUniversal991 {
    db.delete("media_pairs991","source_id=?",new String[]{sourceId});
    if(words!=null)for(int i=0;i<words.length()&&i<100;i++){
     JSONObject w=words.optJSONObject(i);if(w==null)continue;String expression=w.optString("en"),meaning=w.optString("ko"),example=w.optString("example"),translation=w.optString("exampleKo");
-    if(expression.isEmpty()||expression.length()>200||meaning.isEmpty()||meaning.length()>500||example.isEmpty()||example.length()>2500||translation.isEmpty()||translation.length()>2500||!VoiceLesson957.anchor(en,expression))continue;
+    if(expression.isEmpty()||expression.length()>200||meaning.isEmpty()||meaning.length()>500||example.isEmpty()||example.length()>2500||translation.length()>2500||!VoiceLesson957.anchor(en,expression))continue;
     ContentValues v=new ContentValues();v.put("id",LivingKnowledge987.digest(sourceId+"\n"+norm(expression)+"\n"+norm(meaning)+"\n"+example));v.put("source_id",sourceId);v.put("expression",expression);v.put("meaning",meaning);v.put("example",example);v.put("translation",translation);db.insertWithOnConflict("media_pairs991",null,v,SQLiteDatabase.CONFLICT_IGNORE);
    }
    ContentValues v=new ContentValues();v.put("source_id",sourceId);v.put("revision",revision);v.put("indexed",System.currentTimeMillis());db.insertWithOnConflict("media991",null,v,SQLiteDatabase.CONFLICT_REPLACE);db.setTransactionSuccessful();
