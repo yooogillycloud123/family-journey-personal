@@ -65,9 +65,9 @@ public final class KnowledgeUniversal991 {
   }
  }
  static boolean expressionMatches(String expression,String meaning,String source,String en){
-  if(VoiceLesson957.anchor(source,expression))return true;
-  for(KnowledgeAuto989.Match m:KnowledgeAuto989.matches(en))if(norm(m.expression).equals(norm(expression))&&norm(m.meaning).equals(norm(meaning))&&(VoiceLesson957.anchor(m.source,source)||VoiceLesson957.anchor(source,m.source)))return true;
-  return false;
+  boolean recognized=false,correct=false;
+  for(KnowledgeAuto989.Match m:KnowledgeAuto989.matches(en))if(norm(m.expression).equals(norm(expression))&&(VoiceLesson957.anchor(m.source,source)||VoiceLesson957.anchor(source,m.source))){recognized=true;if(norm(m.meaning).equals(norm(meaning)))correct=true;else return false;}
+  return recognized?correct:VoiceLesson957.anchor(source,expression);
  }
  static boolean sameContext(Context c,LivingKnowledge987.Sense s,String en,String ko,String source)throws Exception{
   LivingKnowledge987.Sense prior=LivingKnowledge987.exact(c,en,ko,source);return prior==null||prior.id.equals(s.id);
@@ -84,25 +84,21 @@ public final class KnowledgeUniversal991 {
     LivingKnowledge987.Sense s=offered!=null&&offered.contains(id)?byId(c,id):null;
     boolean ok=l.length()==3&&s!=null&&norm(s.meaning).equals(norm(meaning))&&VoiceLesson957.anchor(en,source)&&expressionMatches(s.expression,s.meaning,source,en)&&sameContext(c,s,en,ko,source);
     if(!ok){if(strict)throw new java.io.IOException("KNOWLEDGE_REFERENCE_INVALID");continue;}
-    JSONObject full=s.forSource(en,source);expanded.put(full);linkIfAbsent(c,s,en,ko,source);hits++;
+    JSONObject full=s.forSource(en,source);expanded.put(full);hits++;
     savings+=Math.max(0,full.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length-l.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length);
    }else{
-    JSONObject full=new JSONObject();for(String k:VoiceLesson957.KEYS)if(l.has(k))full.put(k,l.get(k));
-    if(VoiceLesson957.valid(new JSONObject().put("spoken",en).put("lessons",new JSONArray().put(full))).length()!=1){if(strict)throw new java.io.IOException("KNOWLEDGE_LESSON_INVALID");continue;}
-    expanded.put(full);
-    String title=full.optString("title"),meaning=full.optString("meaning"),source=full.optString("source");LivingKnowledge987.Sense prior=byId(c,LivingKnowledge987.senseKey(title,meaning));
-    if(prior!=null&&expressionMatches(prior.expression,prior.meaning,source,en)&&sameContext(c,prior,en,ko,source))linkIfAbsent(c,prior,en,ko,source);
+    expanded.put(l); // Original full lesson and original validators remain unchanged.
    }
   }
   x.put("lessons",expanded);if(hits>0){SharedPreferences p=c.getSharedPreferences("moa_knowledge991_metrics",0);synchronized(KnowledgeUniversal991.class){p.edit().putLong("referenceHits",p.getLong("referenceHits",0)+hits).putLong("expandedUtf8Bytes",p.getLong("expandedUtf8Bytes",0)+savings).apply();}}
   return x;
  }
- public static String afterInfer(Object owner,String raw){
+ public static String afterInfer(Object owner,String raw)throws java.io.IOException{
   Set<String> offered=OFFERED.get();OFFERED.remove();if(offered==null||raw==null||raw.length()>1000000)return raw;
   try{String t=raw.trim(),fence=new String(new char[]{96,96,96});if(t.startsWith(fence)&&t.endsWith(fence)){int n=t.indexOf('\n');if(n<0)return raw;t=t.substring(n+1,t.length()-3).trim();}
    JSONTokener tok=new JSONTokener(t);Object parsed=tok.nextValue();if(tok.nextClean()!=0)return raw;Context c=context(owner);
-   if(parsed instanceof JSONObject)return resolve(c,(JSONObject)parsed,offered,false).toString();
-   if(parsed instanceof JSONArray){JSONArray a=(JSONArray)parsed;for(int i=0;i<a.length();i++){JSONObject x=a.optJSONObject(i);if(x!=null)resolve(c,x,offered,false);}return a.toString();}
+   if(parsed instanceof JSONObject)return resolve(c,(JSONObject)parsed,offered,true).toString();
+   if(parsed instanceof JSONArray){JSONArray a=(JSONArray)parsed;for(int i=0;i<a.length();i++){JSONObject x=a.optJSONObject(i);if(x!=null)resolve(c,x,offered,true);}return a.toString();}
   }catch(Exception e){Log.w(TAG,"knowledge reference resolution unavailable",e);}return raw;
  }
  // Existing trusted native command path. No new network endpoint or general WebView interface.
@@ -126,8 +122,9 @@ public final class KnowledgeUniversal991 {
   String revision=LivingKnowledge987.digest(x.toString()),sourceId=LivingKnowledge987.digest("media991\n"+key);
   try(LivingKnowledge987 h=new LivingKnowledge987(c);Cursor cur=h.getReadableDatabase().rawQuery("SELECT revision FROM media991 WHERE source_id=?",new String[]{sourceId})){if(cur.moveToFirst()&&revision.equals(cur.getString(0)))return 0;}
   JSONArray lessons=VoiceLesson957.valid(new JSONObject().put("spoken",en).put("lessons",x.optJSONArray("lessons")));
-  int n=KnowledgeAuto989.harvest(c,en,ko,lessons);JSONArray words=x.optJSONArray("words");
+  linkReviewed(c,en,ko,lessons);int n=KnowledgeAuto989.harvest(c,en,ko,lessons);JSONArray words=x.optJSONArray("words");
   try(LivingKnowledge987 h=new LivingKnowledge987(c)){SQLiteDatabase db=h.getWritableDatabase();db.beginTransaction();try{
+   db.delete("media_pairs991","source_id=?",new String[]{sourceId});
    if(words!=null)for(int i=0;i<words.length()&&i<100;i++){
     JSONObject w=words.optJSONObject(i);if(w==null)continue;String expression=w.optString("en"),meaning=w.optString("ko"),example=w.optString("example"),translation=w.optString("exampleKo");
     if(expression.isEmpty()||expression.length()>200||meaning.isEmpty()||meaning.length()>500||example.isEmpty()||example.length()>2500||translation.isEmpty()||translation.length()>2500||!VoiceLesson957.anchor(en,expression))continue;
@@ -138,6 +135,26 @@ public final class KnowledgeUniversal991 {
   return n+1;
  }
  public static JSONObject afterRelay(Object owner,JSONObject result){
-  try{if(!"leased".equals(result.optString("status")))return result;JSONArray rows=candidates(context(owner),"",true);if(rows.length()>0)result.put("knowledge991",rows);}catch(Exception e){Log.w(TAG,"relay preflight unavailable",e);}return result;
+  try{if(!"leased".equals(result.optString("status")))return result;JSONArray rows=candidates(context(owner),"",true);if(rows.length()>0){relayOffers.put(owner,new Offer(result,rows));result.put("knowledge991",rows);}}catch(Exception e){Log.w(TAG,"relay preflight unavailable",e);}return result;
  }
+ static void linkReviewed(Context c,String en,String ko,JSONArray lessons)throws Exception{
+  for(int i=0;i<lessons.length();i++){JSONObject full=lessons.getJSONObject(i);String title=full.optString("title"),meaning=full.optString("meaning"),source=full.optString("source");
+   LivingKnowledge987.Sense prior=byId(c,LivingKnowledge987.senseKey(title,meaning));
+   if(prior!=null&&expressionMatches(prior.expression,prior.meaning,source,en)&&sameContext(c,prior,en,ko,source))linkIfAbsent(c,prior,en,ko,source);
+  }
+ }
+ private static final Map<Object,Offer> relayOffers=Collections.synchronizedMap(new WeakHashMap<>());
+ static final class Offer{final String id,revision,lease;final long expiry;final Set<String> ids;Offer(JSONObject result,JSONArray rows)throws Exception{id=result.getString("id");revision=result.getString("revision");lease=result.getString("lease");expiry=System.currentTimeMillis()+900000;ids=new HashSet<>();for(int i=0;i<rows.length();i++)ids.add(rows.getJSONObject(i).getString("id"));}
+ boolean matches(JSONObject a){return expiry>=System.currentTimeMillis()&&id.equals(a.optString("id"))&&revision.equals(a.optString("revision"))&&lease.equals(a.optString("lease"));}}
+ public static JSONObject beforeRelay(Object owner,String a,String b,JSONObject args){
+  if(!"submitLearningCard".equals(a)&&!"submitLearningCard".equals(b))return null;
+  JSONObject card=args==null?null:args.optJSONObject("card");JSONArray lessons=card==null?null:card.optJSONArray("lessons");if(lessons==null)return null;
+  boolean hasRefs=false;for(int i=0;i<lessons.length();i++){JSONObject l=lessons.optJSONObject(i);hasRefs|=l!=null&&l.has("ref");}
+  if(!hasRefs)return null;
+  try{Offer offer=relayOffers.get(owner);if(offer==null||!offer.matches(args))throw new java.io.IOException("KNOWLEDGE_REFERENCE_INVALID");
+   JSONObject resolved=resolve(context(owner),new JSONObject(card.toString()),offer.ids,true);
+   args.put("card",resolved);return null;
+  }catch(Exception e){try{return new JSONObject().put("status","error").put("code","KNOWLEDGE_REFERENCE_INVALID");}catch(Exception ignored){return null;}}
+ }
+
 }
