@@ -67,7 +67,7 @@ final class GalleryPlanBridge {
    HostPlan.require(l.catalog().contains(model),"MODEL_NOT_AVAILABLE");
    HostPlan.require(account.equals(l.identity()),"PLAN_ACCOUNT_CHANGED");
    JSONObject body=new JSONObject().put("model",model).put("store",false).put("stream",true)
-    .put("instructions",VoiceExpressionPrompt.CLOUD)
+    .put("instructions",VoiceExpressionPrompt.CLOUD+KnowledgeAuto989.promptHints(c,text))
     .put("input",new JSONArray().put(new JSONObject().put("role","user").put("content",new JSONArray().put(new JSONObject().put("type","input_text").put("text",text)))));
    if(Thread.currentThread().isInterrupted())throw new IOException("PLAN_PAUSED");
    gate.check();called=true;
