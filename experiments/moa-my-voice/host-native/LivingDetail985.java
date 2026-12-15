@@ -34,23 +34,30 @@ final class LivingDetail985 {
   boolean[] alive={true};run.setOnClickListener(v->{
    String source=excerpt.getText().toString().trim();if(!VoiceLesson957.anchor(en,source)){status.setText("원문에 실제로 포함된 표현을 선택하세요.");return;}
    if(KnowledgeUi987.exact(a,result,status,en,ko,source,speak,stop))return;
+   try{JSONObject cached=KnowledgeAuto989.cached(a,en,ko,source);if(cached!=null){render(a,result,status,en,ko,source,cached,speak,stop,true);return;}}catch(Exception e){status.setText("저장 자료 확인 실패: "+e.getMessage());return;}
    if(!HostOfflineEnglish.installed(a)){status.setText("고급 설정에서 기존 로컬 영어 모델 설치 필요");return;}
    run.setEnabled(false);status.setText("기기 내 상세 해설 생성 중");
    Context c=a.getApplicationContext();worker.execute(()->{
     try{String data=new JSONObject().put("sentence",en).put("context",ko).put("excerpt",source).toString();
      JSONObject x=valid(en,source,HostOfflineEnglish.supplementary985(c,PROMPT,data));
-     a.runOnUiThread(()->{if(!alive[0])return;run.setEnabled(true);result.removeAllViews();
-      VoiceSaved925.line(a,result,x.optString("title"),18);VoiceSaved925.line(a,result,x.optString("meaning"),15);VoiceSaved925.line(a,result,x.optString("usage"),15);
-      VoiceUnified969.clip(a,result,x.optString("example"),"예문 듣기",speak,stop);VoiceSaved925.line(a,result,x.optString("translation"),15);
-      VoiceSaved925.line(a,result,x.optString("question"),15);Button reveal=new Button(a);reveal.setText("응용 답변 보기");result.addView(reveal);
-      LinearLayout answer=new LinearLayout(a);answer.setOrientation(1);result.addView(answer);VoiceUnified969.clip(a,answer,x.optString("answer"),"답변 듣기",speak,stop);VoiceSaved925.line(a,answer,x.optString("answerKo"),15);answer.setVisibility(android.view.View.GONE);reveal.setOnClickListener(z->answer.setVisibility(android.view.View.VISIBLE));
-      Button save=new Button(a);save.setText("원래 문장 상세 학습에 추가");result.addView(save);save.setOnClickListener(z->{try{status.setText(HostStudy.addLesson985(a,ko,en,x)>0?"저장 완료 · 원래 표현·문법에서 확인":"이미 저장된 학습");}catch(Exception e){status.setText("저장 실패: "+e.getMessage());}});
-      Button knowledge=new Button(a);knowledge.setText("검토 후 새 의미를 지식 저장소에 등록");result.addView(knowledge);knowledge.setOnClickListener(z->KnowledgeUi987.register(a,status,en,ko,source,x));
-      status.setText("AI 해설 제안 · 확인 후 저장");StudyCenter973.colorTree975(a,result);
+     KnowledgeAuto989.harvest(c,en,ko,new JSONArray().put(x));
+     a.runOnUiThread(()->{if(!alive[0])return;run.setEnabled(true);render(a,result,status,en,ko,source,x,speak,stop,false);
      });
     }catch(Exception|LinkageError e){a.runOnUiThread(()->{if(alive[0]){run.setEnabled(true);status.setText("해설 실패: "+e.getMessage());}});}
    });
   });
   r.addView(result);ScrollView sc=new ScrollView(a);sc.addView(r);StudyCenter973.colorTree975(a,r);AlertDialog d=new AlertDialog.Builder(a).setTitle("원문 이미지·문법 상세 학습").setView(sc).setPositiveButton("닫기",null).create();d.setOnDismissListener(x->{alive[0]=false;stop.run();});d.show();
  }
+ static void render(Activity a,LinearLayout result,TextView status,String en,String ko,String source,JSONObject x,Consumer<String> speak,Runnable stop,boolean reused){
+  result.removeAllViews();
+      VoiceSaved925.line(a,result,x.optString("title"),18);VoiceSaved925.line(a,result,x.optString("meaning"),15);VoiceSaved925.line(a,result,x.optString("usage"),15);
+      VoiceUnified969.clip(a,result,x.optString("example"),"예문 듣기",speak,stop);VoiceSaved925.line(a,result,x.optString("translation"),15);
+      VoiceSaved925.line(a,result,x.optString("question"),15);Button reveal=new Button(a);reveal.setText("응용 답변 보기");result.addView(reveal);
+      LinearLayout answer=new LinearLayout(a);answer.setOrientation(1);result.addView(answer);VoiceUnified969.clip(a,answer,x.optString("answer"),"답변 듣기",speak,stop);VoiceSaved925.line(a,answer,x.optString("answerKo"),15);answer.setVisibility(android.view.View.GONE);reveal.setOnClickListener(z->answer.setVisibility(android.view.View.VISIBLE));
+      Button save=new Button(a);save.setText("원래 문장 상세 학습에 추가");result.addView(save);save.setOnClickListener(z->{try{status.setText(HostStudy.addLesson985(a,ko,en,x)>0?"저장 완료 · 원래 표현·문법에서 확인":"이미 저장된 학습");}catch(Exception e){status.setText("저장 실패: "+e.getMessage());}});
+      Button knowledge=new Button(a);knowledge.setText("검토 후 새 의미를 지식 저장소에 등록");result.addView(knowledge);knowledge.setOnClickListener(z->KnowledgeUi987.register(a,status,en,ko,source,x));
+      status.setText(reused?"기존 문맥 해설 재사용 · AI 호출 없음":"AI 해설 제안 · 확인 후 저장");StudyCenter973.colorTree975(a,result);
+
+ }
+
 }
