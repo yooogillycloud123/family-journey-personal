@@ -2,7 +2,7 @@ package com.juhyeon.familyjournea.myvoice;
 import android.app.*;import android.widget.*;import java.util.*;import java.util.function.Consumer;import org.json.*;
 final class KnowledgeUi987 {
  static boolean exact(Activity a,LinearLayout result,TextView status,String en,String ko,String source,Consumer<String> speak,Runnable stop){
-  try{LivingKnowledge987.Sense hit=LivingKnowledge987.exact(a,en,ko,source);if(hit==null)return false;show(a,result,status,en,ko,source,hit,speak,stop);return true;}
+  try{LivingKnowledge987.Sense hit=LivingKnowledge987.exact(a,en,ko,source);if(hit!=null){show(a,result,status,en,ko,source,hit,speak,stop);return true;}JSONObject cached=KnowledgeAuto989.cached(a,en,ko,source);if(cached!=null){LivingDetail985.render(a,result,status,en,ko,source,cached,speak,stop,true);return true;}return false;}
   catch(Exception e){status.setText("저장소 확인 실패: "+e.getMessage());return true;}
  }
  static void search(Activity a,LinearLayout result,TextView status,String en,String ko,String source,Consumer<String> speak,Runnable stop){
@@ -27,7 +27,7 @@ final class KnowledgeUi987 {
   EditText term=new EditText(a);term.setSingleLine(true);term.setHint("원형 또는 구동사");term.setText(x.optString("title"));fields.addView(term);
   EditText meaning=new EditText(a);meaning.setHint("이 문맥의 구별되는 의미");meaning.setText(x.optString("meaning"));fields.addView(meaning);
   VoiceSaved925.line(a,fields,"설명·예문이 다른 상황에도 적용되는지 확인하세요. 같은 의미는 기존 검색으로 연결하세요. 개인 원문이나 개인정보는 공통 지식에 저장하지 마세요.",14);
-  String[] kinds={"이미지 없음 · 보완 필요","비활성 → 활성","활성 → 비활성","높음 → 낮음","제안 → 거절","획득","상태 변화","목적지 도달","안 → 밖","내부 위치","표면 접촉","방향 전환"};
+  String[] kinds={"자동 개념 도식","비활성 → 활성","활성 → 비활성","높음 → 낮음","제안 → 거절","획득","상태 변화","목적지 도달","안 → 밖","내부 위치","표면 접촉","방향 전환"};
   String[] ids={"","off_on","on_off","high_low","offer_no","acquire","change","arrive","inside_out","inside","contact","direction"};
   Spinner spinner=new Spinner(a);spinner.setAdapter(new ArrayAdapter<String>(a,android.R.layout.simple_spinner_dropdown_item,kinds));fields.addView(spinner);
   new AlertDialog.Builder(a).setTitle("새 의미 확인 및 영구 등록").setView(fields).setNegativeButton("취소",null).setPositiveButton("등록",(d,w)->{
