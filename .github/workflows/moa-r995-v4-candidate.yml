@@ -170,7 +170,7 @@ jobs:
           cat > "$D/LivingEnglishV4Test.java" <<'JAVA'
           package com.juhyeon.familyjournea.myvoice;
           public class LivingEnglishV4Test {
-            public static void main(String[] args) {
+            public static void main(String[] args) throws Exception {
               String[][] cases={{"turn down","turn"},{"get over","get"},{"feels","feel"},{"exactly","담화 표지·반응"},{"i mean","담화 표지·반응"},{"i've been","회화 표현 덩어리"},{"it","it"}};
               for(String[] x:cases)if(!KnowledgeTree993.root(x[0]).equals(x[1]))throw new AssertionError(x[0]+" -> "+KnowledgeTree993.root(x[0]));
               String novel="unrelated arbitrary sentence";
