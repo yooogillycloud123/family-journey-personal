@@ -22,16 +22,16 @@ public final class KnowledgeBackup989 extends Fragment {
   Activity a=getActivity();Context c=a.getApplicationContext();Uri u=data.getData();
   new Thread(()->{String msg;try{
    if(req==EXPORT){byte[] bytes=export(c).toString().getBytes(StandardCharsets.UTF_8);if(bytes.length>MAX)throw new IOException("BACKUP_LIMIT");try(OutputStream out=c.getContentResolver().openOutputStream(u,"wt")){if(out==null)throw new IOException("WRITE_FAILED");out.write(bytes);}msg="지식·복습 백업 저장 완료";}
-   else if(req==IMPORT){ByteArrayOutputStream out=new ByteArrayOutputStream();try(InputStream in=c.getContentResolver().openInputStream(u)){if(in==null)throw new IOException("READ_FAILED");byte[] b=new byte[32768];for(int n;(n=in.read(b))!=-1;){if(out.size()+n>MAX)throw new IOException("BACKUP_LIMIT");out.write(b,0,n);}}int n=merge(c,new JSONObject(out.toString("UTF-8")));msg="병합 완료 · 신규 의미 "+n+"개";}
+   else if(req==IMPORT){ByteArrayOutputStream out=new ByteArrayOutputStream();try(InputStream in=c.getContentResolver().openInputStream(u)){if(in==null)throw new IOException("READ_FAILED");byte[] b=new byte[32768];for(int n;(n=in.read(b))!=-1;){if(out.size()+n>MAX)throw new IOException("BACKUP_LIMIT");out.write(b,0,n);}}int n=merge(c,new JSONObject(out.toString("UTF-8")));msg="병합 완료 · 신규 의미 "+n+"개";KnowledgeSync989.schedule(c);}
    else return;
   }catch(Exception e){msg="백업 작업 실패: "+e.getMessage();}final String status=msg;a.runOnUiThread(()->Toast.makeText(a,status,1).show());},"moa-knowledge-transfer").start();
  }
  static JSONObject export(Context c)throws Exception{
   JSONArray senses=new JSONArray(),links=new JSONArray(),progress=new JSONArray();
   try(LivingKnowledge987 h=new LivingKnowledge987(c)){SQLiteDatabase db=h.getReadableDatabase();db.beginTransaction();try{
-   try(Cursor cur=db.rawQuery("SELECT id,expression,meaning,lesson,diagram,origin,created FROM senses",null)){while(cur.moveToNext())senses.put(new JSONObject().put("id",cur.getString(0)).put("expression",cur.getString(1)).put("meaning",cur.getString(2)).put("lesson",new JSONObject(cur.getString(3))).put("diagram",cur.getString(4)).put("origin",cur.getString(5)).put("created",cur.getLong(6)));}
-   try(Cursor cur=db.rawQuery("SELECT context_key,sense_id FROM links",null)){while(cur.moveToNext())links.put(new JSONObject().put("context_key",cur.getString(0)).put("sense_id",cur.getString(1)));}
-   try(Cursor cur=db.rawQuery("SELECT sense_id,level,due,updated FROM progress",null)){while(cur.moveToNext())progress.put(new JSONObject().put("sense_id",cur.getString(0)).put("level",cur.getInt(1)).put("due",cur.getLong(2)).put("updated",cur.getLong(3)));}
+   try(Cursor cur=db.rawQuery("SELECT id,expression,meaning,lesson,diagram,origin,created FROM senses ORDER BY id",null)){while(cur.moveToNext())senses.put(new JSONObject().put("id",cur.getString(0)).put("expression",cur.getString(1)).put("meaning",cur.getString(2)).put("lesson",new JSONObject(cur.getString(3))).put("diagram",cur.getString(4)).put("origin",cur.getString(5)).put("created",cur.getLong(6)));}
+   try(Cursor cur=db.rawQuery("SELECT context_key,sense_id FROM links ORDER BY context_key",null)){while(cur.moveToNext())links.put(new JSONObject().put("context_key",cur.getString(0)).put("sense_id",cur.getString(1)));}
+   try(Cursor cur=db.rawQuery("SELECT sense_id,level,due,updated FROM progress ORDER BY sense_id",null)){while(cur.moveToNext())progress.put(new JSONObject().put("sense_id",cur.getString(0)).put("level",cur.getInt(1)).put("due",cur.getLong(2)).put("updated",cur.getLong(3)));}
    db.setTransactionSuccessful();
   }finally{db.endTransaction();}}
   return new JSONObject().put("schema","moa-knowledge-v2").put("senses",senses).put("links",links).put("progress",progress);
