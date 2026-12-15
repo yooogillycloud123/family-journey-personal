@@ -1,22 +1,22 @@
 {
   "publish": false,
   "artifact": {
-    "run_id": 49554779117,
-    "id": 16887350715,
-    "name": "MOA_R997_R998_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "4c07743e102b502653610bdf44ea4c0c723e598c"
+    "run_id": 49558058074,
+    "id": 16886469796,
+    "name": "MOA_R1001_R1002_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "ce3354cbbbb5dc9e5f05c7509868c0cc38df4d4d"
   },
   "candidate": {
-    "version": 997,
-    "file": "MOA_R997_LIVING_ENGLISH_V4_ORIGINAL_SIGNED.apk",
-    "bytes": 84600160,
-    "sha256": "684bb6311cf683e4a3f001862d33674a1181dc6ee83d2fedbbbc2fafb7b37cf8"
+    "version": 1001,
+    "file": "MOA_R1001_LIVING_ENGLISH_V4_ORIGINAL_SIGNED.apk",
+    "bytes": 84628056,
+    "sha256": "9c7527070d451d8bf710ccb822cc40e591264f9996750326ffcf84ac6a49a18d"
   },
   "recovery": {
-    "version": 998,
-    "file": "MOA_R998_EXACT_R991_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 84533352,
-    "sha256": "1622ba0eb653b0b85665e6fdf1c89300c8c08952e7487a82390857f341f2f74e"
+    "version": 1002,
+    "file": "MOA_R1002_EXACT_R991_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 84533360,
+    "sha256": "bb52f4001685073c7cbab05d52e008d55475ad22730f2680dda40e1e965cc146"
   },
   "previous": {
     "version": 991,
@@ -26,5 +26,5 @@
     "version": 991,
     "sha256": "31e2248cc77a543ee17e386a027492e72278e9b86870aaf4383932a8f1a92ade"
   },
-  "notes": "R997 V4: 녹음 질문·답변 연결, 실제 질문 듣기 및 직접 답변 입력, 사용자 자기평가와 부족 어휘 기록, 인칭·동사 변화 연습. 기존 R995 지침 및 개념 지도 포함. 원본 서명 및 R998 exact R991 복구 검증 성공. 실기기/실제 AI 생성/전체 V4 구현은 미검증 또는 미완료. 테스트용 인앱 업데이트."
+  "notes": "R1001: R997 회상 및 개념 학습에 기기 내 자유 회화, 한영 혼용 입력·교정, 기존 오프라인 인식 및 질문/반응/후속 질문, 표현 검토 후보 자동 저장, 실제 답변 기반 간격 복습 및 선택적 복습 메타데이터 동기화 추가. R1002 exact R991 복구. 기존 원본 서명 및 CI 검증 통과. 실제 Galaxy 인식, 로컬 모델 자유 회화 생성, 발음 음향 평가와 전체 provider 실사용 검증은 미완료. 사용자 승인 인앱 테스트용."
 }
