@@ -1,22 +1,22 @@
 {
   "publish": false,
   "artifact": {
-    "run_id": 49494806146,
-    "id": 16857041769,
-    "name": "MOA_R989_R990_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "fe35e64623c53878b5c748c1dfbca63df08a7296"
+    "run_id": 49499385617,
+    "id": 16859587454,
+    "name": "MOA_R991_R992_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "7df2449d7ab56849d157095462bd8fe6aaa0da1f"
   },
   "candidate": {
-    "version": 989,
-    "file": "MOA_R989_KNOWLEDGE_AUTOMATION_ORIGINAL_SIGNED.apk",
-    "bytes": 84514460,
-    "sha256": "a6cf1890753c6811f748bee9fd7a6e7adc7de12f0735b449205cfc32daf7c18a"
+    "version": 991,
+    "file": "MOA_R991_UNIFIED_KNOWLEDGE_ORIGINAL_SIGNED.apk",
+    "bytes": 84533356,
+    "sha256": "31e2248cc77a543ee17e386a027492e72278e9b86870aaf4383932a8f1a92ade"
   },
   "recovery": {
-    "version": 990,
-    "file": "MOA_R990_EXACT_R977_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 77327522,
-    "sha256": "c80226f4752332b7466ee3345f93f3e494fd925d8374d6d721df7bc71803947a"
+    "version": 992,
+    "file": "MOA_R992_EXACT_R977_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 77327526,
+    "sha256": "f8dba7b08244b8766d98c0ef5d2d283351322923837793a70db21a5a4d894dc2"
   },
   "previous": {
     "version": 977,
@@ -26,5 +26,5 @@
     "version": 977,
     "sha256": "17f944ccd6fba74447149a50953025c6ec1b2de6543582137621fe50dc5d1437"
   },
-  "notes": "R989: 의미별 지식 DB, 제한된 문맥 규칙 및 확인된 뜻 재사용, 녹음 생성 경로의 힌트와 저장 연동, 기존 자료 검토 대기, 개념별 오프라인 도식, 의미별 간격 복습, JSON 백업/병합 및 선택 공유 폴더 동기화. 기존 R987 음성 비서 및 중복 해설 UI 제거 유지. 사진/일기·MAX 등 모든 생성 경로의 사전 지식 조회 및 실제 토큰 절감률, 전체 과거 미디어 자동 이전, 실기기/실제 제공자/동기화 검증은 미완료. R990은 운영 R977 정확 복구용. APK 빌드 49494366832, 원본 서명 검증 49494806146 성공."
+  "notes": "R991: R989 지식 DB 기반 사진/일기 기존 학습 색인, Sol 및 기존 native 호출 사전 후보 검색, 공유 생성 경로와 MAX relay compact reference 코드, 문맥 검증 및 기존 의미 복원. R992 운영 R977 복구. CI 49498845808 및 원본 서명 검증 49499385617 성공. MAX 운영 서버 미배포, 실제 제공자/실기기 및 토큰 절감률 검증 미완료. 배포 사전검증 전용."
 }
