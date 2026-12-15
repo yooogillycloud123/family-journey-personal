@@ -71,7 +71,7 @@ final class LivingKnowledge987 extends SQLiteOpenHelper {
   }
  }
  static void link(Context c,Sense s,String en,String ko,String excerpt)throws Exception{
-  s.forSource(en,excerpt);try(LivingKnowledge987 h=new LivingKnowledge987(c)){ContentValues v=new ContentValues();v.put("context_key",contextKey(en,ko,excerpt));v.put("sense_id",s.id);h.getWritableDatabase().insertWithOnConflict("links",null,v,SQLiteDatabase.CONFLICT_REPLACE);}
+  s.forSource(en,excerpt);try(LivingKnowledge987 h=new LivingKnowledge987(c)){ContentValues v=new ContentValues();v.put("context_key",contextKey(en,ko,excerpt));v.put("sense_id",s.id);h.getWritableDatabase().insertWithOnConflict("links",null,v,SQLiteDatabase.CONFLICT_REPLACE);}KnowledgeSync989.schedule(c);
  }
  // Seed meanings are independently reviewed examples, never assertions about the user's source.
  static void seed(Context c)throws Exception{
@@ -121,6 +121,7 @@ final class LivingKnowledge987 extends SQLiteOpenHelper {
   LinearLayout r=new LinearLayout(a);r.setOrientation(1);r.setPadding(18,12,18,12);EditText query=new EditText(a);query.setSingleLine(true);query.setHint("단어 또는 의미 검색");r.addView(query);Button search=new Button(a);search.setText("지식 검색");r.addView(search);
   Button pending=new Button(a);pending.setText("기존 학습자료 · 검토할 새 의미");r.addView(pending);pending.setOnClickListener(v->KnowledgeAuto989.pending(a,speak,stop));
   Button backup=new Button(a);backup.setText("지식·복습 백업 / 다른 기기에서 병합");r.addView(backup);backup.setOnClickListener(v->KnowledgeBackup989.open(a));
+  Button sync=new Button(a);sync.setText("공유 폴더 자동 동기화");r.addView(sync);sync.setOnClickListener(v->KnowledgeSync989.options(a));KnowledgeSync989.schedule(a);
   CheckBox due=new CheckBox(a);due.setText("복습 예정만 보기");r.addView(due);
   LinearLayout results=new LinearLayout(a);results.setOrientation(1);r.addView(results);
   Runnable refresh=()->{results.removeAllViews();try{seed(a);List<Sense> all=list(a,query.getText().toString());VoiceSaved925.line(a,results,"의미별 "+all.size()+"개 · 기존 자료 재사용 / 신규 의미 별도 등록",14);
