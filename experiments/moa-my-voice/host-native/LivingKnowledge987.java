@@ -123,17 +123,5 @@ final class LivingKnowledge987 extends SQLiteOpenHelper {
   b.setOnClickListener(v->{boolean show=answer.getVisibility()!=View.VISIBLE;if(!show)stop.run();answer.setVisibility(show?View.VISIBLE:View.GONE);b.setText(show?"정답 숨기기":"직접 말한 뒤 정답 보기");});
   KnowledgeAuto989.reviewButtons(a,root,s);
  }
- static void open(Activity a,Consumer<String> speak,Runnable stop){
-  LinearLayout r=new LinearLayout(a);r.setOrientation(1);r.setPadding(18,12,18,12);EditText query=new EditText(a);query.setSingleLine(true);query.setHint("단어 또는 의미 검색");r.addView(query);Button search=new Button(a);search.setText("지식 검색");r.addView(search);
-  Button pending=new Button(a);pending.setText("기존 학습자료 · 검토할 새 의미");r.addView(pending);pending.setOnClickListener(v->KnowledgeAuto989.pending(a,speak,stop));
-  Button media=new Button(a);media.setText("기존 사진·영상·일기에서 가져온 표현");r.addView(media);media.setOnClickListener(v->KnowledgeMediaUi991.open(a,speak,stop));
-  Button backup=new Button(a);backup.setText("지식·복습 백업 / 다른 기기에서 병합");r.addView(backup);backup.setOnClickListener(v->KnowledgeBackup989.open(a));
-  Button sync=new Button(a);sync.setText("공유 폴더 자동 동기화");r.addView(sync);sync.setOnClickListener(v->KnowledgeSync989.options(a));KnowledgeSync989.schedule(a);
-  CheckBox due=new CheckBox(a);due.setText("복습 예정만 보기");r.addView(due);
-  LinearLayout results=new LinearLayout(a);results.setOrientation(1);r.addView(results);
-  Runnable refresh=()->{results.removeAllViews();try{seed(a);List<Sense> all=list(a,query.getText().toString());VoiceSaved925.line(a,results,"의미별 "+all.size()+"개 · 기존 자료 재사용 / 신규 의미 별도 등록",14);
-   for(Sense s:all){if(due.isChecked()&&!KnowledgeAuto989.due(a,s.id))continue;Button b=new Button(a);b.setText(s.expression+" · "+s.meaning);results.addView(b);b.setOnClickListener(v->{stop.run();LinearLayout card=new LinearLayout(a);card.setOrientation(1);card.setPadding(16,12,16,12);display(a,card,s,speak,stop);ScrollView scroll=new ScrollView(a);scroll.addView(card);AlertDialog d=new AlertDialog.Builder(a).setTitle("의미별 학습").setView(scroll).setPositiveButton("닫기",null).create();d.setOnDismissListener(z->stop.run());d.show();});}
-  }catch(Exception e){VoiceSaved925.line(a,results,"지식 저장소 읽기 실패: "+e.getMessage(),14);}StudyCenter973.colorTree975(a,r);};
-  search.setOnClickListener(v->refresh.run());due.setOnCheckedChangeListener((v,checked)->refresh.run());refresh.run();ScrollView scroll=new ScrollView(a);scroll.addView(r);AlertDialog d=new AlertDialog.Builder(a).setTitle("영어 지식 저장소").setView(scroll).setPositiveButton("닫기",null).create();d.setOnDismissListener(z->stop.run());d.show();
- }
+ static void open(Activity a,Consumer<String> speak,Runnable stop){KnowledgeTree993.open(a,speak,stop);}
 }
