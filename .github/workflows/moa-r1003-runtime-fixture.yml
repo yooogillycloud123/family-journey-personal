@@ -1,0 +1,109 @@
+name: R1003 exact DEX model failure resilience and local study runtime
+on:
+  push:
+    branches: [lab/moa-r1003-v4-tutor-repair-20261215]
+    paths: ['.github/workflows/moa-r1003-runtime-fixture.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R1003_V4_CANDIDATE_UNSIGNED_NOT_INSTALLABLE
+          run-id: 49561640224
+          github-token: ${{ github.token }}
+          path: /tmp/verified
+      - name: Build isolated exact DEX test
+        run: |
+          set -euo pipefail
+          D=/tmp/r1001-probe;mkdir -p "$D"/{classes,dex}
+          A=/tmp/verified/MOA_R1003_LIVING_ENGLISH_V4_UNSIGNED_NOT_INSTALLABLE.apk
+          echo '23821e1e5d4248b5c84eb38715eab9c3eb815eb9d9e3e6536c960081b9e278da  '"$A" | sha256sum -c -
+          J="$ANDROID_HOME/platforms/android-35/android.jar";B="$ANDROID_HOME/build-tools/35.0.0"
+          cat > "$D/Probe1001.java" <<'JAVA'
+          package com.moa.conversationqa;
+          import android.app.*;import android.content.*;import android.os.*;import java.lang.reflect.*;import org.json.*;
+          public class Probe1001 extends Instrumentation{
+            static final String P="com.juhyeon.familyjournea.myvoice.";static final Class<?> S=String.class,C=Context.class;
+            static Object call(String c,String m,Class<?>[] t,Object...a)throws Exception{Method x=Class.forName(P+c).getDeclaredMethod(m,t);x.setAccessible(true);return x.invoke(null,a);}
+            static void check(boolean x,String m){if(!x)throw new AssertionError(m);}
+            @Override public void onCreate(Bundle b){super.onCreate(b);start();}
+            @Override public void onStart(){Bundle out=new Bundle();try{
+              Context c=getTargetContext();String src="fixture:conversation",q="How do you feel?",ans="I feel better.",id=(String)call("ConversationPractice997","key",new Class[]{S,S,S},src,q,ans);
+              Class<?>[] types={C,S,S,S,S,S,S,S,S,S};
+              check(Boolean.TRUE.equals(call("ConversationReview1001","save",types,c,id,src,"기분",q,ans,"좀 나아졌어","I feel good","better","needs_review")),"review save");
+              JSONObject row=(JSONObject)call("ConversationPractice997","read",new Class[]{C,S},c,id);
+              check(row.getInt("level")==0&&row.getLong("due")-row.getLong("lastAt")==600000L&&row.getLong("count")==1,"schedule");
+              check(Boolean.TRUE.equals(call("ConversationReview1001","save",types,c,id,src,"기분",q,ans,"좀 나아졌어","I feel better.","","self_recall")),"recall save");
+              row=(JSONObject)call("ConversationPractice997","read",new Class[]{C,S},c,id);
+              check(row.getInt("level")==1&&row.getLong("count")==2&&row.getLong("due")-row.getLong("lastAt")==86400000L,"recall schedule");
+              check(((JSONArray)call("ConversationReview1001","exportMetadata",new Class[]{C},c)).length()==0,"opt-in off");
+              c.getSharedPreferences("moa_knowledge989_sync",0).edit().putBoolean("include_recall_metadata1001",true).commit();
+              JSONArray meta=(JSONArray)call("ConversationReview1001","exportMetadata",new Class[]{C},c);
+              check(meta.length()==1&&!meta.getJSONObject(0).has("attempt")&&!meta.getJSONObject(0).has("question")&&!meta.getJSONObject(0).has("missing"),"metadata privacy");
+              long now=row.getLong("lastAt")+1;JSONObject remote=new JSONObject().put("id",id).put("level",2).put("due",now+259200000L).put("updated",now).put("status","self_recall");
+              call("ConversationReview1001","mergeMetadata",new Class[]{C,JSONArray.class},c,new JSONArray().put(remote));
+              row=(JSONObject)call("ConversationPractice997","read",new Class[]{C,S},c,id);
+              check(row.getInt("level")==2&&row.getString("attempt").equals("I feel better."),"merge preserves actual response");
+              remote.put("level",99);boolean rejected=false;try{call("ConversationReview1001","mergeMetadata",new Class[]{C,JSONArray.class},c,new JSONArray().put(remote));}catch(InvocationTargetException e){rejected=true;}check(rejected,"invalid merge");
+              check("mixed".equals(call("ConversationTutor1001","language",new Class[]{S},"오늘 dinner 먹었어")),"mixed routing");
+              JSONObject lesson=new JSONObject().put("title","feel better").put("source","feel better").put("meaning","기분이 나아지다").put("usage","feel + 형용사로 상태를 말합니다.").put("example","Do you feel better now?").put("translation","이제 좀 나아졌어?").put("question","좀 괜찮다고 말해 봐.").put("answer","I feel better now.").put("answerKo","이제 좀 나아졌어.");
+              JSONObject reply=new JSONObject().put("natural",ans).put("ko","좀 나아졌어").put("feedback","자연스러운 표현입니다.").put("reply","Glad to hear that.").put("next","What helped you feel better?").put("nextKo","뭐가 기분을 나아지게 했어?").put("missing","").put("lesson",lesson);
+              call("ConversationTutor1001","validate",new Class[]{JSONObject.class},reply);
+              check(((JSONArray)call("ConversationTutor1001","checkedLessons",new Class[]{JSONObject.class},reply)).length()==1,"valid lesson");
+              lesson.put("source","unrelated phrase");call("ConversationTutor1001","validate",new Class[]{JSONObject.class},reply);
+              check(((JSONArray)call("ConversationTutor1001","checkedLessons",new Class[]{JSONObject.class},reply)).length()==0,"non-source rejected without losing core");
+              lesson.put("source","feel better").put("meaning","English explanation only");call("ConversationTutor1001","validate",new Class[]{JSONObject.class},reply);
+              check(((JSONArray)call("ConversationTutor1001","checkedLessons",new Class[]{JSONObject.class},reply)).length()==0,"non-Korean lesson rejected without losing core");
+              lesson.put("meaning","기분이 나아지다");reply.remove("lesson");call("ConversationTutor1001","validate",new Class[]{JSONObject.class},reply);
+              check(((JSONArray)call("ConversationTutor1001","checkedLessons",new Class[]{JSONObject.class},reply)).length()==0,"absent lesson accepted core");
+              reply.put("lessons",new JSONArray().put(lesson).put(new JSONObject(lesson.toString()).put("title","현재 상태").put("source","I feel better.")));
+              check(((JSONArray)call("ConversationTutor1001","checkedLessons",new Class[]{JSONObject.class},reply)).length()==2,"multiple exact lessons");
+              out.putString("stream","R1003_EXACT_DEX_RUNTIME_PASS: actual local persistence, interval, privacy, merge, schema");
+              finish(Activity.RESULT_OK,out);
+            }catch(Throwable e){out.putString("stream","FAIL "+android.util.Log.getStackTraceString(e));finish(Activity.RESULT_CANCELED,out);}}
+          }
+          JAVA
+          javac --release 17 -cp "$J" -d "$D/classes" "$D/Probe1001.java"
+          jar cf "$D/probe.jar" -C "$D/classes" .
+          "$B/d8" --min-api 29 --lib "$J" --output "$D/dex" "$D/probe.jar"
+          cat > "$D/AndroidManifest.xml" <<'XML'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.moa.conversationqa" android:versionCode="1" android:versionName="1"><uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/><application android:label="MOA isolated QA" android:debuggable="true" android:allowBackup="false"/><instrumentation android:name="com.moa.conversationqa.Probe1001" android:targetPackage="com.moa.conversationqa" android:functionalTest="true"/></manifest>
+          XML
+          "$B/aapt2" link -I "$J" --manifest "$D/AndroidManifest.xml" -o "$D/base.apk"
+          python - <<'PY'
+          import pathlib,zipfile,re
+          d=pathlib.Path('/tmp/r1001-probe')
+          with zipfile.ZipFile(d/'base.apk') as a,zipfile.ZipFile('/tmp/verified/MOA_R1003_LIVING_ENGLISH_V4_UNSIGNED_NOT_INSTALLABLE.apk') as c,zipfile.ZipFile(d/'raw.apk','w') as z:
+              for n in a.infolist():z.writestr(n,a.read(n.filename))
+              names=[n for n in c.namelist() if re.fullmatch(r'classes\d*\.dex',n)]
+              for n in names:z.writestr(n,c.read(n))
+              ix=max(int(re.fullmatch(r'classes(\d+)\.dex',n).group(1)) for n in names if n!='classes.dex')+1
+              z.write(d/'dex/classes.dex',f'classes{ix}.dex')
+          PY
+          "$B/zipalign" -f -P 16 4 "$D/raw.apk" "$D/aligned.apk"
+          keytool -genkeypair -keystore "$D/debug.jks" -storepass android -keypass android -alias debug -keyalg RSA -keysize 2048 -validity 1 -dname 'CN=Isolated QA'
+          "$B/apksigner" sign --ks "$D/debug.jks" --ks-pass pass:android --key-pass pass:android --out "$D/probe.apk" "$D/aligned.apk"
+      - name: Enable KVM
+        run: sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          disable-animations: true
+          script: adb install /tmp/r1001-probe/probe.apk && adb shell am instrument -w com.moa.conversationqa/com.moa.conversationqa.Probe1001 | tee /tmp/r1001-probe/result.txt && grep -F R1003_EXACT_DEX_RUNTIME_PASS /tmp/r1001-probe/result.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: R1003_EXACT_DEX_RUNTIME_EVIDENCE
+          path: /tmp/r1001-probe/result.txt
+          if-no-files-found: warn
