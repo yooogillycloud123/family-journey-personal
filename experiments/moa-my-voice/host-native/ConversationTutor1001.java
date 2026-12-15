@@ -68,8 +68,8 @@ final class ConversationTutor1001 {
    KnowledgeTree993.button(a,body,"질문 듣기 (합성 음성)",()->{stop.run();speak.accept(question[0]);});
    TextView q=VoiceSaved925.line(a,body,question[0],17);q.setVisibility(View.GONE);KnowledgeTree993.button(a,body,"질문 글자 보기 / 숨기기",()->q.setVisibility(q.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE));
    EditText input=new EditText(a);input.setHint("내 답변 (한국어·영어·혼용 가능)");input.setMinLines(2);body.addView(input);speakInput(a,body,input,stop);
-   TextView status=VoiceSaved925.line(a,body,"실제 답변을 확인한 뒤 제출하세요.",13);
-   LinearLayout result=KnowledgeTree993.panel(a);body.addView(result);Button go=KnowledgeTree993.button(a,body,"답변 교정 및 다음 질문 생성",()->{});
+   TextView status=VoiceSaved925.line(a,body,"실제 답변을 확인한 뒤 제출하세요. 결과는 기기 내부 학습 후보에 저장됩니다.",13);
+   LinearLayout result=KnowledgeTree993.panel(a);body.addView(result);Button go=KnowledgeTree993.button(a,body,"답변 교정 · 복습 저장 · 다음 질문",()->{});
    go.setOnClickListener(v->{if(running[0])return;String typed=input.getText().toString().trim(),t=topic[0],asked=question[0];if(typed.isEmpty()){status.setText("답변을 먼저 입력하세요.");return;}
     if(!HostOfflineEnglish.installed(a)){status.setText("기존 2.5GB 기기 내 영어 모델 설치 필요 · 설정에서 설치");return;}
     final String payload;try{payload=data(t,asked,typed,previous[0]).toString();}catch(Exception e){status.setText(e.getMessage());return;}
@@ -77,15 +77,9 @@ final class ConversationTutor1001 {
     AI.execute(()->{try{JSONObject x=validate(HostOfflineEnglish.supplementary985(c,SYSTEM,payload));a.runOnUiThread(()->{
      running[0]=false;if(!alive[0]||!body.isAttachedToWindow())return;go.setEnabled(true);result.removeAllViews();
      try{session.put(new JSONObject().put("question",asked).put("actual",typed).put("natural",x.getString("natural")).put("feedback",x.getString("feedback")).put("missing",x.getString("missing")));}catch(Exception ignored){}
-     status.setText(modeLabel(typed)+" · AI 제안 / 발음 미평가");
+     try{String natural=x.getString("natural");KnowledgeAuto989.harvest(a,natural,x.getString("ko"),new JSONArray().put(x.getJSONObject("lesson")));String id=ConversationPractice997.key("tutor:"+t,asked,natural);boolean saved=ConversationReview1001.save(a,id,"tutor:"+t,"",asked,natural,x.getString("ko"),typed,x.optString("missing"),"needs_review");status.setText(modeLabel(typed)+(saved?" · 회상 후보 저장":" · 복습 저장 실패")+" · AI 제안 / 발음 미평가");}catch(Exception e){status.setText("AI 제안 · 후보 저장 실패 / 발음 미평가");}
      VoiceSaved925.line(a,result,"실제 입력: "+typed,15);VoiceSaved925.line(a,result,"자연스러운 대안",17);VoiceUnified969.clip(a,result,x.optString("natural"),"다시 말하기",speak,stop);VoiceSaved925.line(a,result,x.optString("ko"),14);VoiceSaved925.line(a,result,x.optString("feedback"),15);if(!x.optString("missing").isEmpty())VoiceSaved925.line(a,result,"부족 표현: "+x.optString("missing"),14);
      VoiceUnified969.clip(a,result,x.optString("reply"),"상대 반응 듣기",speak,stop);
-     Button keep=KnowledgeTree993.button(a,result,"이 교정·표현을 학습 후보로 저장",()->{});keep.setOnClickListener(w->{try{
-      JSONObject lesson=x.getJSONObject("lesson");String natural=x.getString("natural");KnowledgeAuto989.harvest(a,natural,x.getString("ko"),new JSONArray().put(lesson));
-      String key=ConversationPractice997.key("tutor:"+t,asked,natural);
-      if(!ConversationReview1001.save(a,key,"tutor:"+t,x.optString("nextKo"),asked,natural,x.optString("ko"),typed,x.optString("missing"),"needs_review"))throw new java.io.IOException("SAVE");
-      status.setText("검토 대기 표현 + 실제 답변 복습 저장");keep.setEnabled(false);
-     }catch(Exception e){status.setText("저장 실패 · "+e.getMessage());}});
      KnowledgeTree993.button(a,result,"다음 질문으로 계속",()->{previous[0]=asked+" / "+x.optString("natural");if(previous[0].length()>350)previous[0]=previous[0].substring(0,350);question[0]=x.optString("next");turn[0]++;render[0].run();});
      StudyCenter973.colorTree975(a,result);
     });}catch(Exception|LinkageError e){a.runOnUiThread(()->{running[0]=false;if(alive[0]&&body.isAttachedToWindow()){go.setEnabled(true);status.setText("기기 내 분석 실패 · "+e.getMessage());}});}});
