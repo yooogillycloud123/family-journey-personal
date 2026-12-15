@@ -19,13 +19,18 @@ import org.json.*;
 final class LivingKnowledge987 extends SQLiteOpenHelper {
  private static final String DB="moa_english_knowledge987.db";
  private static final String[] FIELDS=VoiceLesson957.KEYS;
- LivingKnowledge987(Context c){super(c.getApplicationContext(),DB,null,1);}
+ LivingKnowledge987(Context c){super(c.getApplicationContext(),DB,null,2);}
  public void onCreate(SQLiteDatabase db){
   db.execSQL("CREATE TABLE senses (id TEXT PRIMARY KEY, expression TEXT NOT NULL, meaning TEXT NOT NULL, lesson TEXT NOT NULL, diagram TEXT NOT NULL, origin TEXT NOT NULL, created INTEGER NOT NULL)");
   db.execSQL("CREATE TABLE links (context_key TEXT PRIMARY KEY, sense_id TEXT NOT NULL REFERENCES senses(id))");
   db.execSQL("CREATE INDEX sense_expr ON senses(expression)");
+  extra(db);
  }
- public void onUpgrade(SQLiteDatabase db,int old,int next){throw new IllegalStateException("Unknown knowledge migration");}
+ private static void extra(SQLiteDatabase db){
+  db.execSQL("CREATE TABLE IF NOT EXISTS pending (id TEXT PRIMARY KEY, lesson TEXT NOT NULL, source_hash TEXT NOT NULL, state INTEGER NOT NULL)");
+  db.execSQL("CREATE TABLE IF NOT EXISTS progress (sense_id TEXT PRIMARY KEY, level INTEGER NOT NULL, due INTEGER NOT NULL, updated INTEGER NOT NULL)");
+ }
+ public void onUpgrade(SQLiteDatabase db,int old,int next){if(old==1&&next==2)extra(db);else throw new IllegalStateException("Unknown knowledge migration");}
  static String norm(String s){return s.trim().toLowerCase(Locale.ROOT).replace('’','\'').replaceAll("\\s+"," ");}
  static String digest(String s)throws Exception{byte[] bytes=MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8));StringBuilder b=new StringBuilder();for(byte v:bytes)b.append(String.format(Locale.ROOT,"%02x",v&255));return b.toString();}
  static String contextKey(String en,String ko,String excerpt)throws Exception{return digest("v1\n"+en+"\n"+ko+"\n"+excerpt);}
@@ -60,7 +65,7 @@ final class LivingKnowledge987 extends SQLiteOpenHelper {
   String id=senseKey(expression,meaning);
   try(LivingKnowledge987 h=new LivingKnowledge987(c)){
    SQLiteDatabase db=h.getWritableDatabase();ContentValues row=new ContentValues();
-   row.put("id",id);row.put("expression",expression);row.put("meaning",meaning);row.put("lesson",lesson.toString());row.put("diagram",diagram);row.put("origin",origin);row.put("created",System.currentTimeMillis());
+   row.put("id",id);row.put("expression",expression);row.put("meaning",meaning);row.put("lesson",lesson.toString());row.put("diagram",diagram.isEmpty()?KnowledgeAuto989.diagramFor(expression,meaning,lesson.optString("usage")):diagram);row.put("origin",origin);row.put("created",System.currentTimeMillis());
    db.insertWithOnConflict("senses",null,row,SQLiteDatabase.CONFLICT_IGNORE);
    try(Cursor cur=db.rawQuery("SELECT "+COLS+" FROM senses WHERE id=?",new String[]{id})){if(!cur.moveToFirst())throw new java.io.IOException("SAVE_FAILED");return read(cur);}
   }
@@ -101,20 +106,26 @@ final class LivingKnowledge987 extends SQLiteOpenHelper {
   };root.addView(view,new LinearLayout.LayoutParams(-1,VoiceDashboard959.dp961(a,108)));
  }
  static void display(Activity a,LinearLayout root,Sense s,Consumer<String> speak,Runnable stop){
-  VoiceSaved925.line(a,root,s.expression+" · "+s.meaning,18);diagram(a,root,s.diagram);
+  VoiceSaved925.line(a,root,s.expression+" · "+s.meaning,18);
+  String kind=s.diagram.isEmpty()?KnowledgeAuto989.diagramFor(s.expression,s.meaning,s.data.optString("usage")):s.diagram;
+  if("meaning_map".equals(kind)){LinearLayout map=new LinearLayout(a);map.setOrientation(1);map.setBackgroundColor(0xffeaf1eb);map.setPadding(16,12,16,12);VoiceSaved925.line(a,map,s.expression,18);VoiceSaved925.line(a,map,"↓  이 의미에서",14);VoiceSaved925.line(a,map,s.meaning,17);VoiceSaved925.line(a,map,"↓  실제 사용",14);VoiceSaved925.line(a,map,s.data.optString("example"),16);root.addView(map);}else diagram(a,root,kind);
   VoiceSaved925.line(a,root,s.data.optString("usage"),15);
   VoiceUnified969.clip(a,root,s.data.optString("example"),"예문 듣기",speak,stop);VoiceSaved925.line(a,root,s.data.optString("translation"),15);
   VoiceSaved925.line(a,root,s.data.optString("question"),15);
   Button b=new Button(a);b.setText("직접 말한 뒤 정답 보기");root.addView(b);LinearLayout answer=new LinearLayout(a);answer.setOrientation(1);answer.setVisibility(View.GONE);root.addView(answer);
   VoiceUnified969.clip(a,answer,s.data.optString("answer"),"정답 듣기",speak,stop);VoiceSaved925.line(a,answer,s.data.optString("answerKo"),15);
   b.setOnClickListener(v->{boolean show=answer.getVisibility()!=View.VISIBLE;if(!show)stop.run();answer.setVisibility(show?View.VISIBLE:View.GONE);b.setText(show?"정답 숨기기":"직접 말한 뒤 정답 보기");});
+  KnowledgeAuto989.reviewButtons(a,root,s);
  }
  static void open(Activity a,Consumer<String> speak,Runnable stop){
   LinearLayout r=new LinearLayout(a);r.setOrientation(1);r.setPadding(18,12,18,12);EditText query=new EditText(a);query.setSingleLine(true);query.setHint("단어 또는 의미 검색");r.addView(query);Button search=new Button(a);search.setText("지식 검색");r.addView(search);
+  Button pending=new Button(a);pending.setText("기존 학습자료 · 검토할 새 의미");r.addView(pending);pending.setOnClickListener(v->KnowledgeAuto989.pending(a,speak,stop));
+  Button backup=new Button(a);backup.setText("지식·복습 백업 / 다른 기기에서 병합");r.addView(backup);backup.setOnClickListener(v->KnowledgeBackup989.open(a));
+  CheckBox due=new CheckBox(a);due.setText("복습 예정만 보기");r.addView(due);
   LinearLayout results=new LinearLayout(a);results.setOrientation(1);r.addView(results);
   Runnable refresh=()->{results.removeAllViews();try{seed(a);List<Sense> all=list(a,query.getText().toString());VoiceSaved925.line(a,results,"의미별 "+all.size()+"개 · 기존 자료 재사용 / 신규 의미 별도 등록",14);
-   for(Sense s:all){Button b=new Button(a);b.setText(s.expression+" · "+s.meaning);results.addView(b);b.setOnClickListener(v->{stop.run();LinearLayout card=new LinearLayout(a);card.setOrientation(1);card.setPadding(16,12,16,12);display(a,card,s,speak,stop);ScrollView scroll=new ScrollView(a);scroll.addView(card);AlertDialog d=new AlertDialog.Builder(a).setTitle("의미별 학습").setView(scroll).setPositiveButton("닫기",null).create();d.setOnDismissListener(z->stop.run());d.show();});}
+   for(Sense s:all){if(due.isChecked()&&!KnowledgeAuto989.due(a,s.id))continue;Button b=new Button(a);b.setText(s.expression+" · "+s.meaning);results.addView(b);b.setOnClickListener(v->{stop.run();LinearLayout card=new LinearLayout(a);card.setOrientation(1);card.setPadding(16,12,16,12);display(a,card,s,speak,stop);ScrollView scroll=new ScrollView(a);scroll.addView(card);AlertDialog d=new AlertDialog.Builder(a).setTitle("의미별 학습").setView(scroll).setPositiveButton("닫기",null).create();d.setOnDismissListener(z->stop.run());d.show();});}
   }catch(Exception e){VoiceSaved925.line(a,results,"지식 저장소 읽기 실패: "+e.getMessage(),14);}StudyCenter973.colorTree975(a,r);};
-  search.setOnClickListener(v->refresh.run());refresh.run();ScrollView scroll=new ScrollView(a);scroll.addView(r);AlertDialog d=new AlertDialog.Builder(a).setTitle("영어 지식 저장소").setView(scroll).setPositiveButton("닫기",null).create();d.setOnDismissListener(z->stop.run());d.show();
+  search.setOnClickListener(v->refresh.run());due.setOnCheckedChangeListener((v,checked)->refresh.run());refresh.run();ScrollView scroll=new ScrollView(a);scroll.addView(r);AlertDialog d=new AlertDialog.Builder(a).setTitle("영어 지식 저장소").setView(scroll).setPositiveButton("닫기",null).create();d.setOnDismissListener(z->stop.run());d.show();
  }
 }
