@@ -41,3 +41,10 @@
 - 전체 원어민 영상/음성·합성음 경로, 실제 분석 및 기기 GPU/속도, 전체 어휘/문법 및 학습 상태, 원본·데이터/이전 카드 호환·다른 6과목 회귀 검증.
 - 실제 CI, unsigned APK digest, original signer 동일성, 사용자 지정 기존 Golden과 안전한 복구 기준 보존, R993 병행 작업 상태 재확인, 실제 채널 V2 preflight/배포/외부 exact APK 검증. 실제 활성 버전이 확인된 후 정확한 복구 후보를 별도 생성한다. 미서명 APK 설치·동일 코드 혼용·무단 publish 금지.
 - 소스 작성/정적 검증/CI 성공/원본서명/에뮬레이터/실기기/서버 실호출/실제 인앱 업데이트를 분리하여 보고한다. 앱 학습 엔진 전체 완성 선언 전 28개 사용자 전달 지침의 누락 및 기능별 실제 검증표 확인.
+
+
+## R995 CI 실제 결과 — 2026-12-15 22:17 KST
+- run 49548812852 / job 152557166218 SUCCESS. 로그 확인: R995_V4_SCOPE_GUARD_PASS, R995_RELAY_SCHEMA_SMOKE_PASS, R981_COMMAND_PARSER_PASS 18, R991_MATCH_AND_SENSE_TEST_PASS, R995_V4_CONCEPT_AND_PROMPT_TEST_PASS, R991_EXACT_INFERENCE_AND_RELAY_HOOKS_PASS, R991_EXACT_OTHER_DIARY_CLASSES_PASS 397, R991_WEB_SOURCE_INDEX_AND_FREE_REFERENCE_PATCH_PASS, R995_LAB_CANDIDATE_PROTECTED_PAYLOAD_PASS.
+- unsigned APK SHA256 5b9cab6e41d127a5e1dfdff6da7494ae073488320fa3c56dec3eabefd7d0cd5a; artifact 16884075564. source 460ef643c5507811b40126920c6bc9aab17f60b1. No rebuild solely for signature if exact artifact remains valid.
+- 기존 배포 브랜치 android/latest.json 조회 R991 published:true, SHA256 31e2248cc77a543ee17e386a027492e72278e9b86870aaf4383932a8f1a92ade. R995 운영 채널 변경 없음. 외부 HTTP 전체 검증은 이번에 미실행.
+- 서명 단계 BLOCKED: R991 verification workflow는 이미 발급된 digest-specific 서명 재구성 전용. R995 새 digest의 실제 원본 서명 필요. 이 세션에서 원본 서명 권한이 연결된 승인된 실행 경로 미확인. 개인키 노출·이전·교체·다른 APK 서명 재사용 금지. 기존 exact unsigned artifact 보존. 이후 V2 dry-run/승인 채널 활성화/외부 검증/실기기 검증 별도 필요. 원본 R993 브랜치 보존. 위 미완료 구현 게이트 여전히 유효.
