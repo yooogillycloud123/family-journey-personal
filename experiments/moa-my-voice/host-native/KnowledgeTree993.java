@@ -1,0 +1,149 @@
+package com.juhyeon.familyjournea.myvoice;
+import android.app.*;import android.database.Cursor;import android.widget.*;import java.util.*;import java.util.function.Consumer;import org.json.*;
+
+/** Presentation hierarchy over existing stable sense IDs. No database reset or automatic approval.
+ * Curated conceptual roots are learning aids, not claims that all meanings derive from one image.
+ */
+final class KnowledgeTree993 {
+ static final String VERB="기본 동사",PARTICLE="전치사·입자",GRAMMAR="문장·문법",OTHER="기타 어휘·표현";
+ static final class Core{
+  final String key,category,concept,usage,example,ko,diagram;
+  Core(String k,String c,String m,String u,String e,String t,String d){key=k;category=c;concept=m;usage=u;example=e;ko=t;diagram=d;}
+ }
+ static final Map<String,Core> CORE=new LinkedHashMap<>();
+ static void add(String k,String c,String m,String u,String e,String t,String d){CORE.put(k,new Core(k,c,m,u,e,t,d));}
+ static{
+  add("turn",VERB,"방향·상태의 전환","turn left는 방향, turn red는 색, turn five는 나이의 변화. turn on/off는 작동 상태, turn up/down은 세기 변화 등. 관용적 용법은 문맥에서 별도로 익힌다.","The leaves are turning red.","잎이 빨갛게 변하고 있어.","direction");
+  add("get",VERB,"획득·도달·상태 변화","get + 명사(획득), get + 장소(도달), get + 형용사(변화), get it(이해), get + 사람 + to동사(행동을 이끌어 냄). get–got–got/gotten–getting. 단일 이미지로 모든 뜻을 설명하지 않는다.","I'm getting tired.","점점 피곤해져.","change");
+  add("have",VERB,"소유·관계·경험","have a car(소유), have lunch(식사), have a problem(상태), have + 과거분사(완료)는 별도의 보조동사 기능.","I have a question.","질문이 있어.","meaning_map");
+  add("take",VERB,"대상을 취하여 이동·처리","take the keys(가져가기), take a break(휴식), take time(시간이 걸림), take care of(돌봄). 결합별 실제 패턴을 익힌다.","Take your umbrella.","우산 가져가.","transfer");
+  add("give",VERB,"대상·정보의 전달","give someone something / give something to someone. give up처럼 관용화된 표현은 별도 의미.","Give me a minute.","잠깐만 기다려 줘.","transfer");
+  add("make",VERB,"결과를 만들어 냄","make dinner(만들다), make me happy(상태 유발), make him wait(행동 유발).","That made me smile.","그것 때문에 웃음이 났어.","cause");
+  add("do",VERB,"행동·과업 수행","do homework(과업), do well(수행). 의문문·부정문의 do는 보조동사 역할.","What are you doing?","뭐 하고 있어?","meaning_map");
+  add("be",VERB,"존재·상태·정체성","am/is/are, was/were, been, being. be + -ing는 진행, be + p.p.는 수동 또는 결과 상태가 될 수 있다.","I'm ready.","준비됐어.","meaning_map");
+  add("go",VERB,"기준점에서 이동·진행","go home(이동), go wrong(상태 변화), go on(계속).","Let's go home.","집에 가자.","arrive");
+  add("come",VERB,"기준점을 향한 이동","come here(화자 쪽), come back(돌아오다), come true(실현).","Come here for a second.","잠깐 이리 와.","arrive");
+  add("put",VERB,"대상을 특정 위치·상태에 놓음","put + 대상 + 위치가 기본. put on, put off 등은 별도 결합으로 익힌다.","Put it on the table.","탁자 위에 놓아.","contact");
+  add("keep",VERB,"상태·행동의 유지","keep the door closed, keep going, keep it. 유지 대상과 형태를 구분한다.","Keep going.","계속해.","duration");
+  add("let",VERB,"허용·방해하지 않음","let + 사람 + 동사원형. let go는 놓아주다, let's는 함께 하자는 제안.","Let me try.","내가 해 볼게.","meaning_map");
+  add("bring",VERB,"대상을 기준점으로 가져옴","bring과 take의 방향 관점 비교. bring up은 화제를 꺼내거나 키우는 별도 의미.","Bring it here.","이리 가져와.","transfer");
+  add("hold",VERB,"잡거나 상태를 유지","hold my hand, hold the door open, hold on.","Hold my hand.","내 손 잡아.","duration");
+  add("run",VERB,"움직임·작동의 진행","run fast, run a business, run out of. 구동사별 의미는 따로 확인.","We're running late.","우리 늦고 있어.","duration");
+  add("look",VERB,"시선을 향하게 함","look at, look for, look after, look up. 시선·탐색·돌봄의 실제 패턴 구분.","Look at this.","이거 봐.","direction");
+  add("see",VERB,"보거나 인지함","see a person, see what you mean, see a doctor. 문맥별로 구분.","I see what you mean.","무슨 말인지 알겠어.","thought");
+  add("know",VERB,"정보·사실을 알고 있는 상태","know someone, know that, know how to. 알게 되는 과정과 구분.","I don't know yet.","아직 모르겠어.","thought");
+  add("think",VERB,"생각·판단","think about, think of, think that. 의견과 사고 과정 구분.","I think so.","그런 것 같아.","thought");
+  add("feel",VERB,"감각·감정의 경험","feel tired, feel like -ing, feel the fabric.","I feel better now.","이제 좀 괜찮아.","change");
+  add("say",VERB,"말의 내용 전달","say something / say something to someone. tell은 상대를 직접 목적어로 쓰는 경우가 많다.","What did she say?","그녀가 뭐라고 했어?","speech");
+  add("tell",VERB,"상대에게 말·정보 전달","tell me, tell a story, tell someone to do something.","Tell me what happened.","무슨 일인지 말해 줘.","speech");
+  add("want",VERB,"바람·욕구","want a noun / want to do / want someone to do.","I want to go home.","집에 가고 싶어.","meaning_map");
+  add("need",VERB,"필요","need something / need to do. 문맥에 따라 필요와 의무의 강도가 달라진다.","I need some help.","도움이 좀 필요해.","meaning_map");
+  add("use",VERB,"대상·수단의 활용","use something to do something. used to와 be used to는 별도 문법.","Can I use your phone?","네 폰 좀 써도 돼?","meaning_map");
+  add("in",PARTICLE,"경계 안·범위 안","in a box, in June, in trouble. 공간·시간·추상 범위로 확장.","The keys are in the bag.","열쇠는 가방 안에 있어.","inside");
+  add("on",PARTICLE,"접촉·기반·작동","on the table, on Monday, on duty, turn on. 구동사의 입자 on과 전치사 on의 역할은 구분.","It's on the table.","탁자 위에 있어.","contact");
+  add("off",PARTICLE,"분리·이탈·중단","take off, get off, turn off. 모든 관용 표현에 한 가지 뜻을 강제하지 않는다.","Take your shoes off.","신발 벗어.","on_off");
+  add("out",PARTICLE,"경계 밖·드러남","go out, find out, run out. 공간에서 추상적 용법으로 확장.","Let's go out.","밖에 나가자.","inside_out");
+  add("up",PARTICLE,"위쪽·증가·완료 등","stand up, turn up, use up. 문맥에 따라 다른 의미.","Turn it up a little.","조금 더 크게 해 줘.","low_high");
+  add("down",PARTICLE,"아래쪽·감소 등","sit down, slow down, turn down. 거절 의미는 관용적 결합.","Slow down.","속도 좀 줄여.","high_low");
+  add("to",PARTICLE,"목표 지점·방향","go to school, give it to me. 부정사 to는 다른 문법 역할.","I'm going to the store.","가게에 가는 중이야.","arrive");
+  add("from",PARTICLE,"출발점·근원","from home, from Monday, a message from her.","I got a message from her.","그녀에게서 메시지를 받았어.","direction");
+  add("for",PARTICLE,"대상·목적·기간","for you, for lunch, for two days. 용법별 관계를 구분.","This is for you.","이건 네 거야.","meaning_map");
+  add("with",PARTICLE,"함께·수단","with my family, with a spoon. 관계와 방식 구분.","Come with me.","나랑 같이 가.","meaning_map");
+  add("at",PARTICLE,"특정 지점","at the door, at seven, look at. 시간과 공간의 지점 관점.","See you at seven.","일곱 시에 봐.","meaning_map");
+  add("over",PARTICLE,"위·넘어감·범위","over the bridge, get over, over two hours. 실제 용법 분리.","We walked over the bridge.","다리를 건너 걸었어.","direction");
+  add("under",PARTICLE,"아래·제약","under the table, under pressure, under ten. 물리적 위치와 추상 범위.","It's under the bed.","침대 밑에 있어.","meaning_map");
+  add("through",PARTICLE,"내부를 통과","through the tunnel, go through a hard time.","We drove through the tunnel.","터널을 지나갔어.","direction");
+  add("around",PARTICLE,"주변·방향 전환·대략","walk around, turn around, around five.","Turn around.","뒤돌아 봐.","direction");
+  add("by",PARTICLE,"곁·수단·기한","by the door, by bus, by Friday. 의미에 따라 별도 관계.","I'll finish it by Friday.","금요일까지 끝낼게.","meaning_map");
+  add("문장 뼈대",GRAMMAR,"누가 → 상태·행동 → 필요한 대상·보어","S+V, S+V+C, S+V+O, SVOO, SVOC와 필수 위치 표현을 실제 동사 패턴으로 구분한다.","She made me happy.","그녀 덕분에 행복해졌어.","cause");
+  add("시제·상",GRAMMAR,"시간 기준점과 사건을 바라보는 방식","현재·과거·미래 표현과 진행·완료를 구별. 미래 표현은 will/going to 등 선택에 따라 의도가 다르다.","I was cooking when you called.","네가 전화했을 때 요리 중이었어.","duration");
+  add("완료형",GRAMMAR,"앞선 사건과 기준 시점의 연결","have + p.p.는 경험·결과·계속 등을 나타낸다. 과거완료는 과거 기준점 앞선 사건을 표현.","I've already eaten.","나 이미 먹었어.","duration");
+  add("조동사",GRAMMAR,"화자의 판단·의지·가능성·의무","can/could, will/would, may/might, must, should. 단순한 시간 표시가 아니다.","Could you turn on the light?","불 좀 켜 줄래?","speech");
+  add("조동사 + 완료",GRAMMAR,"과거 상황에 대한 현재 판단·후회·추측","should have, could have, would have, might have, must have. should've 등 축약과 문맥 차이.","I should've gone to bed earlier.","좀 더 일찍 잘 걸.","duration");
+  add("의문문",GRAMMAR,"상대에게 정보·확인·요청을 구함","be/do/have/modal + 주어 + 나머지. WH 질문, 주어 질문, 간접의문문은 각각의 구조를 익힌다.","What did you do today?","오늘 뭐 했어?","speech");
+  add("부정문",GRAMMAR,"상태·행동·판단의 부정","be not, do not, have not, modal not. 시제와 보조동사에 따라 변한다.","I didn't know that.","그건 몰랐어.","meaning_map");
+  add("to부정사",GRAMMAR,"행동·목표·선택 등을 다른 문장 성분으로 연결","want to go, something to eat, to buy milk. 동사별 선택 패턴과 문맥 구분.","I went out to buy milk.","우유 사러 나갔어.","arrive");
+  add("동명사",GRAMMAR,"행동을 하나의 활동·대상처럼 표현","enjoy reading, swimming is fun. -ing가 모두 동명사는 아니다.","I enjoy cooking.","요리하는 걸 좋아해.","meaning_map");
+  add("분사",GRAMMAR,"동사의 모습·결과를 명사 또는 문장과 연결","a sleeping baby, a broken cup, walking home. 현재분사와 과거분사는 시간만의 차이가 아니다.","Look at the sleeping baby.","자고 있는 아기 봐.","duration");
+  add("관계사",GRAMMAR,"명사에 설명을 붙여 대상의 범위를 정함","who/which/that/whose/where 등. 주어 관계절과 목적어 관계절을 구분.","That's the book I bought.","저게 내가 산 책이야.","meaning_map");
+  add("접속사·절",GRAMMAR,"사건과 사건의 관계 연결","because, if, when, although, and, but 등으로 이유·조건·시간·대조 연결.","Call me when you get home.","집에 도착하면 전화해.","cause");
+  add("전치사구",GRAMMAR,"대상과 위치·시간·방향 등 관계 연결","in the morning, on the table, with my family. 필수 성분과 추가 수식을 구별.","I'll see you after work.","퇴근 후에 보자.","meaning_map");
+  add("관사·명사",GRAMMAR,"대상을 특정하거나 종류·수량·범위를 나타냄","a/an, the, 무관사, 복수, 셀 수 있는 명사와 없는 명사 구분.","I saw a dog. The dog was cute.","개 한 마리를 봤어. 그 개는 귀여웠어.","meaning_map");
+  add("수동태",GRAMMAR,"행동을 받는 대상에 초점","be + p.p. 중심. 행위자 생략과 결과 상태, get 수동을 문맥별로 구별.","The window was broken.","창문이 깨졌어.","change");
+  add("조건·가정",GRAMMAR,"조건과 예상·가상 결과 연결","if + 조건과 결과. 실제 가능성, 가정, 과거 반사실 조건은 의미와 형식이 다르다.","If I had time, I'd help.","시간이 있다면 도와줄 텐데.","cause");
+ }
+ static final Set<String> PARTICLES=new HashSet<>(Arrays.asList("on","off","up","down","in","out","over","under","to","from","for","with","at","through","around","away","back","into","about","along","by","after","against"));
+ static final Map<String,String> FORMS=new HashMap<>();
+ static {String[][] f={{"get","gets","got","gotten","getting"},{"turn","turns","turned","turning"},{"have","has","had","having"},{"be","am","is","are","was","were","been","being"},{"take","takes","took","taken","taking"},{"make","makes","made","making"},{"do","does","did","done","doing"},{"go","goes","went","gone","going"},{"come","comes","came","coming"},{"give","gives","gave","given","giving"},{"put","puts","putting"},{"keep","keeps","kept","keeping"},{"bring","brings","brought","bringing"},{"hold","holds","held","holding"},{"run","runs","ran","running"},{"see","sees","saw","seen","seeing"},{"say","says","said","saying"},{"tell","tells","told","telling"},{"think","thinks","thought","thinking"},{"feel","feels","felt","feeling"}};for(String[] x:f)for(String v:x)FORMS.put(v,x[0]);}
+ static String norm(String x){return LivingKnowledge987.norm(x==null?"":x);}
+ static String root(String expression){
+  String e=norm(expression);if(CORE.containsKey(e))return e;
+  for(String g:new String[]{"조동사 + 완료","완료형","to부정사","동명사","분사","관계사","접속사·절","의문문","부정문","수동태","조건·가정","시제·상","조동사","문장 뼈대","전치사구","관사·명사"})if(e.equals(g)||e.startsWith(g+" ")||e.startsWith(g+" ·"))return g;
+  String[] t=e.split(" ");String base=FORMS.getOrDefault(t[0],t[0]);
+  if(t.length==1&&CORE.containsKey(base))return base;
+  if(t.length>=2&&t.length<=4&&PARTICLES.contains(t[1])&&CORE.containsKey(base)&&VERB.equals(CORE.get(base).category))return base;
+  // Do not invent a root from an arbitrary sentence or homograph. Retain the exact expression.
+  return e.isEmpty()?"분류 미정":e;
+ }
+ static String expression(String e){String n=norm(e),r=root(n);if(n.equals(r)||FORMS.getOrDefault(n,n).equals(r))return r;String[] t=n.split(" ",2);return t.length==2&&FORMS.getOrDefault(t[0],t[0]).equals(r)?r+" "+t[1]:n;}
+ static String category(String r){Core c=CORE.get(r);return c==null?OTHER:c.category;}
+ static final class Entry{
+  final LivingKnowledge987.Sense sense;final JSONObject pending;final String id,hash,expression,meaning;
+  Entry(LivingKnowledge987.Sense s){sense=s;pending=null;id=s.id;hash="";expression=s.expression;meaning=s.meaning;}
+  Entry(JSONObject p,String i,String h){sense=null;pending=p;id=i;hash=h;expression=p.optString("title");meaning=p.optString("meaning");}
+ }
+ static Button button(Activity a,LinearLayout l,String name,Runnable fn){Button b=new Button(a);b.setText(name);b.setOnClickListener(v->fn.run());l.addView(b);return b;}
+ static LinearLayout panel(Activity a){LinearLayout l=new LinearLayout(a);l.setOrientation(1);l.setPadding(16,12,16,12);return l;}
+ static void dialog(Activity a,LinearLayout l,String title,Runnable stop){ScrollView s=new ScrollView(a);s.addView(l);StudyCenter973.colorTree975(a,l);AlertDialog d=new AlertDialog.Builder(a).setTitle(title).setView(s).setPositiveButton("닫기",null).create();d.setOnDismissListener(z->stop.run());d.show();}
+ static List<Entry> entries(Activity a)throws Exception{
+  ArrayList<Entry> list=new ArrayList<>();for(LivingKnowledge987.Sense s:LivingKnowledge987.list(a,""))list.add(new Entry(s));
+  try(LivingKnowledge987 h=new LivingKnowledge987(a);Cursor cur=h.getReadableDatabase().rawQuery("SELECT id,lesson,source_hash FROM pending WHERE state=0 ORDER BY id",null)){
+   while(cur.moveToNext()){try{list.add(new Entry(new JSONObject(cur.getString(1)),cur.getString(0),cur.getString(2)));}catch(Exception ignored){}}
+  }return list;
+ }
+ static void open(Activity a,Consumer<String> speak,Runnable stop){
+  LinearLayout l=panel(a);EditText q=new EditText(a);q.setSingleLine(true);q.setHint("기본 단어·구동사·문법·뜻 검색");l.addView(q);
+  TextView status=VoiceSaved925.line(a,l,"기존 지식과 새로 발견한 의미를 함께 표시합니다.",14);
+  Spinner filter=new Spinner(a);String[] cats={"전체",VERB,PARTICLE,GRAMMAR,OTHER};filter.setAdapter(new ArrayAdapter<String>(a,android.R.layout.simple_spinner_dropdown_item,cats));l.addView(filter);
+  CheckBox due=new CheckBox(a);due.setText("복습 예정 의미가 있는 개념만");l.addView(due);
+  LinearLayout rows=new LinearLayout(a);rows.setOrientation(1);l.addView(rows);
+  Runnable render=()->{rows.removeAllViews();try{
+   LivingKnowledge987.seed(a);List<Entry> all=entries(a);Map<String,List<Entry>> roots=new LinkedHashMap<>();for(String r:CORE.keySet())roots.put(r,new ArrayList<>());
+   int pending=0,confirmed=0;for(Entry x:all){if(x.sense==null)pending++;else confirmed++;roots.computeIfAbsent(root(x.expression),k->new ArrayList<>()).add(x);}
+   status.setText("개념 "+roots.size()+"개 · 등록 의미 "+confirmed+"개 · 발견한 미검토 자료 "+pending+"건");
+   String term=norm(q.getText().toString()),cat=cats[filter.getSelectedItemPosition()];
+   for(Map.Entry<String,List<Entry>> group:roots.entrySet()){String r=group.getKey();Core c=CORE.get(r);List<Entry> values=group.getValue();
+    if(!cat.equals("전체")&&!cat.equals(category(r)))continue;
+    boolean match=norm(r).contains(term)||(c!=null&&(norm(c.concept).contains(term)||norm(c.usage).contains(term))),review=false;
+    for(Entry x:values){match|=norm(x.expression).contains(term)||norm(x.meaning).contains(term);review|=x.sense!=null&&KnowledgeAuto989.due(a,x.id);}
+    if(!match||due.isChecked()&&!review)continue;int n=0;for(Entry x:values)if(x.sense!=null)n++;
+    button(a,rows,r.toUpperCase(Locale.ROOT)+(c==null?"":" · "+c.concept)+"\n등록 "+n+" · 새 자료 "+(values.size()-n),()->{stop.run();showRoot(a,r,values,speak,stop);});
+   }
+  }catch(Exception e){status.setText("지식 읽기 실패: "+e.getMessage());}StudyCenter973.colorTree975(a,l);};
+  button(a,l,"검색 / 다시 읽기",render);due.setOnCheckedChangeListener((v,b)->render.run());filter.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onItemSelected(android.widget.AdapterView<?> p,android.view.View v,int i,long id){render.run();}public void onNothingSelected(android.widget.AdapterView<?> p){}});
+  button(a,l,"기존 사진·영상·일기 표현",()->KnowledgeMediaUi991.open(a,speak,stop));button(a,l,"백업 / 가져오기",()->KnowledgeBackup989.open(a));button(a,l,"공유 폴더 동기화",()->KnowledgeSync989.options(a));KnowledgeSync989.schedule(a);
+  render.run();dialog(a,l,"영어 개념 지도",stop);
+  new Thread(()->{try{KnowledgeAuto989.harvestAll(a.getApplicationContext());a.runOnUiThread(()->{if(!a.isFinishing())render.run();});}catch(Exception e){android.util.Log.w("MOA993","existing study index unavailable",e);}},"moa993-index").start();
+ }
+ static void showRoot(Activity a,String root,List<Entry> old,Consumer<String> speak,Runnable stop){
+  LinearLayout l=panel(a);Core c=CORE.get(root);VoiceSaved925.line(a,l,root.toUpperCase(Locale.ROOT),23);
+  if(c!=null){VoiceSaved925.line(a,l,c.concept,19);KnowledgeVisual989.attach(a,l,c.key,c.concept,c.usage,c.example,c.diagram);VoiceSaved925.line(a,l,c.usage,15);VoiceUnified969.clip(a,l,c.example,"대표 예문 듣기",speak,stop);VoiceSaved925.line(a,l,c.ko,15);}
+  else VoiceSaved925.line(a,l,"기존 자료에서 발견한 표현입니다. 기본 개념 연결이 확인되기 전에는 다른 단어에 임의로 합치지 않습니다.",14);
+  Map<String,List<Entry>> groups=new LinkedHashMap<>();for(Entry x:old)groups.computeIfAbsent(expression(x.expression),k->new ArrayList<>()).add(x);
+  if(groups.containsKey(root)){List<Entry> base=groups.remove(root);showExpression(a,l,root,base,speak,stop);}
+  for(Map.Entry<String,List<Entry>> x:groups.entrySet()){String e=x.getKey();List<Entry> v=x.getValue();button(a,l,e.toUpperCase(Locale.ROOT)+" · "+v.size()+"개 의미·발견 자료",()->{LinearLayout p=panel(a);showExpression(a,p,e,v,speak,stop);dialog(a,p,e.toUpperCase(Locale.ROOT),stop);});}
+  if(old.isEmpty())VoiceSaved925.line(a,l,"아직 연결된 의미별 자료가 없습니다. 위 기본 개념을 시작으로 실제 학습에서 발견한 내용을 이곳에 추가합니다.",14);
+  dialog(a,l,"기본 개념과 확장",stop);
+ }
+ static void showExpression(Activity a,LinearLayout l,String expr,List<Entry> entries,Consumer<String> speak,Runnable stop){
+  VoiceSaved925.line(a,l,expr.toUpperCase(Locale.ROOT)+" · 의미와 실제 사용",17);
+  Map<String,List<Entry>> groups=new LinkedHashMap<>();for(Entry x:entries)groups.computeIfAbsent(norm(x.meaning),k->new ArrayList<>()).add(x);
+  for(List<Entry> rows:groups.values()){
+   Entry first=rows.get(0);int reviewed=0;for(Entry x:rows)if(x.sense!=null)reviewed++;
+   button(a,l,first.meaning+" · "+(reviewed>0?"등록":"미검토")+" ("+rows.size()+"건)",()->{LinearLayout p=panel(a);for(Entry x:rows){if(x.sense!=null){LivingKnowledge987.display(a,p,x.sense,speak,stop);continue;}
+    JSONObject j=x.pending;VoiceSaved925.line(a,p,"미검토 · 기존 문맥 학습자료",14);VoiceSaved925.line(a,p,j.optString("source"),16);VoiceSaved925.line(a,p,j.optString("usage"),15);KnowledgeVisual989.attach(a,p,x.expression,x.meaning,j.optString("usage"),j.optString("example"),"");VoiceUnified969.clip(a,p,j.optString("example"),"예문 듣기",speak,stop);VoiceSaved925.line(a,p,j.optString("translation"),14);
+    Button review=new Button(a);review.setText("공통 의미로 확인·등록 (선택)");p.addView(review);review.setOnClickListener(z->KnowledgeAuto989.review(a,x.id,x.hash,j,review));
+   }dialog(a,p,expr+" · "+first.meaning,stop);});
+  }
+ }
+}
