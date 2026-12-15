@@ -138,8 +138,33 @@ final class KnowledgeTree993 {
   branch("회화 표현 덩어리","i've been","과거부터 기준 시점까지의 연결","I have been의 축약. 뒤에 -ing, 형용사, 장소 등이 올 수 있으며 의미는 문맥에 따른다.","I've been busy lately.","요즘 바빴어.","duration");
   branch("회화 표현 덩어리","i wanna","욕구를 이어 말하는 비격식 형태","I want to의 약화 표기. 공식 글에서는 want to. 원어민처럼 보이기 위해 강제로 쓰지 않는다.","I wanna go home.","집에 가고 싶어.","speech");
  }
+ static final Map<String,String[]> PRACTICE=new LinkedHashMap<>();
+ static{
+  PRACTICE.put("it",new String[]{"창문을 열고 밖이 점점 추워지는 것을 느꼈다. 배우자에게 주변 날씨가 변한다고 말해 봐.","It's getting colder.","점점 추워지네."});
+  PRACTICE.put("it's / its",new String[]{"아침부터 지금까지 비가 계속 왔다. 배우자가 밖을 바라보는 상황에서 이야기해 봐.","It's been raining since this morning.","오늘 아침부터 계속 비가 왔어."});
+  PRACTICE.put("this / that / there",new String[]{"여행 중 숙소 근처에 카페가 있다는 사실을 배우자에게 알려 줘.","There's a cafe near our hotel.","우리 숙소 근처에 카페가 있어."});
+  PRACTICE.put("인칭·동사 변화",new String[]{"배우자에게 아이가 이제 좀 괜찮은지 물어봐.","Does she feel better now?","이제 좀 괜찮아졌어?"});
+  PRACTICE.put("감각·판단",new String[]{"겨울인데 날씨가 여름처럼 느껴진다. 상대에게 인상을 말해 봐.","It feels like summer.","여름 같네."});
+  PRACTICE.put("i feel like",new String[]{"배우자가 뭐 먹고 싶은지 물었어. 오늘은 피자가 당긴다고 대답해 봐.","I feel like having pizza.","피자가 먹고 싶네."});
+  PRACTICE.put("it feels like",new String[]{"차 밖의 공기가 차갑고 눈이 올 듯하다. 주변 상황이 주는 인상을 전달해 봐.","It feels like it's going to snow.","눈이 올 것 같은 느낌이야."});
+  PRACTICE.put("exactly",new String[]{"상대: I think we should practice speaking more. 상대의 생각이 네 생각과 정확하게 일치한다. 자연스럽게 반응해 봐.","Exactly! That's what I was thinking.","바로 그거야! 나도 그렇게 생각했어."});
+  PRACTICE.put("i mean",new String[]{"약속 날짜를 Friday라고 말했지만 Saturday가 맞다. 자연스럽게 정정해 봐.","Friday. I mean, Saturday.","금요일. 아니, 토요일."});
+  PRACTICE.put("you know",new String[]{"상대도 오늘 얼마나 힘들었는지 알고 있다. 공감하며 말을 이어 봐.","It's been a long day, you know?","오늘 하루 정말 길었잖아, 알지?"});
+  PRACTICE.put("대화 회복·자기 수정",new String[]{"상대가 한 말을 잘 못 들었다. 정중하게 다시 말해 달라고 해 봐.","Sorry, could you say that again?","미안한데 다시 말해 줄래?"});
+  PRACTICE.put("what's the word?",new String[]{"리모컨이라는 단어가 생각나지 않는다. 포기하지 말고 그 물건을 묘사해 봐.","What's the word? The thing you use to change channels.","뭐라고 하지? 채널 바꿀 때 쓰는 거."});
+  PRACTICE.put("i've been",new String[]{"친구가 How have you been?이라고 물었다. 최근 일이 많았다고 답해 봐.","I've been busy lately.","요즘 바빴어."});
+  PRACTICE.put("i wanna",new String[]{"배우자가 What do you wanna do?라고 물었다. 이제 집에 가고 싶다고 말해 봐.","I wanna go home.","집에 가고 싶어."});
+  PRACTICE.put("구어체·서술체",new String[]{"외출할 때 가족에게 준비됐는지 짧게 물어봐.","Ready to go?","갈 준비 됐어?"});
+  PRACTICE.put("관점 전환",new String[]{"아이가 우유를 쏟았다. 행동한 아이가 아닌 바닥의 상태를 중심으로 말해 봐.","The floor is covered in milk.","바닥에 우유가 온통 묻었어."});
+ }
+ static void practice(Activity a,String[] item,Consumer<String> speak,Runnable stop){
+  LinearLayout p=panel(a);VoiceSaved925.line(a,p,"새 상황 · 먼저 직접 영어로 말해 보세요",17);VoiceSaved925.line(a,p,item[0],16);VoiceSaved925.line(a,p,"모르는 단어는 한국어를 섞어도 됩니다. 정답은 하나가 아닙니다. 이 연습은 자동 채점이나 숙달 기록을 생성하지 않습니다.",14);
+  LinearLayout answer=panel(a);answer.setVisibility(android.view.View.GONE);p.addView(answer);VoiceSaved925.line(a,answer,"자연스러운 답변 예시",14);VoiceUnified969.clip(a,answer,item[1],"예문 듣기",speak,stop);VoiceSaved925.line(a,answer,item[2],14);
+  button(a,p,"답변 예시 확인 / 숨기기",()->{boolean showing=answer.getVisibility()==android.view.View.VISIBLE;if(showing)stop.run();answer.setVisibility(showing?android.view.View.GONE:android.view.View.VISIBLE);});dialog(a,p,"실전 발화 연습",stop);
+ }
  static void showCore(Activity a,LinearLayout l,Core c,Consumer<String> speak,Runnable stop){
   VoiceSaved925.line(a,l,c.concept,19);KnowledgeVisual989.attach(a,l,c.key,c.concept,c.usage,c.example,c.diagram);VoiceSaved925.line(a,l,c.usage,15);VoiceUnified969.clip(a,l,c.example,"대표 예문 듣기",speak,stop);VoiceSaved925.line(a,l,c.ko,15);
+  String[] exercise=PRACTICE.get(norm(c.key));if(exercise!=null)button(a,l,"새 상황에서 말하기",()->{stop.run();practice(a,exercise,speak,stop);});
  }
  static final Set<String> PARTICLES=new HashSet<>(Arrays.asList("on","off","up","down","in","out","over","under","to","from","for","with","at","through","around","away","back","into","about","along","by","after","against"));
  static final Map<String,String> FORMS=new HashMap<>();
@@ -187,6 +212,7 @@ final class KnowledgeTree993 {
     if(!cat.equals("전체")&&!cat.equals(category(r)))continue;
     boolean match=norm(r).contains(term)||(c!=null&&(norm(c.concept).contains(term)||norm(c.usage).contains(term))),review=false;
     for(Entry x:values){match|=norm(x.expression).contains(term)||norm(x.meaning).contains(term);review|=x.sense!=null&&KnowledgeAuto989.due(a,x.id);}
+    for(Core b:BRANCHES.getOrDefault(r,Collections.emptyList()))match|=norm(b.key).contains(term)||norm(b.concept).contains(term)||norm(b.usage).contains(term);
     if(!match||due.isChecked()&&!review)continue;int n=0;for(Entry x:values)if(x.sense!=null)n++;
     button(a,rows,r.toUpperCase(Locale.ROOT)+(c==null?"":" · "+c.concept)+"\n등록 "+n+" · 새 자료 "+(values.size()-n),()->{stop.run();showRoot(a,r,values,speak,stop);});
    }
@@ -202,7 +228,7 @@ final class KnowledgeTree993 {
   else VoiceSaved925.line(a,l,"기존 자료에서 발견한 표현입니다. 기본 개념 연결이 확인되기 전에는 다른 단어에 임의로 합치지 않습니다.",14);
   Map<String,List<Entry>> groups=new LinkedHashMap<>();for(Entry x:old)groups.computeIfAbsent(expression(x.expression),k->new ArrayList<>()).add(x);
   if(groups.containsKey(root)){List<Entry> base=groups.remove(root);showExpression(a,l,root,base,speak,stop);}
-  Map<String,List<Core>> basics=new LinkedHashMap<>();for(Core b:BRANCHES.getOrDefault(root,Collections.emptyList()))basics.computeIfAbsent(b.key,k->new ArrayList<>()).add(b);
+  Map<String,List<Core>> basics=new LinkedHashMap<>();for(Core b:BRANCHES.getOrDefault(root,Collections.emptyList()))basics.computeIfAbsent(norm(b.key),k->new ArrayList<>()).add(b);
   if(basics.containsKey(root)){for(Core b:basics.remove(root)){boolean already=false;for(Entry x:old)if(expression(x.expression).equals(root)&&norm(x.meaning).equals(norm(b.concept)))already=true;if(!already)button(a,l,b.concept+" · 기본 학습",()->{LinearLayout p=panel(a);showCore(a,p,b,speak,stop);dialog(a,p,root,stop);});}}
   Set<String> all=new LinkedHashSet<>(basics.keySet());all.addAll(groups.keySet());
   for(String e:all){List<Entry> v=groups.getOrDefault(e,Collections.emptyList());List<Core> core=basics.getOrDefault(e,Collections.emptyList());button(a,l,e.toUpperCase(Locale.ROOT)+" · 확장",()->{LinearLayout p=panel(a);for(Core b:core){boolean already=false;for(Entry x:v)if(norm(x.meaning).equals(norm(b.concept)))already=true;if(!already)showCore(a,p,b,speak,stop);}if(!v.isEmpty())showExpression(a,p,e,v,speak,stop);for(String word:e.split(" ")){Core rel=CORE.get(word);if(rel!=null&&PARTICLE.equals(rel.category))button(a,p,word.toUpperCase(Locale.ROOT)+" · 입자의 개념",()->showRoot(a,word,Collections.emptyList(),speak,stop));}dialog(a,p,e.toUpperCase(Locale.ROOT),stop);});}
