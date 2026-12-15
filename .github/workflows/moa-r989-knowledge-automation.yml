@@ -48,7 +48,7 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           b="experiments/moa-my-voice/host-native/"
-          allowed={".github/workflows/moa-r989-knowledge-automation.yml"}|{b+n for n in ["KnowledgeAuto989.java","KnowledgeBackup989.java","LivingKnowledge987.java","HostStudy.java","GalleryPlanBridge.java","VoiceGalleryStudy.java","VoiceUnified969.java","pack_r989.py"]}
+          allowed={".github/workflows/moa-r989-knowledge-automation.yml"}|{b+n for n in ["KnowledgeAuto989.java","KnowledgeBackup989.java","KnowledgeSync989.java","KnowledgeVisual989.java","LivingKnowledge987.java","LivingDetail985.java","KnowledgeUi987.java","HostStudy.java","GalleryPlanBridge.java","VoiceGalleryStudy.java","VoiceUnified969.java","pack_r989.py"]}
           assert set(Path('/tmp/changed').read_text().splitlines())==allowed
           print("R989_SCOPE_GUARD_PASS")
           PY
@@ -178,3 +178,5 @@ jobs:
 # Rebuild after checked review identifier fix.
 
 # Rebuild after tutor key exception propagation.
+
+# Final integrated visual, context-cache and opt-in shared-folder sync candidate.
