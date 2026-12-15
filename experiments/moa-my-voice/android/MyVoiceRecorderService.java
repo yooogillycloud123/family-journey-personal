@@ -26,6 +26,12 @@ public final class MyVoiceRecorderService extends Service {
   private void state(String s){getSharedPreferences("myvoice_state",0).edit().putString("status",s).apply();}
   @Override public IBinder onBind(Intent i){return null;}
   @Override public int onStartCommand(Intent i,int flags,int id){
+    // R987: retire experimental always-listening assistant, including stale shortcuts/intents.
+    // Never turn an old standby request into a manual recording or disrupt an active manual recording.
+    if(i!=null&&(VOICE_START.equals(i.getAction())||VOICE_EXIT.equals(i.getAction())||i.getBooleanExtra("voice_standby977",false))){
+      if(worker==null){assistant983=false;voiceStandby977=false;voiceMode977=false;state("stopped");stopSelf();}
+      return START_NOT_STICKY;
+    }
     if(i!=null&&VOICE_EXIT.equals(i.getAction())&&worker!=null&&voiceStandby977){manual977.set(VoiceCommand977.Command.EXIT);return START_NOT_STICKY;}
     if(i!=null&&STOP.equals(i.getAction())&&worker!=null&&voiceStandby977&&live){manual977.set(VoiceCommand977.Command.SAVE);return START_NOT_STICKY;}
     if(i==null || STOP.equals(i.getAction())){if(worker!=null)state("saving");stop=true;AudioRecord a=activeRecorder;if(a!=null)try{a.stop();}catch(Exception ignored){}if(worker==null){state("stopped");stopSelf();}return START_NOT_STICKY;}
