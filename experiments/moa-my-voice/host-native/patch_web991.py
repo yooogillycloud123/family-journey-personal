@@ -29,7 +29,7 @@ function scheduleKnowledge991(){
 async function knowledgeScan991(){
  if(knowledgeBusy991||BG785||RELAY805)return;
  if(document.hidden||state.job||relay8Busy||freeBusy827||!storageReady771||typeof window.MoaStudyCurated783!=='function'){scheduleKnowledge991();return;}
- knowledgeBusy991=true;
+ knowledgeBusy991=true;knowledgeRetry991=0;
  try{
   const scope=normalize783(await window.MoaStudyCurated783());
   for(const [k,x] of Object.entries(state.lessons)){
@@ -44,7 +44,7 @@ async function knowledgeScan991(){
    knowledgeIndexed991.set(k,hash);
    await new Promise(resolve=>setTimeout(resolve,35));
   }
-  knowledgeRetry991=0;
+  if(!knowledgeRetry991)knowledgeRetry991=0;
  }catch(e){knowledgeRetry991=Math.min(knowledgeRetry991+1,5);}
  finally{knowledgeBusy991=false;if(knowledgeRetry991>0&&!knowledgeTimer991)knowledgeTimer991=setTimeout(()=>{knowledgeTimer991=0;void knowledgeScan991()},Math.min(60000,2500*(2**knowledgeRetry991)));}
 }
