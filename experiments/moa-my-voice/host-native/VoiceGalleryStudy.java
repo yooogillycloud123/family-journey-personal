@@ -57,7 +57,9 @@ final class VoiceGalleryStudy {
   Button play=new Button(a);VoiceReadingPanel.bindClip965(a,source,en,play,"원문 듣기",()->{},speak);original.addView(play);original.addView(searchButton965(a,en,stop));VoiceReadingPanel panel=VoiceReadingPanel.panel965(a);if(panel!=null)panel.prepareFirst975(en);
   VoiceUnified969.addGuides(a,root,guides,speak,stop);
   Button knowledge=new Button(a);knowledge.setText("기존 의미 재사용 · 새 의미 보완");root.addView(knowledge);knowledge.setOnClickListener(v->{stop.run();LivingDetail985.open(a,en,ko==null?"":ko,patterns==null?"":patterns,speak,stop);});
-  ArrayList<VoiceLesson929.Lesson> lessons=VoiceLesson957.forRecording(en,dynamic);
+  org.json.JSONArray usable=dynamic;
+  try{org.json.JSONObject item=new org.json.JSONObject().put("spoken",en).put("korean",ko==null?"":ko).put("lessons",dynamic);KnowledgeAuto989.harvest(a,en,item.optString("korean"),VoiceLesson957.valid(item));KnowledgeAuto989.augment(a,item);usable=VoiceLesson957.valid(item);}catch(Exception e){android.util.Log.w("MOA989","context knowledge unavailable",e);}
+  ArrayList<VoiceLesson929.Lesson> lessons=VoiceLesson957.forRecording(en,usable);
   VoiceSaved925.line(a,root,"실전 회화·문법 · 원문에서 확인된 표현",18).setTextColor(0xff245645);
   VoiceSaved925.line(a,root,"원문 자체가 아니라 아래 활용법·새 예문·연습 정답을 개별 저장합니다.",13);
   for(VoiceLesson929.Lesson l:lessons){LinearLayout card=new LinearLayout(a);card.setOrientation(1);card.setPadding(pad,pad,pad,pad);android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();bg.setColor(0xfff0f5f1);bg.setCornerRadius(pad);bg.setStroke(Math.max(1,pad/14),0xff729585);card.setBackground(bg);
