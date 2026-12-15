@@ -158,9 +158,7 @@ final class KnowledgeTree993 {
   PRACTICE.put("관점 전환",new String[]{"아이가 우유를 쏟았다. 행동한 아이가 아닌 바닥의 상태를 중심으로 말해 봐.","The floor is covered in milk.","바닥에 우유가 온통 묻었어."});
  }
  static void practice(Activity a,String[] item,Consumer<String> speak,Runnable stop){
-  LinearLayout p=panel(a);VoiceSaved925.line(a,p,"새 상황 · 먼저 직접 영어로 말해 보세요",17);VoiceSaved925.line(a,p,item[0],16);VoiceSaved925.line(a,p,"모르는 단어는 한국어를 섞어도 됩니다. 정답은 하나가 아닙니다. 이 연습은 자동 채점이나 숙달 기록을 생성하지 않습니다.",14);
-  LinearLayout answer=panel(a);answer.setVisibility(android.view.View.GONE);p.addView(answer);VoiceSaved925.line(a,answer,"자연스러운 답변 예시",14);VoiceUnified969.clip(a,answer,item[1],"예문 듣기",speak,stop);VoiceSaved925.line(a,answer,item[2],14);
-  button(a,p,"답변 예시 확인 / 숨기기",()->{boolean showing=answer.getVisibility()==android.view.View.VISIBLE;if(showing)stop.run();answer.setVisibility(showing?android.view.View.GONE:android.view.View.VISIBLE);});dialog(a,p,"실전 발화 연습",stop);
+  LinearLayout p=panel(a);ConversationPractice997.drill(a,p,"concept:"+item[0],item[0],"",item[1],item[2],speak,stop);dialog(a,p,"실전 발화 연습",stop);
  }
  static void showCore(Activity a,LinearLayout l,Core c,Consumer<String> speak,Runnable stop){
   VoiceSaved925.line(a,l,c.concept,19);KnowledgeVisual989.attach(a,l,c.key,c.concept,c.usage,c.example,c.diagram);VoiceSaved925.line(a,l,c.usage,15);VoiceUnified969.clip(a,l,c.example,"대표 예문 듣기",speak,stop);VoiceSaved925.line(a,l,c.ko,15);
@@ -217,7 +215,7 @@ final class KnowledgeTree993 {
     button(a,rows,r.toUpperCase(Locale.ROOT)+(c==null?"":" · "+c.concept)+"\n등록 "+n+" · 새 자료 "+(values.size()-n),()->{stop.run();showRoot(a,r,values,speak,stop);});
    }
   }catch(Exception e){status.setText("지식 읽기 실패: "+e.getMessage());}StudyCenter973.colorTree975(a,l);};
-  button(a,l,"검색 / 다시 읽기",render);due.setOnCheckedChangeListener((v,b)->render.run());filter.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onItemSelected(android.widget.AdapterView<?> p,android.view.View v,int i,long id){render.run();}public void onNothingSelected(android.widget.AdapterView<?> p){}});
+  button(a,l,"인칭·동사 변화 직접 연습",()->{stop.run();ConversationPractice997.morphology(a,speak,stop);});button(a,l,"검색 / 다시 읽기",render);due.setOnCheckedChangeListener((v,b)->render.run());filter.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onItemSelected(android.widget.AdapterView<?> p,android.view.View v,int i,long id){render.run();}public void onNothingSelected(android.widget.AdapterView<?> p){}});
   button(a,l,"기존 사진·영상·일기 표현",()->KnowledgeMediaUi991.open(a,speak,stop));button(a,l,"백업 / 가져오기",()->KnowledgeBackup989.open(a));button(a,l,"공유 폴더 동기화",()->KnowledgeSync989.options(a));KnowledgeSync989.schedule(a);
   render.run();dialog(a,l,"영어 개념 지도",stop);
   new Thread(()->{try{KnowledgeAuto989.harvestAll(a.getApplicationContext());a.runOnUiThread(()->{if(!a.isFinishing())render.run();});}catch(Exception e){android.util.Log.w("MOA993","existing study index unavailable",e);}},"moa993-index").start();
