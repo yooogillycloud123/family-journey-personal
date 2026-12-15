@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 991,
-  "bytes": 84533356,
-  "sha256": "31e2248cc77a543ee17e386a027492e72278e9b86870aaf4383932a8f1a92ade",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r991.apk",
+  "versionCode": 1001,
+  "bytes": 84628056,
+  "sha256": "9c7527070d451d8bf710ccb822cc40e591264f9996750326ffcf84ac6a49a18d",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r1001.apk",
   "published": true,
-  "notes": "R991: R989 지식 DB 기반 사진/일기 기존 학습 색인, Sol 및 기존 native 호출 사전 후보 검색, 공유 생성 경로와 MAX relay compact reference 코드, 문맥 검증 및 기존 의미 복원. R992 운영 R977 복구. CI 49498845808 및 원본 서명 검증 49499385617 성공. MAX 운영 서버 미배포, 실제 제공자/실기기 및 토큰 절감률 검증 미완료. 사용자 승인 실기기 테스트용 인앱 배포. 기존 골든 유지."
+  "notes": "R1001: R997 회상 및 개념 학습에 기기 내 자유 회화, 한영 혼용 입력·교정, 기존 오프라인 인식 및 질문/반응/후속 질문, 표현 검토 후보 자동 저장, 실제 답변 기반 간격 복습 및 선택적 복습 메타데이터 동기화 추가. R1002 exact R991 복구. 기존 원본 서명 및 CI 검증 통과. 실제 Galaxy 인식, 로컬 모델 자유 회화 생성, 발음 음향 평가와 전체 provider 실사용 검증은 미완료. 사용자 승인 인앱 테스트용."
 }
