@@ -1,5 +1,5 @@
 import copy,hashlib,pathlib,re,struct,sys,zipfile
-from patch_r871 import bump
+from version1001 import bump
 # Lab candidate only. No signing, release or recovery artifact is published here.
 assert len(sys.argv)==6
 def sha(p):return hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
@@ -22,8 +22,8 @@ def classes(b):
 old=classes(a.read(host));now=classes(new)
 assert not {x for x in old-now if '$ExternalSynthetic' not in x},old-now
 assert {'Lcom/juhyeon/familyjournea/myvoice/KnowledgeUniversal991;','Lcom/juhyeon/familyjournea/myvoice/KnowledgeBackup989;','Lcom/juhyeon/familyjournea/myvoice/LivingKnowledge987;'}<=now
-assert {'Lcom/juhyeon/familyjournea/myvoice/KnowledgeTree993;','Lcom/juhyeon/familyjournea/myvoice/VoiceExpressionPrompt;'}<=now
-over={manifest:bump(a.read(manifest),989,997),host:new,'classes27.dex':diary,'assets/web/moa-r755-inline-ai.js':inline}
+assert {'Lcom/juhyeon/familyjournea/myvoice/KnowledgeTree993;','Lcom/juhyeon/familyjournea/myvoice/VoiceExpressionPrompt;','Lcom/juhyeon/familyjournea/myvoice/ConversationTutor1001;','Lcom/juhyeon/familyjournea/myvoice/ConversationReview1001;'}<=now
+over={manifest:bump(a.read(manifest),989,1001),host:new,'classes27.dex':diary,'assets/web/moa-r755-inline-ai.js':inline}
 with zipfile.ZipFile(sys.argv[3],'w',allowZip64=False) as out:
  for i in a.infolist():
   q=copy.copy(i);q.extra=b'';x=i.filename;out.writestr(q,over.get(x,a.read(x)))
@@ -35,4 +35,4 @@ with zipfile.ZipFile(sys.argv[3]) as out:
  for x in out.namelist():
   if re.fullmatch(r'classes\d*\.dex',x):
    k=classes(out.read(x));assert not (seen&k-{'Lcom/android/tools/r8/annotations/LambdaMethod;'}),seen&k;seen|=k
- print('R997_LAB_CANDIDATE_PROTECTED_PAYLOAD_PASS')
+ print('R1001_LAB_CANDIDATE_PROTECTED_PAYLOAD_PASS')
