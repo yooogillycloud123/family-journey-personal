@@ -1,7 +1,7 @@
-name: R1001 Living English V4 isolated candidate (no publish)
+name: R1003 Living English V4 isolated candidate (no publish)
 on:
   push:
-    branches: [lab/moa-r1001-v4-conversation-review-20261215]
+    branches: [lab/moa-r1003-v4-tutor-repair-20261215]
     paths: ['.github/workflows/moa-r995-v4-candidate.yml']
 permissions:
   contents: read
@@ -34,17 +34,17 @@ jobs:
           run-id: 49494366832
           github-token: ${{ github.token }}
           path: /tmp/r989-exact
-      - name: Scope guard against signed R997 source
+      - name: Scope guard against exact R1001 source
         run: |
-          git fetch --depth=1 origin 4c07743e102b502653610bdf44ea4c0c723e598c
-          git diff --name-only 4c07743e102b502653610bdf44ea4c0c723e598c HEAD > /tmp/changed
+          git fetch --depth=1 origin 1ee255f509facc5a8ed6caa89bee0401715292a7
+          git diff --name-only 1ee255f509facc5a8ed6caa89bee0401715292a7 HEAD > /tmp/changed
           cat /tmp/changed
           python - <<'PY'
           from pathlib import Path
           b="experiments/moa-my-voice/host-native/"
-          expected={".github/workflows/moa-r995-v4-candidate.yml"}|{b+n for n in ["ConversationTutor1001.java","ConversationReview1001.java","ConversationPractice997.java","StudyCenter973.java","KnowledgeTree993.java","KnowledgeBackup989.java","version1001.py","pack_r995_v4_candidate.py"]}
+          expected={".github/workflows/moa-r995-v4-candidate.yml"}|{b+n for n in ["ConversationTutor1001.java","pack_r995_v4_candidate.py"]}
           assert set(Path('/tmp/changed').read_text().splitlines())==expected
-          print("R1001_SCOPE_GUARD_PASS")
+          print("R1003_SCOPE_GUARD_PASS")
           PY
       - name: Validate updated relay contract source and patch syntax
         run: |
@@ -55,7 +55,7 @@ jobs:
           if(cardSchema.properties.subjects.minItems!==6||cardSchema.properties.dialogue.minItems!==4)throw Error('legacy contract');
           if(deviceAccepts({})||!cardIssues({}).length)throw Error('accepts invalid');
           if(!cardSchema.properties.lessons.items.anyOf[1].properties.ref.pattern.endsWith('$'))throw Error('reference pattern');
-          console.log('R1001_RELAY_SCHEMA_SMOKE_PASS');
+          console.log('R1003_RELAY_SCHEMA_SMOKE_PASS');
           JS
           python -m py_compile experiments/moa-my-voice/host-native/{patch_web991.py,pack_r995_v4_candidate.py}
       - uses: actions/cache@v4
@@ -180,12 +180,13 @@ jobs:
               if(!he[1].equals("He feels better.")||!he[3].equals("Does he feel better?")||!he[5].equals("Has he been busy?")||!he[6].equals("He can go."))throw new AssertionError("he morphology");
               if(!i[0].equals("I am ready.")||!i[3].equals("Do I feel better?")||!they[5].equals("Have they been busy?"))throw new AssertionError("I/they morphology");
               if(ConversationPractice997.key("a","q","a").equals(ConversationPractice997.key("b","q","a")))throw new AssertionError("source collision");
-              System.out.println("R1001_MORPHOLOGY_AND_SOURCE_KEY_PASS");
+              System.out.println("R1003_MORPHOLOGY_AND_SOURCE_KEY_PASS");
               if(!ConversationTutor1001.language("오늘 dinner 먹었어").equals("mixed")||!ConversationTutor1001.language("I feel better").equals("en")||!ConversationTutor1001.language("오늘 피곤해").equals("ko"))throw new AssertionError("language routing");
               if(ConversationReview1001.nextLevel(0,"self_recall")!=1||ConversationReview1001.nextLevel(6,"self_recall")!=6||ConversationReview1001.nextLevel(5,"needs_review")!=0)throw new AssertionError("review levels");
               if(ConversationReview1001.due(0,0)!=600000L||ConversationReview1001.due(0,3)!=604800000L)throw new AssertionError("review interval");
-              System.out.println("R1001_LANGUAGE_AND_REVIEW_PASS");
-              System.out.println("R1001_V4_CONCEPT_AND_PROMPT_TEST_PASS");
+              if(!ConversationTutor1001.exactExcerpt("I went to the store this morning.").equals("I went to the store this morning."))throw new AssertionError("exact source");
+              System.out.println("R1003_LANGUAGE_AND_REVIEW_PASS");
+              System.out.println("R1003_V4_CONCEPT_AND_PROMPT_TEST_PASS");
             }
           }
           JAVA
@@ -216,16 +217,16 @@ jobs:
           python "$E/host-native/patch_web991.py" "$D/inline.js"
           node --check "$D/inline.js"
           python "$E/host-native/pack_r995_v4_candidate.py" "$A" "$D/dex/classes.dex" "$D/raw.apk" "$D/diary-new.dex" "$D/inline.js"
-          C="$D/out/MOA_R1001_LIVING_ENGLISH_V4_UNSIGNED_NOT_INSTALLABLE.apk"
+          C="$D/out/MOA_R1003_LIVING_ENGLISH_V4_UNSIGNED_NOT_INSTALLABLE.apk"
           "$BT/zipalign" -f -P 16 4 "$D/raw.apk" "$C"
           for f in "$C";do "$BT/zipalign" -c -P 16 4 "$f";test "$(stat -c %s "$f")" -lt 100000000;done
-          "$BT/aapt2" dump badging "$C" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='1001'"
+          "$BT/aapt2" dump badging "$C" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='1003'"
           "$BT/aapt2" dump xmltree --file AndroidManifest.xml "$C" > "$D/manifest.txt"
           grep -F 'MyVoiceRecorderService' "$D/manifest.txt"
           sha256sum "$C"
       - uses: actions/upload-artifact@v4
         with:
-          name: MOA_R1001_V4_CANDIDATE_UNSIGNED_NOT_INSTALLABLE
+          name: MOA_R1003_V4_CANDIDATE_UNSIGNED_NOT_INSTALLABLE
           path: /tmp/r991/out/
           if-no-files-found: error
 
