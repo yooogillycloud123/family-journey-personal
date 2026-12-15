@@ -19,18 +19,23 @@ import org.json.*;
 final class LivingKnowledge987 extends SQLiteOpenHelper {
  private static final String DB="moa_english_knowledge987.db";
  private static final String[] FIELDS=VoiceLesson957.KEYS;
- LivingKnowledge987(Context c){super(c.getApplicationContext(),DB,null,2);}
+ LivingKnowledge987(Context c){super(c.getApplicationContext(),DB,null,3);}
  public void onCreate(SQLiteDatabase db){
   db.execSQL("CREATE TABLE senses (id TEXT PRIMARY KEY, expression TEXT NOT NULL, meaning TEXT NOT NULL, lesson TEXT NOT NULL, diagram TEXT NOT NULL, origin TEXT NOT NULL, created INTEGER NOT NULL)");
   db.execSQL("CREATE TABLE links (context_key TEXT PRIMARY KEY, sense_id TEXT NOT NULL REFERENCES senses(id))");
   db.execSQL("CREATE INDEX sense_expr ON senses(expression)");
-  extra(db);
+  extra(db);media991(db);
  }
  private static void extra(SQLiteDatabase db){
   db.execSQL("CREATE TABLE IF NOT EXISTS pending (id TEXT PRIMARY KEY, lesson TEXT NOT NULL, source_hash TEXT NOT NULL, state INTEGER NOT NULL)");
   db.execSQL("CREATE TABLE IF NOT EXISTS progress (sense_id TEXT PRIMARY KEY, level INTEGER NOT NULL, due INTEGER NOT NULL, updated INTEGER NOT NULL)");
  }
- public void onUpgrade(SQLiteDatabase db,int old,int next){if(old==1&&next==2)extra(db);else throw new IllegalStateException("Unknown knowledge migration");}
+ private static void media991(SQLiteDatabase db){
+  db.execSQL("CREATE TABLE IF NOT EXISTS media991 (source_id TEXT PRIMARY KEY, revision TEXT NOT NULL, indexed INTEGER NOT NULL)");
+  db.execSQL("CREATE TABLE IF NOT EXISTS media_pairs991 (id TEXT PRIMARY KEY, source_id TEXT NOT NULL, expression TEXT NOT NULL, meaning TEXT NOT NULL, example TEXT NOT NULL, translation TEXT NOT NULL)");
+  db.execSQL("CREATE INDEX IF NOT EXISTS media_pairs991_expr ON media_pairs991(expression)");
+ }
+ public void onUpgrade(SQLiteDatabase db,int old,int next){if(old<1||next!=3)throw new IllegalStateException("Unknown knowledge migration");if(old==1)extra(db);if(old<=2)media991(db);}
  static String norm(String s){return s.trim().toLowerCase(Locale.ROOT).replace('’','\'').replaceAll("\\s+"," ");}
  static String digest(String s)throws Exception{byte[] bytes=MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8));StringBuilder b=new StringBuilder();for(byte v:bytes)b.append(String.format(Locale.ROOT,"%02x",v&255));return b.toString();}
  static String contextKey(String en,String ko,String excerpt)throws Exception{return digest("v1\n"+en+"\n"+ko+"\n"+excerpt);}
@@ -121,6 +126,7 @@ final class LivingKnowledge987 extends SQLiteOpenHelper {
  static void open(Activity a,Consumer<String> speak,Runnable stop){
   LinearLayout r=new LinearLayout(a);r.setOrientation(1);r.setPadding(18,12,18,12);EditText query=new EditText(a);query.setSingleLine(true);query.setHint("단어 또는 의미 검색");r.addView(query);Button search=new Button(a);search.setText("지식 검색");r.addView(search);
   Button pending=new Button(a);pending.setText("기존 학습자료 · 검토할 새 의미");r.addView(pending);pending.setOnClickListener(v->KnowledgeAuto989.pending(a,speak,stop));
+  Button media=new Button(a);media.setText("기존 사진·영상·일기에서 가져온 표현");r.addView(media);media.setOnClickListener(v->KnowledgeMediaUi991.open(a,speak,stop));
   Button backup=new Button(a);backup.setText("지식·복습 백업 / 다른 기기에서 병합");r.addView(backup);backup.setOnClickListener(v->KnowledgeBackup989.open(a));
   Button sync=new Button(a);sync.setText("공유 폴더 자동 동기화");r.addView(sync);sync.setOnClickListener(v->KnowledgeSync989.options(a));KnowledgeSync989.schedule(a);
   CheckBox due=new CheckBox(a);due.setText("복습 예정만 보기");r.addView(due);
