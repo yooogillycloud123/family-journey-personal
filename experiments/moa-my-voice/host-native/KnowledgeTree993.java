@@ -195,30 +195,64 @@ final class KnowledgeTree993 {
    while(cur.moveToNext()){try{list.add(new Entry(new JSONObject(cur.getString(1)),cur.getString(0),cur.getString(2)));}catch(Exception ignored){}}
   }return list;
  }
+ static void openRelated1005(Activity a,String expression,Consumer<String> speak,Runnable stop){
+  String key=root(expression);ArrayList<Entry> found=new ArrayList<>();
+  try{LivingKnowledge987.seed(a);for(Entry x:entries(a))if(root(x.expression).equals(key))found.add(x);}
+  catch(Exception e){Toast.makeText(a,"연관 자료 조회 실패",0).show();return;}
+  if(CORE.containsKey(key)||!found.isEmpty()){showRoot(a,key,found,speak,stop);return;}
+  if(VoiceGalleryStudy.valid(expression)){VoiceGalleryStudy.open(a,expression);return;}
+  open(a,speak,stop);
+ }
  static void open(Activity a,Consumer<String> speak,Runnable stop){
-  LinearLayout l=panel(a);EditText q=new EditText(a);q.setSingleLine(true);q.setHint("기본 단어·구동사·문법·뜻 검색");l.addView(q);
+  LinearLayout l=panel(a);EditText q=new EditText(a);q.setSingleLine(true);q.setHint("기본 단어·구동사·문법·뜻 검색");q.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);l.addView(q);
   TextView status=VoiceSaved925.line(a,l,"기존 지식과 새로 발견한 의미를 함께 표시합니다.",14);
   Spinner filter=new Spinner(a);String[] cats={"전체",VERB,PARTICLE,GRAMMAR,OTHER};filter.setAdapter(new ArrayAdapter<String>(a,android.R.layout.simple_spinner_dropdown_item,cats));l.addView(filter);
   CheckBox due=new CheckBox(a);due.setText("복습 예정 의미가 있는 개념만");l.addView(due);
   LinearLayout rows=new LinearLayout(a);rows.setOrientation(1);l.addView(rows);
-  Runnable render=()->{rows.removeAllViews();try{
-   LivingKnowledge987.seed(a);List<Entry> all=entries(a);Map<String,List<Entry>> roots=new LinkedHashMap<>();for(String r:CORE.keySet())roots.put(r,new ArrayList<>());
-   int pending=0,confirmed=0;for(Entry x:all){if(x.sense==null)pending++;else confirmed++;roots.computeIfAbsent(root(x.expression),k->new ArrayList<>()).add(x);}
-   status.setText("개념 "+roots.size()+"개 · 등록 의미 "+confirmed+"개 · 발견한 미검토 자료 "+pending+"건");
-   String term=norm(q.getText().toString()),cat=cats[filter.getSelectedItemPosition()];
+  Map<String,List<Entry>> roots=new LinkedHashMap<>();Set<String> dueIds=new HashSet<>();int[] totals={0,0};boolean[] loaded={false};boolean[] alive={true};
+  Runnable render=()->{if(!alive[0])return;rows.removeAllViews();
+   if(!loaded[0]){status.setText("지식 자료 읽는 중");return;}
+   String term=norm(q.getText().toString()),cat=cats[Math.max(0,filter.getSelectedItemPosition())];
+   status.setText("개념 "+roots.size()+"개 · 등록 의미 "+totals[0]+"개 · 미검토 "+totals[1]+"건");
+   if(term.isEmpty()&&cat.equals("전체")&&!due.isChecked()){
+    VoiceSaved925.line(a,rows,"학습할 개념의 종류",18);
+    for(int j=1;j<cats.length;j++){final int ix=j;int count=0;for(String key:roots.keySet())if(category(key).equals(cats[j]))count++;
+     LearningUi1005.row(a,rows,cats[j],count+"개 개념 · 기본 이미지와 하위 의미",()->filter.setSelection(ix));}
+    return;
+   }
+   int shown=0;
    for(Map.Entry<String,List<Entry>> group:roots.entrySet()){String r=group.getKey();Core c=CORE.get(r);List<Entry> values=group.getValue();
     if(!cat.equals("전체")&&!cat.equals(category(r)))continue;
     boolean match=norm(r).contains(term)||(c!=null&&(norm(c.concept).contains(term)||norm(c.usage).contains(term))),review=false;
-    for(Entry x:values){match|=norm(x.expression).contains(term)||norm(x.meaning).contains(term);review|=x.sense!=null&&KnowledgeAuto989.due(a,x.id);}
+    for(Entry x:values){match|=norm(x.expression).contains(term)||norm(x.meaning).contains(term);review|=x.sense!=null&&dueIds.contains(x.id);}
     for(Core b:BRANCHES.getOrDefault(r,Collections.emptyList()))match|=norm(b.key).contains(term)||norm(b.concept).contains(term)||norm(b.usage).contains(term);
-    if(!match||due.isChecked()&&!review)continue;int n=0;for(Entry x:values)if(x.sense!=null)n++;
-    button(a,rows,r.toUpperCase(Locale.ROOT)+(c==null?"":" · "+c.concept)+"\n등록 "+n+" · 새 자료 "+(values.size()-n),()->{stop.run();showRoot(a,r,values,speak,stop);});
+    if(!match||(due.isChecked()&&!review))continue;int n=0;for(Entry x:values)if(x.sense!=null)n++;
+    LearningUi1005.row(a,rows,r.toUpperCase(Locale.ROOT),(c==null?"":c.concept+" · ")+"등록 "+n+" · 새 자료 "+(values.size()-n),()->{stop.run();showRoot(a,r,new ArrayList<>(values),speak,stop);});shown++;
    }
-  }catch(Exception e){status.setText("지식 읽기 실패: "+e.getMessage());}StudyCenter973.colorTree975(a,l);};
-  button(a,l,"회상·오답 복습",()->{stop.run();ConversationReview1001.open(a,speak,stop);});button(a,l,"실전 자유 회화",()->{stop.run();ConversationTutor1001.open(a,speak,stop);});button(a,l,"인칭·동사 변화 직접 연습",()->{stop.run();ConversationPractice997.morphology(a,speak,stop);});button(a,l,"검색 / 다시 읽기",render);due.setOnCheckedChangeListener((v,b)->render.run());filter.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onItemSelected(android.widget.AdapterView<?> p,android.view.View v,int i,long id){render.run();}public void onNothingSelected(android.widget.AdapterView<?> p){}});
-  button(a,l,"기존 사진·영상·일기 표현",()->KnowledgeMediaUi991.open(a,speak,stop));button(a,l,"백업 / 가져오기",()->KnowledgeBackup989.open(a));button(a,l,"공유 폴더 동기화",()->KnowledgeSync989.options(a));KnowledgeSync989.schedule(a);
-  render.run();dialog(a,l,"영어 개념 지도",stop);
-  new Thread(()->{try{KnowledgeAuto989.harvestAll(a.getApplicationContext());a.runOnUiThread(()->{if(!a.isFinishing())render.run();});}catch(Exception e){android.util.Log.w("MOA993","existing study index unavailable",e);}},"moa993-index").start();
+   if(shown==0)VoiceSaved925.line(a,rows,"조건에 맞는 개념이 없습니다. 다른 검색어·분류를 선택하세요.",14);
+   else status.append(" · 검색 결과 "+shown+"개");
+  };
+  final java.util.concurrent.ExecutorService io=java.util.concurrent.Executors.newSingleThreadExecutor();
+  Runnable refresh=()->{if(!alive[0])return;io.execute(()->{
+   try{LivingKnowledge987.seed(a);List<Entry> all=entries(a);Map<String,List<Entry>> fresh=new LinkedHashMap<>();for(String key:CORE.keySet())fresh.put(key,new ArrayList<>());
+    int pending=0,confirmed=0;Set<String> dueSet=new HashSet<>();for(Entry x:all){if(x.sense==null)pending++;else{confirmed++;if(KnowledgeAuto989.due(a,x.id))dueSet.add(x.id);}fresh.computeIfAbsent(root(x.expression),k->new ArrayList<>()).add(x);}
+    final int p=pending,n=confirmed;a.runOnUiThread(()->{if(!alive[0])return;roots.clear();roots.putAll(fresh);dueIds.clear();dueIds.addAll(dueSet);totals[0]=n;totals[1]=p;loaded[0]=true;render.run();});
+   }catch(Exception e){a.runOnUiThread(()->{if(alive[0])status.setText("지식 읽기 실패 · 다시 읽기");});}
+  });};
+  // Search reads the loaded snapshot; typing does not re-open the DB for each keystroke.
+  q.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int after){}public void onTextChanged(CharSequence s,int st,int before,int count){q.removeCallbacks(render);q.postDelayed(render,180);}public void afterTextChanged(android.text.Editable e){}});
+  q.setOnEditorActionListener((v,action,event)->{if(action!=android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH)return false;q.removeCallbacks(render);render.run();android.view.inputmethod.InputMethodManager im=(android.view.inputmethod.InputMethodManager)a.getSystemService(android.content.Context.INPUT_METHOD_SERVICE);if(im!=null)im.hideSoftInputFromWindow(q.getWindowToken(),0);return true;});
+  due.setOnCheckedChangeListener((v,b)->render.run());filter.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onItemSelected(android.widget.AdapterView<?> p,android.view.View v,int i,long id){render.run();}public void onNothingSelected(android.widget.AdapterView<?> p){}});
+  LinearLayout tools=LearningUi1005.fold(a,l,"자료 관리·복습",stop);
+  button(a,tools,"회상·오답 복습",()->{stop.run();ConversationReview1001.open(a,speak,stop);});
+  button(a,tools,"실전 자유 회화",()->{stop.run();ConversationTutor1001.open(a,speak,stop);});
+  button(a,tools,"인칭·동사 변화 직접 연습",()->{stop.run();ConversationPractice997.morphology(a,speak,stop);});
+  button(a,tools,"다시 읽기",refresh);button(a,tools,"기존 사진·영상·일기 표현",()->KnowledgeMediaUi991.open(a,speak,stop));button(a,tools,"백업 / 가져오기",()->KnowledgeBackup989.open(a));button(a,tools,"공유 폴더 동기화",()->KnowledgeSync989.options(a));
+  KnowledgeSync989.schedule(a);
+  render.run();ScrollView scroll=new ScrollView(a);scroll.addView(l);StudyCenter973.colorTree975(a,l);
+  AlertDialog d=new AlertDialog.Builder(a).setTitle("영어 개념 지도").setView(scroll).setPositiveButton("닫기",null).create();
+  d.setOnDismissListener(x->{alive[0]=false;q.removeCallbacks(render);io.shutdown();stop.run();});d.show();
+  refresh.run();io.execute(()->{try{KnowledgeAuto989.harvestAll(a.getApplicationContext());a.runOnUiThread(()->{if(alive[0])refresh.run();});}catch(Exception e){android.util.Log.w("MOA1005","existing study index unavailable",e);}});
  }
  static void showRoot(Activity a,String root,List<Entry> old,Consumer<String> speak,Runnable stop){
   LinearLayout l=panel(a);Core c=CORE.get(root);VoiceSaved925.line(a,l,root.toUpperCase(Locale.ROOT),23);
@@ -229,7 +263,7 @@ final class KnowledgeTree993 {
   Map<String,List<Core>> basics=new LinkedHashMap<>();for(Core b:BRANCHES.getOrDefault(root,Collections.emptyList()))basics.computeIfAbsent(norm(b.key),k->new ArrayList<>()).add(b);
   if(basics.containsKey(root)){for(Core b:basics.remove(root)){boolean already=false;for(Entry x:old)if(expression(x.expression).equals(root)&&norm(x.meaning).equals(norm(b.concept)))already=true;if(!already)button(a,l,b.concept+" · 기본 학습",()->{LinearLayout p=panel(a);showCore(a,p,b,speak,stop);dialog(a,p,root,stop);});}}
   Set<String> all=new LinkedHashSet<>(basics.keySet());all.addAll(groups.keySet());
-  for(String e:all){List<Entry> v=groups.getOrDefault(e,Collections.emptyList());List<Core> core=basics.getOrDefault(e,Collections.emptyList());button(a,l,e.toUpperCase(Locale.ROOT)+" · 확장",()->{LinearLayout p=panel(a);for(Core b:core){boolean already=false;for(Entry x:v)if(norm(x.meaning).equals(norm(b.concept)))already=true;if(!already)showCore(a,p,b,speak,stop);}if(!v.isEmpty())showExpression(a,p,e,v,speak,stop);for(String word:e.split(" ")){Core rel=CORE.get(word);if(rel!=null&&PARTICLE.equals(rel.category))button(a,p,word.toUpperCase(Locale.ROOT)+" · 입자의 개념",()->showRoot(a,word,Collections.emptyList(),speak,stop));}dialog(a,p,e.toUpperCase(Locale.ROOT),stop);});}
+  for(String e:all){List<Entry> v=groups.getOrDefault(e,Collections.emptyList());List<Core> core=basics.getOrDefault(e,Collections.emptyList());button(a,l,e.toUpperCase(Locale.ROOT)+" · 확장",()->{LinearLayout p=panel(a);for(Core b:core){boolean already=false;for(Entry x:v)if(norm(x.meaning).equals(norm(b.concept)))already=true;if(!already)showCore(a,p,b,speak,stop);}if(!v.isEmpty())showExpression(a,p,e,v,speak,stop);for(String word:e.split(" ")){Core rel=CORE.get(word);if(rel!=null&&PARTICLE.equals(rel.category))button(a,p,word.toUpperCase(Locale.ROOT)+" · 입자의 개념",()->openRelated1005(a,word,speak,stop));}dialog(a,p,e.toUpperCase(Locale.ROOT),stop);});}
   if(old.isEmpty())VoiceSaved925.line(a,l,"아직 연결된 의미별 자료가 없습니다. 위 기본 개념을 시작으로 실제 학습에서 발견한 내용을 이곳에 추가합니다.",14);
   dialog(a,l,"기본 개념과 확장",stop);
  }
