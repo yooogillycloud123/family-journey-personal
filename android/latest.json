@@ -1,10 +1,10 @@
 {
   "packageName": "com.juhyeon.familyjournea",
   "signerSha256": "5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15",
-  "versionCode": 1003,
-  "bytes": 84631256,
-  "sha256": "51d5368cf5ce6abeb68b6364529e66455760c4b4f043a90eacea775e56659755",
-  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r1003.apk",
+  "versionCode": 1005,
+  "bytes": 84662744,
+  "sha256": "e6d817e62b7c6562f5886e98061cf22d4bcea7c9067a46d539baf40ad1f30897",
+  "apkUrl": "https://raw.githubusercontent.com/yooogillycloud123/family-journey-personal/moa-update-channel/android/releases/moa-r1005.apk",
   "published": true,
-  "notes": "R1003: 실제 R1001 모델 결과에서 확인한 상세 해설 원문 불일치·비한국어 해설 오류로 전체 회화가 실패하는 문제를 분리. 정상 회화와 실제 답변 복습을 먼저 저장하고, 유효 상세만 수집하며 실패 시 정확한 원문으로 독립 재생성 및 수동 추가 학습 경로 제공. R1004 exact R1001 복구. 실기기 및 실제 모델 재생성 품질, 전체 V4 검증은 별도. 실제 혼용 문장 및 원문 기반 상세 재생성 모델 테스트 49562658086 PASS, exact DEX 49562392877 PASS, V2 사전검증 49562522546 PASS. 실기기 테스트용 사용자 승인 배포."
+  "notes": "R1005: 기존 R1003 데이터와 학습자료 보존. 설정 5개 상위 영역/설명, 읽기 도구 4개 분류, 독립학습과 생성된 표현·문법의 이미지/한 항목/직접 발화/접이식 해설, 개념 지도 실시간 검색, 중복 음성 비서 시험 메뉴 제거. 변경 범위 manifest와 host DEX만. R1006 exact R1003 복구. 실기기/전체 AI 공급자 및 전체 V4는 별도 검증. 기존 R1005 정확한 DEX Android 49762164670 및 V2 preflight 49762239608 SUCCESS. 사용자 요청에 따른 실제 인앱 배포."
 }
