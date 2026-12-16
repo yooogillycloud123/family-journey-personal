@@ -32,10 +32,13 @@ final class VoiceSaved925 {
   TextView head=line(a,l,title,20);head.setTextColor(0xff245645);head.setTypeface(null,1);
   Runnable stop=()->VoiceReadingPanel.stopLesson965(a);
   head.setTextIsSelectable(false);head.setOnClickListener(v->VoiceGalleryStudy.expression965(a,title,"",example,stop));
-  line(a,l,meaning,16);line(a,l,"실제 사용 · "+usage,15);
+  line(a,l,meaning,16);
+  KnowledgeVisual989.attach(a,l,title,meaning,usage,example,"");
+  LinearLayout explanation=LearningUi1005.fold(a,l,"개념·문장 구조·실제 사용",stop);
+  line(a,explanation,usage,15);
   TextView exampleText=line(a,l,example,16);line(a,l,translation,16);
   Button listen=new Button(a);VoiceReadingPanel.bindClip965(a,exampleText,example,listen,"예문 듣기",()->{},speak);l.addView(listen);
-  l.addView(VoiceGalleryStudy.searchButton965(a,example,stop));
+  LinearLayout more=LearningUi1005.fold(a,l,"예문 더 알아보기",stop);more.addView(VoiceGalleryStudy.searchButton965(a,example,stop));
   line(a,l,"영어로 말해 보기 · "+question,15);
   LinearLayout solution=new LinearLayout(a);solution.setOrientation(1);TextView answerText=line(a,solution,answer,16);line(a,solution,answerKo,16);solution.addView(VoiceGalleryStudy.searchButton965(a,answer,stop));l.addView(solution);solution.setVisibility(View.GONE);
   Button reveal=new Button(a);reveal.setText("정답 예시 보기");reveal.setOnClickListener(v->{boolean show=solution.getVisibility()!=View.VISIBLE;if(!show)VoiceReadingPanel.stopClip965(a,answerText);solution.setVisibility(show?View.VISIBLE:View.GONE);reveal.setText(show?"정답 숨기기":"정답 예시 보기");});l.addView(reveal);
