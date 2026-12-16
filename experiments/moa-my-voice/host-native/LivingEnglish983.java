@@ -1,6 +1,7 @@
 package com.juhyeon.familyjournea.myvoice;
 import android.app.*;
 import android.widget.*;
+import java.util.Locale;
 import java.util.function.Consumer;
 /** Additive starter practice; no reduction in existing contextual vocabulary or grammar. */
 final class LivingEnglish983 {
