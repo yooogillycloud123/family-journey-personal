@@ -55,15 +55,26 @@ final class VoiceGalleryStudy {
   VoiceSaved925.line(a,root,"선택 음성 · "+VoiceNeural911.routeLabel959(a),12);
   LinearLayout original=VoiceDashboard959.section961(a,root,"원문 · 듣기 / 검색",false);TextView source=new TextView(a);source.setText(en);source.setTextIsSelectable(true);source.setTextSize(17);original.addView(source);
   Button play=new Button(a);VoiceReadingPanel.bindClip965(a,source,en,play,"원문 듣기",()->{},speak);original.addView(play);original.addView(searchButton965(a,en,stop));VoiceReadingPanel panel=VoiceReadingPanel.panel965(a);if(panel!=null)panel.prepareFirst975(en);
-  VoiceUnified969.addGuides(a,root,guides,speak,stop);
-  Button knowledge=new Button(a);knowledge.setText("기존 의미 재사용 · 새 의미 보완");root.addView(knowledge);knowledge.setOnClickListener(v->{stop.run();LivingDetail985.open(a,en,ko==null?"":ko,patterns==null?"":patterns,speak,stop);});
+  LinearLayout guidePanel=LearningUi1005.fold(a,root,"문장 이해·질문·답변 연습",stop);
+  VoiceUnified969.addGuides(a,guidePanel,guides,speak,stop);
+  LearningUi1005.row(a,root,"실전 자유 회화","현재 배운 표현을 질문과 답변으로 연습",()->{stop.run();ConversationTutor1001.open(a,speak,stop);});
+  LearningUi1005.row(a,root,"개념 지도·새 의미 보완","기존 의미를 재사용하거나 문맥에 맞게 추가",()->{stop.run();LivingDetail985.open(a,en,ko==null?"":ko,patterns==null?"":patterns,speak,stop);});
   org.json.JSONArray usable=dynamic;
   try{org.json.JSONObject item=new org.json.JSONObject().put("spoken",en).put("korean",ko==null?"":ko).put("lessons",dynamic);KnowledgeAuto989.harvest(a,en,item.optString("korean"),VoiceLesson957.valid(item));KnowledgeAuto989.augment(a,item);usable=VoiceLesson957.valid(item);}catch(Exception e){android.util.Log.w("MOA989","context knowledge unavailable",e);}
   ArrayList<VoiceLesson929.Lesson> lessons=VoiceLesson957.forRecording(en,usable);
   VoiceSaved925.line(a,root,"실전 회화·문법 · 원문에서 확인된 표현",18).setTextColor(0xff245645);
   VoiceSaved925.line(a,root,"원문 자체가 아니라 아래 활용법·새 예문·연습 정답을 개별 저장합니다.",13);
-  for(VoiceLesson929.Lesson l:lessons){LinearLayout card=new LinearLayout(a);card.setOrientation(1);card.setPadding(pad,pad,pad,pad);android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();bg.setColor(0xfff0f5f1);bg.setCornerRadius(pad);bg.setStroke(Math.max(1,pad/14),0xff729585);card.setBackground(bg);
-   VoiceSaved925.lessonContent(a,card,l.title,l.meaning,l.usage,l.example,l.translation,l.question,l.answer,l.answerKo,speak);card.getChildAt(0).setOnClickListener(v->expression965(a,l.title,l.match,en,stop));KnowledgeVisual989.attach(a,card,l.title,l.meaning,l.usage,l.example,"");card.addView(VoiceSaved925.lessonButton(a,l));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=pad;root.addView(card,lp);}
+  for(VoiceLesson929.Lesson l:lessons){
+   LearningUi1005.row(a,root,l.title,VoiceDashboard959.shortText(l.meaning,96),()->{
+    stop.run();LinearLayout card=LearningUi1005.panel(a);
+    VoiceSaved925.line(a,card,"실제 원문",13);VoiceSaved925.line(a,card,l.match,17);
+    VoiceSaved925.lessonContent(a,card,l.title,l.meaning,l.usage,l.example,l.translation,l.question,l.answer,l.answerKo,speak);
+    card.getChildAt(2).setOnClickListener(v->expression965(a,l.title,l.match,en,stop));
+    card.addView(VoiceSaved925.lessonButton(a,l));
+    LearningUi1005.row(a,card,"연관 개념 지도","기본 이미지·다른 의미·결합 표현",()->KnowledgeTree993.openRelated1005(a,l.title,speak,stop));
+    LearningUi1005.dialog(a,l.title,card,stop);
+   });
+  }
   if(dynamic.length()==0)VoiceSaved925.line(a,root,"기존 자료 · 저장된 원문에서 확인한 오프라인 보완만 표시됩니다. 상세 AI 학습이 없는 표현은 추가 보완이 필요합니다.",13);if(lessons.isEmpty())VoiceSaved925.line(a,root,"상세 표현·문법 보완 필요 · 기존 해설을 참고하세요.",15);
   Button reference=new Button(a);reference.setText("기존 문법 해설 · 참고 펼치기");root.addView(reference);
   LinearLayout old=new LinearLayout(a);old.setTag("moa.unified969.reference");old.setOrientation(1);old.setVisibility(View.GONE);root.addView(old);
@@ -71,7 +82,7 @@ final class VoiceGalleryStudy {
   for(int i=0;i<old.getChildCount();i++){View v=old.getChildAt(i);if(v instanceof LinearLayout)v.setVisibility(View.VISIBLE);if(v instanceof TextView&&((TextView)v).getText().toString().startsWith("표현·문법"))v.setVisibility(View.GONE);}
   for(String line:VoiceGrammar907.explain(en))VoiceSaved925.line(a,old,line,15);
   reference.setOnClickListener(v->{boolean show=old.getVisibility()!=View.VISIBLE;if(!show)stop.run();old.setVisibility(show?View.VISIBLE:View.GONE);reference.setText(show?"기존 문법 해설 접기":"기존 문법 해설 · 참고 펼치기");});
-  if(patterns!=null&&!patterns.trim().isEmpty()){Button context=new Button(a);context.setText("원문 단어·문맥 뜻 참고");root.addView(context);TextView stored=VoiceSaved925.line(a,root,patterns,15);stored.setVisibility(View.VISIBLE);context.setOnClickListener(v->stored.setVisibility(stored.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE));}
+  if(patterns!=null&&!patterns.trim().isEmpty()){Button context=new Button(a);context.setText("원문 단어·문맥 뜻 참고");root.addView(context);TextView stored=VoiceSaved925.line(a,root,patterns,15);stored.setVisibility(View.GONE);context.setOnClickListener(v->stored.setVisibility(stored.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE));}
   ScrollView sc=new ScrollView(a);StudyCenter973.colorTree975(a,root);sc.addView(root);AlertDialog dlg=new AlertDialog.Builder(a).setTitle("표현·문법 학습").setView(sc).setNegativeButton("닫기",null).create();dlg.setOnDismissListener(d->stop.run());dlg.show();
  }
  private static String firstLine(String text){String t=text.split("\\r?\\n",2)[0].trim();return t.length()>65?t.substring(0,65)+"…":t;}
