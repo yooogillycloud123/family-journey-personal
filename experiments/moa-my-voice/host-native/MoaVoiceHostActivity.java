@@ -38,9 +38,10 @@ public final class MoaVoiceHostActivity extends Activity{
  }
  private void setGroup(String id,boolean open){LinearLayout p=sections.get(id);Button b=sectionHeaders.get(id);if(p==null||b==null)return;p.setVisibility(open?View.VISIBLE:View.GONE);b.setText(b.getTag()+(open?"  ▾":"  ▸"));}
  private void goGroup(String id){activeGroup=id;if(studyBuilt){boolean learn="learn".equals(id);studyShell.setVisibility(learn?View.VISIBLE:View.GONE);scroll.setVisibility(learn?View.GONE:View.VISIBLE);updateNav();}
-  boolean advanced="advanced".equals(id),home="home".equals(id);
+  boolean home="home".equals(id);
   if(!"learn".equals(id)&&voiceReading!=null){voiceReading.savePosition();voiceReading.resetPlayback();}
-  for(String k:sections.keySet()){sectionHeaders.get(k).setVisibility(advanced||k.equals(id)||(home&&Arrays.asList("record","review","learn","settings").contains(k))?View.VISIBLE:View.GONE);setGroup(k,k.equals(id));}
+  for(String k:sections.keySet()){sectionHeaders.get(k).setVisibility(k.equals(id)||(home&&Arrays.asList("record","review","learn","settings").contains(k))?View.VISIBLE:View.GONE);setGroup(k,k.equals(id));}
+  if("settings".equals(id)&&setupHint!=null)setupHint.setText("음성 인식: "+(MyVoiceModel.available(this)?"설치됨":"미설치")+" · 자동 전사: "+(HostLocalJob.enabled(this)?"ON":"OFF")+"\nChatGPT 자동 학습: "+(HostGptInbox.automatic(this)?"ON":"OFF"));
   scroll.post(()->scroll.smoothScrollTo(0,0));
  }
  private void refreshLatestTranscript(){
@@ -261,7 +262,13 @@ public final class MoaVoiceHostActivity extends Activity{
   button("충전 중 자동 수집·전사 ON/OFF",()->{if(HostLocalJob.enabled(this)){try{HostLocalJob.configure(this,false);msg("자동 전사 OFF");}catch(Exception e){msg("종료 실패");}}else new AlertDialog.Builder(this).setMessage("동의받은 녹음만 기기 내부에서 자동 전사합니다. 화자 검토 전에는 AI에 전송하지 않습니다.").setPositiveButton("동의 · 켜기",(d,w)->run("자동 전사 설정",()->{HostLocalJob.configure(this,true);HostLocalJob.kick(this);return "자동 전사 ON";},false)).setNegativeButton("취소",null).show();});
   button("자동 전사된 발화 검토",()->run("검토 대기 조회",()->{File[] f=HostLocalJob.drafts(this);String[] names=new String[f.length];for(int i=0;i<f.length;i++)names[i]=new java.text.SimpleDateFormat("MM-dd HH:mm",Locale.KOREA).format(new Date(f[i].lastModified()))+" · "+f[i].getName().substring(0,10);h.post(()->{if(!isDestroyed()&&f.length>0)new AlertDialog.Builder(this).setItems(names,(d,i)->run("초안 로드",()->HostLocalJob.draft(f[i]),true)).show();});return "검토 대기 "+f.length+"개 · "+HostLocalJob.prefs(this).getString("last_error","");},false));
   button("자동 전사 · 내 목소리 후보만 검토",()->run("본인 발화 후보 조회",()->{File[] f=HostLocalJob.candidateDrafts(this);String[] names=new String[f.length];for(int i=0;i<f.length;i++)names[i]=new java.text.SimpleDateFormat("MM-dd HH:mm",Locale.KOREA).format(new Date(f[i].lastModified()))+" · "+f[i].getName().substring(0,10);h.post(()->{if(!isDestroyed()&&f.length>0)new AlertDialog.Builder(this).setItems(names,(d,i)->run("본인 발화 후보 로드",()->HostLocalJob.candidateDraft(this,f[i]),true)).show();});return "후보 검토 · "+f.length+"개 · 자동 신원 확정 아님";},false));
-  section=null;button("녹음 · 학습 홈",()->goGroup("home"));button("기타 기능 · 고급 설정",()->goGroup("advanced"));button("기존 모아로 돌아가기",this::finish);
+  group("advanced","고급·기존 기능");
+  settingRow1005("수동 발화 분석","선택 녹음 분석, 내 목소리 후보 및 기존 전사",()->goGroup("advancedReview"));
+  settingRow1005("수동 AI 자료 가져오기","초안 저장, 공유 및 기존 JSON 응답 가져오기",()->goGroup("manualReview"));
+  settingRow1005("기존 녹음 방식","본인 단독 자동 학습 또는 일반 녹음",this::recordingMode);
+  settingRow1005("기존 학습 기능","호환 학습 메뉴",this::legacyStudyMenu);
+  settingRow1005("처리 상태 및 진단","문제 해결과 기존 재시도 설정",()->goGroup("diagnostics1005"));
+  section=null;button("녹음 · 학습 홈",()->goGroup("home"));button("기존 모아로 돌아가기",this::finish);
   studyReadNotice=info.getText().toString();buildStudyShell();info.setVisibility(View.GONE);title.setVisibility(View.GONE);
   File saved=new File(getNoBackupFilesDir(),"myvoice_host_v1/draft.txt");if(saved.isFile())try(BufferedReader r=new BufferedReader(new FileReader(saved))){StringBuilder s=new StringBuilder();String line;while((line=r.readLine())!=null&&s.length()<500000)s.append(line).append('\n');draft.setText(s.toString());}catch(IOException ignored){}
   String mode=getIntent().getStringExtra("voice_section");if(mode==null)mode="record";quickAction="start".equals(mode)||"stop".equals(mode);topNav.setVisibility(quickAction?View.GONE:View.VISIBLE);goGroup("advanced".equals(mode)||sections.containsKey(mode)?mode:"record");if("learn".equals(mode))h.post(()->loadCards());if(VoiceDashboard959.valid(mode)){final String metric959=mode;h.post(()->VoiceDashboard959.open(this,metric959,voiceReading::preview959,voiceReading::stop959,()->neural().route959()));}worker.execute(()->{try{if(HostGptInbox.full(this)){if(!HostLocalJob.enabled(this))HostLocalJob.configure(this,true);HostGptInbox.collectFull(this);HostLocalJob.kick(this);}HostLocalJob.refreshConstraints(this);HostLocalJob.kickAfterSave(this);if(HostAiJob.automaticAllowed(this))HostAiJob.schedule(this);}catch(Exception e){HostAiJob.status(this,"SCHEDULE_FAILED");}});if("settings".equals(mode))h.post(()->run("초기 설정 상태 조회",()->{String status="Whisper: "+(MyVoiceModel.available(this)?"설치됨":"미설치")+"\n본인 목소리: "+HostOwnerVoice.count(this)+"/3\n자동 분석: "+(HostLocalJob.enabled(this)?"ON":"OFF")+"\n설치 및 등록이 완료되었다면 다시 설정할 필요 없습니다.";h.post(()->{if(!isDestroyed())setupHint.setText(status);});return "설정 상태 확인 완료";},false));if(!quickAction&&HostGptInbox.automatic(this)&&!HostGptInbox.fullConsent(this)&&!recordingPrefs().getBoolean("full_scope_prompted895",false)){recordingPrefs().edit().putBoolean("full_scope_prompted895",true).apply();h.post(()->enableFullVoice());}if("start".equals(mode))h.post(()->captureConsent());if("stop".equals(mode))h.post(()->stopConsent());
@@ -375,7 +382,19 @@ public final class MoaVoiceHostActivity extends Activity{
  private void startCapture(){ArrayList<String> p=new ArrayList<>();if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)p.add(android.Manifest.permission.RECORD_AUDIO);if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)p.add(android.Manifest.permission.POST_NOTIFICATIONS);if(!p.isEmpty()){requestPermissions(p.toArray(new String[0]),43);return;}try{startForegroundService(new Intent(this,MyVoiceRecorderService.class).setAction(MyVoiceRecorderService.START).putExtra("consent",true).putExtra("gpt_solo_epoch",gptSoloEpoch));gptSoloEpoch=0;if(quickAction)finish();}catch(Exception e){msg("녹음 시작 실패 · "+e.getClass().getSimpleName());}}
  @Override public void onRequestPermissionsResult(int c,String[] p,int[] g){super.onRequestPermissionsResult(c,p,g);if(c==43){if(g.length==0)return;for(int v:g)if(v!=PackageManager.PERMISSION_GRANTED){msg("녹음 권한 거부");return;}startCapture();}}
  @Override protected void onActivityResult(int c,int r,Intent data){super.onActivityResult(c,r,data);if(r!=RESULT_OK||data==null||data.getData()==null)return;Uri u=data.getData();if(c==44){int flags=data.getFlags();run("생활 녹음 폴더 등록",()->{HostLocalJob.folder(this,u,flags);return "폴더 승인 저장";},false);return;}if(c==42)run("모델 SHA-256 검증 및 설치",()->{MyVoiceModel.install(this,u);return "모델 설치 완료";},false);if(c==41)new AlertDialog.Builder(this).setMessage("동의받은 생활 녹음만 가져올까요?").setPositiveButton("가져오기",(d,w)->run("음성파일 가져오기",()->{MoaVoiceImport.Result a=MoaVoiceImport.importAudio(this,u,true,1024L*1024*1024);selected=Uri.fromFile(a.file);HostLocalJob.kick(this);return a.duplicate?"동일 녹음 선택":"가져오기 완료";},false)).setNegativeButton("취소",null).show();}
- @Override public void onBackPressed(){if(voiceReading!=null){voiceReading.savePosition();voiceReading.resetPlayback();}finish();}
+ @Override public void onBackPressed(){
+  String parent=null;
+  switch(activeGroup==null?"":activeGroup){
+   case "automation1005":case "studySettings1005":case "diagnostics1005":case "setupDetail":case "ai":case "advanced":parent="settings";break;
+   case "speechModel1005":case "speaker1005":parent="setupDetail";break;
+   case "auto":parent="automation1005";break;
+   case "localAdvanced":case "aiAdvanced":parent="ai";break;
+   case "manualReview":case "advancedReview":parent="review";break;
+   case "settings":parent="home";break;
+  }
+  if(parent!=null&&!quickAction){goGroup(parent);return;}
+  if(voiceReading!=null){voiceReading.savePosition();voiceReading.resetPlayback();}finish();
+ }
  private boolean legacySpeak911(String text,String id){return ttsReady&&tts!=null&&selectedEnglishVoice!=null&&tts.setVoice(selectedEnglishVoice)==android.speech.tts.TextToSpeech.SUCCESS&&tts.speak(text,android.speech.tts.TextToSpeech.QUEUE_FLUSH,null,id)==android.speech.tts.TextToSpeech.SUCCESS;}
  private VoiceNeural911 neural(){if(neural==null)neural=new VoiceNeural911(this,new VoiceNeural911.Listener(){public boolean fallback(String text,String id){return legacySpeak911(text,id);}public void range(String id,int start,int end){if(voiceReading!=null)voiceReading.range(id,start,end);}public void done(String id){if(voiceReading!=null)voiceReading.done(id);}public void error(String id){if(voiceReading!=null)voiceReading.error(id);}public void stopLegacy(){if(tts!=null)tts.stop();}public void chooseLegacy(){if(voiceReading!=null)voiceReading.resetPlayback();chooseEnglishVoice();}public void reset(){if(voiceReading!=null)voiceReading.resetPlayback();}});return neural;}
  private boolean offlineEnglish(android.speech.tts.Voice v){return v!=null&&Locale.US.equals(v.getLocale())&&!v.isNetworkConnectionRequired()&&(v.getFeatures()==null||!v.getFeatures().contains(android.speech.tts.TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED));}
