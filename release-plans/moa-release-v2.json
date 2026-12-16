@@ -1,30 +1,30 @@
 {
   "publish": true,
   "artifact": {
-    "run_id": 49762030159,
-    "id": 16981287984,
-    "name": "MOA_R1005_R1006_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "4bac0cbf4ff6600e1e7a5a4f15140d8e77f86671"
+    "run_id": 49805124468,
+    "id": 17003317347,
+    "name": "MOA_R1007_R1008_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "083a171063e61b7fa7e3b917a493ed721a7221b2"
   },
   "candidate": {
-    "version": 1005,
-    "file": "MOA_R1005_VISUAL_STUDY_SETTINGS_ORIGINAL_SIGNED.apk",
-    "bytes": 84662744,
-    "sha256": "e6d817e62b7c6562f5886e98061cf22d4bcea7c9067a46d539baf40ad1f30897"
+    "version": 1007,
+    "file": "MOA_R1007_VOICE_GENERATION_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 84684584,
+    "sha256": "893a29f7a9080cc0c0afc6261ce505a19ecf743f67f544c5921bce8ce80cfae5"
   },
   "recovery": {
-    "version": 1006,
-    "file": "MOA_R1006_EXACT_R1003_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 84631252,
-    "sha256": "fecd7730e279b0652cd2a504abe57b6651962be2cafb4937f5e72ad21d6b5683"
+    "version": 1008,
+    "file": "MOA_R1008_EXACT_R1005_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 84662740,
+    "sha256": "e0661df9ecfd85df030fb6de7142a1f4a491fb85c53dc91ce53b3aff1833223f"
   },
   "previous": {
-    "version": 1003,
-    "sha256": "51d5368cf5ce6abeb68b6364529e66455760c4b4f043a90eacea775e56659755"
+    "version": 1005,
+    "sha256": "e6d817e62b7c6562f5886e98061cf22d4bcea7c9067a46d539baf40ad1f30897"
   },
   "recovery_base": {
-    "version": 1003,
-    "sha256": "51d5368cf5ce6abeb68b6364529e66455760c4b4f043a90eacea775e56659755"
+    "version": 1005,
+    "sha256": "e6d817e62b7c6562f5886e98061cf22d4bcea7c9067a46d539baf40ad1f30897"
   },
-  "notes": "R1005: 기존 R1003 데이터와 학습자료 보존. 설정 5개 상위 영역/설명, 읽기 도구 4개 분류, 독립학습과 생성된 표현·문법의 이미지/한 항목/직접 발화/접이식 해설, 개념 지도 실시간 검색, 중복 음성 비서 시험 메뉴 제거. 변경 범위 manifest와 host DEX만. R1006 exact R1003 복구. 실기기/전체 AI 공급자 및 전체 V4는 별도 검증. 기존 R1005 정확한 DEX Android 49762164670 및 V2 preflight 49762239608 SUCCESS. 사용자 요청에 따른 실제 인앱 배포."
+  "notes": "R1007: 기존 녹음 학습자료 생성 실패의 원문별 문맥 보존 복구, 검증된 본문·상세 체크포인트 및 실패 단계 재시도, 응답 수신·오류 분류 보완, 기존 V4 학습지침 및 정상 기능 유지. R1008 exact R1005 복구. 실제 사용자 녹음과 공급자 실기기 재현은 별도 검증. V2 배포 전 검증 49805343251 SUCCESS. 사용자 요청에 따른 인앱 배포."
 }
