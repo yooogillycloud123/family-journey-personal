@@ -1,30 +1,30 @@
 {
   "publish": false,
   "artifact": {
-    "run_id": 49562337286,
-    "id": 16892445527,
-    "name": "MOA_R1003_R1004_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "46e0c4cd40ecbaa11b19624705a2e761eb66da3c"
+    "run_id": 49762030159,
+    "id": 16981287984,
+    "name": "MOA_R1005_R1006_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "4bac0cbf4ff6600e1e7a5a4f15140d8e77f86671"
   },
   "candidate": {
-    "version": 1003,
-    "file": "MOA_R1003_LIVING_ENGLISH_V4_ORIGINAL_SIGNED.apk",
-    "bytes": 84631256,
-    "sha256": "51d5368cf5ce6abeb68b6364529e66455760c4b4f043a90eacea775e56659755"
+    "version": 1005,
+    "file": "MOA_R1005_VISUAL_STUDY_SETTINGS_ORIGINAL_SIGNED.apk",
+    "bytes": 84662744,
+    "sha256": "e6d817e62b7c6562f5886e98061cf22d4bcea7c9067a46d539baf40ad1f30897"
   },
   "recovery": {
-    "version": 1004,
-    "file": "MOA_R1004_EXACT_R1001_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 84628056,
-    "sha256": "19b5a21f21d53416e587aed4be9d96299f80db058786bf87cea79dbad6a662ef"
+    "version": 1006,
+    "file": "MOA_R1006_EXACT_R1003_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 84631252,
+    "sha256": "fecd7730e279b0652cd2a504abe57b6651962be2cafb4937f5e72ad21d6b5683"
   },
   "previous": {
-    "version": 1001,
-    "sha256": "9c7527070d451d8bf710ccb822cc40e591264f9996750326ffcf84ac6a49a18d"
+    "version": 1003,
+    "sha256": "51d5368cf5ce6abeb68b6364529e66455760c4b4f043a90eacea775e56659755"
   },
   "recovery_base": {
-    "version": 1001,
-    "sha256": "9c7527070d451d8bf710ccb822cc40e591264f9996750326ffcf84ac6a49a18d"
+    "version": 1003,
+    "sha256": "51d5368cf5ce6abeb68b6364529e66455760c4b4f043a90eacea775e56659755"
   },
-  "notes": "R1003: 실제 R1001 모델 결과에서 확인한 상세 해설 원문 불일치·비한국어 해설 오류로 전체 회화가 실패하는 문제를 분리. 정상 회화와 실제 답변 복습을 먼저 저장하고, 유효 상세만 수집하며 실패 시 정확한 원문으로 독립 재생성 및 수동 추가 학습 경로 제공. R1004 exact R1001 복구. 실기기 및 실제 모델 재생성 품질, 전체 V4 검증은 별도."
+  "notes": "R1005: 기존 R1003 데이터와 학습자료 보존. 설정 5개 상위 영역/설명, 읽기 도구 4개 분류, 독립학습과 생성된 표현·문법의 이미지/한 항목/직접 발화/접이식 해설, 개념 지도 실시간 검색, 중복 음성 비서 시험 메뉴 제거. 변경 범위 manifest와 host DEX만. R1006 exact R1003 복구. 실기기/전체 AI 공급자 및 전체 V4는 별도 검증."
 }
