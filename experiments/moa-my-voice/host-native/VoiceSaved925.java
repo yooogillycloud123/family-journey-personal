@@ -35,7 +35,7 @@ final class VoiceSaved925 {
   line(a,l,meaning,16);
   KnowledgeVisual989.attach(a,l,title,meaning,usage,example,"");
   LinearLayout explanation=LearningUi1005.fold(a,l,"개념·문장 구조·실제 사용",stop);
-  line(a,explanation,usage,15);
+  LearningUi1005.usage(a,explanation,usage,stop);
   TextView exampleText=line(a,l,example,16);line(a,l,translation,16);
   Button listen=new Button(a);VoiceReadingPanel.bindClip965(a,exampleText,example,listen,"예문 듣기",()->{},speak);l.addView(listen);
   LinearLayout more=LearningUi1005.fold(a,l,"예문 더 알아보기",stop);more.addView(VoiceGalleryStudy.searchButton965(a,example,stop));
