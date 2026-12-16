@@ -82,12 +82,17 @@ public final class VoiceUnified969 {
   }catch(Exception ignored){}return rows;
  }
  static void addGuides(Activity a,LinearLayout root,JSONArray rows,Consumer<String> speak,Runnable stop){
-  if(rows==null||rows.length()==0)return;VoiceSaved925.line(a,root,"순차 의미 누적 · 문장 구조 · 질문하기",16);
+  if(rows==null||rows.length()==0){VoiceSaved925.line(a,root,"이 자료에는 아직 별도 문장 연습이 없습니다. 원문과 상세 표현은 유지됩니다.",14);return;}
   Set<String> seen=new HashSet<>();
-  for(int i=0;i<rows.length();i++){JSONObject g=rows.optJSONObject(i);if(g==null)continue;String en=g.optString("source"),exp=g.optString("explanation"),kind=g.optString("kind");if(en.isEmpty()||!seen.add(kind+"\n"+en))continue;
-   LinearLayout c=VoiceDashboard959.section961(a,root,"ASK".equals(kind)?"질문하기 · 실제 회화 패턴":"READ".equals(kind)?"독해 · 순차 의미 누적":"이야기 · 생활 표현",false);
-   clip(a,c,en,"원문 듣기",speak,stop);if(!exp.isEmpty())VoiceSaved925.line(a,c,exp,15); // Keep the full explanation; do not generate redundant extracted audio/search rows.
-   String ans=g.optString("answer");if(!ans.isEmpty()){LinearLayout hidden=new LinearLayout(a);hidden.setOrientation(1);clip(a,hidden,ans,"정답 듣기",speak,stop);VoiceSaved925.line(a,hidden,g.optString("answerKo"),14);hidden.setVisibility(View.GONE);Button reveal=new Button(a);reveal.setText("영어로 말한 뒤 정답 보기");reveal.setOnClickListener(v->{boolean show=hidden.getVisibility()!=View.VISIBLE;if(!show)stop.run();hidden.setVisibility(show?View.VISIBLE:View.GONE);reveal.setText(show?"정답 숨기기":"영어로 말한 뒤 정답 보기");});c.addView(reveal);c.addView(hidden);}
+  for(int i=0;i<rows.length();i++){
+   JSONObject g=rows.optJSONObject(i);if(g==null)continue;String en=g.optString("source"),exp=g.optString("explanation"),kind=g.optString("kind");if(en.isEmpty()||!seen.add(kind+"\n"+en))continue;
+   String name="ASK".equals(kind)?"질문하기":"READ".equals(kind)?"문장 이해":"생활 이야기";
+   LearningUi1005.row(a,root,name,VoiceDashboard959.shortText(en,100),()->{
+    stop.run();LinearLayout c=LearningUi1005.panel(a);LearningUi1005.clip(a,c,en,"",speak,stop);
+    if(!exp.isEmpty()){LinearLayout why=LearningUi1005.fold(a,c,"의미 단위와 문장 구조",stop);VoiceSaved925.line(a,why,exp,15);}
+    String ans=g.optString("answer");if(!ans.isEmpty()){LinearLayout hidden=LearningUi1005.fold(a,c,"직접 답한 뒤 가능한 정답 보기",stop);LearningUi1005.clip(a,hidden,ans,g.optString("answerKo"),speak,stop);}
+    LearningUi1005.dialog(a,name,c,stop);
+   });
   }
  }
  static void clip(Activity a,LinearLayout root,String en,String title,Consumer<String> speak,Runnable stop){if(en==null||en.trim().isEmpty())return;TextView t=VoiceSaved925.line(a,root,en,17);t.setTextColor(0xff20342a);t.setLineSpacing(VoiceDashboard959.dp961(a,4),1f);Button b=new Button(a);VoiceReadingPanel.bindClip965(a,t,en,b,title,()->{},speak);StudyCenter973.style975(a,b,false);root.addView(b);root.addView(VoiceGalleryStudy.searchButton965(a,en,stop));}
