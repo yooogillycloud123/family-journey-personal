@@ -122,4 +122,22 @@ final class LearningUi1005 {
   String[][] frames={{"화자","직접 지시","행동"},{"화자","일상 부탁","상대"},{"화자","완곡한 부탁","상대"},{"화자","불편 여부","상대"},{"관찰","가능성","추정"},{"관찰 근거","강한 추론","판단"},{"지난 행동","되돌아봄","후회"},{"지난 사건","근거로 추론","현재 판단"}};
   String[] f=frames[i];relation(a,p,f[0],f[1],f[2]);
  }
+ static String[][] usageParts(String usage){
+  java.util.ArrayList<String[]> out=new java.util.ArrayList<>();
+  String label="상세 해설";StringBuilder body=new StringBuilder();
+  for(String s:usage.split("\\r?\\n",-1)){
+   int pos=s.indexOf(':');String prefix=pos>=0?s.substring(0,pos).trim():"";
+   boolean known=java.util.Arrays.asList("상황","이미지","구조","비교","확장").contains(prefix);
+   if(known){if(body.length()>0)out.add(new String[]{label,body.toString().trim()});label=prefix;body.setLength(0);body.append(s.substring(pos+1).trim());}
+   else{if(body.length()>0)body.append('\n');body.append(s);}
+  }
+  if(body.length()>0)out.add(new String[]{label,body.toString().trim()});
+  return out.toArray(new String[0][]);
+ }
+ static void usage(Activity a,LinearLayout p,String usage,Runnable stop){
+  String[][] parts=usageParts(usage);
+  if(parts.length==0)return;
+  for(String[] part:parts){if(part[1].isEmpty())continue;LinearLayout c=VoiceDashboard959.section961(a,p,part[0],false);line(a,c,part[1],15);}
+ }
+
 }
