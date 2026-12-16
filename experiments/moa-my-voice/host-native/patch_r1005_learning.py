@@ -95,3 +95,24 @@ def quick(s):
     return replace(s,'if(choice==0){voiceSettings977(a);return;}int i=choice-1;','int i=choice;')
 edit('QuickRecord943Controls.java',quick)
 print('R1005 learning presentation patch applied; original source fields and all items retained')
+
+def reader(s):
+    import re
+    start=s.index(' private void readerTools(){');end=s.index(' void readerOptions(){',start)
+    original=s[start:end]
+    labels=original.split('String[] labels=',1)[1].split(';new AlertDialog',1)[0]
+    action=original.split('setItems(labels,(d,i)->{',1)[1].split('}).show();}',1)[0]
+    assert action.startswith('switch(i)') and action.count('case ')==18
+    new=''' private void readerTools(){
+  StudyUi1005.menu(a,"학습 도구","필요한 작업만 선택하세요.",new String[]{"현재 문장 학습","듣기·발음","내 학습자료","화면·자료 관리"},new String[]{"읽기·뜻·표현과 개념 지도","음성 선택, 발음 비교, 미리 생성","단어장·복습·보관함·대화·생활 경험","화면 설정, 녹음 이동, 삭제·복원"},new Runnable[]{()->readerGroup1005("현재 문장 학습",new int[]{0,1,6,7,17}),()->readerGroup1005("듣기·발음",new int[]{8,11,12}),()->readerGroup1005("내 학습자료",new int[]{2,3,13,14,15,16}),()->readerGroup1005("화면·자료 관리",new int[]{4,5,9,10})});
+ }
+ private void readerGroup1005(String title,int[] indices){
+  String[] all='''+labels+''';
+  String[] descriptions={"읽기·표현·회상 모드 변경","문장의 일부 의미만 펼치기","저장 단어 조회","개별 표현을 떠올리고 복습","녹음별 학습 목록","글자 크기·한글·이동 설정","원문에 연결된 학습","원어민 표현 검색 및 범위 지정","기존 음성 모델과 발화자","현재 학습자료만 휴지통으로 이동","삭제된 학습자료 복원","기존 자료의 합성 음성 준비","원문과 미국식 합성 발음 비교","직접 저장한 표현과 문법","기기 내 화자별 대화 분석","사진·영상으로 당시 상황 떠올리기","일기·녹음·보관함 통합","기본 개념에서 의미 확장"};
+  String[] names=new String[indices.length],desc=new String[indices.length];Runnable[] actions=new Runnable[indices.length];for(int j=0;j<indices.length;j++){final int i=indices[j];names[j]=all[i];desc[j]=descriptions[i];actions[j]=()->readerAction1005(i);}
+  StudyUi1005.menu(a,title,"",names,desc,actions);
+ }
+ private void readerAction1005(int i){'''+action+'''}
+'''
+    return s[:start]+new+s[end:]
+edit('VoiceReadingPanel.java',reader)
