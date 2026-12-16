@@ -1,0 +1,60 @@
+name: R1009 one-shot owner-authorized promotion
+on:
+  workflow_run:
+    workflows: ["MOA reusable verified in-app release v2"]
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: moa-r1009-one-shot-promotion
+  cancel-in-progress: false
+jobs:
+  promote:
+    if: github.repository == 'yooogillycloud123/family-journey-personal' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'lab/moa-release-pipeline-v2-20261203' && github.event.workflow_run.head_sha == '72d38856e0b7db4acc72ba3648f809f4f044dafe' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Promote exact preflighted pair using existing V2 pipeline
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          gate() { gh api "repos/${{ github.repository }}/actions/runs/$1" --jq '.status+" "+.conclusion+" "+.head_sha' | grep -Fx "completed success $2"; }
+          gate 49825076796 9bfde313f5288f9161fe2b675313ab3cdb17b2ce
+          gate 49843202200 5fe352ecbf87a8019bbc868b3951e710737cf03b
+          gate "$DRY_RUN_ID" 72d38856e0b7db4acc72ba3648f809f4f044dafe
+          git fetch --depth=1 origin 72d38856e0b7db4acc72ba3648f809f4f044dafe
+          git show FETCH_HEAD:release-plans/moa-release-v2.json > /tmp/moa-r1009-plan.json
+          test "$(git hash-object /tmp/moa-r1009-plan.json)" = 31b086af07a82baf40ff39cff260eeda04cbddf1
+          gh api "repos/${{ github.repository }}/contents/android/latest.json?ref=moa-update-channel" --jq '.content' | base64 -d > /tmp/moa-current.json
+          git fetch --depth=1 origin main
+          git checkout --detach FETCH_HEAD
+          P=release-plans/moa-release-v2.json
+          test "$(git hash-object "$P")" = f5a895ff8ac83289e48c31def3672eac69ae4e95
+          python - <<'PY'
+          import json,pathlib,os
+          p=pathlib.Path('release-plans/moa-release-v2.json')
+          d=json.loads(pathlib.Path('/tmp/moa-r1009-plan.json').read_text())
+          m=json.loads(pathlib.Path('/tmp/moa-current.json').read_text())
+          assert d['publish'] is False and d['artifact']['run_id']==49843202200 and d['artifact']['id']==17022210374
+          assert d['candidate']['version']==1009 and d['candidate']['sha256']=='f73d0706def9d2a3b1cee0611b4aa10b074efd4f90dcfd011d3e75d43d3339a9'
+          assert d['recovery']['version']==1010 and d['recovery']['sha256']=='8bf1998b59f740dc28172a103f32621dee7de31b073a1e213b87668269647f36'
+          assert m['published'] is True and m['versionCode']==1007 and m['sha256']==d['previous']['sha256']
+          d['publish']=True
+          d['notes']+=' V2 사전 검증 '+os.environ['DRY_RUN_ID']+' SUCCESS. 사용자 요청에 따른 인앱 배포.'
+          p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n')
+          PY
+          git add "$P"
+          test "$(git diff --cached --name-only)" = "$P"
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Publish exact R1009 signed pair after successful V2 dry-run'
+          git push origin HEAD:refs/heads/main
+          gh workflow run moa-release-v2.yml --ref main
+          echo R1009_EXACT_PRODUCTION_WORKFLOW_DISPATCHED
