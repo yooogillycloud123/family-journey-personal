@@ -26,6 +26,7 @@ public final class MoaVoiceHostActivity extends Activity{
  }
  private void msg(String s){notice.setText(s);Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
  private int dp(float x){return Math.round(x*getResources().getDisplayMetrics().density);}
+ private void settingRow1005(String title,String description,Runnable r){LearningUi1005.row(this,section==null?root:section,title,description,r);}
  private void button(String s,Runnable r){Button b=new Button(this);b.setAllCaps(false);b.setText(s);b.setMinHeight(dp(48));b.setTextSize(15);b.setPadding(dp(14),dp(10),dp(14),dp(10));
   android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();bg.setColor(0xff245645);bg.setCornerRadius(dp(12));b.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x33ffffff),bg,null));b.setTextColor(0xffffffff);b.setOnClickListener(v->r.run());
   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,dp(4),0,dp(4));(section==null?root:section).addView(b,lp);}
@@ -155,27 +156,42 @@ public final class MoaVoiceHostActivity extends Activity{
   state=new TextView(this);root.addView(state);notice=new TextView(this);root.addView(notice);
   body=root;group("record","녹음 및 파일 선택");button("녹음 시작",this::captureConsent);
   button("녹음 종료 · 저장",this::stopConsent);latestTranscript=new TextView(this);latestTranscript.setText("최근 녹음의 한국어 발화가 여기에 표시됩니다.");latestTranscript.setMaxLines(18);latestTranscript.setTextIsSelectable(true);section.addView(latestTranscript);button("최근 녹음 전체 발화 확인 · 학습자료 만들기",this::openLatest);
-  button("최근 녹음 미완료 구간 다시 처리",this::retryLatest935);button("최근 녹음에 사진·영상 연결",()->VoiceContext943.recent(this));button("사진·영상으로 말하기",()->VoiceContext943.fromPhoto(this,null));button("ChatGPT 응답 오류 상세",()->new AlertDialog.Builder(this).setTitle("최근 응답 진단").setMessage(VoiceAi943Diag.describe(this)+"\n전송 전 일시 오류는 자동 복구합니다. 응답 미확인 건은 1회 자동 재요청 허용 설정을 따릅니다.").setNeutralButton("자동 복구 설정",(d,w)->recoverySettings953()).setPositiveButton("확인",null).show());button("자동 복구 설정",this::recoverySettings953);button("전체 발화 자동 학습 설정",this::enableFullVoice);
+  button("최근 녹음 미완료 구간 다시 처리",this::retryLatest935);button("최근 녹음에 사진·영상 연결",()->VoiceContext943.recent(this));button("사진·영상으로 말하기",()->VoiceContext943.fromPhoto(this,null));settingRow1005("처리 상태·문제 해결","응답 오류, 실패 재처리와 자동 복구",()->goGroup("diagnostics1005"));
   button("삼성 음성 녹음 가져오기",()->startActivityForResult(MoaVoiceImport.picker(),41));
   button("모아 녹음 선택",this::pickRecording);
   group("settings","녹음 설정");
-  button("★ 내 학습 보관함 · 일기와 녹음",()->{if(voiceReading!=null)voiceReading.resetPlayback();StudyCenter973.open(this);});button("앱 밖에서 빠른 녹음 설정",()->QuickRecord941Access.settings(this));
-  button("위젯 · 알림창 · 삼성 제스처 설정",()->QuickRecord943Controls.settings(this));
   QuickRecord943Controls.refresh(this);
   setupHint=new TextView(this);setupHint.setText("설정 상태 확인 중");section.addView(setupHint);
-  button("전체 발화 자동 학습 설정",this::enableFullVoice);
-  button("음성 인식 모델 관리",()->goGroup("setupDetail"));
-  button("자동 수집 설정 (삼성 녹음 폴더)",()->goGroup("auto"));
-  button("전체 발화 자동 학습 ON/OFF",this::toggleGpt);
-  button("ChatGPT 연결 관리 · 최초 설정",()->goGroup("ai"));
-  button("ChatGPT 대기열 · 처리 상태",this::gptStatus);
-  button("고급 설정 · 무료 기기 AI",()->goGroup("localAdvanced"));
+  settingRow1005("녹음 시작 방법","잠금화면 · 위젯 · 알림창 · 삼성 측면 버튼 · 빠른 설정 타일",()->QuickRecord943Controls.settings(this));
+  settingRow1005("자동 학습 및 수집","자동 생성 ON/OFF, 전체 발화 동의, 외부 녹음 폴더와 전사",()->goGroup("automation1005"));
+  settingRow1005("음성 인식 및 화자","Whisper 모델, 화자 분리와 본인 목소리 등록",()->goGroup("setupDetail"));
+  settingRow1005("AI 모델 및 연결","기존 ChatGPT 구독 연결, 모델 선택, 무료 기기 AI",()->goGroup("ai"));
+  settingRow1005("학습 화면 및 음성","글자 크기·표시 방식 및 영어 합성 음성",()->goGroup("studySettings1005"));
+  settingRow1005("처리 상태 및 문제 해결","대기열, 실패 재처리, 자동 복구와 진단",()->goGroup("diagnostics1005"));
+  settingRow1005("고급·기존 기능","기존 수동 분석·호환 기능. 평소에는 변경할 필요 없음",()->goGroup("advanced"));
+  group("automation1005","자동 학습 및 수집");
+  settingRow1005("자동 학습 켜기 / 끄기","새 녹음의 영어 학습자료 자동 생성 여부. 기존 저장자료는 유지",this::toggleGpt);
+  settingRow1005("전체 발화 자동 학습 동의·범위","가족 등 동의받은 전체 발화의 전사 및 공유 범위를 확인",this::enableFullVoice);
+  settingRow1005("삼성 녹음 폴더·충전 중 전사","외부 녹음 수집 폴더와 기기 내부 전사를 관리",()->goGroup("auto"));
+  group("studySettings1005","학습 화면 및 음성");
+  settingRow1005("읽기 화면 설정","한영 표시, 글자 크기와 읽기 화면 옵션",()->voiceReading.readerOptions());
+  settingRow1005("영어 음성 선택","기존 음성 모델과 발화자를 비교하고 선택",()->neural().settings());
+  group("diagnostics1005","처리 상태 및 문제 해결");
+  settingRow1005("ChatGPT 처리 상태","대기열과 기존 연결 확인",this::gptStatus);
+  settingRow1005("실패 요청 확인·재시도","이미 저장된 결과는 유지. 중복 사용량 가능성을 확인",this::retryVisible);
+  settingRow1005("최근 녹음만 재처리","최근 녹음에서 실패한 구간만 다시 등록",this::retryLatest935);
+  settingRow1005("자동 복구 설정","전송 전 자동 복구와 응답 미확인 요청의 선택적 재시도",this::recoverySettings953);
+  settingRow1005("최근 응답 진단","마지막 ChatGPT 응답 오류의 상세 내용",()->new AlertDialog.Builder(this).setTitle("최근 응답 진단").setMessage(VoiceAi943Diag.describe(this)).setPositiveButton("확인",null).show());
   group("localAdvanced","고급 설정 · 무료 기기 AI");
   button("무료 영어 자동 생성 · 모델 설정",()->new AlertDialog.Builder(this).setTitle("기기 내부 영어 자동 생성").setMessage("최초 1회 무료 AI 모델 약 2.5GB를 다운로드합니다. 동의받은 녹음의 본인 목소리 후보로 충전 중 학습 카드를 자동 생성합니다. 외부 전송/유료 API 없이 처리하며 후보와 영어 내용은 검토가 필요합니다.").setNegativeButton("취소",null).setNeutralButton("자동 생성 끄기",(d,w)->{HostOfflineEnglish.prefs(this).edit().putBoolean("enabled",false).apply();HostOfflineEnglish.cancel();msg("영어 자동 생성 OFF · 기존 카드 유지");}).setPositiveButton("설치 · 자동 생성 ON",(d,w)->run("영어 모델 설치 · 검증 중",()->{HostOfflineEnglish.install(this);HostOfflineEnglish.load();if(!HostLocalJob.enabled(this))HostLocalJob.configure(this,true);HostOfflineEnglish.prefs(this).edit().putBoolean("enabled",true).commit();HostLocalJob.kick(this);return "영어 자동 생성 ON · 충전 중 순차 처리";},false)).show());
   button("영어 자동 생성 상태",()->msg((HostOfflineEnglish.enabled(this)?"ON":"OFF")+" · 모델 "+(HostOfflineEnglish.installed(this)?"설치됨":"미설치")+" · "+HostOfflineEnglish.prefs(this).getString("status","대기")));
-  group("setupDetail","모델 및 본인 목소리 관리");
+  group("setupDetail","음성 인식 및 화자");
+  settingRow1005("Whisper·Silero 인식 모델","음성에서 텍스트를 만드는 무료 기기 내 모델. 최초 설치 후 반복 설치 불필요",()->goGroup("speechModel1005"));
+  settingRow1005("화자 분리·내 목소리 등록","여러 사람의 발화를 구분하고 본인 음성 후보를 찾는 설정",()->goGroup("speaker1005"));
+  group("speechModel1005","음성 인식 모델");
   button("무료 Whisper 모델 자동 설치 / 이어받기",()->new AlertDialog.Builder(this).setMessage("공개 무료 Whisper 모델 약 190MB와 Silero 음성구간 감지 모델 약 0.9MB를 기기 내부에 다운로드합니다. 음성 전송이나 유료 API 호출은 없습니다. Wi-Fi 사용을 권장합니다.").setPositiveButton("다운로드 승인",(d,w)->run("모델 다운로드 및 SHA-256 검증 중",()->{MyVoiceModel.downloadVad(this);MyVoiceModel.download(this);return "Whisper + Silero 모델 설치 · SHA-256 검증 완료";},false)).setNegativeButton("취소",null).show());
   button("다운로드한 모델 설치",()->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),42));
+  group("speaker1005","화자 분리 및 본인 목소리");
   button("화자별 대화 자동 분석 설정",()->VoiceDialogue937.settings(this));
    button("본인 목소리 무료 모델 설치",()->new AlertDialog.Builder(this).setMessage("공개 화자 임베딩 모델 약 28MB를 설치합니다. 목소리와 특징값은 기기 밖으로 보내지 않습니다.").setPositiveButton("설치",(d,w)->run("화자 모델 다운로드 · SHA-256 검증",()->{HostOwnerVoice.download(this);return "화자 모델 검증 완료";},false)).setNegativeButton("취소",null).show());
   button("선택한 내 목소리 등록 (3개 필요)",()->{Uri u=selected;if(u==null){msg("먼저 2~20초 본인 단독 녹음 선택");return;}new AlertDialog.Builder(this).setMessage("다른 사람이 말하지 않은 본인 단독 녹음 2~20초인지 확인하세요. 특징값은 기기 안에서 암호화합니다. 서로 다른 샘플 3개가 필요합니다.").setPositiveButton("본인 음성 등록",(d,w)->run("기기 내 화자 특징 추출",()->enrollFiles(new Uri[]{u}),false)).setNegativeButton("취소",null).show();});
@@ -210,11 +226,10 @@ public final class MoaVoiceHostActivity extends Activity{
   button("선택 녹음 한국어로 전사",()->{Uri u=selected;if(u==null){msg("먼저 녹음 선택");return;}run("기기 내부 음성 분석",()->transcribe(u),true);});
   button("발화 검토로 돌아가기",()->goGroup("review"));
   group("ai","ChatGPT 연동 · 공식 구독 사용량");
-  button("전체 발화 자동 학습 ON/OFF",this::toggleGpt);
-  button("ChatGPT 대기열 · 처리 상태",this::gptStatus);
   plan=new HostPlan(this);
   TextView aiInfo=new TextView(this);aiInfo.setText("사진·영상 자동 학습에 연결한 기존 ChatGPT 엔진을 재사용합니다. 녹음 전송 동의와 기존 구독 한도 설정 확인 및 가상 발화 시험 후 자동 저장합니다. 추가 로그인이나 복사·붙여넣기는 필요하지 않습니다.");section.addView(aiInfo);
-  button("최초 1회 계정 연결 및 설정",()->goGroup("aiAdvanced"));
+  settingRow1005("ChatGPT 계정 연결·모델 선택","기존 연결, 구독 사용량, 최초 가상 문장 시험",()->goGroup("aiAdvanced"));
+  settingRow1005("무료 기기 AI","오프라인 영어 생성 모델 설치·활성화",()->goGroup("localAdvanced"));
   group("aiAdvanced","계정 연동 관리");
   button("기존 사진·영상 ChatGPT 연결 사용",()->run("기존 연결 확인",()->{plan.reuseGallery();selectedModel=plan.chosenModel();return "기존 계정 연결 확인 · "+(selectedModel.isEmpty()?"사용 가능 모델 선택 필요":selectedModel)+" · 사용량 확인 및 가상 문장 시험 필요";},false));
   button("별도 계정 연결 (기존 고급 방식)",()->new AlertDialog.Builder(this).setMessage("기존 사진·영상과 다른 별도 계정 경로입니다. 일반적으로 필요하지 않습니다.").setNegativeButton("취소",null).setPositiveButton("별도 연결",(d,w)->run("별도 공식 인증",()->plan.legacySignIn()?"구독 권한 확인":"구독 권한 미확인",false)).show());
@@ -264,7 +279,11 @@ public final class MoaVoiceHostActivity extends Activity{
   TextView name=new TextView(this);name.setText("learn".equals(activeGroup)?"Life English":"My Voice");name.setTextColor(VoiceReaderSkin.INK);name.setTextSize(15);name.setTypeface(null,android.graphics.Typeface.BOLD);name.setGravity(android.view.Gravity.CENTER);topNav.addView(name,new LinearLayout.LayoutParams(0,dp(48),1));
   VoiceReaderSkin.Symbol menu=new VoiceReaderSkin.Symbol(this,"more","메뉴 및 설정",this::mainMenu);topNav.addView(menu,new LinearLayout.LayoutParams(dp(48),dp(48)));
  }
- private void mainMenu(){String[] labels={"녹음·학습 홈","내 발화 기록 / 생성 관리","ChatGPT 대기열 · 처리 상태","실패 요청 확인 · 다시 처리","설정 / 모델 관리","기타 기능 · 고급 설정","기존 모아로 돌아가기","개인정보 및 사용량 안내","생활영어 학습","읽기 화면 설정","학습 도구","녹음 시작 화면","★ 통합 내 학습 보관함"};new AlertDialog.Builder(this).setTitle("My Voice 메뉴").setItems(labels,(d,i)->{switch(i){case 0:goGroup("home");break;case 1:goGroup("review");break;case 2:goGroup("review");gptStatus();break;case 3:goGroup("review");retryVisible();break;case 4:goGroup("settings");break;case 5:goGroup("advanced");break;case 6:finish();break;case 7:new AlertDialog.Builder(this).setTitle("개인정보 및 사용량 안내").setMessage(studyReadNotice).setPositiveButton("확인",null).show();break;case 8:openStudy(0);break;case 9:voiceReading.readerOptions();break;case 10:studyMenu();break;case 11:goGroup("record");break;case 12:if(voiceReading!=null)voiceReading.resetPlayback();StudyCenter973.open(this);break;}}).show();}
+ private void mainMenu(){LearningUi1005.menu(this,"My Voice",new String[]{"녹음·학습","자료 생성·관리","설정·도움말"},new String[][]{
+ {"0|녹음·학습 홈|녹음과 학습자료 요약","11|녹음 시작 화면|일반 녹음 시작·저장","8|생활영어 학습|기존 녹음 학습자료 읽기","12|내 학습 보관함|일기·녹음·저장한 표현","10|학습 도구|학습 방식과 단어·복습"},
+ {"1|내 발화 기록|녹음 전사 확인·학습자료 생성","2|처리 상태|ChatGPT 대기열","3|실패 요청|실패 구간 확인 및 재시도"},
+ {"4|녹음 설정|녹음 방법·자동 학습·모델·화자·음성","9|읽기 화면 설정|본문 표시 방식","5|고급·기존 기능|이전 수동 분석과 설정","7|개인정보 및 사용량|동의와 구독 사용량 안내","6|기존 모아로 돌아가기|일기·사진·영상 메인 화면"}
+ },i->{switch(i){case 0:goGroup("home");break;case 1:goGroup("review");break;case 2:goGroup("review");gptStatus();break;case 3:goGroup("review");retryVisible();break;case 4:goGroup("settings");break;case 5:goGroup("advanced");break;case 6:finish();break;case 7:new AlertDialog.Builder(this).setTitle("개인정보 및 사용량 안내").setMessage(studyReadNotice).setPositiveButton("확인",null).show();break;case 8:openStudy(0);break;case 9:voiceReading.readerOptions();break;case 10:studyMenu();break;case 11:goGroup("record");break;case 12:if(voiceReading!=null)voiceReading.resetPlayback();StudyCenter973.open(this);break;}});}
  private void studyMenu(){String[] labels={"학습자료 새로고침","녹음별 학습자료 목록","저장 표현 개별 복습","내 단어장 · 모르는 단어 암기","내 발화에서 학습자료 만들기","기존 학습 버튼 전체 (호환 보기)"};new AlertDialog.Builder(this).setTitle("학습 도구").setItems(labels,(d,i)->{switch(i){case 0:loadCards();break;case 1:inlineReading=true;showVoiceDetails=false;showCard();voiceReading.openSourcePicker();break;case 2:inlineReading=true;showVoiceDetails=false;showCard();voiceReading.library();break;case 3:voiceReading.openWordbook();break;case 4:goGroup("review");break;case 5:legacyStudyMenu();break;}}).show();}
  private void legacyStudyMenu(){String[] labels=oldStudy.keySet().toArray(new String[0]);new AlertDialog.Builder(this).setTitle("기존 학습 기능").setItems(labels,(d,i)->originalStudy(labels[i])).setNegativeButton("닫기",null).show();}
  private void buildStudyShell(){
