@@ -8,8 +8,8 @@ import java.util.*;
 final class KnowledgeVisual989 {
  static String type(String term,String meaning,String explanation){
   String m=meaning.toLowerCase(Locale.ROOT),e=term.toLowerCase(Locale.ROOT);
-  if(e.contains("turn off")||m.contains("작동 중단")||m.contains("비활성화"))return "on_off";
-  if(e.contains("turn on")&&m.contains("활성화")||m.contains("작동 시작"))return "off_on";
+  if(m.contains("작동 중단")||m.contains("비활성화")||m.contains("작동을 멈추")||m.contains("전원을 끄"))return "on_off";
+  if(m.contains("활성화")||m.contains("작동 시작")||m.contains("전원을 켜"))return "off_on";
   if(m.contains("거절"))return "offer_no";
   if(m.contains("낮추")||m.contains("감소")||m.contains("줄이다"))return "high_low";
   if(m.contains("높이")||m.contains("증가")||m.contains("늘리"))return "low_high";
