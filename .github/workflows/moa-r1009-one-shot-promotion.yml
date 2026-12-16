@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   promote:
-    if: github.repository == 'yooogillycloud123/family-journey-personal' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'lab/moa-release-pipeline-v2-20261203' && github.event.workflow_run.head_sha == '72d38856e0b7db4acc72ba3648f809f4f044dafe' && github.event.workflow_run.event == 'push'
+    if: github.repository == 'yooogillycloud123/family-journey-personal' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'lab/moa-release-pipeline-v2-20261203' && (github.event.workflow_run.head_sha == '72d38856e0b7db4acc72ba3648f809f4f044dafe' || github.event.workflow_run.head_sha == 'b6c08b67657c61ce4b3a7fa7ceffc7f2d9e5e21d') && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     permissions:
@@ -25,19 +25,26 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           DRY_RUN_ID: ${{ github.event.workflow_run.id }}
+          DRY_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
           gate() { gh api "repos/${{ github.repository }}/actions/runs/$1" --jq '.status+" "+.conclusion+" "+.head_sha' | grep -Fx "completed success $2"; }
           gate 49825076796 9bfde313f5288f9161fe2b675313ab3cdb17b2ce
           gate 49843202200 5fe352ecbf87a8019bbc868b3951e710737cf03b
-          gate "$DRY_RUN_ID" 72d38856e0b7db4acc72ba3648f809f4f044dafe
-          git fetch --depth=1 origin 72d38856e0b7db4acc72ba3648f809f4f044dafe
+          case "$DRY_SHA" in
+            72d38856e0b7db4acc72ba3648f809f4f044dafe) PLAN_BLOB=31b086af07a82baf40ff39cff260eeda04cbddf1 ;;
+            b6c08b67657c61ce4b3a7fa7ceffc7f2d9e5e21d) PLAN_BLOB=c7e1eb16b84cbaa927cac36ca32e62e8541f08bb ;;
+            *) exit 1 ;;
+          esac
+          gate "$DRY_RUN_ID" "$DRY_SHA"
+          git fetch --depth=1 origin "$DRY_SHA"
           git show FETCH_HEAD:release-plans/moa-release-v2.json > /tmp/moa-r1009-plan.json
-          test "$(git hash-object /tmp/moa-r1009-plan.json)" = 31b086af07a82baf40ff39cff260eeda04cbddf1
+          test "$(git hash-object /tmp/moa-r1009-plan.json)" = "$PLAN_BLOB"
           gh api "repos/${{ github.repository }}/contents/android/latest.json?ref=moa-update-channel" --jq '.content' | base64 -d > /tmp/moa-current.json
           git fetch --depth=1 origin main
           git checkout --detach FETCH_HEAD
           P=release-plans/moa-release-v2.json
+          if python -c 'import json;d=json.load(open("release-plans/moa-release-v2.json"));assert d["publish"] and d["candidate"]["version"]==1009 and d["candidate"]["sha256"]=="f73d0706def9d2a3b1cee0611b4aa10b074efd4f90dcfd011d3e75d43d3339a9"'; then echo "Exact R1009 promotion already recorded; no duplicate dispatch"; exit 0; fi
           test "$(git hash-object "$P")" = f5a895ff8ac83289e48c31def3672eac69ae4e95
           python - <<'PY'
           import json,pathlib,os
