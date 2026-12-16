@@ -41,7 +41,15 @@ public final class HostAiJob extends JobService{
    String id=job.getString("id");status(c,"SENDING");final boolean[] sent949={false};
    try{
     if(!p.verified(a))throw new IOException("PLAN_PAUSED");if(!HostGptInbox.authorized(c,job))throw new IOException("PLAN_OWNER_REVIEW_REQUIRED");
-    String result=p.generate(a,job.getString("model"),job.getString("text"),()->{HostPlan.require(p.verified(a),"PLAN_PAUSED");HostPlan.require(HostGptInbox.authorized(c,job),"PLAN_OWNER_REVIEW_REQUIRED");HostStudy.markSendStarted933(c,id);sent949[0]=true;});
+    HostPlan.SendGate gate=()->{HostPlan.require(p.verified(a),"PLAN_PAUSED");HostPlan.require(HostGptInbox.authorized(c,job),"PLAN_OWNER_REVIEW_REQUIRED");HostStudy.markSendStarted933(c,id);sent949[0]=true;};
+    if(job.optBoolean("repair1007")){
+     VoiceRepair1007.Step step=VoiceRepair1007.next(job);if(step==null)throw new IOException("RECOVERY_JOURNAL_INVALID");
+     String result=p.generate(a,job.getString("model"),step.input,step.instruction,gate);
+     String all=HostStudy.saveRecoveryStep1007(c,id,step,result);
+     if(all==null){status(c,"RECOVERY_PROGRESS");return "RECOVERY_PROGRESS";}
+     HostStudy.commit(c,id,all);status(c,"COMMITTED");return "COMMITTED";
+    }
+    String result=p.generate(a,job.getString("model"),job.getString("text"),gate);
     HostStudy.stageResponse933(c,id,result);HostStudy.commit(c,id,result);status(c,"COMMITTED");return "COMMITTED";
    }catch(Exception e){if(!(e.getCause()!=null&&"RESPONSE_UNKNOWN".equals(e.getMessage())))VoiceAi943Diag.save(c,"AI_JOB",e);String code=e.getMessage();if(code==null||!code.matches("[A-Z_0-9]+"))code="RESPONSE_UNKNOWN";if(HostStudy.responsePending933(c,id)){status(c,"LOCAL_SAVE_PENDING");return "LOCAL_SAVE_PENDING";}if("PLAN_LIMIT".equals(code))p.pause();android.app.KeyguardManager kg=c.getSystemService(android.app.KeyguardManager.class);String lock=(kg!=null&&kg.isDeviceLocked())?"LOCKED":"UNLOCKED";String diag=(sent949[0]?"AFTER_SEND_GATE_":"PREFLIGHT_")+VoiceAi943Diag.classify(e)+"_"+lock;HostStudy.fail949(c,id,code,diag);status(c,code);return code;}
   }
@@ -49,7 +57,7 @@ public final class HostAiJob extends JobService{
  @Override public boolean onStartJob(JobParameters p){
   if(!automaticAllowed(this))return false;
   if(future!=null&&!future.isDone())return false;
-  future=EXEC.submit(()->{String result="";try{long deadline=android.os.SystemClock.elapsedRealtime()+90000L;for(int i=0;i<4&&!Thread.currentThread().isInterrupted();i++){result=runOne(this);if(!java.util.Arrays.asList("COMMITTED","RESPONSE_UNKNOWN","INVALID_CARD","INVALID_CARD_TRANSLATION").contains(result)||android.os.SystemClock.elapsedRealtime()>=deadline||!automaticAllowed(this))break;}}catch(Exception e){status(this,"LOCAL_QUEUE_FAILED");}
+  future=EXEC.submit(()->{String result="";try{long deadline=android.os.SystemClock.elapsedRealtime()+90000L;for(int i=0;i<4&&!Thread.currentThread().isInterrupted();i++){result=runOne(this);if(!java.util.Arrays.asList("COMMITTED","RECOVERY_PROGRESS","RESPONSE_UNKNOWN","INVALID_CARD","INVALID_CARD_TRANSLATION").contains(result)||android.os.SystemClock.elapsedRealtime()>=deadline||!automaticAllowed(this))break;}}catch(Exception e){status(this,"LOCAL_QUEUE_FAILED");}
    finally{if(!Thread.currentThread().isInterrupted()){
     jobFinished(p,false);
     if(automaticAllowed(this)&&!result.isEmpty()&&!java.util.Arrays.asList("PLAN_ACCOUNT_CHANGED","PLAN_AUTH_REQUIRED","PLAN_NOT_ELIGIBLE","PLAN_PAUSED","PLAN_LIMIT").contains(result)){
