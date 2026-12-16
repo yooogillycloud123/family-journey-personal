@@ -82,19 +82,23 @@ final class LivingEnglish983 {
  }
  private static void verb(Activity a,String[] v,Consumer<String> speak,Runnable stop){
   LinearLayout r=new LinearLayout(a);r.setOrientation(1);r.setPadding(18,12,18,12);
-  VoiceSaved925.line(a,r,v[0]+" / "+v[1]+" / "+v[2]+" / "+v[3]+" / "+v[4],18);
+  VoiceSaved925.line(a,r,v[0].toUpperCase(Locale.ROOT),24);
+  KnowledgeVisual989.attach(a,r,v[0],v[6],"",v[0]+" "+v[5],"");
+  LearningUi1005.row(a,r,"기본 개념과 의미 확장","동사의 여러 의미·구동사를 개념 지도에서 보기",()->KnowledgeTree993.openRelated1005(a,v[0],speak,stop));
+  VoiceSaved925.line(a,r,"동사 변화",18);
+  String[] labels={"원형","3인칭","과거","과거분사","-ing"};
+  for(int i=0;i<5;i++){LinearLayout line=new LinearLayout(a);line.setOrientation(0);TextView label=new TextView(a);label.setText(labels[i]);label.setTextSize(14);label.setGravity(android.view.Gravity.CENTER_VERTICAL);line.addView(label,new LinearLayout.LayoutParams(0,-2,1));TextView form=new TextView(a);form.setText(v[i]);form.setTextSize(19);form.setTypeface(null,1);line.addView(form,new LinearLayout.LayoutParams(0,-2,2));r.addView(line);}
   if(v[0].equals("read"))VoiceSaved925.line(a,r,"원형 /riːd/, 과거·과거분사 /red/: 철자는 같지만 소리는 다릅니다.",15);
   VoiceSaved925.line(a,r,"장면: "+v[6],16);
   String subj=v[0].equals("cost")?"It":"I";
   String base=v[0].equals("be")?"am":v[0].equals("cost")?v[1]:v[0];
-  String past=v[0].equals("be")?"was":v[2];
-  String pp=v[3].split("/")[0];
-  for(String[] t:new String[][]{{"습관·사실",subj+" "+base+" "+v[5]+"."},{"지나간 사건",subj+" "+past+" "+v[5]+"."},{"현재와 연결",subj+(subj.equals("It")?" has ":" have ")+pp+" "+v[5]+"."},{"앞으로의 일",subj+" will "+v[0]+" "+v[5]+"."}}){VoiceSaved925.line(a,r,t[0],15);VoiceUnified969.clip(a,r,t[1],"듣고 상황 떠올리기",speak,stop);}
+  String past=v[0].equals("be")?"was":v[2];String pp=v[3].split("/")[0];
+  String[][] cases={{"습관·사실",subj+" "+base+" "+v[5]+".","0"},{"지나간 사건",subj+" "+past+" "+v[5]+".","4"},{"현재와 연결",subj+(subj.equals("It")?" has ":" have ")+pp+" "+v[5]+".","2"},{"앞으로의 일",subj+" will "+v[0]+" "+v[5]+".","8"}};
+  for(String[] t:cases){LinearLayout detail=LearningUi1005.fold(a,r,t[0],stop);LearningUi1005.timeline(a,detail,Integer.parseInt(t[2]));LearningUi1005.clip(a,detail,t[1],"",speak,stop);}
   if(!java.util.Arrays.asList("be","know","understand","cost","hear","forget","find","break","lose","fall","wake").contains(v[0])){
-   VoiceSaved925.line(a,r,"과정 안에 들어가 보기",15);VoiceUnified969.clip(a,r,"I'm "+v[4]+" "+v[5]+".","진행형 듣기",speak,stop);
-   VoiceSaved925.line(a,r,"지금까지 이어온 활동",15);VoiceUnified969.clip(a,r,"I've been "+v[4]+" "+v[5]+".","완료진행 듣기",speak,stop);
-  }else VoiceSaved925.line(a,r,"상태동사 또는 순간적인 사건은 진행형의 자연스러움이 문맥에 따라 달라집니다. 공식만 적용하지 말고 상황부터 확인하세요.",14);
-  VoiceSaved925.line(a,r,"질문: 어제 이 행동을 했나요? 지금은? 내일은? 한국어로 번역하지 말고 상황을 떠올리며 말해 보세요.",15);
+   LinearLayout process=LearningUi1005.fold(a,r,"진행·완료진행",stop);LearningUi1005.timeline(a,process,1);LearningUi1005.clip(a,process,"I'm "+v[4]+" "+v[5]+".","",speak,stop);LearningUi1005.timeline(a,process,3);LearningUi1005.clip(a,process,"I've been "+v[4]+" "+v[5]+".","",speak,stop);
+  }else VoiceSaved925.line(a,r,"상태동사 또는 순간적인 사건은 진행형의 자연스러움이 문맥에 따라 달라집니다.",14);
+  LearningUi1005.row(a,r,"직접 말하기","인칭·시제·질문과 응답을 실제로 연습",()->ConversationPractice997.morphology(a,speak,stop));
   ScrollView sc=new ScrollView(a);sc.addView(r);StudyCenter973.colorTree975(a,r);AlertDialog d=new AlertDialog.Builder(a).setTitle("동사의 변화와 사용").setView(sc).setPositiveButton("닫기",null).create();d.setOnDismissListener(x->stop.run());d.show();
  }
  private static final String[][] GRAMMAR={
@@ -118,9 +122,28 @@ final class LivingEnglish983 {
  {"구동사","I'll pick her up. / Pick it up.","데리러 가는 상황과 물건을 집어 올리는 상황."},
  {"조동사 완료","She must have left. / She should have left.","과거 사건에 대한 강한 추론과 바람직했을 행동의 차이."},
  {"축약과 약화","They'll be here soon.","보통 /ðeɪl/, 약하게 /ðəl/에 가까워질 수 있다. 실제 음성 없이 특정 발음을 확정하지 않는다."}};
+ static int grammarGroup(String name){
+  switch(name){
+   case "관사":case "대명사·재귀":case "관계사":case "관계부사":return 0;
+   case "명사절":case "접속사":case "부사절":case "간접의문":return 1;
+   case "to부정사":case "동명사":case "분사":case "과거분사":case "수동태":return 2;
+   case "조건":case "가정법":case "과거 가정":case "조동사 완료":return 3;
+   default:return 4;
+  }
+ }
  static void grammar(Activity a,LinearLayout root,Consumer<String> speak,Runnable stop){
-  root.removeAllViews();VoiceSaved925.line(a,root,"문법의 기능은 서로 다른 장면·관점·의도를 전달하는 것입니다. 아래는 개념 연습이며 기존 문장별 상세 문법은 유지됩니다.",15);
-  for(String[] v:GRAMMAR){LinearLayout c=VoiceDashboard959.section961(a,root,v[0],false);VoiceSaved925.line(a,c,v[2],15);for(String en:v[1].split(" / "))VoiceUnified969.clip(a,c,en,"문장 듣기",speak,stop);}
-  StudyCenter973.colorTree975(a,root);
+  root.removeAllViews();VoiceSaved925.line(a,root,"생각을 연결하는 문법",19);
+  String[] groups={"대상·명사를 설명하기","사건·문장을 연결하기","행동·상태를 표현하기","조건·판단·가능성","비교·결합·말소리"};
+  String[] desc={"관사·대명사·관계사","명사절·접속사·부사절·간접 질문","to부정사·동명사·분사·수동","조건·가정법·조동사 완료","비교·구동사·축약과 약화"};
+  for(int j=0;j<groups.length;j++){final int g=j;LearningUi1005.row(a,root,groups[g],desc[g],()->{
+   LinearLayout sub=LearningUi1005.panel(a);for(String[] v:GRAMMAR){if(grammarGroup(v[0])!=g)continue;LearningUi1005.row(a,sub,v[0],v[1],()->{
+    LinearLayout p=LearningUi1005.panel(a);LearningUi1005.grammarImage(a,p,v[0]);
+    for(String en:v[1].split(" / "))LearningUi1005.clip(a,p,en,"",speak,stop);
+    LinearLayout detail=LearningUi1005.fold(a,p,"개념과 실제 사용",stop);VoiceSaved925.line(a,detail,v[2],15);
+    LearningUi1005.row(a,p,"관련 개념·실전 연습","문장 확장과 실제 표현",()->KnowledgeTree993.openRelated1005(a,v[0],speak,stop));
+    LearningUi1005.dialog(a,v[0],p,stop);
+   });}
+   LearningUi1005.dialog(a,groups[g],sub,stop);
+  });}
  }
 }
