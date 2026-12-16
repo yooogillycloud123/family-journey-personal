@@ -57,7 +57,10 @@ final class VoiceGalleryStudy {
   Button play=new Button(a);VoiceReadingPanel.bindClip965(a,source,en,play,"원문 듣기",()->{},speak);original.addView(play);original.addView(searchButton965(a,en,stop));VoiceReadingPanel panel=VoiceReadingPanel.panel965(a);if(panel!=null)panel.prepareFirst975(en);
   LinearLayout guidePanel=LearningUi1005.fold(a,root,"문장 이해·질문·답변 연습",stop);
   VoiceUnified969.addGuides(a,guidePanel,guides,speak,stop);
-  LearningUi1005.row(a,root,"실전 자유 회화","현재 배운 표현을 질문과 답변으로 연습",()->{stop.run();ConversationTutor1001.open(a,speak,stop);});
+  org.json.JSONArray questions1005=new org.json.JSONArray();
+  if(guides!=null)for(int j=0;j<guides.length();j++){org.json.JSONObject g=guides.optJSONObject(j);if(g!=null&&"ASK".equals(g.optString("kind"))&&!g.optString("source").isEmpty()&&!g.optString("answer").isEmpty()){try{questions1005.put(new org.json.JSONObject().put("question",g.optString("source")).put("answer",g.optString("answer")).put("answerKo",g.optString("answerKo")));}catch(Exception ignored){}}}
+  if(questions1005.length()>0)LearningUi1005.row(a,root,"이 자료로 질문·답변 연습","실제 저장된 질문을 듣고 답한 뒤 복습 기록",()->{stop.run();try{ConversationPractice997.open(a,"context:"+LivingKnowledge987.digest(en),questions1005,speak,stop);}catch(Exception e){notice(a,"연습 자료 조회 실패");}});
+  LearningUi1005.row(a,root,"별도 자유 회화","원하는 생활 주제로 질문·답변과 교정",()->{stop.run();ConversationTutor1001.open(a,speak,stop);});
   LearningUi1005.row(a,root,"개념 지도·새 의미 보완","기존 의미를 재사용하거나 문맥에 맞게 추가",()->{stop.run();LivingDetail985.open(a,en,ko==null?"":ko,patterns==null?"":patterns,speak,stop);});
   org.json.JSONArray usable=dynamic;
   try{org.json.JSONObject item=new org.json.JSONObject().put("spoken",en).put("korean",ko==null?"":ko).put("lessons",dynamic);KnowledgeAuto989.harvest(a,en,item.optString("korean"),VoiceLesson957.valid(item));KnowledgeAuto989.augment(a,item);usable=VoiceLesson957.valid(item);}catch(Exception e){android.util.Log.w("MOA989","context knowledge unavailable",e);}
@@ -70,6 +73,7 @@ final class VoiceGalleryStudy {
     VoiceSaved925.line(a,card,"실제 원문",13);VoiceSaved925.line(a,card,l.match,17);
     VoiceSaved925.lessonContent(a,card,l.title,l.meaning,l.usage,l.example,l.translation,l.question,l.answer,l.answerKo,speak);
     card.getChildAt(2).setOnClickListener(v->expression965(a,l.title,l.match,en,stop));
+    LearningUi1005.row(a,card,"이 표현 직접 말하기","저장된 상황에서 영어로 답하고 자기평가·복습",()->{stop.run();LinearLayout practice=LearningUi1005.panel(a);ConversationPractice997.drill(a,practice,"lesson:"+l.id,l.question,"",l.answer,l.answerKo,speak,stop);LearningUi1005.dialog(a,"직접 말하기",practice,stop);});
     card.addView(VoiceSaved925.lessonButton(a,l));
     LearningUi1005.row(a,card,"연관 개념 지도","기본 이미지·다른 의미·결합 표현",()->KnowledgeTree993.openRelated1005(a,l.title,speak,stop));
     LearningUi1005.dialog(a,l.title,card,stop);
