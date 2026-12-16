@@ -49,31 +49,39 @@ final class LivingEnglish977 {
  {"at","지점·장소에 초점","I'm at work. / We're at risk.","직장에 있어. / 위험에 처해 있어."},
  {"through","통과·경험을 거침","We'll get through this.","우리 이걸 잘 헤쳐 나갈 거야."}};
  static void open(Activity a){
-  VoiceReadingPanel p=VoiceUnified969.panel(a);
-  p.resetPlayback();Consumer<String> speak=p::preview959;Runnable stop=()->VoiceReadingPanel.stopLesson965(a);
-  LinearLayout root=new LinearLayout(a);root.setOrientation(1);root.setPadding(18,12,18,12);
-  VoiceSaved925.line(a,root,"상황 → 관점과 이미지 → 자연스러운 표현 → 문법 → 직접 말하기",17);
-  VoiceSaved925.line(a,root,"기존 문장 속 어휘는 그대로 유지합니다. 아래는 추가 독립 학습의 시작 예시이며 전체 어휘·문법 목록이 아닙니다.",14);
-  Button vocab=new Button(a),tense=new Button(a),modal=new Button(a);
-  vocab.setText("독립 어휘 · 전치사");tense.setText("시제 · 시간 이미지");modal.setText("조동사 · 화자의 느낌");
-  root.addView(vocab);root.addView(tense);root.addView(modal);
-  Button verbs=new Button(a),grammar=new Button(a),tutor=new Button(a);
-  verbs.setText("동사 변화 · 실제 상황 활용");grammar.setText("문법 이미지 · 실제 뉘앙스");tutor.setText("ChatGPT 음성 튜터 지침 복사");
-  root.addView(verbs);root.addView(grammar);root.addView(tutor);
-  Button knowledge=new Button(a);knowledge.setText("영어 지식 저장소 · 핵심 이미지와 의미");root.addView(knowledge);knowledge.setOnClickListener(v->{stop.run();LivingKnowledge987.open(a,speak,stop);});
-  Button coach=new Button(a);coach.setText("실전 회화 튜터 · 한영 혼용 · 교정 · 복습");root.addView(coach);coach.setOnClickListener(v->{stop.run();LivingTutor985.open(a,speak,stop);});
-  Button drill=new Button(a);drill.setText("시제·조동사·문법 직접 말하기 훈련");root.addView(drill);drill.setOnClickListener(v->{stop.run();LivingPractice985.open(a,speak,stop);});
-  tutor.setOnClickListener(v->{try{android.content.ClipboardManager cb=(android.content.ClipboardManager)a.getSystemService(android.content.Context.CLIPBOARD_SERVICE);cb.setPrimaryClip(android.content.ClipData.newPlainText("MOA Living English V3",LivingEnglish983.TUTOR));Toast.makeText(a,"복사 완료 · ChatGPT 프로젝트 지침에 붙여넣기",1).show();}catch(Exception e){Toast.makeText(a,"복사 실패",0).show();}});
-  LinearLayout section=new LinearLayout(a);section.setOrientation(1);root.addView(section);
-  vocab.setOnClickListener(v->{stop.run();words(a,section,speak,stop);});
-  tense.setOnClickListener(v->{stop.run();tenses(a,section,speak,stop);});
-  modal.setOnClickListener(v->{stop.run();modals(a,section,speak,stop);});
-  verbs.setOnClickListener(v->{stop.run();LivingEnglish983.verbs(a,section,speak,stop);});
-  grammar.setOnClickListener(v->{stop.run();LivingEnglish983.grammar(a,section,speak,stop);});
-  words(a,section,speak,stop);StudyCenter973.colorTree975(a,root);
-  ScrollView sc=new ScrollView(a);sc.addView(root);
-  AlertDialog d=new AlertDialog.Builder(a).setTitle("MOA Living English · 개념 학습").setView(sc).setPositiveButton("닫기",null).create();
-  d.setOnDismissListener(x->stop.run());d.show();
+  VoiceReadingPanel p=VoiceUnified969.panel(a);p.resetPlayback();
+  Consumer<String> speak=p::preview959;Runnable stop=()->VoiceReadingPanel.stopLesson965(a);
+  LinearLayout root=LearningUi1005.panel(a);
+  VoiceSaved925.line(a,root,"오늘의 영어",22);
+  VoiceSaved925.line(a,root,"상황을 떠올리고, 말하고, 필요한 개념을 찾아봅니다.",14);
+  LearningUi1005.row(a,root,"실전 회화","AI와 질문·답변·반응·한영 혼용 교정",()->{stop.run();ConversationTutor1001.open(a,speak,stop);});
+  LearningUi1005.row(a,root,"영어 개념 지도","기본 동사 · 전치사 · 어휘의 이미지와 여러 의미",()->{stop.run();LivingKnowledge987.open(a,speak,stop);});
+  LearningUi1005.row(a,root,"기본기·문법","시제·조동사·동사 변화·문장 확장",()->{
+   LinearLayout sub=LearningUi1005.panel(a);
+   LearningUi1005.row(a,sub,"시제·시간 이미지","같은 상황을 12가지 시간 관점으로 비교",()->openTopic(a,"시제·시간 이미지",speak,stop,0));
+   LearningUi1005.row(a,sub,"조동사·화자의 태도","부탁·가능성·추론·후회",()->openTopic(a,"조동사",speak,stop,1));
+   LearningUi1005.row(a,sub,"동사 변화","기본형·3인칭·과거·과거분사·진행형",()->openTopic(a,"동사 변화",speak,stop,2));
+   LearningUi1005.row(a,sub,"기초 기능어·인칭","be/do/have와 의문·부정·인칭 변화",()->ConversationPractice997.morphology(a,speak,stop));
+   LearningUi1005.row(a,sub,"문법 이미지·말 늘리기","관사·관계사·분사·접속사 등 문장의 연결",()->openTopic(a,"문법 이미지",speak,stop,3));
+   LearningUi1005.dialog(a,"기본기·문법",sub,stop);
+  });
+  LearningUi1005.row(a,root,"독립 어휘·사전","전체 사전 검색·대표 어휘·전치사·단어장",()->openTopic(a,"독립 어휘",speak,stop,4));
+  LearningUi1005.row(a,root,"직접 말하기·복습","상황별 훈련, 회상·오답, 저장 어휘",()->{
+   LinearLayout sub=LearningUi1005.panel(a);
+   LearningUi1005.row(a,sub,"오늘 복습","실제 회화 답변·부족 표현·간격 복습",()->ConversationReview1001.open(a,speak,stop));
+   LearningUi1005.row(a,sub,"상황별 직접 말하기","시제·조동사·문법 응용과 기존 복습 기록",()->LivingPractice985.open(a,speak,stop));
+   LearningUi1005.row(a,sub,"내 저장 어휘","영어를 떠올린 후 확인하고 복습",()->review(a,speak,stop));
+   LearningUi1005.dialog(a,"체화·복습",sub,stop);
+  });
+  LinearLayout more=LearningUi1005.fold(a,root,"기존 외부 학습·호환 기능",stop);
+  LearningUi1005.row(a,more,"기존 회화 교정","수동 입력·외부 ChatGPT 결과 가져오기",()->LivingTutor985.open(a,speak,stop));
+  LearningUi1005.row(a,more,"ChatGPT 튜터 지침 복사","기존 외부 프로젝트에서 별도 이용",()->{try{android.content.ClipboardManager cb=(android.content.ClipboardManager)a.getSystemService(android.content.Context.CLIPBOARD_SERVICE);cb.setPrimaryClip(android.content.ClipData.newPlainText("MOA Living English",LivingEnglish983.TUTOR));Toast.makeText(a,"복사 완료",1).show();}catch(Exception e){Toast.makeText(a,"복사 실패",0).show();}});
+  LearningUi1005.dialog(a,"Life English · 학습",root,stop);
+ }
+ private static void openTopic(Activity a,String title,Consumer<String> speak,Runnable stop,int type){
+  stop.run();LinearLayout p=LearningUi1005.panel(a);
+  if(type==0)tenses(a,p,speak,stop);else if(type==1)modals(a,p,speak,stop);else if(type==2)LivingEnglish983.verbs(a,p,speak,stop);else if(type==3)LivingEnglish983.grammar(a,p,speak,stop);else words(a,p,speak,stop);
+  LearningUi1005.dialog(a,title,p,stop);
  }
  private static void words(Activity a,LinearLayout root,Consumer<String> speak,Runnable stop){
   root.removeAllViews();
@@ -82,9 +90,15 @@ final class LivingEnglish977 {
   Button review=new Button(a);review.setText("내 저장 어휘 · 회상 복습");root.addView(review);review.setOnClickListener(v->review(a,speak,stop));
   VoiceSaved925.line(a,root,"빈출 및 개념 학습 시작 예시 · 검색 범위는 이 목록으로 제한하지 않음",15);
   for(String[] x:WORDS){
-   LinearLayout card=VoiceDashboard959.section961(a,root,x[0],false);
-   VoiceSaved925.line(a,card,x[1],15);VoiceUnified969.clip(a,card,x[2],"예문 듣기",speak,stop);VoiceSaved925.line(a,card,x[3],14);
-   Button keep=new Button(a);keep.setText("단어장에 추가");card.addView(keep);keep.setOnClickListener(v->{try{new VoiceWordShelf(a).put(x[0],x[1],true);keep.setText("단어장에 추가됨");}catch(Exception e){Toast.makeText(a,"저장 실패",0).show();}});
+   LearningUi1005.row(a,root,x[0].toUpperCase(Locale.ROOT),x[1],()->{
+    LinearLayout card=LearningUi1005.panel(a);
+    KnowledgeVisual989.attach(a,card,x[0],x[1],"",x[2],"");
+    LearningUi1005.clip(a,card,x[2],x[3],speak,stop);
+    Button keep=LearningUi1005.action(a,card,"단어장에 추가",()->{});
+    keep.setOnClickListener(v->{try{new VoiceWordShelf(a).put(x[0],x[1],true);keep.setText("단어장에 추가됨");}catch(Exception e){Toast.makeText(a,"저장 실패",0).show();}});
+    LearningUi1005.row(a,card,"연관 개념·확장 의미","기본 이미지와 문맥별 의미 지도",()->KnowledgeTree993.openRelated1005(a,x[0],speak,stop));
+    LearningUi1005.dialog(a,x[0].toUpperCase(Locale.ROOT),card,stop);
+   });
   }
   StudyCenter973.colorTree975(a,root);
  }
@@ -100,13 +114,40 @@ final class LivingEnglish977 {
   ScrollView sc=new ScrollView(a);sc.addView(root);StudyCenter973.colorTree975(a,root);AlertDialog d=new AlertDialog.Builder(a).setTitle("독립 어휘 복습").setView(sc).setPositiveButton("닫기",null).create();d.setOnDismissListener(x->stop.run());d.show();
  }
  private static void tenses(Activity a,LinearLayout root,Consumer<String> speak,Runnable stop){
-  root.removeAllViews();VoiceSaved925.line(a,root,"같은 육아 상황에서 사건을 어느 시점·관점으로 바라보는지 비교하세요. ● 사건 / ═ 지속 / NOW 현재 / THEN 다른 기준 시점",15);
-  for(String[] x:TENSE){LinearLayout c=VoiceDashboard959.section961(a,root,x[0]+" · "+x[1],false);TextView timeline=VoiceSaved925.line(a,c,x[2],23);timeline.setTypeface(android.graphics.Typeface.MONOSPACE);VoiceSaved925.line(a,c,x[5],15);VoiceUnified969.clip(a,c,x[3],"실제 문장 듣기",speak,stop);VoiceSaved925.line(a,c,x[4],14);}
-  StudyCenter973.colorTree975(a,root);
+  root.removeAllViews();VoiceSaved925.line(a,root,"같은 상황, 다른 시간 관점",19);
+  VoiceSaved925.line(a,root,"현재 · 과거 · 미래 기준을 고르고, 사건을 보는 방식을 비교합니다.",14);
+  for(int g=0;g<3;g++){final int group=g;
+   LearningUi1005.row(a,root,LearningUi1005.tenseGroup(g*4),"단순 · 진행 · 완료 · 완료진행",()->{
+    LinearLayout sub=LearningUi1005.panel(a);
+    for(int j=0;j<4;j++){final int i=group*4+j;String[] x=TENSE[i];
+     LearningUi1005.row(a,sub,x[0],x[1],()->{
+      LinearLayout card=LearningUi1005.panel(a);LearningUi1005.timeline(a,card,i);
+      VoiceSaved925.line(a,card,x[1],18);LearningUi1005.clip(a,card,x[3],x[4],speak,stop);
+      LinearLayout detail=LearningUi1005.fold(a,card,"왜 이 시제를 쓰는지",stop);VoiceSaved925.line(a,detail,x[5],15);
+      LearningUi1005.row(a,card,"직접 말해 보기","기존 상황별 말하기와 시제 복습",()->LivingPractice985.open(a,speak,stop));
+      LearningUi1005.dialog(a,x[0],card,stop);
+     });
+    }
+    LearningUi1005.dialog(a,LearningUi1005.tenseGroup(group*4)+" · 시간 관점",sub,stop);
+   });
+  }
+  LearningUi1005.row(a,root,"12개 시간 관점 전체 비교","필요할 때만 펼쳐 보는 참고표",()->{
+   LinearLayout p=LearningUi1005.panel(a);for(int i=0;i<TENSE.length;i++){String[] x=TENSE[i];LinearLayout card=VoiceDashboard959.section961(a,p,x[0],false);LearningUi1005.timeline(a,card,i);LearningUi1005.clip(a,card,x[3],x[4],speak,stop);VoiceSaved925.line(a,card,x[5],14);}
+   LearningUi1005.dialog(a,"시간 관점 전체 비교",p,stop);
+  });
  }
  private static void modals(Activity a,LinearLayout root,Consumer<String> speak,Runnable stop){
-  root.removeAllViews();VoiceSaved925.line(a,root,"부탁의 거리감, 가능성, 의무, 추론, 후회를 비교합니다. 문맥·억양에 따라 느낌이 달라질 수 있습니다.",15);
-  for(String[] x:MODAL){LinearLayout c=VoiceDashboard959.section961(a,root,x[0],false);VoiceSaved925.line(a,c,x[3],15);VoiceUnified969.clip(a,c,x[1],"표현 듣기",speak,stop);VoiceSaved925.line(a,c,x[2],14);}
-  StudyCenter973.colorTree975(a,root);
+  root.removeAllViews();VoiceSaved925.line(a,root,"화자가 어떤 마음으로 말하는가",19);
+  String[] groups={"부탁·지시","가능성·추론","과거에 대한 판단"};int[][] ranges={{0,4},{4,6},{6,8}};
+  for(int g=0;g<groups.length;g++){final int group=g;LearningUi1005.row(a,root,groups[g],group==0?"직접 요청과 완곡함의 차이":group==1?"가능성 및 근거에 따른 판단":"후회와 과거 사건의 추론",()->{
+   LinearLayout sub=LearningUi1005.panel(a);
+   for(int j=ranges[group][0];j<ranges[group][1];j++){final int i=j;String[] x=MODAL[i];LearningUi1005.row(a,sub,x[0],x[1],()->{
+    LinearLayout card=LearningUi1005.panel(a);LearningUi1005.modalImage(a,card,i);LearningUi1005.clip(a,card,x[1],x[2],speak,stop);
+    LinearLayout detail=LearningUi1005.fold(a,card,"뉘앙스와 사용 상황",stop);VoiceSaved925.line(a,detail,x[3],15);
+    LearningUi1005.row(a,card,"조동사 개념 확장","can · could · will · would 등의 관련 의미",()->KnowledgeTree993.openRelated1005(a,"조동사",speak,stop));
+    LearningUi1005.dialog(a,x[0],card,stop);
+   });}
+   LearningUi1005.dialog(a,groups[group],sub,stop);
+  });}
  }
 }
