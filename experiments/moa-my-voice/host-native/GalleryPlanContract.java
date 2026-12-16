@@ -16,6 +16,7 @@ final class GalleryPlanContract {
   if(m.contains("HTTP 401")||m.contains("인증이 만료")||m.contains("계정 연결"))return "PLAN_AUTH_REQUIRED";
   if(m.contains("HTTP 403")||m.contains("권한이 없습니다")||m.contains("권한이 해제"))return "PLAN_NOT_ELIGIBLE";
   if(m.contains("HTTP 503"))return "PLAN_TEMPORARY";
+  java.util.regex.Matcher h=java.util.regex.Pattern.compile("\\bHTTP[ _]([45][0-9]{2})\\b").matcher(m);if(h.find())return "HTTP_"+h.group(1);
   return beforeInference?"PLAN_SHARED_PREFLIGHT_FAILED":"RESPONSE_UNKNOWN";
  }
 }

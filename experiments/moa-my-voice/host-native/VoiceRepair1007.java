@@ -12,8 +12,8 @@ final class VoiceRepair1007 {
  static final String DETAIL=VoiceExpressionPrompt.CORE+VoiceExpressionPrompt.LESSONS+
   " "+MARKER+" DETAIL PHASE. The JSON input contains the exact approved target, context and already validated spoken English. Do NOT retranslate or replace spoken. Return ONLY a JSON object with exactly lessons (array). Include all distinct useful source-attested vocabulary, grammar, image, natural usage, questions, practice, translations, conversation and illustrative pronunciation per full V4 lesson contract above. Use full lesson objects with the nine existing fields, never compact refs. Exact contiguous source in the supplied spoken. No invented ending or observed speech. No arbitrary pedagogical quota. If a fragment contains meaningful English, teach that fragment. No markdown.";
  static final class Step {
-  final String target,input,instruction;final int index;final boolean detail;
-  Step(String t,String x,String i,int n,boolean d){target=t;input=x;instruction=i;index=n;detail=d;}
+  final String target,input,instruction;final int index;final boolean detail,stream;
+  Step(String t,String x,String i,int n,boolean d,boolean st){target=t;input=x;instruction=i;index=n;detail=d;stream=st;}
  }
  static JSONArray journal(JSONObject job)throws JSONException{
   JSONArray rows=job.optJSONArray("parts1007");if(rows==null){rows=new JSONArray();job.put("parts1007",rows);}return rows;
@@ -27,11 +27,12 @@ final class VoiceRepair1007 {
   for(int i=0;i<targets.size();i++){
    String target=targets.get(i);JSONObject p=part(rows,i);JSONObject core=p.optJSONObject("core");
    if(core!=null&&!target.equals(core.optString("korean")))throw new IOException("RECOVERY_JOURNAL_INVALID");
-   if(core==null)return new Step(target,new JSONObject().put("target",target).put("context",job.getString("text")).toString(),CORE,i,false);
-   if(!p.optBoolean("detailDone"))return new Step(target,new JSONObject().put("target",target).put("context",job.getString("text")).put("spoken",core.getString("spoken")).toString(),DETAIL,i,true);
+   if(core==null)return new Step(target,new JSONObject().put("target",target).put("context",job.getString("text")).toString(),CORE,i,false,p.optBoolean("coreFlip1009"));
+   if(!p.optBoolean("detailDone"))return new Step(target,new JSONObject().put("target",target).put("context",job.getString("text")).put("spoken",core.getString("spoken")).toString(),DETAIL,i,true,!p.optBoolean("detailFlip1009"));
   }
   return null;
  }
+ static void alternate1009(JSONObject job)throws Exception{Step x=next(job);if(x==null)return;JSONObject p=part(journal(job),x.index);String k=x.detail?"detailFlip1009":"coreFlip1009";p.put(k,!p.optBoolean(k));}
  static String unFence(String raw){
   String s=raw.trim(),f=new String(new char[]{96,96,96});if(s.startsWith(f)&&s.endsWith(f)){int i=s.indexOf('\n');if(i>=0)s=s.substring(i+1,s.length()-3).trim();}return s;
  }
@@ -65,14 +66,14 @@ final class VoiceRepair1007 {
  }
  static void enable(JSONObject job)throws JSONException{
   String code=job.optString("error");
-  if(job.optBoolean("repair1007")||"RESPONSE_UNKNOWN".equals(code)||"INVALID_CARD".equals(code)||"INVALID_CARD_TRANSLATION".equals(code))job.put("repair1007",true);
+  if(job.optBoolean("repair1007")||"RESPONSE_UNKNOWN".equals(code)||"INVALID_CARD".equals(code)||"INVALID_CARD_TRANSLATION".equals(code)||"INVALID_CARD_LANGUAGE".equals(code)||code.startsWith("HTTP_5"))job.put("repair1007",true);
  }
  static String progress(JSONObject j){
   if(!j.optBoolean("repair1007"))return "";
-  JSONArray rows=j.optJSONArray("parts1007");int core=0,detail=0;
-  if(rows!=null)for(int i=0;i<rows.length();i++){JSONObject p=rows.optJSONObject(i);if(p!=null){if(p.optJSONObject("core")!=null)core++;if(p.optBoolean("detailDone"))detail++;}}
+  JSONArray rows=j.optJSONArray("parts1007");int core=0,detail=0,published=0;
+  if(rows!=null)for(int i=0;i<rows.length();i++){JSONObject p=rows.optJSONObject(i);if(p!=null){if(p.optJSONObject("core")!=null)core++;if(p.optBoolean("detailDone"))detail++;if(p.has("published1009"))published++;}}
   int total=HostStudy.lines(j.optString("text")).size();
-  return " · 복구 본문 "+core+"/"+total+" · 상세 "+detail+"/"+total;
+  return " · 복구 본문 "+core+"/"+total+" · 상세 "+detail+"/"+total+(published>0?" · 부분 자료 사용 "+published+"/"+total:"");
  }
  static String ioReason(Throwable e){
   for(Throwable t=e;t!=null;t=t.getCause()){

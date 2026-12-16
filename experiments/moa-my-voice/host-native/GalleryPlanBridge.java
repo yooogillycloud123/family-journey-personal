@@ -69,13 +69,13 @@ final class GalleryPlanBridge {
    HostPlan.require(account.equals(l.identity()),"PLAN_ACCOUNT_CHANGED");
    HostPlan.require(l.catalog().contains(model),"MODEL_NOT_AVAILABLE");
    HostPlan.require(account.equals(l.identity()),"PLAN_ACCOUNT_CHANGED");
-   JSONObject body=new JSONObject().put("model",model).put("store",false).put("stream",true)
+   JSONObject body=new JSONObject().put("model",model).put("store",false).put("stream",VoiceTransport1009.stream())
     .put("instructions",custom==null?VoiceExpressionPrompt.CLOUD+KnowledgeAuto989.promptHints(c,text):custom)
     .put("input",new JSONArray().put(new JSONObject().put("role","user").put("content",new JSONArray().put(new JSONObject().put("type","input_text").put("text",text)))));
    if(Thread.currentThread().isInterrupted())throw new IOException("PLAN_PAUSED");
    gate.check();called=true;
    return(String)invoke(l.engine,"infer",new Class<?>[]{JSONObject.class},body);
-  }catch(Exception e){VoiceAi943Diag.save(c,called?"AFTER_SEND_GATE":"PREFLIGHT",e);throw new IOException(GalleryPlanContract.safeError(e.getMessage(),!called),e);}
+  }catch(Exception e){VoiceAi943Diag.save(c,called?"AFTER_SEND_GATE":"PREFLIGHT",e);throw new IOException(VoiceTransport1009.safeCode(e,!called),e);}
   finally{a.set(false);}
  }
  static SharedPreferences background(Context c){return c.getSharedPreferences("moa.study.scheduler.v785",Context.MODE_PRIVATE);}

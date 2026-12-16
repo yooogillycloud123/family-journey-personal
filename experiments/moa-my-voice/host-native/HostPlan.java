@@ -29,7 +29,7 @@ public final class HostPlan {
  static String read(InputStream in,int max)throws IOException{if(in==null)return "";try(InputStream x=in;ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] b=new byte[8192];for(int n;(n=x.read(b))!=-1;){if(out.size()+n>max)throw new IOException("RESPONSE_LIMIT");out.write(b,0,n);}return new String(out.toByteArray(),StandardCharsets.UTF_8);}}
  static HttpURLConnection open(String url,String token,String body,String type)throws Exception{
   URL u=new URL(url);require("https".equals(u.getProtocol())&&Arrays.asList("auth.openai.com","api.openai.com").contains(u.getHost()),"ENDPOINT_DENIED");
-  HttpURLConnection c=(HttpURLConnection)u.openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(15000);c.setReadTimeout(120000);
+  HttpURLConnection c=(HttpURLConnection)u.openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(15000);c.setReadTimeout(url.endsWith("/responses")?VoiceTransport1009.timeout(120000):120000);
   if(token!=null)c.setRequestProperty("Authorization","Bearer "+token);
   if(body!=null){c.setRequestMethod("POST");c.setDoOutput(true);c.setRequestProperty("Content-Type",type);try(OutputStream o=c.getOutputStream()){o.write(body.getBytes(StandardCharsets.UTF_8));}}
   return c;
@@ -107,10 +107,11 @@ public final class HostPlan {
  String generate(String a,String m,String text,String custom,SendGate gate)throws Exception{
   require(confirmed(a),"PLAN_SETTINGS_CONFIRMATION_REQUIRED");require(!text.trim().isEmpty()&&text.length()<=(custom==null?12000:40000),"TEXT_LIMIT");if(galleryRoute())return GalleryPlanBridge.generate(ctx,a,m,text,custom,()->{require(confirmed(a),"PLAN_PAUSED");gate.check();});require(account().equals(a),"PLAN_SETTINGS_CONFIRMATION_REQUIRED");String t=token(a);JSONArray models=models(t);boolean allowed=false;for(int i=0;i<models.length();i++)if(m.equals(models.getJSONObject(i).optString("slug")))allowed=true;require(allowed,"MODEL_NOT_AVAILABLE");require(confirmed(a),"PLAN_PAUSED");
   String instruction=custom==null?VoiceExpressionPrompt.CLOUD:custom;
-  JSONObject body=new JSONObject().put("model",m).put("store",false).put("stream",true).put("instructions",instruction).put("input",new JSONArray().put(new JSONObject().put("role","user").put("content",text)));
+  JSONObject body=new JSONObject().put("model",m).put("store",false).put("stream",VoiceTransport1009.stream()).put("instructions",instruction).put("input",new JSONArray().put(new JSONObject().put("role","user").put("content",text)));
   gate.check();require(confirmed(a),"PLAN_PAUSED");
   HttpURLConnection c=open(RESOURCE+"/responses",t,body.toString(),"application/json");
-  try{int n=c.getResponseCode();if(n<200||n>=300){JSONObject e=null;try{e=new JSONObject(read(c.getErrorStream(),65536));}catch(Exception ignored){}String code=errorCode(n,e);if("PLAN_LIMIT".equals(code))pause();throw new IOException(code);}
+  try{VoiceTransport1009.uploaded();int n=c.getResponseCode();VoiceTransport1009.header(n);if(n<200||n>=300){JSONObject e=null;try{e=new JSONObject(read(c.getErrorStream(),65536));}catch(Exception ignored){}String code=errorCode(n,e);if("PLAN_LIMIT".equals(code))pause();throw new IOException(code);}
+   if(VoiceTransport1009.active()){try(InputStream in=c.getInputStream()){return VoiceTransport1009.read(in,c.getContentType(),null,null);}}
    StringBuilder result=new StringBuilder(),event=new StringBuilder();boolean complete=false;
    try(BufferedReader r=new BufferedReader(new InputStreamReader(c.getInputStream(),StandardCharsets.UTF_8))){
     for(String line;(line=r.readLine())!=null;){if(Thread.currentThread().isInterrupted())throw new IOException("RESPONSE_UNKNOWN");if(line.startsWith("data:")){if(event.length()>0)event.append('\n');event.append(line.substring(5).trim());require(event.length()<=500000,"EVENT_LIMIT");}
