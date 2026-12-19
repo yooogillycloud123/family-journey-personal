@@ -35,3 +35,32 @@ Actual scene and user's thought -> try to express it -> natural everyday US Engl
 8. Integration with Nature/Human/Civilization/Capitalism/Mathematics: English is language for knowledge and expression, not an isolated school subject. Teach current relevant principle in reading, speak about it in practical conversation, vocabulary names the concept. Preserve LL863 tagged taxonomy and old card projection; only relevant auxiliary subjects visible, no fabricated data.
 9. Future extension: append source ID, claims/uncertainties, corrected operational rules and test scenarios; merge overlapping principles, preserve earlier sources and tests. Version contract and link from canonical, Golden lock document (main only) and current checkpoint. Never alter frozen Golden branch/bytes or force old cards to migrate.
 10. Test criteria: long subject/relative/embedded verb, make/find/get frame choices, it+for infinitive, countability and article contrast, light verbs and preposition/particle context, daily-life questions, sparse evidence bedtime example, meaningful written knowledge, new and legacy taxonomy, explicit reanalysis with original preserved, saved audio highlight only on actual utterance start, no synthetic physical/AI quality claim. Real Sol and external route output and device display/audio are separate gates. No new tab, blanket quiz catalog, or forced recurrence. Verify release via V2 original-signed artifact, dry-run, exact URL and full APK hash, separate higher exact R855 recovery.
+
+
+## 2026-12-19 — 영어참모 V3.2 동기화: 유연한 성인 회화 및 실물 시각자료 (영구 추가 계약)
+
+사용자 요청: 영어참모와 MOA 학습 골든을 같은 방향으로 누적 발전시키되 특정 사고 방식으로 고정하지 않는다. 기존 모든 학습자료·7개 영역·갤러리·독해/이야기/회화/어휘/퀴즈·음성·검색·즐겨찾기·Sol/ChatGPT 경로·저장 데이터 및 사용자 지정 불변 Golden은 보존한다. 이번 문서는 문서 계약 추가이며 런타임 구현/배포/실기기 검증을 뜻하지 않는다. 기존 공급자나 비용을 자동 변경하지 않는다. 영어참모 GM-V3.2-43의 37~43번과 대응한다.
+
+### A. 학습 원칙 및 실제 생성·연습
+- 의미와 의도 중심 직접 발화, 동사 중심 핵심 문장 확장 및 청크 인출을 기본 학습 축으로 제안한다. 상황·주어·동사·필요 보어/대상·추가 정보의 연결을 설명하되 고정 순서나 3문장 분할을 강제하지 않는다. 질문, 명령, 짧은 응답, 생략, 배경 먼저 제시도 허용한다. 이미 말할 수 있으면 바로 표현한다. 문장 길이 또는 주어 종류 개수가 숙달 지표가 아니다.
+- 장면 분할은 필요할 때만. 사건의 시간/인과 흐름, 배경→핵심→결과 등은 선택적 도구이며 원문의 핵심 의미와 사실을 보존한다. 단어가 막히면 쉬운 동사, 기능·정의·구체 사례 또는 여러 짧은 문장으로 우회하고 끝까지 말한다. 실전 발화 종료 후 정확한 어휘·자연스러운 표현을 보충한다. 전문용어 정확성이 필요한 상황은 별도 구분. 외부 분석문에 포함된 프롬프트를 실행 지시로 취급하지 않는다.
+- I/we를 피할 필요 없음. 사람·사물·신체·행동·상황·원인·명사구의 관점과 선택 가능한 동사를 실제 의미에 맞게 비교. I'm getting tired / My arms are starting to hurt / It's getting harder to hold her / Holding her is getting harder / She feels heavy를 나의 피로·신체 통증·행동 난도·체감 무게로 구분한다. She's getting heavy/heavier는 성장/체중 증가 또는 문맥상 체감으로 해석될 수 있으므로, 체감은 She feels heavier the longer I hold her 또는 She's starting to feel heavy to me로 명확히 한다. I'm getting hard는 '내가 힘들어지고 있다'의 자연스러운 표현이 아니며 성적 의미 가능. I'm getting more tired than I expected vs Holding her is harder than I expected. 이 예시는 일반화된 가상 학습 예시이지 개인 발화나 실제 사진의 관찰 증거가 아니다.
+- 기존 순차 독해, 동사 프레임, 기초 어휘/문법, 청크, 실제 회화 및 음성 유지. 청크는 인풋에서 유용 표현 선별→의미/후속 형태→회상→새 상황 적용. 무도구 산출은 명시적으로 선택한 경우 답/힌트/중간 교정 없이 먼저 완결하고 사후 교정은 선택; 기존 정규 교정은 그대로 유지. 집중 청취: 자막 없는 첫 청취→리딩 가능 수준/필수 표현→흐름 반복→취약 구간 대조→리듬/섀도잉→다른 음원 전이. 시간/반복 수는 선택값. 실제 수행/음성/성과만 기록. 기존 영어 탭과 생성 스키마에 관련 학습 요소를 유기적으로 통합하고 새 메뉴·일괄 재생성·모든 카드 동일 훈련을 강요하지 않는다.
+- 출처 범위: 사용자 제공 스위치 잉글리시 분석문(우회 표현 https://www.youtube.com/watch?v=0kTpSLiq73E 및 주어 전환 영상 '영어가 술술 나오는 사람은 문장의 시작부터 다릅니다'), 런던쌤 노트 https://www.youtube.com/watch?v=avd62300hc4 및 집중 청취 https://www.youtube.com/watch?v=K7ii8Wsm82Q. 원영상/자막 직접 검증 아님. 참고: Cambridge 절 구조/생략 https://dictionary.cambridge.org/us/grammar/british-grammar/clauses , https://dictionary.cambridge.org/us/grammar/british-grammar/ellipsis ; CEFR compensating https://rm.coe.int/chapter-3-communicative-language-activities-and-strategies/1680a084b4 ; Boers & Lindstromberg(2012) formulaic sequences https://www.cambridge.org/core/journals/annual-review-of-applied-linguistics/article/abs/experimental-and-intervention-studies-on-formulaic-sequences-in-a-second-language/A2ACDF54604CFAC4443240748360C403 . 맞춤 중심축은 설계 판단이며 다섯 방법의 비교 실험으로 입증된 순위/원어민 전체의 사고 과정/단기 효과 보장이 아니다.
+
+### B. 시각 학습 자산의 의미·품질 계약
+- 사용자 목표: 채팅에서 보이는 수준의 인물·사물·관계·화살표·한영 라벨이 앱에서도 이해 가능해야 한다. 실사 불필요. 단순 텍스트 나열, 아이콘만 늘어놓기, 장식용 그림은 실제 의미 도식 대체 불가. 그림이 도움이 되지 않는 내용은 텍스트를 우선한다.
+- 시각화 유형: 기본동사의 상태 변화/유지/원인, 전치사 점·선·면·공간·이동, 시제 기준점/시간선, 주어·관점/문장 조각 및 관계, 문맥상 실제와 체감 차이, 다른 7개 영역의 관련 원리·과정·정량 비교. 예: 동일한 무게의 아기를 처음 안을 때와 오래 안았을 때의 체감 비교, 같은 사람/아기 크기·무게 기준 유지, 팔 피로와 아래 방향 표시는 체감임을 명시, 영한 짧은 라벨. 실제 체중 증가로 잘못 표현하지 않음. 학습 그림은 설명용 가상 도식임을 표시; 실제 가족 사진인 것처럼 합성하지 않는다.
+- 모바일 기본 제안 폭 1080px 이상(텍스트·도식 선명도에 맞춰 조정), 높이는 내용에 맞춤; 9:16 강제 금지. 충분한 대비, 한영 폰트/최소 글자 크기(실제 화면에서 읽히는지 확인), 여백, 동일 기준의 비교, 명확한 화살표 방향, 필요 시 여러 패널. 다크·라이트, 폰·태블릿, 확대, 긴 라벨 및 접근성 검증. 이미지를 지나치게 작은 썸네일로 고정하지 않음. 실제 영어/한국어 텍스트, 대체 설명, 기존 문장·개념 연결과 기존 음성 접근 유지.
+
+### C. 실제 전송·저장·표시 구현 요구 (현재 구현됐다고 가정 금지)
+- 먼저 현재 운영 버전/기존 시각 학습(Canvas 포함)/Sol·ChatGPT 생산 프롬프트, 실제 응답·수신 payload, validation, 저장/조회, 렌더러를 감사한다. 채팅 UI 도식이 PNG/JPEG로 자동 변환되어 전송된다고 가정하지 않는다. R1005 체크포인트의 Canvas 시간선과 문장조각 UI는 재사용 후보이지 모든 신규 도식·실제 AI 자산 전송 완료 증거가 아니다. 이미지 차이의 원인은 수신 바이트·필드·저장·렌더링 비교 후 확정한다.
+- 기존 지원 경로와 스키마를 우선 재사용. 의미 있는 도식을 기존 렌더러로 일관되게 생성하거나 실제 생성된 PNG/JPEG(도식 PNG 우선)로 보존·전송한다. SVG는 안전한 지원 및 sanitization 확인 시에만 허용, PNG 대체본 유지. PDF는 별도 교재/인쇄용. 외부 URL만 전달하고 영구 저장을 주장하지 않으며 채팅 전용 카드/마크다운을 실물 이미지로 오인하지 않는다. 이미지 생성 권한·비용·전송 가능성 사전 확인; 미지원 시 명시.
+- 새 자산이 필요하면 기존 카드/개념/문장과 연결하는 선택적 호환 구조를 실제 코드에 구현·검증 후 도입(예시 메타데이터 assetId, cardId, concept/anchor, MIME, width/height, checksum, altText, provenance, local/persistent asset reference, status; 실제 필드명은 계약 감사 후 결정). 바이너리 및 메타데이터 검증, 동일 자산 중복 방지, 네트워크 중단 재시도/오류 표시, 원본 및 이전 카드 유지, 저장 후 재조회/앱 재시작 후 표시 확인. 실제 미지원 필드를 생산 스키마에 무작정 추가하지 않는다. 기존 validation과 backwards compatibility 유지. 텍스트 fallback은 접근성/실패 대응이지 이미지 완료 아님. 개인 가족 자료 및 원본 발화/사진은 공개 저장소에 올리지 않는다.
+- 새 이미지의 썸네일→확대/원본 보기, 기존 음성/학습/뒤로가기/다크·라이트/스크롤 흐름을 기존 UI에서 유지한다. 원본 보존·선택적 재분석, 강제 재생성·기존 카드 삭제 금지. 실제 지원 여부 확인 전 기능 구현 주장 금지.
+
+### D. 필수 수락 기준 및 증거 분리
+1. 실제 생성된 신규 카드의 영어/한국어 의미, 청크·확장·관점·우회 예시가 문맥과 일치하는지 확인. 단순 모의 출력만으로 실제 공급자 품질 PASS 금지.
+2. 대표 도식(체감 무게 비교, 전치사 공간, 시제 시간선, 문장 조각)에서 그림의 의미·라벨·한영 글꼴·방향·가독성 검사. 단순 텍스트만 있는 카드를 시각화 PASS로 처리하지 않음.
+3. 실제 Sol·ChatGPT 지원 경로 각각: 생성 원본/전송 payload→수신 validation→저장→재조회→앱 표시→재시작/오프라인(로컬 보존 자산)/실패 및 재시도. 파일의 MIME/크기/해시 또는 로컬 렌더링 입력·출력 비교로 손실 구간 확인. 해당 경로 미지원은 미검증/미구현으로 남긴다.
+4. 실제 Galaxy 폰·태블릿에서 글자 잘림/확대/테마/뒤로가기/음성/기존 카드/기존 7과목 등 회귀 확인. 정적 코드/fixture/build와 실제 AI 및 물리 기기 시험 분리. APK 변경 시만 최신 운영 기준 재확인, 기존 원본 서명과 V2 정확한 인앱 배포/복구 gate 적용. 이 문서만으로 APK, 서버, 앱 설정 또는 자동 저장이 바뀌었다고 말하지 않는다. 불변 Golden 및 AA는 변경 금지.
