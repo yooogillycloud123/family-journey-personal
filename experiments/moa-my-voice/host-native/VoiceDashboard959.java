@@ -68,7 +68,7 @@ final class VoiceDashboard959 {
  private static JSONObject newItem(String id,String when){JSONObject o=new JSONObject();try{o.put("id",id).put("when",when);}catch(JSONException ignored){}return o;}
  private static void recording(Activity a,String mode,JSONObject item,Consumer<String> speak,Runnable stop,Supplier<String> route){
   String id=item.optString("id"),when=item.optString("when",stamp(item.optLong("time")));if(!id.matches("[a-f0-9]{64}")){open(a,mode,speak,stop,route);return;}
-  IO.execute(()->{try{String state=HostGptInbox.pipelineState931(a,id);File draft=new File(HostLocalJob.dir(a),id+".json");String text=draft.isFile()?HostLocalJob.draft(draft):"";if(draft.isFile()&&text.trim().isEmpty())text="인식된 발화 없음";String result=text;a.runOnUiThread(()->{if(alive(a))recordBody(a,mode,id,when,state,result,speak,stop,route);});}catch(Exception e){a.runOnUiThread(()->{if(alive(a))recordBody(a,mode,id,when,"상태 확인 실패","",speak,stop,route);});}});
+  IO.execute(()->{try{String state=HostGptInbox.pipelineState931(a,id);File draft=new File(HostLocalJob.dir(a),id+".json");File partial=new File(HostLocalJob.dir(a),id+".progress");String text=draft.isFile()?HostLocalJob.draft(draft):partial.isFile()?HostLocalJob.draft(partial):"";if(draft.isFile()&&text.trim().isEmpty())text="인식된 발화 없음";String result=text;a.runOnUiThread(()->{if(alive(a))recordBody(a,mode,id,when,state,result,speak,stop,route);});}catch(Exception e){a.runOnUiThread(()->{if(alive(a))recordBody(a,mode,id,when,"상태 확인 실패","",speak,stop,route);});}});
  }
  private static void card(Activity a,String mode,JSONObject item,Consumer<String> speak,Runnable stop,Supplier<String> route){
   LinearLayout l=body(a);line(a,l,route.get(),13);studyBody961(a,l,item,speak,stop,true);
