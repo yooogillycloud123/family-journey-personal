@@ -207,6 +207,18 @@ public final class HostLocalJob extends JobService {
   if(!revision.equals(HostOwnerVoice.currentRevision(c)))return "";return s.toString();
  }
  static File[] candidateDrafts(Context c)throws Exception{ArrayList<File> out=new ArrayList<>();for(File f:drafts(c))if(!candidateDraft(c,f).trim().isEmpty())out.add(f);return out.toArray(new File[0]);}
+ static String retryPending1015(Context c,String id)throws Exception{
+  if(!id.matches("[a-f0-9]{64}"))return "녹음 확인 필요";
+  if(new File(dir(c),id+".json").isFile())return "이미 전사 완료";
+  for(File f:recordings(c))if(id.equals(recordingId(f))){
+   if(!MyVoiceModel.available(c))return "한국어 음성 인식 모델 확인 필요";
+   prefs(c).edit().remove("fail_"+id).apply();
+   if(localCapture(c,Uri.fromFile(f))){noteSaved(c,f.getName());kickAfterSave(c);return "원본·완료 구간 유지 · 전사 재등록";}
+   if(!enabled(c))return "기기 내 자동 전사 설정 확인 필요";
+   kick(c);return "원본·완료 구간 유지 · 전사 재등록";
+  }
+  return "원본 녹음 확인 필요";
+ }
  static String pendingStatus1015(Context c,String id)throws Exception{
   File partial=new File(dir(c),id+".progress");
   String base=partial.isFile()?"한국어 전사 중 · "+read(partial).optInt("next")+"개 내부 구간 저장":"한국어 전사 대기";
