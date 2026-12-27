@@ -106,7 +106,7 @@ public final class HostPlan {
  }
  String generate(String a,String m,String text,String custom,SendGate gate)throws Exception{
   require(confirmed(a),"PLAN_SETTINGS_CONFIRMATION_REQUIRED");require(!text.trim().isEmpty()&&text.length()<=(custom==null?12000:40000),"TEXT_LIMIT");if(galleryRoute())return GalleryPlanBridge.generate(ctx,a,m,text,custom,()->{require(confirmed(a),"PLAN_PAUSED");gate.check();});require(account().equals(a),"PLAN_SETTINGS_CONFIRMATION_REQUIRED");String t=token(a);JSONArray models=models(t);boolean allowed=false;for(int i=0;i<models.length();i++)if(m.equals(models.getJSONObject(i).optString("slug")))allowed=true;require(allowed,"MODEL_NOT_AVAILABLE");require(confirmed(a),"PLAN_PAUSED");
-  String instruction=custom==null?VoiceExpressionPrompt.CLOUD:custom;
+  String instruction=custom==null?VoiceExpressionPrompt.RECORDING_CLOUD:custom;
   JSONObject body=new JSONObject().put("model",m).put("store",false).put("stream",VoiceTransport1009.stream()).put("instructions",instruction).put("input",new JSONArray().put(new JSONObject().put("role","user").put("content",text)));
   gate.check();require(confirmed(a),"PLAN_PAUSED");
   HttpURLConnection c=open(RESOURCE+"/responses",t,body.toString(),"application/json");
