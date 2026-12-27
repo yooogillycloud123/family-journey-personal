@@ -158,7 +158,7 @@ public final class HostLocalJob extends JobService {
   MyVoicePcmDecoder.Consumer consumer=wav->{
    if((!manual&&!enabled(c))||Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");
    int k=index[0]++;if(k<checkpoint.getInt("next"))return;if(bounded&&done[0]>=1)throw new ContinueLater();
-   JSONArray a=infer(c,wav);try{if(!HostGptInbox.full(c))HostOwnerVoice.score(c,wav,a);}catch(Exception|LinkageError e){for(int i=0;i<a.length();i++){JSONObject x=a.getJSONObject(i);x.put("speaker","unknown").put("verified",false);x.remove("ownerSimilarity");x.remove("ownerMinSimilarity");x.remove("ownerProfileRevision");}}if((!manual&&!enabled(c))||Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");for(int i=0;i<a.length();i++){JSONObject segment=a.getJSONObject(i);String text=segment.getString("text").trim();if(!text.isEmpty())parts.put(new JSONObject().put("chunk",k).put("startMs",segment.getLong("startMs")).put("endMs",segment.getLong("endMs")).put("sourceStartMs",sliced?offset[0]+segment.getLong("startMs"):segment.getLong("startMs")).put("sourceEndMs",sliced?offset[0]+segment.getLong("endMs"):segment.getLong("endMs")).put("speaker",segment.optString("speaker","unknown")).put("verified",false).put("text",text).put("ownerSimilarity",segment.has("ownerSimilarity")?segment.get("ownerSimilarity"):JSONObject.NULL).put("ownerProfileRevision",segment.optString("ownerProfileRevision","")));}
+   JSONArray a=infer(c,wav);try{if(!HostGptInbox.full(c))HostOwnerVoice.score(c,wav,a);}catch(Exception|LinkageError e){for(int i=0;i<a.length();i++){JSONObject x=a.getJSONObject(i);x.put("speaker","unknown").put("verified",false);x.remove("ownerSimilarity");x.remove("ownerMinSimilarity");x.remove("ownerProfileRevision");}}if((!manual&&!enabled(c))||Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");for(int i=0;i<a.length();i++){JSONObject segment=a.getJSONObject(i);String text=segment.getString("text").trim();if(!text.isEmpty())parts.put(new JSONObject().put("chunk",k).put("startMs",segment.getLong("startMs")).put("endMs",segment.getLong("endMs")).put("sourceStartMs",(sliced?offset[0]:local?0:k*300000L)+segment.getLong("startMs")).put("sourceEndMs",(sliced?offset[0]:local?0:k*300000L)+segment.getLong("endMs")).put("speaker",segment.optString("speaker","unknown")).put("verified",false).put("text",text).put("ownerSimilarity",segment.has("ownerSimilarity")?segment.get("ownerSimilarity"):JSONObject.NULL).put("ownerProfileRevision",segment.optString("ownerProfileRevision","")));}
    checkpoint.put("next",k+1);write(partial,checkpoint);done[0]++;
   };
   try{
@@ -224,7 +224,7 @@ public final class HostLocalJob extends JobService {
   }
   final Run1015 run=new Run1015(p);run1015=run;
   EXEC.execute(()->{
-   boolean progressed=false,retry=false;run.thread=Thread.currentThread();
+   boolean progressed=false,retry=false;synchronized(run){run.thread=Thread.currentThread();}
    try{
     if(run.stopped)return;
     if(p.getJobId()==SAVE_ID){
@@ -242,7 +242,7 @@ public final class HostLocalJob extends JobService {
      retry=p.getJobId()==SAVE_ID&&(safe.endsWith("CANCELLED")||safe.equals("SEGMENT_CHECKPOINT"));
     }
    }finally{
-    run.thread=null;Thread.interrupted();
+    synchronized(run){run.thread=null;}Thread.interrupted();
     final boolean more=progressed,again=retry;
     main1015.post(()->{
      if(run1015!=run)return;run1015=null;
@@ -255,12 +255,11 @@ public final class HostLocalJob extends JobService {
  @Override public boolean onStopJob(JobParameters p){
   Run1015 run=run1015;
   if(run!=null&&run.params.getJobId()==p.getJobId()){
-   run.stopped=true;
+   synchronized(run){run.stopped=true;Thread thread=run.thread;if(thread!=null)thread.interrupt();}
    if(p.getJobId()==SAVE_ID){
     int reason=android.os.Build.VERSION.SDK_INT>=31?p.getStopReason():-1;
     prefs(this).edit().putString("save_transcript_status","SYSTEM_STOP_"+(reason<0?"UNKNOWN":reason)).apply();
    }
-   Thread thread=run.thread;if(thread!=null)thread.interrupt();
    if(p.getJobId()!=SAVE_ID)HostOfflineEnglish.cancel();
   }
   return p.getJobId()==SAVE_ID||enabled(this);
