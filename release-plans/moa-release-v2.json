@@ -1,30 +1,30 @@
 {
   "publish": false,
   "artifact": {
-    "run_id": 49843202200,
-    "id": 17022210374,
-    "name": "MOA_R1009_R1010_ORIGINAL_SIGNED_VERIFIED",
-    "head_sha": "5fe352ecbf87a8019bbc868b3951e710737cf03b"
+    "run_id": 52076564233,
+    "id": 17962807336,
+    "name": "MOA_R1013_R1014_ORIGINAL_SIGNED_VERIFIED",
+    "head_sha": "f055227bf394fa39a0482e2e6ef1fca6378306c2"
   },
   "candidate": {
-    "version": 1009,
-    "file": "MOA_R1009_TRANSPORT_PARTIAL_REPAIR_ORIGINAL_SIGNED.apk",
-    "bytes": 84692776,
-    "sha256": "f73d0706def9d2a3b1cee0611b4aa10b074efd4f90dcfd011d3e75d43d3339a9"
+    "version": 1013,
+    "file": "MOA_R1013_PARTIAL_ROLLBACK_ORIGINAL_SIGNED.apk",
+    "bytes": 84695424,
+    "sha256": "a765269f5ca870ce58f36e7f159acd477510c0476634d9422808b4dacac48674"
   },
   "recovery": {
-    "version": 1010,
-    "file": "MOA_R1010_EXACT_R1007_RECOVERY_ORIGINAL_SIGNED.apk",
-    "bytes": 84684584,
-    "sha256": "8bf1998b59f740dc28172a103f32621dee7de31b073a1e213b87668269647f36"
+    "version": 1014,
+    "file": "MOA_R1014_EXACT_R1009_RECOVERY_ORIGINAL_SIGNED.apk",
+    "bytes": 84692780,
+    "sha256": "912a447ff4b95fbcead7a1f1fb55837cd4b0a3f525709f69161bc71cbf7f978e"
   },
   "previous": {
-    "version": 1007,
-    "sha256": "893a29f7a9080cc0c0afc6261ce505a19ecf743f67f544c5921bce8ce80cfae5"
+    "version": 1009,
+    "sha256": "f73d0706def9d2a3b1cee0611b4aa10b074efd4f90dcfd011d3e75d43d3339a9"
   },
   "recovery_base": {
-    "version": 1007,
-    "sha256": "893a29f7a9080cc0c0afc6261ce505a19ecf743f67f544c5921bce8ce80cfae5"
+    "version": 1009,
+    "sha256": "f73d0706def9d2a3b1cee0611b4aa10b074efd4f90dcfd011d3e75d43d3339a9"
   },
-  "notes": "R1009: 기존 녹음 복구 요청의 완성 JSON/SSE 응답 수신, 실제 HTTP 및 오류 단계 보존, 검증된 부분 학습자료 우선 저장, 기존 체크포인트 재사용. 동일 계정·모델·동의 및 V4 골든 유지. R1010 exact R1007 복구. 기존 실패 녹음의 실제 공급자 및 실기기 성공은 별도 확인."
+  "notes": "R1013: 12월 15일 R1003 일반 생성 및 재처리 경로 부분 복원. 최신 V4 영어 학습 프롬프트, 전체 발화 모드, 학습 화면과 데이터 유지. 기존 복구 기록 호환. 빌드 52066881639, 원본 서명 검증 52076564233 SUCCESS. R1014 exact R1009 복귀용 별도 보관. 실제 녹음 및 공급자 실기기 검증 미완료."
 }
