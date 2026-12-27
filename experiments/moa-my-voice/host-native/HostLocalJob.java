@@ -18,7 +18,13 @@ public final class HostLocalJob extends JobService {
  private static final int ID=386730, IMMEDIATE_ID=386731, SAVE_ID=386733;
  private static final ExecutorService EXEC=Executors.newSingleThreadExecutor();
  private static final Object STT_LOCK=new Object(), FILE_LOCK=new Object();
- private volatile Future<?> future;private volatile int activeId=-1;
+ // Lifecycle ownership is held until the actual worker exits, not Future.isDone() after cancel.
+ private static final class Run1015 {
+  final JobParameters params;volatile boolean stopped;volatile Thread thread;
+  Run1015(JobParameters p){params=p;}
+ }
+ private Run1015 run1015;
+ private final android.os.Handler main1015=new android.os.Handler(android.os.Looper.getMainLooper());
  static SharedPreferences prefs(Context c){return c.getSharedPreferences("myvoice_host_local_v1",0);}
  static File dir(Context c)throws IOException{File d=new File(c.getNoBackupFilesDir(),"myvoice_host_drafts");if(!d.isDirectory()&&!d.mkdirs())throw new IOException("DRAFT_DIR");return d;}
  static void write(File f,JSONObject j)throws Exception{AtomicFile a=new AtomicFile(f);FileOutputStream out=a.startWrite();try{out.write(j.toString().getBytes(StandardCharsets.UTF_8));a.finishWrite(out);}catch(Exception e){a.failWrite(out);throw e;}}
@@ -52,10 +58,11 @@ public final class HostLocalJob extends JobService {
  }
  public static void kickAfterSave(Context c){
   try{String latest=c.getSharedPreferences("myvoice_state",0).getString("last_saved_file","");
-   if(!MyVoiceModel.available(c)||com.juhyeon.familyjourney.MyVoiceRecorderService.isRecording())return;
+   if(com.juhyeon.familyjourney.MyVoiceRecorderService.isRecording())return;
+   if(!MyVoiceModel.available(c)){prefs(c).edit().putString("save_transcript_status","MODEL_REQUIRED").apply();return;}
    synchronized(SAVE_LOCK){if(saveQueue(c).isEmpty()){if(!savedName(latest))return;File f=new File(c.getNoBackupFilesDir(),"myvoice_capture/"+latest);if(!f.isFile()||new File(dir(c),recordingId(f)+".json").isFile())return;noteSaved(c,latest);}}
    JobScheduler s=c.getSystemService(JobScheduler.class);if(s.getPendingJob(SAVE_ID)!=null)return;
-   HostPlan.require(s.schedule(new JobInfo.Builder(SAVE_ID,new ComponentName(c,HostLocalJob.class)).setRequiresBatteryNotLow(true).setRequiresStorageNotLow(true).setPersisted(true).setMinimumLatency(1000).build())==JobScheduler.RESULT_SUCCESS,"SCHEDULE_FAILED");
+   HostPlan.require(s.schedule(new JobInfo.Builder(SAVE_ID,new ComponentName(c,HostLocalJob.class)).setRequiresBatteryNotLow(true).setRequiresStorageNotLow(true).setPersisted(true).setMinimumLatency(1000).setBackoffCriteria(30000L,JobInfo.BACKOFF_POLICY_EXPONENTIAL).build())==JobScheduler.RESULT_SUCCESS,"SCHEDULE_FAILED");
   }catch(Exception e){prefs(c).edit().putString("save_transcript_status","SCHEDULE_FAILED").apply();}
  }
  static String recordingId(File f)throws Exception{return metricHash(f);}
@@ -71,8 +78,12 @@ public final class HostLocalJob extends JobService {
   String name; synchronized(SAVE_LOCK){LinkedHashSet<String> q=saveQueue(c);if(q.isEmpty())return false;name=q.iterator().next();}
   File f=new File(c.getNoBackupFilesDir(),"myvoice_capture/"+name);if(f.isFile()){
    String id=recordingId(f);File target=new File(dir(c),id+".json");
-   if(!target.isFile()){prefs(c).edit().putString("save_transcript_status","전사 중").apply();one(c,f,true);}
-   HostPlan.require(target.isFile(),"LOCAL_TRANSCRIPT_NOT_SAVED");
+   if(!target.isFile()){
+    prefs(c).edit().putString("save_transcript_status","전사 중").putString("active_saved_id1015",id).apply();
+    synchronized(FILE_LOCK){oneInternal(c,f,true,true);}
+    if(!target.isFile())return true; // Keep queue entry until the final draft is atomically committed.
+   }
+   prefs(c).edit().remove("fail_"+id).remove("active_saved_id1015").remove("last_error").apply();
   }
   synchronized(SAVE_LOCK){LinkedHashSet<String> q=saveQueue(c);q.remove(name);HostPlan.require(prefs(c).edit().putString("saved_transcript_queue893",new JSONArray(q).toString()).putString("save_transcript_status",q.isEmpty()?"전사 완료":"다음 구간 전사 대기").commit(),"SAVE_FAILED");}
   HostGptInbox.collect(c);if(HostGptInbox.historyEnabled(c))HostGptInbox.registerHistorical(c);if(HostAiJob.automaticAllowed(c))HostAiJob.schedule(c);if(f.isFile())try{VoiceDialogue937.enqueue(c,recordingId(f));}catch(Exception ignored){}return true;
@@ -135,18 +146,25 @@ public final class HostLocalJob extends JobService {
  static boolean sameScope(Context c,String folder,long folderSince,long enabledSince){return enabled(c)&&folder.equals(prefs(c).getString("folder",null))&&folderSince==prefs(c).getLong("folder_since",0)&&enabledSince==prefs(c).getLong("enabled_since",0)&&!Thread.currentThread().isInterrupted();}
  static final class ContinueLater extends IOException{ContinueLater(){super("SEGMENT_CHECKPOINT");}}
  static void one(Context c,File f,boolean manual)throws Exception{synchronized(FILE_LOCK){oneInternal(c,f,manual);}}
- static void oneInternal(Context c,File f,boolean manual)throws Exception{
+ static void oneInternal(Context c,File f,boolean manual)throws Exception{oneInternal(c,f,manual,!manual);}
+ static void oneInternal(Context c,File f,boolean manual,boolean bounded)throws Exception{
   String id=hash(f);File target=new File(dir(c),id+".json"),partial=new File(dir(c),id+".progress");if(target.isFile())return;
   JSONObject checkpoint=partial.isFile()?read(partial):new JSONObject().put("id",id).put("source",f.getName()).put("parts",new JSONArray()).put("next",0);
-  JSONArray parts=checkpoint.getJSONArray("parts");int[] index={0},done={0};
+  JSONArray parts=checkpoint.getJSONArray("parts");int[] index={0},done={0};long[] offset={0};
+  Uri u=Uri.fromFile(f);boolean local=localCapture(c,u);
+  // A completed legacy whole-file checkpoint must not be interpreted as a new slice index.
+  boolean sliced=local&&(checkpoint.optInt("sliceVersion")==1015||checkpoint.getInt("next")==0);
+  if(sliced)checkpoint.put("sliceVersion",1015);
   MyVoicePcmDecoder.Consumer consumer=wav->{
    if((!manual&&!enabled(c))||Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");
-   int k=index[0]++;if(k<checkpoint.getInt("next"))return;if(!manual&&done[0]>=1)throw new ContinueLater();
-   JSONArray a=infer(c,wav);try{if(!HostGptInbox.full(c))HostOwnerVoice.score(c,wav,a);}catch(Exception|LinkageError e){for(int i=0;i<a.length();i++){JSONObject x=a.getJSONObject(i);x.put("speaker","unknown").put("verified",false);x.remove("ownerSimilarity");x.remove("ownerMinSimilarity");x.remove("ownerProfileRevision");}}if((!manual&&!enabled(c))||Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");for(int i=0;i<a.length();i++){JSONObject segment=a.getJSONObject(i);String text=segment.getString("text").trim();if(!text.isEmpty())parts.put(new JSONObject().put("chunk",k).put("startMs",segment.getLong("startMs")).put("endMs",segment.getLong("endMs")).put("speaker",segment.optString("speaker","unknown")).put("verified",false).put("text",text).put("ownerSimilarity",segment.has("ownerSimilarity")?segment.get("ownerSimilarity"):JSONObject.NULL).put("ownerProfileRevision",segment.optString("ownerProfileRevision","")));}
+   int k=index[0]++;if(k<checkpoint.getInt("next"))return;if(bounded&&done[0]>=1)throw new ContinueLater();
+   JSONArray a=infer(c,wav);try{if(!HostGptInbox.full(c))HostOwnerVoice.score(c,wav,a);}catch(Exception|LinkageError e){for(int i=0;i<a.length();i++){JSONObject x=a.getJSONObject(i);x.put("speaker","unknown").put("verified",false);x.remove("ownerSimilarity");x.remove("ownerMinSimilarity");x.remove("ownerProfileRevision");}}if((!manual&&!enabled(c))||Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");for(int i=0;i<a.length();i++){JSONObject segment=a.getJSONObject(i);String text=segment.getString("text").trim();if(!text.isEmpty())parts.put(new JSONObject().put("chunk",k).put("startMs",segment.getLong("startMs")).put("endMs",segment.getLong("endMs")).put("sourceStartMs",sliced?offset[0]+segment.getLong("startMs"):segment.getLong("startMs")).put("sourceEndMs",sliced?offset[0]+segment.getLong("endMs"):segment.getLong("endMs")).put("speaker",segment.optString("speaker","unknown")).put("verified",false).put("text",text).put("ownerSimilarity",segment.has("ownerSimilarity")?segment.get("ownerSimilarity"):JSONObject.NULL).put("ownerProfileRevision",segment.optString("ownerProfileRevision","")));}
    checkpoint.put("next",k+1);write(partial,checkpoint);done[0]++;
   };
-  Uri u=Uri.fromFile(f);
-  try{if(localCapture(c,u))consumer.accept(f);else MyVoicePcmDecoder.decode(c,u,consumer);}catch(ContinueLater e){return;}
+  try{
+   if(sliced)VoiceSlice1015.each(f,c.getCacheDir(),(wav,ms)->{offset[0]=ms;consumer.accept(wav);});
+   else if(local)consumer.accept(f);else MyVoicePcmDecoder.decode(c,u,consumer);
+  }catch(ContinueLater e){return;}
   if((!manual&&!enabled(c))||Thread.currentThread().isInterrupted())throw new IOException("CANCELLED");checkpoint.put("stage",parts.length()==0?"no_speech":"review_required");write(target,checkpoint);partial.delete();
  }
  static String analyzeSelected(Context c,Uri u,boolean ownerOnly)throws Exception{
@@ -189,12 +207,62 @@ public final class HostLocalJob extends JobService {
   if(!revision.equals(HostOwnerVoice.currentRevision(c)))return "";return s.toString();
  }
  static File[] candidateDrafts(Context c)throws Exception{ArrayList<File> out=new ArrayList<>();for(File f:drafts(c))if(!candidateDraft(c,f).trim().isEmpty())out.add(f);return out.toArray(new File[0]);}
- @Override public boolean onStartJob(JobParameters p){
-  if((p.getJobId()!=SAVE_ID&&!enabled(this))||future!=null&&!future.isDone()){if(p.getJobId()==SAVE_ID&&future!=null&&!future.isDone()){Context c=getApplicationContext();new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(()->kickAfterSave(c),5000);}return false;}activeId=p.getJobId();
-  future=EXEC.submit(()->{boolean progressed=false;try{if(p.getJobId()==SAVE_ID){long deadline=android.os.SystemClock.elapsedRealtime()+90000L;for(int i=0;i<4&&!Thread.currentThread().isInterrupted();i++){boolean one=processSaved(this);progressed|=one;if(!one||android.os.SystemClock.elapsedRealtime()>=deadline)break;}}else progressed=process(this);}catch(Exception|LinkageError e){String code=e.getMessage();prefs(this).edit().putString(p.getJobId()==SAVE_ID?"save_transcript_status":"last_error",code!=null&&code.matches("[A-Z_0-9]+")?code:"LOCAL_JOB_FAILED").commit();}finally{
-   if(!Thread.currentThread().isInterrupted()){jobFinished(p,false);if(progressed){Context c=getApplicationContext();new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(()->{kickAfterSave(c);if(enabled(c))kick(c);},250);}}
-   activeId=-1;
-  }});return true;
+ static String pendingStatus1015(Context c,String id)throws Exception{
+  File partial=new File(dir(c),id+".progress");
+  String base=partial.isFile()?"한국어 전사 중 · "+read(partial).optInt("next")+"개 내부 구간 저장":"한국어 전사 대기";
+  if(id.equals(prefs(c).getString("active_saved_id1015",""))){
+   String reason=prefs(c).getString("save_transcript_status","");
+   if(reason.matches("[A-Z_0-9]+"))base+=" · "+reason;
+  }
+  return base;
  }
- @Override public boolean onStopJob(JobParameters p){if(activeId==p.getJobId()&&future!=null){future.cancel(true);HostOfflineEnglish.cancel();}return p.getJobId()==SAVE_ID||enabled(this);}
+ @Override public boolean onStartJob(JobParameters p){
+  if(p.getJobId()!=SAVE_ID&&!enabled(this))return false;
+  if(run1015!=null){
+   if(p.getJobId()==SAVE_ID)main1015.postDelayed(()->kickAfterSave(getApplicationContext()),5000);
+   return false;
+  }
+  final Run1015 run=new Run1015(p);run1015=run;
+  EXEC.execute(()->{
+   boolean progressed=false,retry=false;run.thread=Thread.currentThread();
+   try{
+    if(run.stopped)return;
+    if(p.getJobId()==SAVE_ID){
+     long deadline=android.os.SystemClock.elapsedRealtime()+90000L;
+     for(int i=0;i<4&&!run.stopped&&!Thread.currentThread().isInterrupted();i++){
+      boolean one=processSaved(this);progressed|=one;
+      if(!one||android.os.SystemClock.elapsedRealtime()>=deadline)break;
+     }
+    }else progressed=process(this);
+   }catch(Exception|LinkageError e){
+    String code=e.getMessage();
+    if(!run.stopped){
+     String safe=code!=null&&code.matches("[A-Z_0-9]+")?code:"LOCAL_JOB_FAILED";
+     prefs(this).edit().putString(p.getJobId()==SAVE_ID?"save_transcript_status":"last_error",safe).commit();
+     retry=p.getJobId()==SAVE_ID&&(safe.endsWith("CANCELLED")||safe.equals("SEGMENT_CHECKPOINT"));
+    }
+   }finally{
+    run.thread=null;Thread.interrupted();
+    final boolean more=progressed,again=retry;
+    main1015.post(()->{
+     if(run1015!=run)return;run1015=null;
+     if(!run.stopped)jobFinished(p,again);
+     if(more&&!again&&!run.stopped)main1015.postDelayed(()->{Context c=getApplicationContext();kickAfterSave(c);if(enabled(c))kick(c);},1000);
+    });
+   }
+  });return true;
+ }
+ @Override public boolean onStopJob(JobParameters p){
+  Run1015 run=run1015;
+  if(run!=null&&run.params.getJobId()==p.getJobId()){
+   run.stopped=true;
+   if(p.getJobId()==SAVE_ID){
+    int reason=android.os.Build.VERSION.SDK_INT>=31?p.getStopReason():-1;
+    prefs(this).edit().putString("save_transcript_status","SYSTEM_STOP_"+(reason<0?"UNKNOWN":reason)).apply();
+   }
+   Thread thread=run.thread;if(thread!=null)thread.interrupt();
+   if(p.getJobId()!=SAVE_ID)HostOfflineEnglish.cancel();
+  }
+  return p.getJobId()==SAVE_ID||enabled(this);
+ }
 }
