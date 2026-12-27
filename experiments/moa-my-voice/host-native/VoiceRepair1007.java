@@ -69,7 +69,7 @@ final class VoiceRepair1007 {
   if(job.optBoolean("repair1007")||"RESPONSE_UNKNOWN".equals(code)||"INVALID_CARD".equals(code)||"INVALID_CARD_TRANSLATION".equals(code)||"INVALID_CARD_LANGUAGE".equals(code)||code.startsWith("HTTP_5"))job.put("repair1007",true);
  }
  static String progress(JSONObject j){
-  if(!j.optBoolean("repair1007"))return "";
+  if(!VoiceRollback1013.resumeExisting(j))return "";
   JSONArray rows=j.optJSONArray("parts1007");int core=0,detail=0,published=0;
   if(rows!=null)for(int i=0;i<rows.length();i++){JSONObject p=rows.optJSONObject(i);if(p!=null){if(p.optJSONObject("core")!=null)core++;if(p.optBoolean("detailDone"))detail++;if(p.has("published1009"))published++;}}
   int total=HostStudy.lines(j.optString("text")).size();
