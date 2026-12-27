@@ -7,7 +7,7 @@ import java.util.*;
  * no change to normal generation or learning policy. One durable phase per call. */
 final class VoiceRepair1007 {
  static final String MARKER="MOA_VOICE_RECOVERY1007";
- static final String CORE=VoiceExpressionPrompt.CORE+VoiceExpressionPrompt.PAIRS+
+ static final String CORE=VoiceExpressionPrompt.RECORDING_CORE+VoiceExpressionPrompt.PAIRS+
   " "+MARKER+" CORE PHASE. The JSON input is quoted data with target and context. Translate only target; context preserves referents. Return ONLY a JSON array with exactly one object: korean (exact target verbatim), spoken, written, pattern, question, questionKo, answer, answerKo, pairs. Keep every useful source-attested pattern, all facts, natural conversational quality, and both practice translations. Do not generate lessons in this phase: the separate detail phase will use the full V4 contract. Preserve incomplete utterances naturally as fragments; never invent a missing ending. No markdown.";
  static final String DETAIL=VoiceExpressionPrompt.CORE+VoiceExpressionPrompt.LESSONS+
   " "+MARKER+" DETAIL PHASE. The JSON input contains the exact approved target, context and already validated spoken English. Do NOT retranslate or replace spoken. Return ONLY a JSON object with exactly lessons (array). Include all distinct useful source-attested vocabulary, grammar, image, natural usage, questions, practice, translations, conversation and illustrative pronunciation per full V4 lesson contract above. Use full lesson objects with the nine existing fields, never compact refs. Exact contiguous source in the supplied spoken. No invented ending or observed speech. No arbitrary pedagogical quota. If a fragment contains meaningful English, teach that fragment. No markdown.";
