@@ -42,7 +42,7 @@ public final class HostAiJob extends JobService{
    try{
     if(!p.verified(a))throw new IOException("PLAN_PAUSED");if(!HostGptInbox.authorized(c,job))throw new IOException("PLAN_OWNER_REVIEW_REQUIRED");
     HostPlan.SendGate gate=()->{HostPlan.require(p.verified(a),"PLAN_PAUSED");HostPlan.require(HostGptInbox.authorized(c,job),"PLAN_OWNER_REVIEW_REQUIRED");HostStudy.markSendStarted933(c,id);sent949[0]=true;};
-    if(job.optBoolean("repair1007")){
+    if(VoiceRollback1013.resumeExisting(job)){
      VoiceRepair1007.Step step=VoiceRepair1007.next(job);if(step==null){String ready1009=HostStudy.finishRecovery1009(c,id);HostStudy.commit(c,id,ready1009);status(c,"COMMITTED");return "COMMITTED";}VoiceTransport1009.begin(step.stream);
      String result=p.generate(a,job.getString("model"),step.input,step.instruction,gate);
      String all=HostStudy.saveRecoveryStep1007(c,id,step,result);
