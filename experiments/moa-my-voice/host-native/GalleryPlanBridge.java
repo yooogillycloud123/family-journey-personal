@@ -61,7 +61,19 @@ final class GalleryPlanBridge {
   finally{a.set(false);}
  }
  static String generate(Context c,String account,String model,String text,HostPlan.SendGate gate)throws Exception{
-  return generate(c,account,model,text,null,gate);
+  AtomicBoolean a=lock();if(!a.compareAndSet(false,true))throw new IOException("PLAN_ENGINE_BUSY");boolean called=false;
+  try(Lease l=new Lease(c)){
+   HostPlan.require(account.equals(l.identity()),"PLAN_ACCOUNT_CHANGED");
+   HostPlan.require(l.catalog().contains(model),"MODEL_NOT_AVAILABLE");
+   HostPlan.require(account.equals(l.identity()),"PLAN_ACCOUNT_CHANGED");
+   JSONObject body=new JSONObject().put("model",model).put("store",false).put("stream",true)
+    .put("instructions",VoiceExpressionPrompt.CLOUD+KnowledgeAuto989.promptHints(c,text))
+    .put("input",new JSONArray().put(new JSONObject().put("role","user").put("content",new JSONArray().put(new JSONObject().put("type","input_text").put("text",text)))));
+   if(Thread.currentThread().isInterrupted())throw new IOException("PLAN_PAUSED");
+   gate.check();called=true;
+   return(String)invoke(l.engine,"infer",new Class<?>[]{JSONObject.class},body);
+  }catch(Exception e){VoiceAi943Diag.save(c,called?"AFTER_SEND_GATE":"PREFLIGHT",e);throw new IOException(GalleryPlanContract.safeError(e.getMessage(),!called),e);}
+  finally{a.set(false);}
  }
  static String generate(Context c,String account,String model,String text,String custom,HostPlan.SendGate gate)throws Exception{
   AtomicBoolean a=lock();if(!a.compareAndSet(false,true))throw new IOException("PLAN_ENGINE_BUSY");boolean called=false;
