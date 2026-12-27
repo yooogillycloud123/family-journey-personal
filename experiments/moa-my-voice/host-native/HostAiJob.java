@@ -49,7 +49,8 @@ public final class HostAiJob extends JobService{
      if(all==null){status(c,"RECOVERY_PROGRESS");return "RECOVERY_PROGRESS";}
      HostStudy.commit(c,id,all);status(c,"COMMITTED");return "COMMITTED";
     }
-    String result=p.generate(a,job.getString("model"),job.getString("text"),gate);
+    VoiceTransport1009.begin(true); // Same authorized SSE request; validate the completed response on the normal path too.
+     String result=p.generate(a,job.getString("model"),job.getString("text"),gate);
     HostStudy.stageResponse933(c,id,result);HostStudy.commit(c,id,result);status(c,"COMMITTED");return "COMMITTED";
    }catch(Exception e){if(!(e.getCause()!=null&&"RESPONSE_UNKNOWN".equals(e.getMessage())))VoiceAi943Diag.save(c,"AI_JOB",e);String code=e.getMessage();if(code==null||!code.matches("[A-Z_0-9]+"))code="RESPONSE_UNKNOWN";if(HostStudy.responsePending933(c,id)){status(c,"LOCAL_SAVE_PENDING");return "LOCAL_SAVE_PENDING";}if("PLAN_LIMIT".equals(code))p.pause();android.app.KeyguardManager kg=c.getSystemService(android.app.KeyguardManager.class);String lock=(kg!=null&&kg.isDeviceLocked())?"LOCKED":"UNLOCKED";String diag=(sent949[0]?"AFTER_SEND_GATE_":"PREFLIGHT_")+VoiceAi943Diag.classify(e)+"_"+lock;HostStudy.fail949(c,id,code,diag);status(c,code);return code;}finally{VoiceTransport1009.end();}
   }
