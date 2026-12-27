@@ -1,0 +1,127 @@
+name: R1019 exact R991 rollback verification
+on:
+  push:
+    branches: [lab/moa-r1019-exact-r991-rollback-20261227]
+    paths: ['.github/workflows/moa-r1019-exact-r991-verify.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R991_R992_ORIGINAL_SIGNED_VERIFIED
+          run-id: 49499385617
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - name: Reconstruct version-only rollback from original APK and public signature
+        run: |
+          python - <<'PY'
+          """Version-only AXML patch, including transition to four-digit codes."""
+          import struct
+          def bump(m,old,new):
+           m=bytearray(m)
+           def u16(o):return struct.unpack_from('<H',m,o)[0]
+           def u32(o):return struct.unpack_from('<I',m,o)[0]
+           off=8;assert u16(0)==3 and u32(4)==len(m) and u16(off)==1
+           hdr=u16(off+2);size=u32(off+4);count=u32(off+8);assert u32(off+12)==0 and u32(off+16)&0x100==0 and u32(off+24)==0
+           st=u32(off+20);vals=[];offsets=[]
+           for i in range(count):
+            offset=u32(off+hdr+4*i);q=off+st+offset;n=u16(q);assert n<0x8000
+            vals.append(m[q+2:q+2+2*n].decode('utf-16-le'));offsets.append(offset)
+           oldname='MOA-R'+str(old);newname='MOA-R'+str(new);assert vals.count(oldname)==1
+           idx=vals.index(oldname);q=off+st+offsets[idx];n=u16(q);assert u16(q+2+2*n)==0
+           rec=struct.pack('<H',len(newname))+newname.encode('utf-16-le')+b'\0\0'
+           oldlen=2+2*n+2;delta=len(rec)-oldlen
+           pool=bytearray(m[off:off+size]);pos=q-off;pool[pos:pos+oldlen]=rec
+           for i,o in enumerate(offsets):
+            if o>offsets[idx]:struct.pack_into('<I',pool,hdr+4*i,o+delta)
+           while len(pool)%4:pool.append(0)
+           struct.pack_into('<I',pool,4,len(pool));m[off:off+size]=pool
+           struct.pack_into('<I',m,4,len(m))
+           k=8;found=0
+           while k<len(m):
+            n=u32(k+4);assert n>=8
+            if u16(k)==0x102 and vals[u32(k+20)]=='manifest':
+             for j in range(u16(k+28)):
+              x=k+16+u16(k+24)+20*j
+              if vals[u32(x+4)]=='versionCode':
+               assert u32(x+16)==old;struct.pack_into('<I',m,x+16,new);found+=1
+            k+=n
+           assert found==1 and k==len(m)
+           return bytes(m)
+          
+          import pathlib,zipfile,copy,base64,hashlib
+          P=lambda n:struct.pack('<I',n)
+          Q=lambda n:struct.pack('<Q',n)
+          LP=lambda b:P(len(b))+b
+          h=lambda b:hashlib.sha256(b).hexdigest()
+          base=pathlib.Path('/tmp/base/MOA_R991_UNIFIED_KNOWLEDGE_ORIGINAL_SIGNED.apk')
+          original=base.read_bytes();assert h(original)=='31e2248cc77a543ee17e386a027492e72278e9b86870aaf4383932a8f1a92ade'
+          raw=pathlib.Path('/tmp/raw.apk')
+          with zipfile.ZipFile(base) as a,zipfile.ZipFile(raw,'w',allowZip64=False) as z:
+           z.comment=a.comment
+           for i in a.infolist():
+            q=copy.copy(i);q.extra=b'';x=i.filename;v=a.read(x)
+            if x=='AndroidManifest.xml':v=bump(v,991,1019)
+            if q.compress_type==0:
+             align=16384 if x.startswith('lib/') and x.endswith('.so') else 4
+             off=z.fp.tell()+30+len(x.encode('utf-8'));n=(-off)%align
+             if n and n<4:n+=align
+             if n:q.extra=struct.pack('<HH',0xd935,n-4)+bytes(n-4)
+            z.writestr(q,v)
+          def eocd(b):
+           e=b.rfind(b'PK\x05\x06',max(0,len(b)-65557));assert e>=0 and e+22+struct.unpack_from('<H',b,e+20)[0]==len(b)
+           return e,struct.unpack_from('<I',b,e+16)[0]
+          def take(b,p=0):
+           n=struct.unpack_from('<I',b,p)[0];q=p+4+n;assert q<=len(b);return b[p+4:q],q
+          def digest(*sections):
+           chunks=[]
+           for sec in sections:
+            for i in range(0,len(sec),1048576):
+             c=sec[i:i+1048576];chunks.append(hashlib.sha256(b'\xa5'+P(len(c))+c).digest())
+           return hashlib.sha256(b'\x5a'+P(len(chunks))+b''.join(chunks)).digest()
+          e,c=eocd(original);n=struct.unpack_from('<Q',original,c-24)[0];off=c-n-8;assert original[c-16:c]==b'APK Sig Block 42'
+          pl=struct.unpack_from('<Q',original,off+8)[0];assert struct.unpack_from('<I',original,off+16)[0]==0x7109871a
+          ls,_=take(original[off+20:off+16+pl]);s,_=take(ls);sd,k=take(s);sg,k=take(s,k);spki,k=take(s,k);dl,k=take(sd);cl,k=take(sd,k);cert,_=take(cl)
+          assert h(cert)=='5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15'
+          b=raw.read_bytes();assert h(b)=='c77b5ef09fdaef771fb3774e39060dc04c9e765150d8a04c17b272fe6a761574',h(b)
+          e,c=eocd(b);d=digest(b[:c],b[c:e],b[e:]);alg=P(0x103)
+          sd=LP(LP(alg+LP(d)))+LP(LP(cert))+LP(b'')
+          signer=LP(sd)+LP(LP(alg+LP(base64.b64decode('B9/G7ogrc/EupiTXzgk42SsWbUXl4aeIorkjGGkWf49KmlD/w6+xNI/4YocmDReK+cH/fERfXCc8AJMgmGaiKoOVaMohF66mN+dJRIsEgJYU0EDAbeDDjc0jWxBJIPVnzhxAoHumTCoFvQuCLREXn7yHJyQJkgTDu50xYDHhxl+9P9HeQWOCeIFisUnPPAGIhVFWJiPrzQh10tvm0OdcYAxL1XuPWsapket7r1YEcO06VLmMu7x3Lf2QLArLPXJOOdywKArvl1PO0T0eg67JWoOG8XApcokvU0QHhSN66n5juX0cyKMufw2oBF2iX78FlObe7TN1yZ+2vem05pzklsOY8NTehwk+hM6W5HQEga/6JsSyVIQkHBYjszXszuvPi/xVRY6thEBBnCkZlBDoRumN/Ledx/zCT7FhohQ2JKGE0FAojXRESPPs5OsmMkoTrkJGQpeY/2CfmrDzzdWO/Nca2Z9UkLONyu0PvVPpi0UyUwE3lL7gYIiz3tKogqRP'))))+LP(spki)
+          val=LP(LP(signer));pair=Q(4+len(val))+P(0x7109871a)+val
+          pad=(-(8+len(pair)+24))%4096
+          if pad and pad<12:pad+=4096
+          if pad:pair+=Q(pad-8)+P(0x42726577)+bytes(pad-12)
+          size=len(pair)+24;block=Q(size)+pair+Q(size)+b'APK Sig Block 42'
+          tail=bytearray(b[e:]);struct.pack_into('<I',tail,16,c+len(block));data=b[:c]+block+b[c:e]+tail
+          assert h(data)=='cb6eff65276fe94b1315358bae245b378a016ee61babae6c218524c4ee48d1a8'
+          out=pathlib.Path('/tmp/out/MOA_R1019_EXACT_R991_ROLLBACK_ORIGINAL_SIGNED.apk');out.parent.mkdir();out.write_bytes(data)
+          with zipfile.ZipFile(base) as a,zipfile.ZipFile(out) as z:
+           assert a.namelist()==z.namelist() and len(z.namelist())==215
+           assert [x for x in a.namelist() if a.read(x)!=z.read(x)]==['AndroidManifest.xml']
+           assert z.read('AndroidManifest.xml')==bump(a.read('AndroidManifest.xml'),991,1019) and z.testzip() is None
+          print('R1019_EXACT_R991_215_MEMBERS_VERSION_ONLY_PASS',len(data),h(data))
+          
+          PY
+      - name: Android official signature, alignment and package verification
+        run: |
+          set -euo pipefail
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          A=/tmp/out/MOA_R1019_EXACT_R991_ROLLBACK_ORIGINAL_SIGNED.apk
+          "$BT/apksigner" verify --verbose --print-certs "$A" | tee "$A.verify.txt"
+          grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' "$A.verify.txt"
+          grep -F 'Signer #1 certificate SHA-256 digest: 5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15' "$A.verify.txt"
+          "$BT/zipalign" -c -P 16 4 "$A"
+          "$BT/aapt2" dump badging "$A" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='1019'"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R1019_EXACT_R991_ORIGINAL_SIGNED_VERIFIED
+          path: /tmp/out/
+          if-no-files-found: error
