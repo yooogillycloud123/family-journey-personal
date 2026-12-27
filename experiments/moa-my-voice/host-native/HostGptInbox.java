@@ -104,7 +104,7 @@ final class HostGptInbox {
  /** Read-only recording-specific status: no text, account identifiers or secrets. */
  static synchronized String pipelineState931(Context c,String id)throws Exception{
   if(id==null||!id.matches("[a-f0-9]{64}"))return "최근 녹음 없음";
-  File draft=new File(HostLocalJob.dir(c),id+".json");if(!draft.isFile())return "한국어 전사 대기/진행";
+  File draft=new File(HostLocalJob.dir(c),id+".json");if(!draft.isFile())return HostLocalJob.pendingStatus1015(c,id);
   if(HostLocalJob.draft(draft).trim().isEmpty())return "전사 완료 · 인식된 발화 없음";
   JSONObject rows=load(c),row=rows.optJSONObject(fullKey(id));if(row==null&&!fullConsent(c))row=rows.optJSONObject(id);
   if(completedSource(c,rows,row))return detailMissing957(c,rows,row)?"영어 본문 저장 완료 · 표현·문법 보완 필요":"영어 학습자료 저장 완료";
