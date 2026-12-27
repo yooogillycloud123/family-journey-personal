@@ -1,0 +1,89 @@
+name: R1017 R1018 original signed verification
+on:
+  push:
+    branches: [lab/moa-r1017-preserve-5min-stt-job-ownership-20261227]
+    paths: ['.github/workflows/moa-r1017-signed-verify.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R1017_R1018_UNSIGNED_NOT_INSTALLABLE
+          run-id: 52099152197
+          github-token: ${{ github.token }}
+          path: /tmp/raw
+      - uses: actions/download-artifact@v4
+        with:
+          name: MOA_R1013_R1014_ORIGINAL_SIGNED_VERIFIED
+          run-id: 52076564233
+          github-token: ${{ github.token }}
+          path: /tmp/base
+      - name: Reconstruct public signature blocks
+        run: |
+          python - <<'PY'
+          import pathlib,struct,hashlib,base64,zipfile
+          P=lambda n:struct.pack('<I',n)
+          Q=lambda n:struct.pack('<Q',n)
+          LP=lambda b:P(len(b))+b
+          h=lambda b:hashlib.sha256(b).hexdigest()
+          def eocd(b):
+              e=b.rfind(b'PK\x05\x06',max(0,len(b)-65557));assert e>=0 and e+22+struct.unpack_from('<H',b,e+20)[0]==len(b)
+              return e,struct.unpack_from('<I',b,e+16)[0]
+          def take(b,p=0):
+              n=struct.unpack_from('<I',b,p)[0];q=p+4+n;assert q<=len(b);return b[p+4:q],q
+          def digest(*sections):
+              chunks=[]
+              for sec in sections:
+                  for i in range(0,len(sec),1048576):
+                      c=sec[i:i+1048576];chunks.append(hashlib.sha256(b'\xa5'+P(len(c))+c).digest())
+              return hashlib.sha256(b'\x5a'+P(len(chunks))+b''.join(chunks)).digest()
+          base=pathlib.Path('/tmp/base/MOA_R1013_PARTIAL_ROLLBACK_ORIGINAL_SIGNED.apk').read_bytes()
+          assert h(base)=='a765269f5ca870ce58f36e7f159acd477510c0476634d9422808b4dacac48674'
+          e,c=eocd(base);n=struct.unpack_from('<Q',base,c-24)[0];off=c-n-8;assert base[c-16:c]==b'APK Sig Block 42'
+          pairlen=struct.unpack_from('<Q',base,off+8)[0];assert struct.unpack_from('<I',base,off+16)[0]==0x7109871a
+          ls,_=take(base[off+20:off+16+pairlen]);s,_=take(ls);sd,k=take(s);sg,k=take(s,k);spki,k=take(s,k);dl,k=take(sd);cl,k=take(sd,k);cert,_=take(cl)
+          assert h(cert)=='5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15'
+          out=pathlib.Path('/tmp/signed-pair');out.mkdir()
+          pairs=[["MOA_R1017_PRESERVE_5MIN_STT_UNSIGNED.apk","MOA_R1017_PRESERVE_5MIN_STT_ORIGINAL_SIGNED.apk","1a31ecc28343a20848be9c2bd0f21e550b01c8ca7c4dd35fe6b82396dbce734d","416647ade9c94869ffa95a5e7db2d244a16807d9ff4060f73c254302a2757bf2","fLMKuwLJH9aN5XhSu+5Ihl98GpjJRJIU6DOyE0U5JdW5g0Phx5Jf7hsOuukIkwAiE1IdJrokTJmCnPZi8gmDYlFhAMhF9JbFxV4UOW27LWfKffKAGGoH//8B8SbGqx2zbYl/l9fMhe+aETvn40rfmWWSwbovN4XyqcjQjrlxxSNStwJsui0ZIfCx/UoNG2LWDqm9GeyWJYSLbUxnx8uKJ9d5FoUTcn31eJZ4Dt0cJECqBxDZNdO+4zdzzxNfdGD6hzHxphvOuk78ekJMYxkEHsJGizvxM9uK+WLNsaTesdKuSdIk8uX6JC4gEb5IXiyhn2JDgoKBi/ZKx9nhCAeS2ujuox4g0dyNkaoHgKTNraU7pVZq+iB4pnQyDbNvJLhAJn5QE2pUbNTKPv+BRjqAQGkb7Hwf4+nWmqNORIjSoBrNwxqirfRYVNB6DH0SX7b5gCk5bXoFyV2k1KmRf42wcK1mntAR3NwhnxLGIep783y+zk/hNDBFjVNrikFdoGC4"],["MOA_R1018_EXACT_R1013_RECOVERY_UNSIGNED.apk","MOA_R1018_EXACT_R1013_RECOVERY_ORIGINAL_SIGNED.apk","71185b2d53b0e7b56d2144499e6b4d293eb649e797d8a28f0022dded63d2bb59","613e328e3d9c07e476fe0633053e94a6340c8a96137474e36cc7bb75c184c19f","d+jrMZZFOdV3sJ6fMkV1ewwlRF0Xv10Lvim1PtQpbogftKCxeLvw6Oq+52asA6t5FPUu+N6csvIY/52w4HIFLF3vg7snj3C19O6Jbw5gXe2F83X393wjakIYwTCYN7cAQ56Olp3v2kt2/O65Ii37KMnkEZcldsp3ypQkOE4VfSZEZFOH6sTV+afTF1h8r+RDcBZ2vNLc9ai0MCLr7dlQ6ljM8MfbUG/gOJ8AktRwFmHxrZrnWE+fklLQwsxhGHmHJ1FpudSa5IBIXxGsVLKU1GKQnghyE9n7pKzDWgI5/3uqgcczHN+XSLi7hJIhp8xPCo71Ux7UCWqXKLIW7owtE6YFP9FmA0RiCNHh7/2nKmTqX+O28E5nQEXeL5mRlnG0LLYddqPyis2BVWRnmHsj8ci01ZQ2u8joryNLbfDQKOc668p2BLxugR5QC2h26X8Mj+j+x64B1Iy7QiCWIW4zu24A+5jxumKFKsFKdhuKKPoUVd6RcIPFtvmbS6ggE7c6"]]
+          for src,dst,expected,signedhash,sig in pairs:
+              b=pathlib.Path('/tmp/raw',src).read_bytes();assert h(b)==expected
+              e,c=eocd(b);d=digest(b[:c],b[c:e],b[e:]);alg=P(0x103)
+              signeddata=LP(LP(alg+LP(d)))+LP(LP(cert))+LP(b'')
+              signer=LP(signeddata)+LP(LP(alg+LP(base64.b64decode(sig))))+LP(spki)
+              val=LP(LP(signer));pair=Q(4+len(val))+P(0x7109871a)+val
+              pad=(-(8+len(pair)+24))%4096
+              if pad and pad<12:pad+=4096
+              if pad:pair+=Q(pad-8)+P(0x42726577)+bytes(pad-12)
+              size=len(pair)+24;block=Q(size)+pair+Q(size)+b'APK Sig Block 42'
+              tail=bytearray(b[e:]);struct.pack_into('<I',tail,16,c+len(block));data=b[:c]+block+b[c:e]+tail
+              assert h(data)==signedhash
+              (out/dst).write_bytes(data)
+              with zipfile.ZipFile(out/dst) as z:assert z.testzip() is None
+              print('SIGNED_APK',dst,len(data),h(data))
+          with zipfile.ZipFile('/tmp/base/MOA_R1013_PARTIAL_ROLLBACK_ORIGINAL_SIGNED.apk') as a,zipfile.ZipFile(out/pairs[1][1]) as b:
+              assert a.namelist()==b.namelist() and [n for n in a.namelist() if a.read(n)!=b.read(n)]==['AndroidManifest.xml']
+          print('EXACT_RECOVERY_PAYLOAD_VERIFIED')
+          PY
+      - name: Official Android signer and package gates
+        run: |
+          set -euo pipefail
+          BT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/build-tools/35.0.0"
+          for a in /tmp/signed-pair/*.apk; do
+            "$BT/apksigner" verify --verbose --print-certs "$a" | tee "$a.verify.txt"
+            grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' "$a.verify.txt"
+            grep -F 'Signer #1 certificate SHA-256 digest: 5a86862beacac780a83729f3c01584d6d0ea5be88cf51827cb0b257d9caa0f15' "$a.verify.txt"
+            "$BT/zipalign" -c -P 16 4 "$a"
+            v=1017; [[ "$a" != *R1018* ]] || v=1018
+            "$BT/aapt2" dump badging "$a" | grep -F "package: name='com.juhyeon.familyjournea' versionCode='$v'"
+          done
+          sha256sum /tmp/signed-pair/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MOA_R1017_R1018_ORIGINAL_SIGNED_VERIFIED
+          path: /tmp/signed-pair/
+          if-no-files-found: error
