@@ -102,7 +102,22 @@ public final class HostPlan {
  interface SendGate{void check()throws Exception;}
  public String generate(String a,String m,String text)throws Exception{return generate(a,m,text,()->{});}
  String generate(String a,String m,String text,SendGate gate)throws Exception{
-  return generate(a,m,text,null,gate);
+  require(confirmed(a),"PLAN_SETTINGS_CONFIRMATION_REQUIRED");require(!text.trim().isEmpty()&&text.length()<=12000,"TEXT_LIMIT");if(galleryRoute())return GalleryPlanBridge.generate(ctx,a,m,text,()->{require(confirmed(a),"PLAN_PAUSED");gate.check();});require(account().equals(a),"PLAN_SETTINGS_CONFIRMATION_REQUIRED");String t=token(a);JSONArray models=models(t);boolean allowed=false;for(int i=0;i<models.length();i++)if(m.equals(models.getJSONObject(i).optString("slug")))allowed=true;require(allowed,"MODEL_NOT_AVAILABLE");require(confirmed(a),"PLAN_PAUSED");
+  String instruction=VoiceExpressionPrompt.CLOUD;
+  JSONObject body=new JSONObject().put("model",m).put("store",false).put("stream",true).put("instructions",instruction).put("input",new JSONArray().put(new JSONObject().put("role","user").put("content",text)));
+  gate.check();require(confirmed(a),"PLAN_PAUSED");
+  HttpURLConnection c=open(RESOURCE+"/responses",t,body.toString(),"application/json");
+  try{int n=c.getResponseCode();if(n<200||n>=300){JSONObject e=null;try{e=new JSONObject(read(c.getErrorStream(),65536));}catch(Exception ignored){}String code=errorCode(n,e);if("PLAN_LIMIT".equals(code))pause();throw new IOException(code);}
+   StringBuilder result=new StringBuilder(),event=new StringBuilder();boolean complete=false;
+   try(BufferedReader r=new BufferedReader(new InputStreamReader(c.getInputStream(),StandardCharsets.UTF_8))){
+    for(String line;(line=r.readLine())!=null;){if(Thread.currentThread().isInterrupted())throw new IOException("RESPONSE_UNKNOWN");if(line.startsWith("data:")){if(event.length()>0)event.append('\n');event.append(line.substring(5).trim());require(event.length()<=500000,"EVENT_LIMIT");}
+     else if(line.isEmpty()&&event.length()>0){String raw=event.toString();event.setLength(0);if("[DONE]".equals(raw))continue;JSONObject e=new JSONObject(raw);String type=e.optString("type");if("response.output_text.delta".equals(type)){require(!complete,"STREAM_ORDER");result.append(e.getString("delta"));require(result.length()<=500000,"RESPONSE_LIMIT");}
+      else if("response.completed".equals(type)){JSONObject response=e.optJSONObject("response");require(response!=null&&"completed".equals(response.optString("status")),"INCOMPLETE_RESPONSE");complete=true;}
+      else if(Arrays.asList("response.failed","response.incomplete","error").contains(type)){String code=errorCode(0,e);if("PLAN_LIMIT".equals(code))pause();throw new IOException(code);}
+     }
+    }
+   }require(complete,"INCOMPLETE_RESPONSE");return result.toString();
+  }finally{c.disconnect();}
  }
  String generate(String a,String m,String text,String custom,SendGate gate)throws Exception{
   require(confirmed(a),"PLAN_SETTINGS_CONFIRMATION_REQUIRED");require(!text.trim().isEmpty()&&text.length()<=(custom==null?12000:40000),"TEXT_LIMIT");if(galleryRoute())return GalleryPlanBridge.generate(ctx,a,m,text,custom,()->{require(confirmed(a),"PLAN_PAUSED");gate.check();});require(account().equals(a),"PLAN_SETTINGS_CONFIRMATION_REQUIRED");String t=token(a);JSONArray models=models(t);boolean allowed=false;for(int i=0;i<models.length();i++)if(m.equals(models.getJSONObject(i).optString("slug")))allowed=true;require(allowed,"MODEL_NOT_AVAILABLE");require(confirmed(a),"PLAN_PAUSED");
