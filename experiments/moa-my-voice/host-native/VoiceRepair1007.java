@@ -27,8 +27,8 @@ final class VoiceRepair1007 {
   for(int i=0;i<targets.size();i++){
    String target=targets.get(i);JSONObject p=part(rows,i);JSONObject core=p.optJSONObject("core");
    if(core!=null&&!target.equals(core.optString("korean")))throw new IOException("RECOVERY_JOURNAL_INVALID");
-   if(core==null)return new Step(target,new JSONObject().put("target",target).put("context",job.getString("text")).toString(),CORE,i,false,p.optBoolean("coreFlip1009"));
-   if(!p.optBoolean("detailDone"))return new Step(target,new JSONObject().put("target",target).put("context",job.getString("text")).put("spoken",core.getString("spoken")).toString(),DETAIL,i,true,!p.optBoolean("detailFlip1009"));
+   if(core==null)return new Step(target,new JSONObject().put("target",target).put("context",job.getString("text")).toString(),CORE+VoiceRetry1021.instruction(job,false),i,false,p.optBoolean("coreFlip1009"));
+   if(!p.optBoolean("detailDone"))return new Step(target,new JSONObject().put("target",target).put("context",job.getString("text")).put("spoken",core.getString("spoken")).toString(),DETAIL+VoiceRetry1021.instruction(job,true),i,true,!p.optBoolean("detailFlip1009"));
   }
   return null;
  }
