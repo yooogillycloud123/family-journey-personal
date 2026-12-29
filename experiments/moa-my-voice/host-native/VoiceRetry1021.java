@@ -19,7 +19,8 @@ final class VoiceRetry1021 {
   String error=job.optString("error");
   if(!validationError(error))return;
   String diag=job.optString("diagnostic949"),detail=error;
-  for(String r:REASONS)if(diag.contains("_"+r+"_")){detail=r;break;}
+  String kind=diag.replaceFirst("^(AFTER_SEND_GATE_|PREFLIGHT_)","").replaceFirst("_(UNLOCKED|LOCKED)$","");
+  if(REASONS.contains(kind))detail=kind;
   job.put("repair1007",true).put("approvedRetry1021",true).put("validationReason1021",detail);
  }
  static String instruction(JSONObject job,boolean detail){
