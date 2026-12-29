@@ -54,7 +54,7 @@ final class VoiceDashboard959 {
  private static void attentionAction965(Activity a,String mode,String id,String action,Consumer<String> speak,Runnable stop,Supplier<String> route){
   if(!id.matches("[a-f0-9]{64}")){open(a,mode,speak,stop,route);return;}
   Runnable back=()->open(a,mode,speak,stop,route);boolean trash="trash".equals(action);
-  new AlertDialog.Builder(a).setTitle(trash?"이 녹음의 학습자료 삭제":"이 녹음만 다시 생성").setMessage(trash?"확인 목록과 학습 목록에서 제외합니다. 원본 녹음·전사·공유 표현은 보존하며 휴지통에서 복원할 수 있습니다. 이미 전송된 요청은 취소되지 않을 수 있습니다.":"기존 저장 구간은 유지하고 실패 구간만 재등록합니다. 이전 응답이 처리되었거나 잘못된 응답이었다면 재요청 시 구독 사용량이 중복될 수 있습니다. 현재 계정 및 동의를 확인합니다.").setNegativeButton("취소",(d,w)->back.run()).setOnCancelListener(d->back.run()).setPositiveButton(trash?"휴지통으로 이동":"재시도 승인",(d,w)->IO.execute(()->{
+  new AlertDialog.Builder(a).setTitle(trash?"이 녹음의 학습자료 삭제":"이 녹음만 다시 생성").setMessage(trash?"확인 목록과 학습 목록에서 제외합니다. 원본 녹음·전사·공유 표현은 보존하며 휴지통에서 복원할 수 있습니다. 이미 전송된 요청은 취소되지 않을 수 있습니다.":"기존 저장 구간은 유지하고 실패 구간만 재등록합니다. 학습자료 검증 오류는 해당 구간의 개별 발화와 상세 학습자료를 순서대로 복구합니다. 여러 번의 내부 요청이 필요할 수 있으며 구독 사용량이 중복될 수 있습니다. 현재 계정 및 동의를 확인합니다.").setNegativeButton("취소",(d,w)->back.run()).setOnCancelListener(d->back.run()).setPositiveButton(trash?"휴지통으로 이동":"재시도 승인",(d,w)->IO.execute(()->{
    String message;
    try{JSONObject found=null;JSONArray rows=HostGptInbox.pipelineRows959(a).getJSONArray("attention");for(int i=0;i<rows.length();i++)if(id.equals(rows.getJSONObject(i).optString("id")))found=rows.getJSONObject(i);
     if(found==null)message="이미 처리 상태가 바뀌었습니다. 새로고침합니다.";
