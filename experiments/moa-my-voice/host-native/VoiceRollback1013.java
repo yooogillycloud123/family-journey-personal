@@ -5,6 +5,7 @@ import org.json.*;
 final class VoiceRollback1013 {
  static boolean resumeExisting(JSONObject job){
   if(!job.optBoolean("repair1007"))return false;
+  if(job.optBoolean("approvedRetry1021"))return true;
   JSONArray rows=job.optJSONArray("parts1007");
   if(rows==null)return job.has("parts1007"); // malformed journal: fail closed
   for(int i=0;i<rows.length();i++){
