@@ -117,7 +117,7 @@ final class HostGptInbox {
   for(JSONObject item:entries){JSONObject j=jobs.optJSONObject(item.optString("job"));if(j==null){waiting++;continue;}
    String stage=j.optString("stage");repair1007+=VoiceRepair1007.progress(j);if("done".equals(stage))done++;else if("sending".equals(stage))sending++;else if("response_ready".equals(stage))received++;else if("blocked".equals(stage)||"uncertain".equals(stage)){blocked++;String e=j.optString("error");if(e.matches("[A-Z0-9_]{1,80}")){reason=e;String dg=j.optString("diagnostic949");detail949=dg.matches("[A-Z0-9_]{1,140}")?dg:"";}}else{waiting++;if("queued".equals(stage)&&(j.has("safeFailures953")||j.optBoolean("replayPending953")))retry953++;}}
   String counts=" · 녹음 1개 · 내부 구간 저장 "+done+"/"+entries.size()+repair1007;
-  if(blocked>0)return "ChatGPT 요청 확인 필요 "+blocked+"건"+counts+(reason.isEmpty()?"":" · "+reason)+("RESPONSE_UNKNOWN".equals(reason)?" · "+(detail949.isEmpty()?"응답 미확인(상세 기록 없음)":detail949.replace("AFTER_SEND_GATE_","전송 후 · ").replace("PREFLIGHT_","전송 전 · ").replace("_UNLOCKED"," · 잠금 해제 상태").replace("_LOCKED"," · 잠금 상태"))+" · 확인 없이 재전송하지 않음":"");
+  if(blocked>0)return "ChatGPT 요청 확인 필요 "+blocked+"건"+counts+(reason.isEmpty()?"":" · "+reason)+("RESPONSE_UNKNOWN".equals(reason)?" · "+(detail949.isEmpty()?"응답 미확인(상세 기록 없음)":detail949.replace("AFTER_SEND_GATE_","전송 후 · ").replace("PREFLIGHT_","전송 전 · ").replace("_UNLOCKED"," · 잠금 해제 상태").replace("_LOCKED"," · 잠금 상태"))+" · 확인 없이 재전송하지 않음":VoiceRetry1021.validationError(reason)&&!detail949.isEmpty()?" · "+detail949:"");
   if(received>0)return "영어 결과 수신 · 자동 저장 재처리 중"+counts;
   if(sending>0)return "ChatGPT 학습자료 생성 중"+counts;
   if(retry953>0)return "일시적 오류 · 자동 복구 대기 "+retry953+"건"+counts;return "ChatGPT 자동 생성 대기 "+waiting+"건"+counts;
